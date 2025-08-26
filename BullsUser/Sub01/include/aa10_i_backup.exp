@@ -1,0 +1,917 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+	cmpCd = session("cmpCd")
+	empCd= session("empCd")
+	pcip = request.servervariables("Remote_Addr")
+
+
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+		sDef = " Select"
+		sDef = sDef & "	fctNm as cmpNm,yCoordi as latitude,xCoordi as longitude,2000 as dist "
+		sDef = sDef & " From"
+		sDef = sDef & "	tbl_m_haac"
+		sDef = sDef & " Where 1=1 "
+		sDef = sDef & "	and	cmpCd = 'C007'"
+		sDef = sDef & "	and	fctCd = '" & session("fctCd") & "'"
+		'sDef = sDef & "	and	scmpCd = '" & session("scmpCd") & "'"
+
+	SET RS = Dbcon.EXECUTE(sDef)
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130" Then
+'Response.write sDef
+End If
+
+	If Not (RS.EOF or RS.BOF) Then
+		 cmpNm = RS("cmpNm")
+		 'cmplatitude = session("kyungdo")'RS("cmplatitude")
+		 'cmplongitude = session("wedo")'RS("cmplongitude")
+		 cmplatitude = RS("latitude")	'반대로 입력되어 있음
+		 cmplongitude = RS("longitude")		'반대로 입력되어 있음
+		 dist = rs("dist")
+	End If 
+	Set RS = Nothing
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130" Then
+	'cmplongitude = 126.921884
+	'cmplatitude = 37.5290496
+	'dist=1000
+	'Response.write dist
+End If
+
+	'Response.write "<font color='FFFFFF'>위도:"&cmplatitude&" // 경도:"&cmplongitude&"</font></br>"
+
+'	sDef = ""
+'	sDef = sDef & " Select " 
+'	sDef = sDef & " empCd "
+'	sDef = sDef & " From tbl_m_jaab "
+'	sDef = sDef & " Where 1=1 "
+'	sDef = sDef & " And cmpCd = '" & cmpCd & "'"
+'	sDef = sDef & " And userId = '" & session("userId") & "'"
+
+'	SET RS = Dbcon.EXECUTE(sDef)
+
+'	If Not (RS.EOF or RS.BOF) Then
+		
+'		 empCd = RS("empCd")
+
+'	End If 
+'	Set RS = Nothing
+
+		sDef = ""
+		sDef = sDef & " SELECT Top 4"
+		sDef = sDef & "					a.nmKrn "
+		sDef = sDef & "					,b.gngHour "
+		sDef = sDef & "					,isnull(b.qtngTime,'') as qtngTime"
+		sDef = sDef & "					,b.empCd "
+		sDef = sDef & "					,b.cmpCd "
+		sDef = sDef & "					,isnull(b.gngOut,'') as gngOut "
+		sDef = sDef & "					,isnull(b.rtrn,'') as rtrn "
+		sDef = sDef & "					,b.wrkToday  as wrkToday"
+		sDef = sDef & " , Case When b.wrkToday = b.wrkToday2 or isnull(b.wrkToday2,'') = '' Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + 1 + datediff(MINUTE, '00:00', qtngTime) End as wrkTime "
+		sDef = sDef & "					,isnull(b.gngOut2,'')  as gngOut2"
+		sDef = sDef & "					,isnull(b.rtrn2,'')  as rtrn2"
+		sDef = sDef & "					,isnull(b.gngOut3,'')  as gngOut3"
+		sDef = sDef & "					,isnull(b.rtrn3,'')  as rtrn3"
+		sDef = sDef & "					,c.cmpGngHour  as cmpGngHour"
+		sDef = sDef & " FROM "
+		sDef = sDef & "  tbl_t_baab a"
+		sDef = sDef & "  Left Outer Join absnAndTrdn b on "
+		sDef = sDef & "  a.cmpCd = b.cmpCd and a.empCd = b.empCd"
+		sDef = sDef & " Left Outer Join tbl_m_haab c on a.cmpCd = c.cmpCd "
+		sDef = sDef & " WHERE "
+		sDef = sDef & " a.cmpCd = '" & cmpCd & "'" 
+		sDef = sDef & " And a.empCd = '" & empCd & "'"
+				
+
+		sDef = sDef & " And b.wrkToday = '" & date & "'"
+		sDef = sDef & " order by b.gngHour desc "
+
+
+	
+If Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130" Then
+'Response.write sDef
+'Response.end
+End If
+
+
+	SET RS = Dbcon.EXECUTE(sDef)
+
+	If Not (RS.EOF or RS.BOF) Then
+		
+		RowCnt = 1
+		
+		While Not RS.EOF
+		 nmKrn = RS("nmKrn")
+		 gngHour = RS("gngHour")
+		 qtngTime = RS("qtngTime")
+		 empCd = RS("empCd")
+		 cmpCd = RS("cmpCd")
+		 gngOut = RS("gngOut")
+		 rtrn = RS("rtrn")
+		 wrkToday = RS("wrkToday")
+		 wrkTime = RS("wrkTime")
+			wrkTime=Rs("wrkTime")
+			If wrkTime <= 0 Or IsNull(wrkTime) then
+			wrkTime = 0
+			wrkHour = 0
+			wrkMin = 0
+			else
+			wrkHour = Fix(wrkTime / 60)
+				If CInt(wrkHour) >= 4 Then
+					wrkHour = CInt(wrkHour) -1
+				End if
+			wrkMin = CInt(wrkTime Mod 60)
+				If wrkMin > 30 Then
+					wrkHour = CInt(wrkHour) + 1
+				End if
+			End If
+		 gngOut2 = RS("gngOut2")
+		 rtrn2 = RS("rtrn2")
+		 gngOut3= RS("gngOut3")
+		 rtrn3 = RS("rtrn3")
+		 cmpGngHour = RS("cmpGngHour")
+'Response.write gngHour & "<---"
+'Response.end
+	
+	RS.MoveNext
+	RowCnt = RowCnt + 1
+	
+	Wend	
+	
+	End If
+		
+	Set RS = Nothing
+
+	' Y161,Y025 출발지(집)이 찍힌다고 함 아예안됨.10/26 한성대입구역 찍힘 15Km 정도이나 gps가 계속 바뀌어 출퇴근 불가, Y020 성북점 수유가 찍힌다함.
+		dist=30000
+
+%>
+<script language="javascript">
+
+// 위도 1도의 거리는 11100m 
+// 경도 1도의 거리는 89000m 
+function calcDist(lat1,lng1,lat2,lng2) {
+	//alert(lat1);
+	//alert(lng1);
+	//alert(lat2);
+	//alert(lng2);
+
+	var ret = 0;
+	var latA = 111;
+	var lngB = 88.8;
+		ret = Math.sqrt(
+			Math.pow((Math.abs(lat1 - lat2) * latA),2)
+			+
+			Math.pow((Math.abs(lng1 - lng2) * lngB),2)
+		) *1000;//m
+	return ret.toFixed(2);
+}
+/*
+  window.onload=function(){
+if ("geolocation" in navigator) {
+  alert("OK");
+} else {
+  alert("NO");
+}
+ }
+
+*/
+$(document).ready(function(){
+   // $("#myBtn").click(function(){
+       // $("#modal-default").modal();
+    //});
+});
+
+
+  
+ function log(msg){
+    var console = document.getElementById("console");
+    console.innerHTML += msg+"<br/>";
+ }
+
+function atnd_qr(){
+if (confirm("등록하시겠습니까?."))
+{
+		//alert("bb"+"<%=cmplatitude%>");
+	<%if cmplatitude = "1" then%>
+	
+	// GPS 재확인
+    geolocationInit();
+
+	if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < 20000)
+	{
+		if (document.form.gnghr.value == "")
+		{ 
+			//form.action = "aa10_ok.exp";
+			//document.form.process.value="gngHour";
+			form.action = "qrReader.exp";
+			form.submit();
+			//alert('GPS로 출근 처리 되었습니다.');
+			//return;	
+		} else {
+			alert('이미 출근처리 되었습니다.');
+			return;
+		}
+	
+	} else {
+		if (ip()=='<%=ip%>')
+		{
+			if (document.form.gnghr.value == "")
+			{ 
+				form.action = "aa10_ok.exp";
+				document.form.process.value="gngHour";
+				form.submit();
+				alert('아이피로 출근 처리 되었습니다.');
+				return;	
+			} else {
+				alert('이미 출근처리 되었습니다.');
+				return;
+			}
+		} else {
+		//alert(document.form.latitude.value);
+		//alert(document.form.cmplatitude.value-0.007);
+		//alert(document.form.cmplatitude.value+0.007);
+		alert('출근 위치가 근무지 등록범위 밖 입니다13.\n문의) 02-761-5800');
+		location.href = 'aa10.exp';
+		return;
+		}
+	}
+	<%else%>
+		//alert("bb"+"<%=cmplatitude%>");
+
+		//if (document.form.gnghr.value == "")
+		//{ 
+			//form.action = "aa10_ok.exp";
+			document.form.process.value="gngHour";
+			form.action = "qrReader.exp";
+			form.submit();
+			//form.submit();
+			//alert('출근 처리 되었습니다.');
+			//return;	
+		//} else {
+		//	alert('이미 출근처리 되었습니다.');
+		//	return;
+		//}
+
+	<%end if%>
+}
+	}
+function lvWork_qr(val){
+	if (confirm("등록하시겠습니까?.."))
+	{
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();
+
+		if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < 20000)
+			{
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				if (document.form.qtngTi.value !== "" && document.form.rtr.value=="" && document.form.rtr2.value=="" && document.form.rtr3.value=="")
+				{
+					//alert("아직 복귀하지 않아 퇴근 처리를 할 수 없습니다");
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+				if (document.form.qtngTi.value == "")
+				{ 
+					//form.action = "aa10_ok.exp";
+					document.form.process.value="qtngTime";
+					form.action = "qrReader.exp";
+					form.submit();
+					//alert('GPS로 출근 처리 되었습니다.');
+					//return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+	}	else {
+
+
+			//alert("오류거리----큐알로 퇴근 하는 경우만===퇴근은 지피에스 사용하지 않는 것으로 넣어봄 
+		//	1:"+calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value));
+
+		//	alert('퇴근 위치가 등록범위 밖 입니다.\n문의) 02-761-5800');
+		//	location.href = 'aa10.exp';
+		//	return;
+
+
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				if (document.form.qtngTi.value !== "" && document.form.rtr.value=="" && document.form.rtr2.value=="" && document.form.rtr3.value=="")
+				{
+					//alert("아직 복귀하지 않아 퇴근 처리를 할 수 없습니다");
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+				if (document.form.qtngTi.value == "")
+				{ 
+					//form.action = "aa10_ok.exp";
+					document.form.process.value="qtngTime";
+					form.action = "qrReader.exp";
+					form.submit();
+					//alert('GPS로 출근 처리 되었습니다.');
+					//return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+	}
+	<%else%>
+			if (document.form.qtngTi.value == "")
+			{ 
+					form.action = "qrReader.exp";
+					form.submit();
+			} else {
+				alert('이미 퇴근처리 되었습니다.');
+				return;
+			}
+
+	<%end if%>
+
+	}
+}
+function atnd(val){
+if (confirm("등록하시겠습니까?..."))
+{
+
+//alert(document.form.cmplatitude.value);
+//alert(document.form.cmplongitude.value);
+//alert(document.form.latitude.value);
+//alert(document.form.longitude.value);
+//alert(calcDist(126.92186,37.52913,126.92242265,37.52874830));
+//alert(calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value));
+//alert('<%=cmplatitude%>');
+//alert('<%=cmplongitude%>');
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();
+
+//alert(document.form.latitude.value);
+//alert(document.form.longitude.value);
+//
+			if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+			{
+				if (document.form.gnghr.value == "")
+				{
+					form.action = "aa10_ok.exp";
+					document.form.process.value="gngHour";
+					form.submit();
+					alert('GPS로 출근 처리 되었습니다.');
+					return;	
+				} else {
+					alert('이미 출근처리 되었습니다.');
+					return;
+				}
+			
+			} else {
+				//alert(document.form.latitude.value);
+				//alert(document.form.cmplatitude.value-0.007);
+				//alert(document.form.cmplatitude.value+0.007);
+
+					alert('출근 위치가 등록범위 밖 입니다. \n문의) 02-761-5800');
+				location.href = 'aa10.exp';
+				return;
+			}
+
+	<%else%>
+		if (document.form.gnghr.value == "")
+		{ 
+			form.action = "aa10_ok.exp";
+			document.form.process.value="gngHour";
+			form.submit();
+			alert('출근 처리 되었습니다.');
+			return;	
+		} else {
+			alert('이미 출근처리 되었습니다.');
+			return;
+		}
+
+	<%end if%>
+}
+	}
+
+function lvWork(val){
+	if (confirm("등록하시겠습니까?...."))
+	{
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();
+
+		if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+			{
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				if (document.form.qtngTi.value !== "" && document.form.rtr.value=="" && document.form.rtr2.value=="" && document.form.rtr3.value=="")
+				{
+					alert("아직 복귀하지 않아 퇴근 처리를 할 수 없습니다")
+					return;
+				}
+				if (document.form.qtngTi.value == "")
+				{ 
+					form.action = "aa10_ok.exp";
+					document.form.process.value="qtngTime";
+					form.submit();
+
+					alert('GPS로 퇴근 처리 되었습니다.');
+					return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+	}	else {
+
+			alert('퇴근 위치가 등록범위 밖 입니다.\n문의) 02-761-5800');
+			location.href = 'aa10.exp';
+			return;
+	}
+	<%else%>
+			if (document.form.qtngTi.value == "")
+			{ 
+				form.action = "aa10_ok.exp";
+				document.form.process.value="qtngTime";
+				form.submit();
+				alert('퇴근 처리 되었습니다.');
+				return;	
+			} else {
+				alert('이미 퇴근처리 되었습니다.');
+				return;
+			}
+
+	<%end if%>
+
+	}
+}
+
+function gngOu(){
+	if (confirm("등록하시겠습니까?....."))
+	{	
+		if (document.form.gnghr.value=="")
+		{
+			alert("출근시간이 등록되지 않았습니다.");
+			return;
+		}
+		if (document.form.qtngTi.value !== "")
+		{
+			alert("퇴근시간이 입력되어 외출시간을 등록 할 수 없습니다")
+			return;
+		}
+		if (document.form.gngOu.value == "")
+		{ 
+			form.action = "aa10_ok.exp";
+			document.form.process.value="gngOut";
+			form.submit();
+			alert('외출 처리 되었습니다.');
+			return;	
+		} 
+		else if (document.form.gngOu2.value == "")
+		{
+			form.action = "aa10_ok.exp";
+			document.form.process.value="gngOut2";
+			form.submit();
+			alert('외출 처리 되었습니다.');
+			return;	
+		}
+		else if (document.form.gngOu3.value == "")
+		{
+			form.action = "aa10_ok.exp";
+			document.form.process.value="gngOut3";
+			form.submit();
+			alert('외출 처리 되었습니다.');
+			return;	
+		}
+		else
+		{
+			alert('이미 외출처리 되었습니다.');
+			return;
+		}
+	}	
+}
+
+function rtrn(){
+	if (confirm("등록하시겠습니까?......"))
+	{	
+		if (document.form.gngOu.value == "")
+		{
+			alert("외출시간이 등록되지 않았습니다.");
+			return;
+		}
+		if (document.form.rtr.value == "")
+		{ 
+			form.action = "aa10_ok.exp";
+			document.form.process.value="rtrn";
+			form.submit();
+			alert('복귀 처리 되었습니다.');
+			return;	
+		} 
+		else if (document.form.rtr2.value == "")
+		{
+			form.action = "aa10_ok.exp";
+			document.form.process.value="rtrn2";
+			form.submit();
+			alert('복귀 처리 되었습니다.');
+			return;
+		}
+		else if (document.form.rtr3.value == "")
+		{
+			form.action = "aa10_ok.exp";
+			document.form.process.value="rtrn3";
+			form.submit();
+			alert('복귀 처리 되었습니다.');
+			return;
+		}
+		else
+		{
+			alert('이미 복귀처리 되었습니다.');
+			return;
+		}
+	}	
+}
+	
+
+ 
+function setCookie( name, value, expiredays ) {
+	var todayDate = new Date();
+	todayDate.setDate( todayDate.getDate() + expiredays );
+	document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+}
+function closeWin() {
+	if ( document.notice.chkbox11.checked ){
+		setCookie( "maindiv11", "done" , 1 );
+	}
+	document.all['divpop11'].style.visibility = "hidden";
+}
+
+
+/**
+ *  yyyyMMdd 포맷으로 반환
+ */
+function getFormatDate(date){
+    var year = date.getFullYear();              //yyyy
+    var month = (1 + date.getMonth());          //M
+    month = month >= 10 ? month : '0' + month;  //month 두자리로 저장
+    var day = date.getDate();                   //d
+    day = day >= 10 ? day : '0' + day;          //day 두자리로 저장
+    return  year + '' + month + '' + day;
+}
+
+
+</script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+ 
+    bind(window, 'load', function () {
+        geolocationInit();
+    });
+ 
+    // 이벤트 할당
+    function bind(elem, type, handler, capture) {
+        type = typeof type === 'string' && type || '';
+        handler = handler || function () { ; };
+ 
+        if (elem.addEventListener) {
+            elem.addEventListener(type, handler, capture);
+        }
+        else if (elem.attachEvent) {
+            elem.attachEvent('on' + type, handler);
+        }
+ 
+        return elem;
+    };
+ 
+/// <//////script>
+///var x = document.getElementById("demo");
+///function getLocation() {
+///    if (navigator.geolocation) {
+///        navigator.geolocation.getCurrentPosition(showPosition);
+///    } else {
+///        x.innerHTML = "Geolocation is not supported by this browser.";
+///    }
+////}
+///function showPosition(position) {
+////    x.innerHTML = "Latitude: " + position.coords.latitude + 
+///    "<br>Longitude: " + position.coords.longitude; 
+///}
+///<////script>
+ 
+    function geolocationInit() {
+        if (navigator.geolocation) {
+            var geo = navigator.geolocation;
+//alert(geo);
+			geo.getCurrentPosition(function (pos) {
+                // 위도
+                //alert("위도"+pos.coords.latitude);
+                // 경도
+               // alert("경도"+pos.coords.longitude);
+                // 정확도
+                //alert("정확도"+pos.coords.accuracy);
+                // 마지막 업데이트 시간(초)
+                //alert(pos.timestamp);
+				document.form.latitude.value=pos.coords.latitude;
+				document.form.longitude.value=pos.coords.longitude;
+				document.form.accuracy.value=pos.coords.accuracy;
+				initialize(document.form.latitude.value,document.form.longitude.value);
+ 
+            }, function (e) {
+                msg({
+                    0: '위치 정보 검색에 문제가 있습니다.(msg:' + e.message + ')',
+                    1: '현재 페이지에서 사용자가 위치 정보 검색을 거부했습니다.',
+                    2: '브라우저가 위치정보를 검색하지 못했습니다.(msg:' + e.message + ')',
+                    3: '브라우저의 위치 정보 검색 시간이 초과됐습니다.'
+                }[e.code]);
+ 
+            }, {
+                enableHeighAccuracy: true ,
+                timeout: 100000,
+                maximumAge: 0
+            });
+ 
+            /*
+ 
+            var watchid = geo.watchCurrentPosition(updatecallback, errorcallback, opt): 위치정보검색을 반복한다.
+            geo.clearWatch(watchid): 위치정보검색 반복을 중지한다.
+ 
+            enableHeighAccuracy: HTML5 지오로케이션 서비스가 고도 정확도 감지모드를 사용할 수 있는지 여부를 브라우저에게 알려준다.
+            하지만 이 기능을 활성화하면 위치를 파악하느라 더 많은 시간과 전력이 소모된다.(기본값: false)
+ 
+            timeout: 위치 정보를 계산하는 시간을 의미하며, 정의된 시간이 넘어가면 에러를 발생시킨다.
+ 
+            maximumAge: 현 위치 정보에 대한 만료시간을 정의합니다.
+ 
+ 
+ 
+ 
+            */
+        }
+        else {
+            alert('HTML 5 지오로케이션을 지원하지 않는 브라우저입니다.');
+        }
+    }
+ 
+    function msg(msg) {
+        alert(msg);
+    }
+ 
+ 
+//]]>
+</script>
+<link href="/css/jquery-ui.css" type="text/css" rel="stylesheet" />
+<link href="/css/absn.css" type="text/css" rel="stylesheet" />
+<!-- google icons-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script type="text/javascript" src="/js/jquery-1.9.1.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script type="text/javascript" src="/js/sctCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+
+
+
+<div id="divpop11" style="position:absolute;left:490px;top:260px;z-index:1000;visibility:hidden;width:400px;background-color:white;border:solid 3px #7396c1;">
+	<div>
+		<br>
+		<h3>&nbsp;&nbsp;※ STAFF 사원 고충처리 안내 ※ </h3><br>
+		<h3>&nbsp;&nbsp;▼아래 <고충처리 안내 화면으로>을 클릭하면 이동 할 수 있습니다</h3><br>
+		 <br>
+	
+                <a href="/Sub99/aa20_view.exp?mode=0&idx=17&read=6&page=1&pcity=ssg" style="color: #000000" target="main">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <h3>< 고충처리 안내 화면으로> </h3></a>
+
+                <!--    <li><i class="icon-arrow-right11" style="vertical-align:-2px; color:#000"></i> <a href="/Sub02/ab21.exp" target="main">출력물</a>  </li> -->
+
+
+		<!--&nbsp;&nbsp;※<a href='http://gillsa.uniquepay.co.kr/upload/C014/201905사업매뉴얼.pdf'><B><U>[사업매뉴얼]</U></B></a><br><br>-->
+		<!--&nbsp;&nbsp;※<a href='http://gillsa.uniquepay.co.kr/upload/C014/201905수요기관메뉴얼V2.pdf'><B><U>활동일지승인매뉴얼.PDF</U></B></a><br>-->
+	</div><br>
+	<div style="background:rgba(17,166,238,0.9);padding:0px 10px;border-radius:4px 4px 4px 4px;">
+		<form name="notice">
+		<span style="text-align:left;"><input type="checkbox" name="chkbox11" value="checkbox">하루 안보기</span>    
+		<span style="float:right;"><a href="javascript:closeWin();"><B><i class="fa fa-times-circle fa-lg" aria-hidden="true"></i> 닫기</B></a></span>
+		</form>
+	</div>
+</div>
+
+
+
+
+
+
+
+
+<%If cmpCd = "C017"  Then  '''   고충상담 신세계만 보이게 함 %>
+
+<script language="Javascript">
+cookiedata = document.cookie; 
+
+if ( cookiedata.indexOf("maindiv11=done") < 0 ){ 
+
+  var d = new Date();
+  var d2 = d.getDate();
+  var today = getFormatDate(d);
+
+  //alert("일자 보기 " + today );
+
+  if ( today <= 20200320) {
+     document.all['divpop11'].style.visibility = "visible";
+  }
+
+} else {
+   document.all['divpop11'].style.visibility = "hidden";
+}
+</script>
+
+<%End if%>
+
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>출퇴근관리</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">출퇴근관리</a></li>
+        <li class="active">출퇴근등록</li>
+
+
+<%If cmpCd = "C017" Then  ''' 신세계만 보이게 함 %>
+
+<span style = " font-size:1.5em;  color: red;">
+		  <li><a href="/Sub99/aa20_view.exp?mode=0&idx=17&read=6&page=1&pcity=ssg" style="color: #DF0101" target="main">★공지사항:STAFF고충처리안내 바로가기★</a></li>
+ </span>
+
+<%End if%>
+      
+		</ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+					<form action="absnAndTrdn" method="post" name="form" class="absn_form">
+					<input type="hidden" name="gnghr" value="<%=gngHour%>"/>
+					<input type="hidden" name="qtngTi" value="<%=qtngTime%>"/>
+					<input type="hidden" name="gngOu" value="<%=gngOut%>"/>
+					<input type="hidden" name="rtr" value="<%=rtrn%>"/>
+					<input type="hidden" name="gngOu2" value="<%=gngOut2%>"/>
+					<input type="hidden" name="rtr2" value="<%=rtrn2%>"/>
+					<input type="hidden" name="gngOu3" value="<%=gngOut3%>"/>
+					<input type="hidden" name="rtr3" value="<%=rtrn3%>"/>
+					<input type="hidden" name="empCd" value="<%=empCd%>"/>
+					<input type="hidden" name="scmpCd" value="<%=session("scmpCd")%>"/>
+					<!-- 위치 -->
+					<input type="hidden" name="latitude" value="<%=latitude%>"/>
+					<input type="hidden" name="cmplatitude" value="<%=cmplatitude%>"/>
+					<!-- 경도 -->
+					<input type="hidden" name="longitude" value="<%=longitude%>"/>
+					<input type="hidden" name="cmplongitude" value="<%=cmplongitude%>"/>
+					<!-- 정확도 -->
+					<input type="hidden" name="accuracy" value="<%=accuracy%>"/>
+					<input type="hidden" name="cmpGngHour" value="<%=cmpGngHour%>"/>
+					<input type="hidden" name="process" />
+<!--table first begin -->
+<div class="absn_wrapper">
+
+<div class= "btn_wrapper">
+	<!-- 지도 시작-->
+	<!--#include file="map.html" -->
+
+	<div class="phone_x">
+
+	<img  class="phone_x" src="/img/iphonx.png">		
+	</div>
+	<!-- 지도 끝 -->
+
+<!-- 출근전 퇴근전 시작 -->
+<div class="com_info">
+	<ul class="Absn_list">
+		<li class="comName"><a href="javascript:;"><%=session("fctNm")%></a></li>
+		<li class="lastAbsn lastAbsn_bottom">
+		<% If  gngHour = "" Then Response.write "<span class='last_blue'>출근 전</span>" Else Response.write "<span class='last_blue'>최근 출근</span>" End if%><%If gngHour <> "" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkToday%> / <%=gngHour%></font></b></span><%End If%>
+		</li>
+		<li class="lastAbsn">
+		<% If qtngTime = "" Then Response.write "<span class='last_red'>퇴근 전</span>" Else Response.write "<span class='last_red'>최근 퇴근</span>" End if%><%If qtngTime <> "" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkToday%> / <%=qtngTime%></font></b></span><%End If%>
+		</li>
+		<li class="lastAbsn">
+		<% If qtngTime = "" Then Response.write "" Else Response.write "<span class='last_red'>근무시간</span>" End if%><%If qtngTime <> "" And cmpCd <> "C017" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkHour%> 시간</font></b></span><%End If%>
+		</li>
+	</ul>
+</div>
+
+<div class="Absn_list2">
+	<ul class="btn_area">
+		<!--<li class="left" style="margin:0;"><a href="javascript:void();" onclick="atnd()" class="btn result_bt">출근</a></li>-->
+		<!--<li class="left" style="margin:0;"><a href="javascript:void();" onclick="lvWork()" class="btn result_bt color_sky">퇴근</a></li>-->
+		<!--<li class="right"><a href="javascript:void();" onclick="gngOu()" class="btn result_bt">외출</a></li>-->
+		<!--<li class="right"><a href="javascript:void();" onclick="rtrn()" class="btn result_bt">복귀</a></li>-->
+<%
+	'Response.write dist & "<--"
+%>
+
+		<li class="left">
+		<!--<%If  gngHour = ""  Then%> <a href="javascript:void();" onclick="atnd_qr(<%=CInt(dist)%>)" class="btn result_bt">QR출근</a><%Else%><a href="javascript:void();" onclick="lvWork_qr(<%=CInt(dist)%>)" class="btn result_bt">QR퇴근</a><%End If %>-->
+		<%If  gngHour = ""  Then%> <a href="javascript:void();" onclick="atnd(<%=CInt(dist)%>)" class="btn result_bt">출근</a><%Else%><a href="javascript:void();" onclick="lvWork(<%=CInt(dist)%>)" class="btn result_bt">퇴근</a><%End If %>
+		</li>
+		<!--<li class="left">
+		<%
+		'If gngOut = "" Then 
+		'response.write "<a href='javascript:void();' onclick='gngOu()' class='btn result_bt'>외출</a>" 
+		'ElseIf gngOut <> "" And rtrn = ""  Then 
+		'response.write "<a href='javascript:void();' onclick='rtrn()' class='btn result_bt'>복귀</a>" 
+		'ElseIf gngOut <> "" And rtrn <> "" And gngOut2 = "" Then  
+		'response.write "<a href='javascript:void();' onclick='gngOu()' class='btn result_bt'>외출2</a>" 
+		'ElseIf gngOut <> "" And rtrn <> "" And gngOut2 <> "" And rtrn2 = "" Then 
+		'response.write "<a href='javascript:void();' onclick='rtrn()' class='btn result_bt'>복귀2</a>" 
+		'ElseIf gngOut <> "" And rtrn <> "" And gngOut2 <> "" And rtrn2 <> "" And gngOut3 = "" Then  
+		'response.write "<a href='javascript:void();' onclick='gngOu()' class='btn result_bt'>외출3</a>" 
+		'ElseIf gngOut <> "" And rtrn <> "" And gngOut2 <> "" And rtrn2 <> ""And  gngOut3 <> "" And rtrn3 = "" Then 
+		'response.write "<a href='javascript:void();' onclick='rtrn()' class='btn result_bt'>복귀3</a>"  
+		'ElseIf gngOut <> "" And rtrn <> "" And gngOut2 <> "" And rtrn2 <> ""And  gngOut3 <> "" And rtrn3 <> "" Then
+		'response.write "<a href='javascript:void();' class='btn result_bt'>외출</a>"
+		'End If%></li>-->
+	</ul>
+</div>
+
+</div>
+</div>
+</form>
+<!--내용-->
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<%
+If cmpCd <> "C017" Then 
+	sDef = ""
+	sDef = sDef & " select gngHour,isnull(qtngTime,'') as qtngTime " 
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	sDef = sDef & " from absnAndTrdn "
+	sDef = sDef & " where wrkToday = '"&Date()-1&"' "
+	sDef = sDef & " and empCd = '" & empCd & "'"
+	sDef = sDef & " and cmpCd = '" & cmpCd & "'"
+
+'Response.write sdef
+'Response.End 
+
+	SET RS11 = Dbcon.EXECUTE(sDef)
+
+	If Not (RS11.EOF or RS11.BOF) Then
+		 ygngHour = RS11("gngHour")
+		 yqtngTime = RS11("qtngTime")
+	End If 
+	RS11.close
+	Set RS11 = Nothing
+%>
+<%'If cmpcd <> "C143" then%>
+	<script>
+		//var ygngHour = "<%=ygngHour%>";
+		//var yqtngTime = "<%=yqtngTime%>";
+		//if (ygngHour != "" && yqtngTime == "")
+		//{
+		//	if(confirm("야근 후 퇴근등록을 하시려면 [예]를 선택하세요."))
+		//	{
+		//		location.href="aa10_night.exp";
+		//	}
+		//}
+	</script>
+<%'End if%>
+<%
+End If
+%>

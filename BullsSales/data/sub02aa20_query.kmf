@@ -1,0 +1,92 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 	a.empCd,max(a.idNmb1) as idNmb1,max(a.address) as address,max(a.nmKrn) as nmKrn,max(a.hand_phone) as hand_phone "
+	sDef = sDef & " 		 	,max(b.dprNm) as dprNm,max(c.smlNm) as upmunm,count(d.scmpCd) as dcnt,  count(*) over() as cnt "
+	sDef = sDef & " From tbl_t_baab a"
+	sDef = sDef & " inner join tbl_m_haad b on a.cmpCd=b.cmpCd and a.dprCd=b.dprCd"
+	sDef = sDef & " left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and c.lrgCd='upmu' and a.upmu=c.smlCd"
+	sDef = sDef & " left outer join tbl_t_damdang d on a.cmpCd=d.cmpCd and a.empCd=d.empCd"
+
+	sDef = sDef & " Where A.cmpCd = 'C107' and work_state='A001' "
+	If session("idLev")="A003" then
+	sDef = sDef & " and a.dprCd = '"&session("dprCd")&"'"
+	End If
+	If session("userId")="C107001" Then
+		sDef = sDef & " and	A.dprCd in ('A037','A033','A055','A061')"
+	End If
+					'If session("userId")="C107033" Then
+					'sDef = sDef & " and A.dprCd in ('A033','A039')"
+					'End If
+
+	'20240902 박지윤/유준상
+	If session("userId")="C107061" Then
+	sDef = sDef & " and A.dprCd in ('A055','A061')"
+	End If
+If session("userId")="C107039" Then
+sDef = sDef & " and A.dprCd in ('A039','A032')"
+End if
+
+	If session("userId")="C107002" Then
+		sDef = sDef & " and	B.fctCd='A011'"
+	End if
+	If session("userId")="C107003" Then
+		sDef = sDef & " and	A.dprCd in ('A059','A037')"
+	End if
+If session("userId")="C107000" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+
+	sDef = sDef & " group by a.empCd "
+
+'Response.write sDef
+'Response.end
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+   vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+				  address=oRs("address")
+				  empCd=oRs("empCd")
+				  nmKrn=oRs("nmKrn")
+				  dprNm=oRs("dprNm")
+				  hand_phone=oRs("hand_phone")
+				  upmunm=oRs("upmunm")
+				  idNmb1=oRs("idNmb1")
+				  dcnt=oRs("dcnt")
+				  a="<a href='aaF20_write.kmf?empCd="&empCd&"'>"&empCd&"</a>"
+				  b="<a href='aaF20_write.kmf?empCd="&empCd&"'>"&nmKrn&"</a>"
+
+					   
+	%>
+
+    [
+
+	  "<%=a%>",
+	  "<%=b%>",
+	  "<%=dprNm%>",
+	  "<%=hand_phone%>",
+	  "<%=idNmb1%>",
+	  "<%=upmunm%>",
+	  "<%=address%>",
+	  "<%=dcnt%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

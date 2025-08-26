@@ -1,0 +1,53 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	'###########################################################################
+	'// 화면명 : 기본설정 > 기초코드등록
+	'// 최초작성일자 : 2020-11-17
+	'// 화면번호 : aa74_i.kmf
+	'// 설명 : 기초코드 등록화면
+	'// 작성자 : 박태준
+	'###########################################################################
+	lrgCd = request("lrgCd")
+	smlCd = request("smlCd")
+	smlNm = request("smlNm")
+	use_yn = request("use_yn")
+	medium_code = request("medium_code")
+	empCd = Session("userId")
+
+	sDef = " select "
+	sDef = sDef & "		count(*) as cnt "
+	sDef = sDef & "  from tbl_m_hada "
+	sDef = sDef & "  where cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "  and lrgCd = '" & lrgCd & "' "
+	sDef = sDef & "  and smlCd = '" & smlCd & "' "
+ 
+	Set Rs = Dbcon.Execute (sDef)
+
+	cnt = rs("cnt")
+ 
+	process = "save"
+	  
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmhada_detail "
+	sDef = sDef & "					 '" & cmpCd & "' "
+	sDef = sDef & "					,'" & lrgCd & "'"
+	sDef = sDef & "					,'" & smlCd & "' "
+	sDef = sDef & "					,'" & smlNm & "' "
+	sDef = sDef & "					,'" & use_yn & "' "
+	sDef = sDef & "					,'' "  
+	sDef = sDef & "					,'' "  
+	sDef = sDef & "					,'' "  
+	sDef = sDef & "					,'" & session("userId") & "' "		
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "' "
+	sDef = sDef & "					,'" & process & "' "
+ 
+	Dbcon.Execute (sDef)
+	 
+%>
+<script langauge="javascript">
+	alert("코드가 등록되었습니다.");
+	location.href="aa75.kmf?lrgCd=<%=lrgCd%>"
+</script>		

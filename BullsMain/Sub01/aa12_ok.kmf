@@ -1,0 +1,93 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+cmpCd = session("cmpCd")
+empCd= session("empCd")
+orderby=request("orderby")
+careerNm=request("careerNm")
+jikwi=request("jikwi")
+upmu=request("upmu")
+yPayAmt=request("yPayAmt")
+career_sDate=request("career_sDate")
+career_eDate=request("career_eDate")
+idx=request("iidx")
+Process=request("Process")
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from tbl_t_career "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and idx = '"& idx &"'"
+'Response.write sdef
+'Response.end
+
+Set Rs = 	DbCon.Execute (sDef)
+If Process="SAVE" then
+If Rs.eof And Rs.bof then
+
+
+		sDef = ""
+		sDef = sDef & " insert into tbl_t_career (cmpCd, empCd, careerNm, jikwi, upmu, yPayAmt, career_sDate, career_eDate, useYn,orderby "
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& careerNm &"'"
+		sDef = sDef & " 				    ,'"& jikwi &"'"
+		sDef = sDef & " 				    ,'"& upmu &"'"
+		sDef = sDef & " 				    ,'"& yPayAmt &"'"
+		sDef = sDef & " 				    ,'"& career_sDate &"'"
+		sDef = sDef & " 				    ,'"& career_eDate &"'"
+		sDef = sDef & " 				    ,'Y'"
+		sDef = sDef & " 				    ,'"& orderby &"'"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		DbCon.Execute (sDef)
+
+Else
+	sDef = ""
+	sDef = sDef & " Update tbl_t_career Set "
+
+	sDef = sDef & "	 jikwi  =  '"&jikwi&"' "
+	sDef = sDef & "	 ,upmu  =  '"&upmu&"' "
+	sDef = sDef & "	 ,yPayAmt  =  '"&yPayAmt&"' "
+	sDef = sDef & "	 ,career_sDate  =  '"&career_sDate&"' "
+	sDef = sDef & "	 ,career_eDate  =  '"&career_eDate&"' "
+	sDef = sDef & "	 ,orderby  =  '"&orderby&"' "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+End If
+
+'Response.write sDef
+'Response.end
+
+
+%>
+
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+location.href="aaF12.kmf";
+</script>
+<%
+End If
+If Process="DELETE" Then
+	sDef = ""
+	sDef = sDef & " delete from tbl_t_career "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+%>
+
+<script type="text/javascript">
+alert("삭제 완료하였습니다.");
+location.href="aaF12.kmf";
+</script>
+<%
+End if
+%>

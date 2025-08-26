@@ -1,0 +1,90 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+empCd=request("empCd")
+
+	sDef = ""
+	sDef = sDef & " Select * ,count(*) over() as cnt from tbl_t_baab_history "
+	sDef = sDef & " where cmpCd = 'C007'"
+	'sDef = sDef & " and empCd = '" & empCd & "' "
+	'If Search_Dept <> "" Then
+	'	sDef = sDef & " and dprCd = '" & Search_Dept & "'"
+	'End If
+
+	If empCd <> "" Then
+		sDef = sDef & " and empCd = '" & empCd & "'"
+	End If
+	If session("idLev")="A003" Then
+		sDef = sDef & " and fctCd = '" & session("fctCd") & "'"
+	End if
+
+	sDef = sDef & " order by bregdate desc "
+'Response.write sDef
+'Response.end
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+						empCd=Rs("empCd")
+						nmKrn=Rs("nmKrn")
+						Enter_date=Rs("Enter_date")
+						Retire_date=Rs("Retire_date")
+						Birth_Date=Rs("Birth_Date")
+						ReEnter_Date=Rs("ReEnter_Date")
+						
+						sDef = ""
+						sDef = sDef & " Select fctCd, fctNm "
+						sDef = sDef & " From tbl_d_haac "
+						sDef = sDef & " Where cmpCd = '"& cmpCd &"'"
+						sDef = sDef & " and fctCd = '"& Rs("fctCd") &"'"
+
+						Set Rs1 = Dbcon.Execute (sDef)
+
+						If Not(Rs1.eof) Then
+							fctNm =  Rs1("fctNm")
+						End If
+
+						Set Rs1 = Nothing
+
+					
+			
+						Select Case Rs("BEditType")
+							Case "I"
+								BEditType="입력"
+							Case "U"
+								BEditType="수정"
+							Case "D"
+								BEditType="삭제"			
+							Case Else
+								BEditType=""
+						End select	
+					%>
+    [
+      "<%=empCd%>",
+      "<%=nmKrn%>",
+      "<%=Enter_date%>",
+      "<%=Retire_date%>",
+      "<%=Birth_Date%>",
+		"<%=ReEnter_Date%>",
+		"<%=fctNm%>",
+		"<%=dprNM%>",
+		"<%=BEditType%>",
+		"<%=BEditType%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

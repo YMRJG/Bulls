@@ -1,0 +1,89 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+matchingYn=request("matchingYn")
+sDef = ""
+sDef = sDef & " SELECT *,A.hosCd as hosCd,c.hosNm "
+sDef = sDef & " ,count(*) over() as cnt "
+sDef = sDef & " ,B.smlNm as smlNm "
+sDef = sDef & " FROM tbl_t_examtmp A "
+sDef = sDef & " left outer join tbl_m_code B on A.lrgClass=B.smlCd and B.lrgCd='hlrg_class' and B.cmpCd='HHHH'"
+sDef = sDef & " inner join tbl_m_hospital C on A.hosCd=c.hosCd"
+sDef = sDef & " where 1=1 "
+'sDef = sDef & " and A.hosCd='"&hosCd&"'"'delGu 'I'임시 'N'정성 'Y' 삭제
+sDef = sDef & " and isnull(A.delGu,'Y')<>'Y'"'delGu 'I'임시 'N'정성 'Y' 삭제
+If matchingYn<>"" Then
+sDef = sDef & " and isnull(A.matchingYn,'')='"&matchingYn&"'"
+Else
+sDef = sDef & " and isnull(A.matchingYn,'')=''"
+End if
+'Response.write sDef
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   hosCd=oRs("hosCd")
+					   hosNm=oRs("hosNm")
+					   exmCd=oRs("exmCd")
+					   exmNm=oRs("exmNm")
+					   lrgClass=oRs("lrgClass")
+					   smlNm=oRs("smlNm")
+					   exmAmt=oRs("exmAmt")
+					   grpAmt=oRs("grpAmt")
+					   matchingYn=oRs("matchingYn")
+					   Select Case matchingYn
+					   Case "Y"
+					   stat="승인 완료"
+					   Case Else
+					   stat="심사중"
+					   End select
+					   'range=oRs("range")
+			
+
+					   If oRs("delGu")="I" Then
+						stat="임시저장"
+					   End if
+					   If oRs("delGu")="N" Then
+						stat="정상"
+					   End If
+					   Select Case matchingYn
+					   Case "Y"
+					   stat="<font color=red><b>승인 완료</b></font>"
+					   Case "N"
+					   stat="<font color=blue><b>반려</b></font>"
+					   Case Else
+					   stat="심사중"
+					   End select					   
+					%>
+
+
+    [
+
+      "<a href='aa21_write.kmf?hosCd=<%=hosCd%>&exmCd=<%=exmCd%>'><%=hosNm%></a>",
+      "<a href='aa21_write.kmf?hosCd=<%=hosCd%>&exmCd=<%=exmCd%>'><%=exmCd%></a>",
+      "<%=exmNm%>",
+      "<%=lrgClass%>",
+      "<%=smlNm%>",
+      "<%=exmAmt%>",
+      "<%=grpAmt%>",
+      "<%=range%>",
+      "<%=Left(Replace(description,vbCrLf,""),10)%>",
+      "<%=stat%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

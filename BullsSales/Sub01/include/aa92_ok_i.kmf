@@ -1,0 +1,86 @@
+<%
+	Process = chkRequest(Request("Process"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+
+	'변수를 받아온다. 
+	idx = chkRequest(Request("idx"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	dprCd = chkRequest(Request("dprCd"),"x")
+	license = chkRequest(Request("license"),"x")
+	licensenum = chkRequest(Request("licensenum"),"x")
+	pred = chkRequest(Request("pred"),"x")
+	place = chkRequest(Request("place"),"x")
+	gaindate = chkRequest(Request("gaindate"),"x")
+	validdate = chkRequest(Request("validdate"),"x")
+	duedate = chkRequest(Request("duedate"),"x")
+
+'response.write pred & "<br><br>" 
+
+	if	idx = "" Then
+		idx = 0
+	End if
+	
+	If Process = "" Then
+
+	Else
+		'삭제시는
+		If Process = "Delete" Then
+			sDef = " " 
+			sDef = sDef & " Update tbl_d_license Set "
+			sDef = sDef & " UseYn = 'N' "
+			sDef = sDef & " Where cmpCd = '"& cmpCd &"' AND Education_Seq = "& Education_Seq &" "
+
+			Dbcon.Execute (sDef)
+		Else
+
+			sDef = ""
+			sDef = sDef & " Select empCd "
+			sDef = sDef & " From tbl_d_license "
+			sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+			sDef = sDef & "	and empCd = '" & empCd & "'"
+
+		  'response.write sDef & "<br><br>" 
+
+			Set Rs = Dbcon.Execute (sDef)
+			
+			If Not (Rs.Eof Or Rs.Bof) Then
+				Process = "Update"
+			Else
+				Process = "Insert"
+			End If
+
+			'입력일때
+			If Process = "Insert" Then
+				sDef = ""
+				sDef = sDef & " Insert into tbl_d_license ( cmpCd, empCd, fctCd, dprCd, license, licensenum,"
+				sDef = sDef & " pred, place, gaindate, validdate, duedate, UseYn, regDate) "
+				sDef = sDef & " values ('" & cmpCd & "', '" & empCd & "', '" & fctCd & "','" & dprCd & "','" & license & "','" & licensenum & "',"
+				sDef = sDef & " '" & pred & "', '" & place & "', '" & gaindate & "','" & validdate & "'," & duedate & ",'Y', getdate() ) "
+			'수정일때
+			Else
+				sDef = " " 
+				sDef = sDef & " Update tbl_d_license Set "
+				sDef = sDef & " pred = '"& pred &"',place = '"& place &"',gaindate = '"& gaindate &"',"
+				sDef = sDef & " validdate = '"& validdate &"', duedate = '"& duedate &"' "
+				sDef = sDef & " Where cmpCd = '"& cmpCd &"' and empCd = '"& empCd &"' "
+			End if
+			
+		   'response.write sDef
+		   'response.end 
+			Dbcon.Execute (sDef)
+		End If	
+	End if
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aaF92.kmf" method="post">
+	<input type="hidden" name="cmpCd" value="<%=cmpCd%>">	
+	<input type="hidden" name="empCd" value="<%=empCd%>">	
+	<input type="hidden" name="idx" value="<%=idx%>">	
+</form>
+<script langauge="javascript">
+	document.sform.submit();
+	form.submit();
+</script>
+<body>
+</body>

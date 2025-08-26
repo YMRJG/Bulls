@@ -1,0 +1,92 @@
+<div class="col-md-12">
+		<div class="box box-solid">
+
+				<div class="box-header">
+					<i class="glyphicon glyphicon-check"></i> 부양가족사항<a href="javascript:Detail_View('#1')"><i class="glyphicon glyphicon-question-sign" style="vertical-align: -2px;"></i></a></span> 
+					<button type="button" <%If Trim(Marriage_Yn) <> "" Then %>class="btn bg-olive btn-flat margin"<%else%>class="btn bg-orange btn-flat margin"<%End if%> onclick="javascript:Family_Add();"><i class="glyphicon glyphicon-pencil" style="float: left; margin: 6px 6px 0 -4px;"></i> 부양가족사항 등록</button>
+				</div>       
+				<!--table first begin -->
+				<div class="box-body table-responsive no-padding">
+					<table class="table table-hover table-responsive">
+							<tr>
+								<th>관계</th> 
+								<th>성명</th>
+								<th>주민번호</th>
+								<th>외국인</th>
+								<th>기본공제</th>
+								<th>장애인</th>
+								<th>부녀자</th>                    
+								<th>한부모</th>
+								<th>취학전 아동</th>
+								<th>출산입양</th>  
+						  </tr>
+								<%
+
+									'==================================================================
+									'소득공제신고서 저장되어야만 공제대상자를 보여준다.
+									'전년도 연말정산 부양가족에 등록되어 있지 않은 인원은 파란색으로 보여준다.
+									'==================================================================
+
+									'본인 Data get
+									SDEF = ""
+									SDEF = SDEF&" SELECT"
+									SDEF = SDEF&"		 		 A.EMP_NO"
+									SDEF = SDEF&" 				,COMMON.DBO.F_FINDCODE('AAAA','06',A.RELATION)		AS	RELATION"
+									SDEF = SDEF&"				,ISNULL(A.RELATION,'')													AS	RELATION_CODE"
+									SDEF = SDEF&" 				,ISNULL(A.K_NAME ,'') 													AS	K_NAME"
+									SDEF = SDEF&" 				,ISNULL(COMMON.DBO.F_GET_DECRYPT_JUMINNO(A.JUMIN_NO,'A010'),'')  AS JUMIN_NO"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.BASIC,'N') 					 = 'Y' THEN 'o' ELSE '' END AS BASIC"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANDI,'N') 					 = 'Y' THEN 'o' ELSE '' END AS HANDI"
+									'SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A002' THEN '○' ELSE CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A003' THEN '○' ELSE CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A004' THEN '○' ELSE '' END END END AS HANDI_CODE"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.WOMAN,'N') 				 = 'Y' THEN 'o' ELSE '' END AS WOMAN"
+									'20131104 추가
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANBUMO,'N') 			 = 'Y' THEN 'o' ELSE '' END AS HANBUMO"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.FOREIGNER,'N') 			 = 'Y' THEN 'o' ELSE '' END AS FOREIGNER"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.BABY,'N') 					 = 'Y' THEN 'o' ELSE '' END AS BABY"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.NOSCH_CHILD_YN,'N')	 = 'Y' THEN 'o' ELSE '' END AS NOSCH_CHILD_YN"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.CHILDBIRTH_YN,'N')		 = 'Y' THEN 'o' ELSE '' END AS CHILDBIRTH_YN"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.OLD_PENSION_YN,'N')	 = 'Y' THEN 'o' ELSE '' END AS OLD_PENSION_YN"
+									SDEF = SDEF&" 				,CASE WHEN ISNULL(A.adopt_yn,'N')= 'Y' THEN 'o' ELSE '' END	AS	adopt_yn		"
+									SDEF = SDEF&" FROM 			TB6008 A"
+									SDEF = SDEF&" WHERE 		1=1"
+									SDEF = SDEF&" AND			A.COM_CODE = '"& COM_CODE &"' "
+									SDEF = SDEF&" AND			A.EMP_NO = '"& EMP_NO &"' "
+									SDEF = SDEF&" AND			A.BASE_YEAR = '"& BASE_YEAR &"'	"
+									SDEF = SDEF&" ORDER BY"
+									SDEF = SDEF&"				A.RELATION"
+
+				'Response.write SDEF
+				'Response.end
+									Set Rs = Dbcon.Execute (sDef)
+
+									i = 1
+
+									If Not (Rs.EOF or Rs.BOF) Then
+										While Not Rs.EOF
+								%>
+							<tr>
+								<td><%=Rs("Relation")%></td> 
+								<td><%=Rs("K_Name")%></td> 
+								<td><%=Rs("Jumin_No")%></td>
+								<td><%=Rs("Foreigner")%></td>
+								<td><%=Rs("Basic")%></td>
+								<td><%=Rs("Handi")%></td>
+								<td><%=Rs("Woman")%></td>                                 
+							  <td><%=Rs("Hanbumo")%></td>
+							  <td><%=Rs("NoSch_Child_Yn")%></td>
+							  <td><%=Rs("adopt_yn")%></td>  
+						  </tr>
+								<%
+											Rs.MoveNext
+											i = i + 1
+										Wend
+									End If
+
+									Rs.Close
+									Set Rs = Nothing
+								%>
+					</table>
+				   
+				</div>
+		</div>
+</div>

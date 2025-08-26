@@ -1,0 +1,459 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function goPage(val){
+		form.action=val;
+		form.submit();
+	}
+
+	function goDel(){
+
+		var frm = document.form;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한건 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		if (confirm("정말삭제 하시겠습니까?"))
+		{
+			frm.action="aa23_del.exp"
+			frm.submit();
+		}
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa23_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+	function SetChecked()
+	{
+		frm=document.form ;
+		len = frm.elements.length;
+		var i=0;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked==true)
+				{
+					frm.elements[i].checked=false;
+				} else {
+					frm.elements[i].checked=true;
+				}
+			}
+		}document.form.elements
+	}
+	function partOk(en) {
+		var frm = document.form;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한건 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		
+		//alert(frm.chk.value);
+		//frm.empCd.value="";
+		//frm.all.value="";
+		 if (confirm("선택 승인하시겠습니까?")){
+			//frm.action="aa7_sendKakao.exp";
+			frm.action="aa10_ok.kmf";
+			frm.submit();
+		}
+	}
+
+/*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+
+$( function() {
+
+    $( "#startDt" ).datepicker({
+	  showOn: "button",
+	  format: 'yyyy-mm-dd',
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	
+    setDatepickerToday($( "#wrkToday" ));
+	
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<%
+empCd=session("empCd")
+fDate=request("fDate")
+gType=request("gType")
+If fDate="" Then
+fDate=Date()
+End If
+tDate=request("tDate")
+If tDate="" Then
+tDate=Date()
+End if
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>근태 조회</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태관리</a></li>
+        <li class="active">근태 조회</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-danger">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+			<form name='form' action = "aa23.exp" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+					<input type="hidden" name="Process" id="Process" value="Save">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="empCd" value="<%=empCd%>">
+
+
+   <!--###############################################################################################################################-->
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+							<tr align="center">
+							  <th>기준년월일</th>
+							  <td>
+<input size="12" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_fyymm" value="" /> ~ <input size="12" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">&nbsp;<input type="button" id="btn_tyymm" value="" />							  
+							  </td>
+							   </td>
+							   <th>근태 종류</th>
+							   <td>
+			<select name ='gType' id ='gType' class="form-control" onChange="chgMenu(this.value);">
+	
+						<option value = "">근태 종류를 선택 하세요!!</option>
+						<option value = "휴가" <%If gType = "휴가" Then Response.write "selected" End If %>>휴가</option>
+						<option value = "휴반" <%If gType = "휴반" Then Response.write "selected" End If %>>휴가반납</option>
+						<option value = "시외" <%If gType = "시외" Then Response.write "selected" End If %>>시간외근무</option>
+						<option value = "휴직" <%If gType = "휴직" Then Response.write "selected" End If %>>휴직</option>
+						<option value = "복직" <%If gType = "복직" Then Response.write "selected" End If %>>복직</option>
+
+			</select>
+ 
+							   </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa23.exp');">조회</a>
+            </div>
+
+<!--###############################################################################################################################-->
+            <div class="box-body table-responsive no-padding">
+	
+	<table  class="table table-bordered table-striped">
+		<tr>
+			<th style="width: 5%">No<input type="checkbox" name="All" onClick="javascript:SetChecked();"><input type="hidden" name="gubun"></th>
+			<th align="center">근태종류</th>
+			<th align="center">휴가종류</th>
+			<th align="center">시작일</th>
+			<th align="center">종료일</th>
+			<th align="center">시작시간</th>
+			<th align="center">종료시간</th>
+			<th style="text-align:center;">승인여부(반려사유)</th>
+		</tr>
+<%
+
+		sDef = ""
+		sDef = sDef & " Select *,b.smlNm as holyTypeNm "
+		sDef = sDef & " from vctList a"
+		sDef = sDef & " left outer join tbl_m_hada b on a.cmpCd=b.cmpCd and a.holyType=b.smlCd and b.lrgCd='holyType'"
+		sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and a.empCd='"&session("empCd")&"'"
+
+		If fDate<>"" Then
+			sDef = sDef & " And a.startDt between '"&fDate&"' and '"&tDate&"'"
+		End If
+'		If tDate<>"" Then
+'			sDef = sDef & " And (a.endDt >= '"&tDate&"' or a.endDt='')"
+'		End If
+		If gType<>"" Then
+			sDef = sDef & " And a.gType = '"&gType&"'"
+		End if
+	
+	'sDef = sDef & " And left(c.wrkToday,7) = '"& yymm &"'"
+	'If dept <> "" Then
+	'sDef = sDef & " And A.dprCd = '"& dept &"'"
+	'End If
+	If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write sDef
+	'Response.end
+	End if
+	Set Rs = Dbcon.Execute(sDef)
+	
+
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="12">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		vLoop=1
+			While Not Rs.EOF
+
+			Select Case Rs("gType")
+			Case "휴반"
+			gTypeNm="휴가반납"
+			Case "시외"
+			gTypeNm="시간외근무"
+			Case Else
+			gTypeNm=Rs("gType")
+			End Select
+			rNm=""
+			If Rs("acpt")="N" Then
+			acptNm="대기"
+			ElseIf Rs("acpt")="R" Then
+			acptNm="반려"
+			rNm=Rs("noVct")
+			ElseIf Rs("acpt")="1" Then
+			acptNm="1차승인"
+			rNm=Rs("noVct")
+			ElseIf Rs("acpt")="2" Then
+			acptNm="2차승인"
+			rNm=Rs("noVct")
+			else
+			acptNm="승인"
+			End if
+
+%>
+		<tr >
+            <td><input type="checkbox" name="chk" value="<%=Rs("idx")%>#<%=acptNm%>"></td>
+			<td><%=gTypeNm%></td>
+			<td><%=Rs("holyTypeNm")%></td>
+			<td><%=Rs("startDt")%></td>
+			<td><%=Rs("endDt")%></td>
+			<td><%=Rs("startTime")%></td>
+			<td><%=Rs("endTime")%></td>
+			<td><%=acptNm%><%If rNm<>"" then%>(<%=rNm%>)<%End if%></td>
+		</tr>
+
+<%
+				
+				Rs.MoveNext
+				vLoop = vLoop + 1
+	
+			Wend
+		End If
+		
+		Rs.Close
+		Set Rs = Nothing
+%>
+</table>
+</form>
+			</div><!--box-body-->
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-danger btn-flat pull-left" onclick="goDel();">삭제</a>
+              <a href="javascript:void(0)" class="btn btn-primary btn-flat pull-right" onclick="goPage('aa21.exp');">신규등록</a>
+            </div>
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script type="text/javascript">	 
+  /*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_tyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

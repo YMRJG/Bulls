@@ -1,0 +1,241 @@
+<script language="javascript">
+function Print(){
+
+	var hostip = "<%=Request.ServerVariables("HTTP_HOST")%>";	
+	var hostpath = location.pathname;
+	hostpath = hostpath.substring(0,hostpath.lastIndexOf("/")+1);				
+	var srv = "http://" + hostip + "/Print" + hostpath.substring(0,6) +"/";
+
+	if(sform.Print_Type.value == "") {
+		alert("출력구분은 필수선택 항목입니다");
+		return;
+	}
+
+	if(sform.Base_Qurt.value == "") {
+		alert("기준년도/분기는 필수선택 항목입니다");
+		return;
+	}
+
+	if (sform.Print_Type.value == "A010") {
+
+		var conMsg = "일용근로소득 지급명세서 분기별 제출집계표를 출력하시겠습니까?";
+		var strRpx = "Tax_0019_A010.rpx"
+		var strUrl = ""
+		strUrl = "Tax_0019_A010.asp?Base_Qurt=" + sform.Base_Qurt.value + "&fctCd=" + sform.fctCd.value + "&Produce_Date=" + sform.Produce_Date.value+ "&Print_Gubun=A010";
+
+
+	} else if (sform.Print_Type.value == "A020") {
+	
+		var conMsg = "일용근로소득 지급명세서를 출력하시겠습니까?";
+		var strRpx = "Tax_0019_A020.rpx"
+		var strUrl = ""
+		strUrl = "Tax_0019_A020.asp?Base_Qurt=" + sform.Base_Qurt.value + "&fctCd=" + sform.fctCd.value + "&Produce_Date=" + sform.Produce_Date.value + "&nmKrn=" + sform.nmKrn.value + "&idNmb=" + sform.idNmb.value;
+	
+	}		
+	
+ 	if (confirm(conMsg)) {
+		
+			reportform.rpx.value = strRpx;
+			reportform.xmlurl.value = strUrl;
+			reportform.srv.value = srv;
+			
+			window.open ("/Common_Files/sysViewerControl_New.asp","",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+	}		
+	
+	return;
+
+}
+
+function changeProduceDate() {
+
+	var	BaseQurt = document.sform.Base_Qurt.value ;
+	
+	//alert(BaseQurt.substring(0,4));
+	//alert(BaseQurt.substring(5,6));
+	
+	
+	if ( BaseQurt.substring(5,6) == '1' ) {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '04-30';
+	} else if ( BaseQurt.substring(5,6) == '2' )  {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '07-31';	
+	} else if ( BaseQurt.substring(5,6) == '3' )  {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '10-31';	
+	} else if ( BaseQurt.substring(5,6) == '4' )  {
+		document.sform.Produce_Date.value = (parseInt(BaseQurt.substring(0,4))+1).toString() + '-' + '01-31';	
+	} else {
+		document.sform.Produce_Date.value = '';
+	}
+
+}
+
+function changePrintType() {
+
+	var	PrintType= document.sform.Print_Type.value ;
+	
+	if (PrintType == "A010") {
+			document.sform.nmKrn.disabled = true;
+			document.sform.nmKrn.style.background = "#D0D0D0";				
+			document.sform.nmKrn.value = "";
+			document.sform.idNmb.disabled = true;
+			document.sform.idNmb.style.background = "#D0D0D0";	
+			document.sform.idNmb.value = "";			
+			
+	} else {
+			document.sform.nmKrn.disabled = false;
+			document.sform.nmKrn.style.background = "#FFFFFF";							
+			document.sform.idNmb.disabled = false;
+			document.sform.idNmb.style.background = "#FFFFFF";							
+	}
+
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지급조서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">지급조서</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa17.kmf">월지급내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa18.kmf">일지급내역</a></span></li>
+					<li class=""><span><a class="tab" href="E_Submit.kmf">전산매체작성</a></span></li>
+					<li class="current"><span><a class="tab" href="aa19.kmf">지급조서</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">기타근로소득</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+					<form name="sform" method="post">
+					<input type=hidden name="Produce_Date" value="">
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody>
+						<tr>
+							<th><b>출력구분</b></td>
+							<td colspan="3"><p align="left">&nbsp;
+								<Select name="Print_Type" class="form-control" onchange="javascript:changePrintType();"> <!-- onchange="javascript:changePrintType();"-->
+									<Option Value = "">선택</option>
+									<Option value = "A010">분기별제출집계표</option>
+									<Option value = "A020">개인별지급조서</option>        	 	
+								</Select>
+							</td>
+						</tr>
+						<tr>
+							<th><b>기준년도/분기</b></td>
+							<td colspan=3>
+								<%
+								sDef = ""
+								sDef = sDef & " SELECT DISTINCT "
+								sDef = sDef & "			LEFT(BsYymm,4) + '-' + CONVERT(VARCHAR(1),DATEPART(QUARTER, BsYymm+'-01')) AS BASE_QURT "
+								sDef = sDef & " FROM "
+								sDef = sDef & "			tbl_t_cbag"
+								sDef = sDef & "	WHERE	1=1 "			
+								sDef = sDef & "	AND		cmpCd = '" & cmpCd & "'"
+								sDef = sDef & " Order By "
+								sDef = sDef & "			1 DESC "
+									'Response.WRITE SDEF
+									'Response.END
+								Set Rs = Dbcon.Execute(sDef)
+								%>&nbsp;
+								<select name="Base_Qurt" class="form-control" onchange="javascript:changeProduceDate();">
+										<option selected value="">선택</option>
+										<%
+										While Not Rs.EOF
+										%>
+										<option value="<%=Rs("BASE_QURT")%>"><%=Rs("BASE_QURT")%></option>
+										<%
+										Rs.MoveNext
+										Wend
+										
+										Rs.Close
+										Set Rs = Nothing
+										%>
+								</select>
+							</td>
+						</tr>
+						<tr>
+							<th><b>사업장구분</b></td>
+							<td colspan="3">
+							<p align="left">&nbsp;
+								<Select	name="fctCd" class="form-control">
+								<%
+								sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & "			fctCd,fctNm"
+								sDef = sDef & " From "
+								sDef = sDef & "			tbl_m_haac"
+								sDef = sDef & " Where "
+								sDef = sDef & "			cmpCd = '"&cmpCd&"'"
+								
+								Set Rs = Dbcon.Execute(sDef)
+								%>
+								<Option Selected Value = "">전체</option>
+								<%
+								While Not Rs.EOF
+								%>
+								<Option value="<%=Rs("fctCd")%>"><%=Rs("fctNm")%></option>
+								<%
+								Rs.MoveNext
+								Wend
+								
+								Rs.Close
+								Set Rs= Nothing
+								%>
+								</Select>
+							</td>
+						</tr>
+
+						<tr>
+							<th><b>성명</b></td>
+							<td  colspan=3>
+							&nbsp;<input type="text" name="nmKrn" size="10" class="form-control" maxlength=10 value=""></td>
+						</tr>
+						<tr>
+							<th><b>주민등록번호</b></td>
+							<td  colspan=3>
+							&nbsp;<input type="text" name="idNmb" size="15" class="form-control" value=""></td>
+						</tr>      
+					</table>
+				</div>
+			 </form>
+			<div class="list_header mt20">
+				<span class="pull-right">
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="javascript:Print();">출력</button>
+					</div>
+				</span>   
+			</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

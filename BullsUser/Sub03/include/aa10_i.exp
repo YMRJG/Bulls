@@ -1,0 +1,1109 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+nmkrn = chkRequest(Request("nmkrn"),"x")
+Page = Request("Page")
+wrkState_S = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+%>
+<script language="javascript">
+function Row_Delete() {
+alert("급여기초자료는 삭제 할 수 없습니다.\n운영자에게 의뢰 바랍니다.");
+}
+function Row_Save() {
+
+	form.inoutYn2.value = form.inoutYn2.value.toUpperCase();
+
+	if(form.payCd.value == "") {
+		alert("급여유형 입력은 필수입니다");
+		form.payCd.focus();
+		return;
+	}
+
+	if(form.payPrv.value == "") {
+		alert("급여지급여부 입력은 필수입니다");
+		form.payPrv.focus();
+		return;
+	}
+	
+	if (form.anIndAcdYn.value =="N" && form.anIndAcdNO_YN_CAUSE.value=="") {
+		alert("산재대상여부가 N일때 미공제사유(산재)는 필수 입력사항 입니다.");
+		form.anIndAcdNO_YN_CAUSE.focus();
+		return;
+	}		
+	
+
+	if(form.empinsDedu.value == "") {
+		alert("고용공제여부 선택은 필수입니다");
+		form.empinsDedu.focus();
+		return;
+	}
+	
+	if (form.empinsDedu.value =="N" && form.empinsNo_Dedu_Cause.value=="") {
+		alert("고용공제여부가 N일때 미공제사유(고용)는 필수 입력사항 입니다.");
+		form.empinsNo_Dedu_Cause.focus();
+		return;
+	}	
+
+	if(form.Probation_From.value != "" && form.Probation_To.value == "") {
+		alert("수습 시작일 입력시 수습 마감일 입력은 필수입니다");
+		form.Probation_To.focus();
+		return;
+	}
+
+	if(form.Probation_From.value == "" && form.Probation_To.value != "") {
+		alert("수습 마감일 입력시 수습 시작일 입력은 필수입니다");
+		form.Probation_From.focus();
+		return;
+	}
+
+	if(form.fstraYn.value == "") {
+		alert("세액예외적용 입력은 필수입니다");
+		form.fstraYn.focus();
+		return;
+	}
+	if(form.inoutYn1.value == "") {
+		alert("거주구분 입력은 필수입니다");
+		form.inoutYn1.focus();
+		return;
+	}
+
+	if(form.inoutYn2.value == "") {
+		alert("거주지국 코드는 필수입니다");
+		form.inoutYn2.focus();
+		return;
+	}
+
+	if(form.inoutYn3.value == "") {
+		alert("내/외국인 입력은 필수입니다");
+		form.inoutYn3.focus();
+		return;
+	}
+
+	var Old_payCd = form.Old_payCd.value;
+	var payCd = form.payCd.value;
+
+	if(Old_payCd.substr(2,1) == "1" && payCd.substr(2,1) == "2") {
+		alert("직급제에서 개별제로 전환시에는 제수당에 등록한 내역이 삭제됩니다.\n유의하시기 바랍니다.")
+		form.Allow_Delete.value = "Y";
+	}
+
+	if(confirm("저장 하시겠습니까?")) {
+		form.action="aa10_ok.exp";
+		form.submit();
+	}
+
+	return;
+}
+
+function search_Code() {
+	
+		var Search_Code;
+		var Search_Name;
+		
+		Search_Code = document.form.empinsPsf_Cd.name;
+		Search_Name = document.form.empinsPsf_Nm.name;
+	
+		window.open ("../include/Search.html?cmpCd=Pubc&lrgCd=empinsPsf&Search_Code=" + Search_Code + "&Search_Name=" + Search_Name + "&Large_Name=고용보험직종","","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=500,height=450");
+	
+}
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#Probation_From" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true ,
+	  changeYear: true    
+    });
+
+	<%if Enter_Date ="" then%>
+    setDatepickerToday($( "#Enter_Date" ));
+	<%end if%>
+});
+
+$( function() {
+    $( "#Probation_To11" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,   
+	  changeYear: true ,  
+	  yearRange: "-70:-1"
+    });
+
+});
+
+  $(function() {
+    $( "#Probation_To" ).datepicker({
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	changeMonth: true,  
+	changeYear: true,   
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<%
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & " 		A.cmpCd,"
+sDef = sDef & " 		B.nmkrn,"
+sDef = sDef & " 		E.smlNm				as prvNm,"
+sDef = sDef & " 		B.payStp,"
+sDef = sDef & " 		C.fctNm,"
+sDef = sDef & " 		D.dprNm,"
+sDef = sDef & " 		F.smlNm				as Work_State,"
+sDef = sDef & " 		B.Enter_Date,"
+sDef = sDef & " 		B.Retire_Date,"
+sDef = sDef & " 		A.empCd,"
+sDef = sDef & " 		A.payCd,"
+sDef = sDef & " 		A.payPrv,"
+sDef = sDef & " 		A.bonusPrvRate,"
+sDef = sDef & " 		A.payPrint,"
+sDef = sDef & " 		A.Np_Grade,"
+sDef = sDef & " 		A.Np_No_Dedu_Cause,"
+sDef = sDef & " 		IsNull(A.Np_Month_Amt,0)	as Np_Month_Amt,"
+sDef = sDef & " 		A.Nhi_Grade,"
+sDef = sDef & " 		A.Nhi_No_Dedu_Cause,"
+sDef = sDef & " 		IsNull(A.Nhi_Month_Amt,0)	as Nhi_Month_Amt,"
+sDef = sDef & " 		A.Nhi_No,"
+sDef = sDef & " 		A.empinsDedu,"
+sDef = sDef & " 		A.empinsNo_Dedu_Cause,"
+sDef = sDef & "			A.empinsPsf as empinsPsf_Cd,"
+sDef = sDef & "			I.smlNm as empinsPsf_Nm,"
+sDef = sDef & " 		A.bankCd,"
+sDef = sDef & " 		A.bankNmb,"
+sDef = sDef & " 		A.unn,"
+sDef = sDef & " 		A.Wife,"
+sDef = sDef & " 		A.Family,"
+sDef = sDef & " 		A.Car_TF_Type,"
+sDef = sDef & " 		A.Produce_Type,"
+sDef = sDef & " 		A.cstType,"
+sDef = sDef & " 		A.prvDtType,"
+sDef = sDef & " 		A.Long_Work,"
+sDef = sDef & " 		IsNull(A.Retire_Convert_Amt,0)	as Retire_Convert_Amt,"
+sDef = sDef & " 		Case When IsNull(A.Np_Month_Amt,0) <> 0 Then Dbo.F_GetPayNp(Convert(Varchar(7),getDate(),120),IsNull(A.Np_Month_Amt,0) )	"
+sDef = sDef & " 		     When IsNull(A.Np_Month_Amt,0) = 0  and IsNull(A.Np_Grade,'') <> '' Then IsNull(G.cmpAmt,0)					"
+sDef = sDef & " 		Else 0 End as Np_Amt,	"
+sDef = sDef & " 		Dbo.F_GetPayNhi(Convert(Varchar(7),getDate(),120),isNull(A.Nhi_Month_Amt,0) )				as Nhi_Amt,"
+sDef = sDef & "			IsNull(A.Probation_From,'')		as Probation_From,"
+sDef = sDef & "			IsNull(A.Probation_To,'')		as Probation_To,"
+sDef = sDef & " 		A.Foreign_Type, "
+sDef = sDef & " 		A.inoutYn1, "
+sDef = sDef & " 		A.inoutYn2, "
+sDef = sDef & " 		A.inoutYn3, "
+sDef = sDef & " 		A.Woman, "
+sDef = sDef & " 		ISNULL(A.OT_Hour_Amt,0) OT_Hour_Amt, "
+sDef = sDef & " 		ISNULL(A.Children,0) Children, "
+sDef = sDef & " 		ISNULL(A.pwd,'')		as pwd ,"
+sDef = sDef & " 		ISNULL(A.Dw_Tax_Yn,'')			as Dw_Tax_Yn, "
+sDef = sDef & "			IsNull(LONGTERM_CARE_REDUCE,'')		AS LONGTERM_CARE_REDUCE, "
+
+
+sDef = sDef & "			IsNull(ycYn,'')			AS ycYn, "
+sDef = sDef & "			ISNULL(A.Before_HouseDedu_Yn,'')	AS Before_HouseDedu_Yn, "
+sDef = sDef & "			ISNULL(A.Nationality,'')			AS Nationality, "
+sDef = sDef & "			ISNULL(A.fstraYn,'') AS fstraYn, "
+
+sDef = sDef & " 		ISNULL(A.anIndAcdYn,'')					as anIndAcdYn, "
+sDef = sDef & " 		ISNULL(A.anIndAcdNO_YN_CAUSE,'')			as anIndAcdNO_YN_CAUSE, "
+sDef = sDef & " 		ISNULL(A.VISIT_QUALIFICATION,'')		as VISIT_QUALIFICATION "
+
+
+
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_t_caab A"
+sDef = sDef & " 		Left Outer Join tbl_t_baab B"
+sDef = sDef & " 	On	A.cmpCd = B.cmpCd"
+sDef = sDef & " 	and	A.empCd = B.empCd"
+sDef = sDef & " 		Left Outer Join tbl_m_haac C"
+sDef = sDef & " 	On	B.cmpCd = C.cmpCd"
+sDef = sDef & " 	and	B.fctCd = C.fctCd"
+sDef = sDef & " 		Left Outer Join tbl_m_haad D"
+sDef = sDef & " 	On	B.cmpCd = D.cmpCd"
+sDef = sDef & " 	and	B.dprCd = D.dprCd"
+sDef = sDef & " 		Left Outer Join tbl_m_hada E"
+sDef = sDef & " 	On	E.lrgCd = 'rank'"
+sDef = sDef & " 	and	B.cmpCd = E.cmpCd"
+sDef = sDef & " 	and	B.rank = E.smlCd"
+sDef = sDef & " 		Left Outer Join tbl_m_hada F"
+sDef = sDef & " 	On	F.lrgCd = 'Work_State'"
+sDef = sDef & " 	and	F.cmpCd = A.cmpCd"
+sDef = sDef & " 	and	B.Work_State = F.smlCd"
+sDef = sDef & " 		Left Outer Join tbl_m_hahd G"
+sDef = sDef & " 	On	A.Np_Grade = G.Class"
+sDef = sDef & " 		Left Outer Join tbl_m_hahe H"
+sDef = sDef & " 	On	A.Nhi_Grade = H.Class"
+sDef = sDef & "		and 	H.sbsYymm = (Select Max(sbsYymm) From tbl_m_hahe)"
+sDef = sDef & "			Left Outer Join tbl_m_hada I"
+sDef = sDef & "		On I.cmpCd = 'Pubc'"
+sDef = sDef & " 	and I.lrgCd = 'empinsPsf'"
+sDef = sDef & "		and A.empinsPsf = I.smlCd"
+sDef = sDef & "	Where "
+sDef = sDef & "			A.empCd = '" & empCd & "'"
+sDef = sDef & "		and A.cmpCd = '" & cmpCd & "'"
+
+Set Rs = dbCon.Execute (sDef)
+
+If Not (Rs.EOF or Rs.BOF) Then
+	empCd = Rs("empCd")
+	nmkrn = Rs("nmkrn")
+	prvNm = Rs("prvNm")
+	payStp = Rs("payStp")
+	fctNm = Rs("fctNm")
+	dprNm = Rs("dprNm")
+	Work_State = Rs("Work_State")
+	Enter_Date = Rs("Enter_Date")
+	Retire_Date = Rs("Retire_Date")
+	payCd = Rs("payCd")
+	payPrv = Rs("payPrv")
+	bonusPrvRate = Rs("bonusPrvRate")
+	If Rs("payPrint") = "" Then
+		payPrint = "N"
+	Else
+		payPrint = Rs("payPrint")
+	End If 
+	Np_Grade = Rs("Np_Grade")
+	Np_No_Dedu_Cause = Rs("Np_No_Dedu_Cause")
+	Np_Month_Amt = Rs("Np_Month_Amt")
+	Nhi_Grade = Rs("Nhi_Grade")
+	Nhi_No_Dedu_Cause = Rs("Nhi_No_Dedu_Cause")
+	Nhi_Month_Amt = Rs("Nhi_Month_Amt")
+	Nhi_No = Rs("Nhi_No")
+	empinsDedu = Rs("empinsDedu")
+	empinsNo_Dedu_Cause = Rs("empinsNo_Dedu_Cause")
+	empinsPsf_Cd = Rs("empinsPsf_Cd")
+	empinsPsf_Nm = Rs("empinsPsf_Nm")
+	bankCd = Rs("bankCd")
+	bankNmb = Rs("bankNmb")
+	unn = Rs("unn")
+	Wife = Rs("Wife")
+	Family = Rs("Family")
+	Car_TF_Type = Rs("Car_TF_Type")
+	Produce_Type = Rs("Produce_Type")
+	cstType = Rs("cstType")
+	prvDtType = Rs("prvDtType")
+	Long_Work = Rs("Long_Work")
+	Retire_Convert_Amt = Rs("Retire_Convert_Amt")
+	Np_Amt = Rs("Np_Amt")
+	Nhi_Amt = Rs("Nhi_Amt")
+	Probation_From = Rs("Probation_From")
+	Probation_To = Rs("Probation_To")
+	Foreign_Type = Rs("Foreign_Type")
+	If prvNm <> "" And Trim(payStp) <> "" Then
+		Jik_payStp = prvNm & " / " & Trim(payStp)
+	Else
+		Jik_payStp = prvNm & Trim(payStp)
+	End If
+	inoutYn1 = Rs("inoutYn1")
+	inoutYn2 = Rs("inoutYn2")
+	inoutYn3 = Rs("inoutYn3")
+	Woman = Rs("Woman")
+	OT_Hour_Amt = Rs("OT_Hour_Amt")
+	Children = Rs("Children")
+	pwd = Rs("pwd")
+	Dw_Tax_Yn = Rs("Dw_Tax_Yn")
+
+	LONGTERM_CARE_REDUCE = Rs("LONGTERM_CARE_REDUCE")
+
+
+	ycYn = Rs("ycYn")
+	Before_HouseDedu_Yn = Rs("Before_HouseDedu_Yn")
+	Nationality = Rs("Nationality")
+	fstraYn = Rs("fstraYn")
+	
+	anIndAcdYn				= Rs("anIndAcdYn")
+	anIndAcdNO_YN_CAUSE	= Rs("anIndAcdNO_YN_CAUSE")
+	VISIT_QUALIFICATION = Rs("VISIT_QUALIFICATION")
+
+Else
+	payCd = ""
+	payPrv = ""
+	bonusPrvRate = 100
+	payPrint = "Y"
+	Np_Grade = ""
+	Np_No_Dedu_Cause = ""
+	Np_Month_Amt = 0
+	Nhi_Grade = ""
+	Nhi_Month_Amt = 0
+	Nhi_No = ""
+	empinsDedu = ""
+	empinsNo_Dedu_Cause = ""
+	empinsPsf_Cd = ""
+	empinsPsf_Nm = ""
+	bankCd = ""
+	bankNmb = ""
+	unn = ""
+	Wife = ""
+	Family = ""
+	Car_TF_Type = ""
+	Produce_Type = ""
+	cstType = ""
+	prvDtType = ""
+	Long_Work = ""
+	Retire_Convert_Amt = 0
+	Np_Amt = 0
+	Nhi_Amt = 0
+	Probation_From = ""
+	Probation_To = ""
+	Foreign_Type = ""
+	inoutYn1 = ""
+	inoutYn2 = "KR"
+	inoutYn3 = ""
+	Woman = ""
+	OT_Hour_Amt = 0
+	Children = 0
+	pwd = ""
+	Dw_Tax_Yn = ""
+
+
+	LONGTERM_CARE_REDUCE = ""
+
+	ycYn = ""
+	Before_HouseDedu_Yn = ""
+	Nationality = ""
+	fstraYn = ""
+	
+
+	anIndAcdYn				= ""
+	anIndAcdNO_YN_CAUSE	= ""
+	VISIT_QUALIFICATION = ""
+
+End If
+
+Rs.Close
+Set Rs = Nothing
+sDef=""
+sDef = sDef & " select A.nmKrn,"
+sDef = sDef & " 		C.fctNm,"
+sDef = sDef & " 		D.dprNm,"
+sDef = sDef & " 		F.smlNm	as Work_State"
+sDef = sDef & " 		from tbl_t_baab A"
+sDef = sDef & " 		Left Outer Join tbl_m_haac C"
+sDef = sDef & " 	On	A.cmpCd = C.cmpCd"
+sDef = sDef & " 	and	A.fctCd = C.fctCd"
+sDef = sDef & " 		Left Outer Join tbl_m_haad D"
+sDef = sDef & " 	On	A.cmpCd = D.cmpCd"
+sDef = sDef & " 	and	A.dprCd = D.dprCd"
+sDef = sDef & " 		Left Outer Join tbl_m_hada F"
+sDef = sDef & " 	On	F.lrgCd = 'Work_State'"
+sDef = sDef & " 	and	F.cmpCd = A.cmpCd"
+sDef = sDef & " 	and	A.Work_State = F.smlCd"
+sDef = sDef & "	Where "
+sDef = sDef & "			A.empCd = '" & empCd & "'"
+sDef = sDef & "		and A.cmpCd = '" & cmpCd & "'"
+'Response.write sDef
+'Response.end
+Set Rs = DBcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+	nmKrn=Rs("nmKrn")
+	fctNm=Rs("fctNm")
+	dprNm=Rs("dprNm")
+	Work_State=Rs("Work_State")
+Else
+	nmKrn=""
+	fctNm=""
+	dprNm=""
+	Work_State=""
+End if
+Rs.Close
+Set Rs = Nothing
+
+
+			Dim ItemValueArray(34)
+
+			sDef = ""
+			sDef = sDef & " Select "
+			sDef = sDef & "			 IsNull(A.prvAmt1,0)  as prvAmt1	"						
+			sDef = sDef & "			,IsNull(A.prvAmt2,0)  as prvAmt2	"									
+			sDef = sDef & "			,IsNull(A.prvAmt3,0)  as prvAmt3	"						
+			sDef = sDef & "			,IsNull(A.prvAmt4,0)  as prvAmt4	"						
+			sDef = sDef & "			,IsNull(A.prvAmt5,0)  as prvAmt5	"						
+			sDef = sDef & "			,IsNull(A.prvAmt6,0)  as prvAmt6	"						
+			sDef = sDef & "			,IsNull(A.prvAmt7,0)  as prvAmt7	"						
+			sDef = sDef & "			,IsNull(A.prvAmt8,0)  as prvAmt8	"						
+			sDef = sDef & "			,IsNull(A.prvAmt9,0)  as prvAmt9	"						
+			sDef = sDef & "			,IsNull(A.prvAmt10,0) as prvAmt10	"						
+			sDef = sDef & "			,IsNull(A.prvAmt11,0) as prvAmt11	"						
+			sDef = sDef & "			,IsNull(A.prvAmt12,0) as prvAmt12	"						
+			sDef = sDef & "			,IsNull(A.prvAmt13,0) as prvAmt13	"						
+			sDef = sDef & "			,IsNull(A.prvAmt14,0) as prvAmt14	"						
+			sDef = sDef & "			,IsNull(A.prvAmt15,0) as prvAmt15	"						
+			sDef = sDef & "			,IsNull(A.prvAmt16,0) as prvAmt16	"						
+			sDef = sDef & "			,IsNull(A.prvAmt17,0) as prvAmt17	"						
+			sDef = sDef & "			,IsNull(A.prvAmt18,0) as prvAmt18	"						
+			sDef = sDef & "			,IsNull(A.prvAmt19,0) as prvAmt19	"						
+			sDef = sDef & "			,IsNull(A.prvAmt20,0) as prvAmt20	"						
+			sDef = sDef & "			,IsNull(A.prvAmt21,0) as prvAmt21	"						
+			sDef = sDef & "			,IsNull(A.prvAmt22,0) as prvAmt22	"						
+			sDef = sDef & "			,IsNull(A.prvAmt23,0) as prvAmt23	"						
+			sDef = sDef & "			,IsNull(A.prvAmt24,0) as prvAmt24	"						
+			sDef = sDef & "			,IsNull(A.prvAmt25,0) as prvAmt25	"						
+			sDef = sDef & "			,IsNull(A.prvAmt26,0) as prvAmt26	"						
+			sDef = sDef & "			,IsNull(A.prvAmt27,0) as prvAmt27	"						
+			sDef = sDef & "			,IsNull(A.prvAmt28,0) as prvAmt28	"						
+			sDef = sDef & "			,IsNull(A.prvAmt29,0) as prvAmt29	"						
+			sDef = sDef & "			,IsNull(A.prvAmt30,0) as prvAmt30	"						
+			sDef = sDef & "			,IsNull(A.bsYr,'')  as bsYr	"       
+			sDef = sDef & "			,IsNull(A.Month_Amt,0)   as Month_Amt	"       
+			sDef = sDef & "			,IsNull(A.Bonus_Amt,0)   as Bonus_Amt	"   			
+			sDef = sDef & "			,IsNull(A.Etc_Amt,0) 	 as Etc_Amt		"       
+			sDef = sDef & "			,IsNull(A.Year_Amt,0) 	 as	Year_Amt	"   						
+			sDef = sDef & " From "
+			sDef = sDef & " 		tbl_t_cbbb A "
+			sDef = sDef & "			Left Outer Join tbl_t_baab B"
+			sDef = sDef & " 	On	A.cmpCd = B.cmpCd"
+			sDef = sDef & " 	and	A.empCd = B.empCd"
+			sDef = sDef & " Where"
+			sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+			sDef = sDef & " 	and A.empCd = '" & empCd & "'"
+			
+			If bsYr <> "" Then
+				sDef = sDef & " and A.bsYr = '" & bsYr & "'"	
+			Else
+				sDef = sDef & " and A.bsYr = ( Select "
+				sDef = sDef & " 							Max(bsYr)"
+				sDef = sDef & " 					From "
+				sDef = sDef & " 							tbl_t_cbbb"
+				sDef = sDef & " 					Where "
+				sDef = sDef & " 							cmpCd = '"& cmpCd &"'"
+				sDef = sDef & " 						and empCd = '"& empCd & "')"
+			End If
+
+
+			Set Rs1 = Server.CreateObject("ADODB.RecordSet")
+
+			Rs1.Open sDef , dbCon , 1
+			
+			
+			If Not (Rs1.EOF or Rs1.BOF) Then
+				ItemValueArray(31) = Rs1("Month_Amt")
+				ItemValueArray(32) = Rs1("Bonus_Amt")
+				ItemValueArray(33) = Rs1("Etc_Amt")
+				ItemValueArray(34) = Rs1("Year_Amt")
+
+				For i = 1 to RsCnt
+					ItemValueArray(i) = Rs1(cInt(ItemSeqArray(i))-1)
+				Next
+				Process = "Insert"
+			End If
+		%>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여기초등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급/상여환경설정</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive">
+<!--내용-->
+
+          <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+              <li class="active"><a href="aa10.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">급여기초등록</a></li>
+              <li><a href="aa11.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">연봉등록</a></li>
+              <li><a href="aa12.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">호봉등록</a></li>
+              <li><a href="aa13.exp">지급항목설정</a></li>
+              <li><a href="aa14.exp">공제항목설정</a></li>
+            </ul>
+          </div>
+
+							<table  class="table table-bordered">
+							<form name="form" action="aa10.exp" method="post">
+							<input type="hidden" name="Page" value="<%=Page%>">
+							<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+							<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+							<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+							<input type="hidden" name="blank" value="N">
+
+					
+									<colgroup>
+										<col style="width:16.6666666667%;">
+										<col style="width:16.6666666667%;">
+										<col style="width:16.6666666667%;">
+										<col style="width:16.6666666667%;">
+										<col style="width:16.6666666667%;">
+										<col style="width:16.6666666667%;">
+									</colgroup>
+									<tbody>
+									<tr>
+									<th class="well well-sm no-shadow text_bold">사원번호</td>
+									
+									<td>
+			<div class="input-group  input-group-sm">
+                <input type="text" class="form-control" name="empCd" value="<%=empCd%>" onkeypress="Check_Enter(form,'aa10.exp');">
+                    <span class="input-group-btn">
+                      <button type="button" class="btn btn-info btn-flat" onclick="form.submit();">조회</button>
+                    </span>
+              </div>
+																		
+									</td>
+									<th class="well well-sm no-shadow text_bold">성명</td>
+									
+									<td><input size="15" class="form-control" name="nmkrn" maxlength="8" value="<%=nmkrn%>"></td>
+									<th class="well well-sm no-shadow text_bold">근무상태</td>
+									
+									<td><input size="8" class="form-control" name="Work_State" value="<%=Work_State%>" disabled></td></tr>
+
+									<tr><th class="well well-sm no-shadow text_bold">사업장</td>
+									
+									<td><input size="20" class="form-control" name="fctNm" value="<%=fctNm%>" disabled></td>
+									<th class="well well-sm no-shadow text_bold">부서명</td>
+									
+									<td><input size="20" class="form-control" name="dprNm" value="<%=dprNm%>" disabled></td>
+									<th class="well well-sm no-shadow text_bold">생산직 비과세여부</td>
+									
+									<td>
+									<select name="Produce_Type" class="form-control">
+ 				                   	 <option value=""></option>
+ 				                   	 <option value="Y" <% If Produce_Type = "Y" Then Response.Write "selected" End If%>>Y</option>
+  									 <option value="N" <% If Produce_Type <> "Y" Then Response.Write "selected" End If%>>N</option>
+                  					</select>
+									</td></tr>
+
+									<tr><th class="well well-sm no-shadow text_bold">급/호봉</td>
+									
+									<td><input size="20" class="form-control" name="Jik_payStp" value="<%=Jik_payStp%>" disabled></td>
+									<th class="well well-sm no-shadow text_bold">입사일자</td>
+									
+									<td><input size="11" class="form-control" name="Enter_Date" value="<%=Trim(Enter_Date)%>" disabled></td>
+									<th class="well well-sm no-shadow text_bold">퇴사일자</td>
+									
+									<td>
+									<input  class="input_s" name="Retire_Date" value="<%=Trim(Retire_Date)%>" disabled>
+									</td></tr>
+								</table>
+
+							            <div class="box-footer pull-right">
+								* 표시는 필수 입력 사항입니다.
+								<% If Display_Yn = "Y" Then %>
+									<button type="button" class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:Row_Save();"> 저장</button></button>
+								<% End If %>
+							</div>
+
+
+							<table  class="table table-bordered">
+			<colgroup>
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+			</colgroup>
+			<tbody>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">급여유형 *</td>
+                
+                <td>
+                  <select name="payCd" class="form-control">
+                    <option value = ""></option>
+				<%
+  					sDef = ""
+	 		 		sDef = sDef & " Select"
+  					sDef = sDef & "			smlCd,"
+  					sDef = sDef & "			smlNm "
+  					sDef = sDef & "	From"
+  					sDef = sDef & "			tbl_m_hada"
+  					sDef = sDef & "	Where"
+  					sDef = sDef & "			lrgCd = 'payCd'"
+  					sDef = sDef & "		and cmpCd = 'Pubc'"
+
+  					Set Rs1 = Dbcon.Execute(sDef)
+
+  					While Not Rs1.EOF
+  				%>
+  					<option value="<%=Trim(Rs1("smlCd"))%>" <% If payCd = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+  				<%
+  						Rs1.MoveNext
+  					Wend
+
+  					Set Rs1 = Nothing
+  				%>
+                  </select>
+                </td>
+
+                <th class="well well-sm no-shadow text_bold">급여지급여부 *</td>
+                
+                <td>
+                  <select name="payPrv" class="form-control">
+					<option value=""></option>
+                    <option value="Y" <% If payPrv = "Y" Then Response.Write "selected" End If%>>Y</option>
+  					<option value="N" <% If payPrv = "N" Then Response.Write "selected" End If%>>N</option>
+                  </select>
+                </td>
+                <th class="well well-sm no-shadow text_bold">급여계산일자</td>
+                
+                <td>
+                  <select name="prvDtType" class="form-control">
+                    <option value = ""></option>
+  				<%
+  					sDef = ""
+  					sDef = sDef & " Select"
+ 	 				sDef = sDef & "			smlCd,"
+  					sDef = sDef & "			smlNm "
+  					sDef = sDef & "	From"
+  					sDef = sDef & "			tbl_m_hada"
+ 		 			sDef = sDef & "	Where"
+  					sDef = sDef & "			lrgCd = 'prvDtType'"
+  					sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+
+  					Set Rs1 = Dbcon.Execute(sDef)
+
+  					While Not Rs1.EOF
+  				%>
+  					<option value="<%=Trim(Rs1("smlCd"))%>" <% If prvDtType = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+  				<%
+  						Rs1.MoveNext
+  					Wend
+
+  					Set Rs1 = Nothing
+  				%>
+                  </select>
+                </td>
+
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">상여지급율</td>
+                
+                <td>
+                  <input size="13" class="form-control" name="bonusPrvRate" value="<%=bonusPrvRate%>" maxlength="7">
+                </td>
+               <th class="well well-sm no-shadow text_bold">소득세율 *</td>
+                <td><input type="hidden" name="payPrint">
+                	<select name="fstraYn" class="form-control">
+									<option value=""></option>
+									<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			smlCd,smlNm "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_hada "
+									sDef = sDef & " Where "
+									sDef = sDef & "			lrgCd='fstraYn' "
+									sdef = sDef & "		and cmpCd='Pubc'"
+						
+									Set Rs1 = Dbcon.Execute (sDef)
+						
+									While Not Rs1.EOF
+									%>
+									<option value="<%=Trim(Rs1("smlCd"))%>" <%If fstraYn = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+									<%
+									Rs1.MoveNext
+									Wend
+						
+									Set Rs1 = Nothing
+									%>
+								</Select>	
+                </td>
+                <th class="well well-sm no-shadow text_bold">부녀자</td>
+                
+                <td>
+                  <select name="Woman" class="form-control">
+					<option value=""></option>
+ 				   <option value="Y" <% If Woman = "Y" Then Response.Write "selected" End If%>>Y</option>
+  				   <option value="N" <% If Woman<> "Y" Then Response.Write "selected" End If%>>N</option>
+                  </select></td>
+			  </tr>
+       		  <tr>
+                <th class="well well-sm no-shadow text_bold">
+                
+                거주구분*</td>
+                
+                <td>
+                	<Select Name="inoutYn1" class="form-control">
+						<option value=""></option>
+                		<option value="A001" <% If inoutYn1 = "A001" Then Response.Write "Selected" End If%>>거주자</option>
+                		<option value="A002" <% If inoutYn1 = "A002" Then Response.Write "Selected" End If%>>비거주자</option>
+                	</Select>
+                </td>
+                <th class="well well-sm no-shadow text_bold">
+                
+                거주지국 코드*</td>
+                
+                <td>
+                  	<input size="3" class="form-control" name="inoutYn2" maxlength="2" value="<%=inoutYn2%>"  onkeyup="javascript:this.value=this.value.toUpperCase();"></td>
+                <th class="well well-sm no-shadow text_bold">
+                
+                내/외국인*</td>
+                
+                <td>
+                  	<Select Name="inoutYn3" class="form-control">
+						<option value=""></option>
+                		<option value="A001" <% If inoutYn3 = "A001" Then Response.Write "Selected" End If%>>내국인</option>
+                		<option value="A002" <% If inoutYn3 = "A002" Then Response.Write "Selected" End If%>>외국인</option>
+                	</Select></td>
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">은행계좌</td>
+                
+                <td>
+                  <input size="39" class="form-control" name="bankNmb" maxlength="20" value="<%=bankNmb%>">
+                </td>
+                <th class="well well-sm no-shadow text_bold">은행코드</td>
+                
+                <td>
+                  <select name="bankCd" class="form-control">
+ 				   <option value = ""></option>
+  				  <%
+  					sDef = ""
+				 	sDef = sDef & " Select"
+  					sDef = sDef & "			smlCd,"
+  					sDef = sDef & "			smlNm "
+  					sDef = sDef & "	From"
+  					sDef = sDef & "			tbl_m_hada"
+  					sDef = sDef & "	Where"
+  					sDef = sDef & "			lrgCd = 'Bank_Code'"
+  					sDef = sDef & "		and cmpCd = 'Pubc'"
+
+  					Set Rs1 = Dbcon.Execute(sDef)
+
+  					  While Not Rs1.EOF
+	 		 	  %>
+  				     <option value="<%=Trim(Rs1("smlCd"))%>" <% If bankCd = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+	  			  <%
+  					  	Rs1.MoveNext
+  					  Wend
+
+  					  Set Rs1 = Nothing
+  				  %>
+                  </select>
+                </td>
+                <th class="well well-sm no-shadow text_bold">국외근로비과세여부</td>
+                
+                <td>
+	                <select size="1" name="Foreign_Type" class="form-control">
+						<option value = ""></option>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			smlCd,"
+						sDef = sDef & "			smlNm "
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_hada"
+						sDef = sDef & "	Where"
+						sDef = sDef & "			lrgCd = '168'"
+						sDef = sDef & "		and cmpCd = 'Pubc'"
+
+						Set Rs1 = Dbcon.Execute(sDef)
+
+						While Not Rs1.EOF
+						%>
+						<option value="<%=Trim(Rs1("smlCd"))%>" <% If Foreign_Type = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+						<%
+						Rs1.MoveNext
+						Wend
+
+						Set Rs1 = Nothing
+						%>
+					</select></td>                
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">수습 시작일</td>
+                
+                <td>
+                  <input size="11" class="form-control" id="Probation_From" name="Probation_From" maxlength="10" value="<%=Probation_From%>" onKeyUp="return Convert_Date(this)"></td>
+                <th class="well well-sm no-shadow text_bold">
+                 수습 종료일</td>
+                
+                <td>
+                  <input size="11" class="form-control" id="Probation_To" name="Probation_To" maxlength="10" value="<%=Probation_To%>" onKeyUp="return Convert_Date(this)"></td>
+				<th class="well well-sm no-shadow text_bold">통상시급</td>
+                
+                <td><input size="13" class="form-control" name="OT_Hour_Amt" value="<%=Convert_FormatNumber(OT_Hour_Amt)%>" onkeypress="javascript:IsNumber();" onkeyup="return Convert_Num(this)" maxlength="10"></td>
+              </tr>
+       		  <tr>
+
+                <th class="well well-sm no-shadow text_bold">일용직세액여부</td>
+                
+                <td>
+                  <select name="Dw_Tax_Yn" class="form-control">
+					<option value=""></option>
+                    <option value="Y" <% If Dw_Tax_Yn = "Y" Then Response.Write "selected" End If%>>Y</option>
+  					<option value="N" <% If Dw_Tax_Yn = "N" Then Response.Write "selected" End If%>>N</option>
+                  </select>
+                </td>
+                <th class="well well-sm no-shadow text_bold">국적</td>
+                
+                <td>
+                  <select name="Nationality" class="form-control">
+				  <option value=""></option>
+					  <%
+					  sDef = ""
+					  sDef = sDef & " Select"
+					  sDef = sDef & "			smlCd,"
+					  sDef = sDef & "			smlNm "
+					  sDef = sDef & "	From"
+					  sDef = sDef & "			tbl_m_hada"
+					  sDef = sDef & "	Where"
+					  sDef = sDef & "			lrgCd = '123'"
+					  sDef = sDef & "		and cmpCd = 'Pubc'"
+
+					  Set Rs1 = Dbcon.Execute(sDef)
+
+					  While Not Rs1.EOF
+					  %>
+					  <option value="<%=Trim(Rs1("smlCd"))%>" <% If Nationality = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					  <%
+					  Rs1.MoveNext
+					  Wend
+
+					  Set Rs1 = Nothing
+					  %>
+					  </select>
+				</td>
+                <th class="well well-sm no-shadow text_bold">체류자격</td>
+                <td><input size="13" class="form-control" name="VISIT_QUALIFICATION" value="<%=VISIT_QUALIFICATION%>"></td>
+              </tr>
+
+              <tr>
+                <th class="well well-sm no-shadow text_bold">고용공제여부*</td>
+                
+                <td>
+                  <select name="empinsDedu" class="form-control">
+					<option value=""></option>
+  					<option value="Y" <% If empinsDedu = "Y" Then Response.Write "selected" End If%>>Y</option>
+  					<option value="N" <% If empinsDedu = "N" Then Response.Write "selected" End If%>>N</option>
+                  </select>
+                </td>
+
+                <th class="well well-sm no-shadow text_bold">산재대상여부</td>
+                
+                <td>
+                  <select name="anIndAcdYn" class="form-control">
+					<option value=""></option>
+                    <option value="Y" <% If anIndAcdYn = "Y" Then Response.Write "selected" End If%>>Y</option>
+  					<option value="N" <% If anIndAcdYn = "N" Then Response.Write "selected" End If%>>N</option>
+                  </select>
+                </td>                
+                <th class="well well-sm no-shadow text_bold">미공제사유(산재)</td>
+                
+                <td>
+                  <select name="anIndAcdNO_YN_CAUSE" class="form-control">
+                    <option value = ""></option>
+  				<%
+  					sDef = ""
+  					sDef = sDef & " Select"
+  					sDef = sDef & "			smlCd,"
+  					sDef = sDef & "			smlNm "
+  					sDef = sDef & "	From"
+			  		sDef = sDef & "			tbl_m_hada"
+  					sDef = sDef & "	Where"
+  					sDef = sDef & "			lrgCd = 'Ohsi_No_Dedu_Cause'"
+  					sDef = sDef & "		and cmpCd = 'Pubc'"
+
+		  			Set Rs1 = Dbcon.Execute(sDef)
+
+  					While Not Rs1.EOF
+  				%>
+  					<option value="<%=Trim(Rs1("smlCd"))%>" <% If anIndAcdNO_YN_CAUSE = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+  				<%
+  						Rs1.MoveNext
+  					Wend
+
+  					Set Rs1 = Nothing
+  				%>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">국민연금</td>
+                
+                <td>
+					 <div class="row">
+						<div class="input-group  input-group-sm">
+
+							<div class="col-xs-4">(등급)
+							</div>
+							<div class="col-xs-4">
+							<input type="text" class="form-control input-sm" name="Np_Grade" maxlength="4" value="<%=Np_Grade%>">
+							</div>
+							<div class="col-xs-4">
+							<input type="text" class="form-control input-sm" name="Nhi_Amt" maxlength="10" disabled value="<%=Convert_FormatNumber(Np_Amt)%>">
+							</div>
+						</div>
+					</div>
+				</td>
+                <th class="well well-sm no-shadow text_bold">미공제사유(국민)
+				
+				</td>
+                
+                <td>
+                  <input size="13" class="form-control" name="Np_No_Dedu_Cause" maxlength="20" value="<%=Np_No_Dedu_Cause%>">
+                </td>
+                <th class="well well-sm no-shadow text_bold">미공제사유(고용)</td>
+                
+                <td>
+                  <select name="empinsNo_Dedu_Cause" class="form-control">
+                    <option value = ""></option>
+  				<%
+  					sDef = ""
+  					sDef = sDef & " Select"
+  					sDef = sDef & "			smlCd,"
+  					sDef = sDef & "			smlNm "
+  					sDef = sDef & "	From"
+			  		sDef = sDef & "			tbl_m_hada"
+  					sDef = sDef & "	Where"
+  					sDef = sDef & "			lrgCd = 'empinsNo_Dedu_Cause'"
+  					sDef = sDef & "		and cmpCd = 'Pubc'"
+
+		  			Set Rs1 = Dbcon.Execute(sDef)
+
+  					While Not Rs1.EOF
+  				%>
+  					<option value="<%=Trim(Rs1("smlCd"))%>" <% If empinsNo_Dedu_Cause = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+  				<%
+  						Rs1.MoveNext
+  					Wend
+
+  					Set Rs1 = Nothing
+  				%>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">건강보험</td>
+                
+                <td>
+                  <input size="15" class="form-control" name="Health_Amt" maxlength="10" disabled value="<%=Convert_FormatNumber(Nhi_Amt)%>">
+                </td>
+                <th class="well well-sm no-shadow text_bold">건강보험증번호</td>
+                
+                <td>
+                  <input size="13" class="form-control" name="Nhi_No" maxlength="11" value="<%=Nhi_No%>">
+                </td>
+                <th class="well well-sm no-shadow text_bold">미공제사유(건강)</td>
+                
+                <td>
+                  <input size="13" class="form-control" name="Nhi_No_Dedu_Cause" maxlength="20" value="<%=Nhi_No_Dedu_Cause%>">
+                </td>
+
+               
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">보수월액(건강)</td>
+                
+                <td>
+                  <input size="14" class="form-control" name="Nhi_Month_Amt" value="<%=Convert_FormatNumber(Nhi_Month_Amt)%>" onkeypress="javascript:IsNumber();" onkeyup="return Convert_Num(this)">
+                </td>
+                <th class="well well-sm no-shadow text_bold">기준소득월액(국민)</td>
+                
+                <td>
+                  <input size="13" class="form-control" name="Np_Month_Amt" value="<%=Convert_FormatNumber(Np_Month_Amt)%>" onkeypress="javascript:IsNumber();" onkeyup="return Convert_Num(this)">
+                </td>
+                <th class="well well-sm no-shadow text_bold">노인요양경감</td>
+                
+                <td>
+                  <select name="LONGTERM_CARE_REDUCE" class="form-control">
+					<option value=""></option>
+  					<option value="Y" <% If LONGTERM_CARE_REDUCE = "Y" Then Response.Write "selected" End If%>>Y</option>
+					<option value="F" <% If LONGTERM_CARE_REDUCE = "F" Then Response.Write "selected" End If%>>Y(외국인)</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th class="well well-sm no-shadow text_bold">근속수당지급여부</td>
+                
+                <td>
+                  <select name="Long_Work" class="form-control">
+					<option value=""></option>
+  					<option value="Y" <% If Long_Work = "Y" Then Response.Write "selected" End If%>>Y</option>
+  					<option value="N" <% If Long_Work <> "Y" Then Response.Write "selected" End If%>>N</option>
+                  </select>
+                </td>
+                <th class="well well-sm no-shadow text_bold">차량비과세 여부</td>
+                
+                <td>
+                  <select name="Car_TF_Type" class="form-control">
+					<option value=""></option>
+ 				   <option value="Y" <% If Car_TF_Type = "Y" Then Response.Write "selected" End If%>>
+                   Y</option>
+  				   <option value="N" <% If Car_TF_Type = "N" Then Response.Write "selected" End If%>>
+                   N</option>
+                  </select></td>
+                <th class="well well-sm no-shadow text_bold">고용보험 직종</td>
+                
+                <td>
+			<div class="input-group  input-group-sm">
+                <input type="text" class="form-control" name="empinsPsf_Nm" value="<%=empinsPsf_Nm%>" ReadOnly>
+				<input type="hidden" name="empinsPsf_Cd" class="form-control" value="<%=empinsPsf_Cd%>">
+                    <span class="input-group-btn">
+                      <button type="button" class="btn btn-info btn-flat" onclick="javascript:search_Code();">검색</button>
+                    </span>
+              </div>
+
+								</td>
+              </tr>
+
+            </table>
+			<input type="hidden" name="Old_payCd" value="<%=payCd%>">
+			<input type="hidden" name="Allow_Delete" value="">
+			<input type="hidden" name="ycYn" value="<%=ycYn%>">
+			<input type="hidden" name="Before_HouseDedu_Yn" value="<%=Before_HouseDedu_Yn%>">
+</form>
+<!--내용-->
+			</div><!--box-body-->
+            <div class="box-footer">
+				<button type="button"   class="btn btn-flat bg-danger btn-sm pull-right" onclick="javascript:Row_Delete();">삭제</button>
+				<button type="button"   class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:Row_Save();">저장</button>
+			</div>	  
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

@@ -1,0 +1,33 @@
+<%
+Process = chkRequest(Request("Process"),"x")
+fctCd=chkRequest(Request("sfctCd"),"x")
+psf=chkRequest(Request("psf"),"x")
+pst=chkRequest(Request("pst"),"x")
+totCnt=chkRequest(Request("totCnt"),"x")
+'/***** 소득공제신고서 상의 인적공제 ******/
+For i=0 To CInt(totCnt)-1
+			sDef = ""
+			sDef = sDef & " sp_tbltlimit"
+			sDef = sDef & "			 '"& cmpCd &"' "
+			sDef = sDef & "			,'"& fctCd &"' "
+			sDef = sDef & "			,'"& psf &"' "
+			sDef = sDef & "			,'"& pst &"' "
+			sDef = sDef & "			,'"& i+1 &"' "
+			sDef = sDef & "			,'"& totcnt &"' "
+			sDef = sDef & "			,'"& Session("User_ID") &"' "
+			sDef = sDef & "			,'"& Process &"' "
+
+			Dbcon.Execute(sDef)
+
+Next
+%>
+<form name="form" action="aa01.kmf" method="post">
+<input type="hidden" name="sfctCd" value="<%=fctCd%>">
+</form>
+<script langauge="javascript">
+
+		form.submit();
+
+</script>
+%>
+<!--#include virtual="/include/dbClose.html" -->

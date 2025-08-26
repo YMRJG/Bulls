@@ -1,0 +1,1425 @@
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+	strGubun = Request("strGubun")
+	dprCd_d = chkRequest(Request("dprCd"),"x")
+	dprCd = chkRequest(Request("dprCd"),"x")
+	process = chkRequest(Request("process"),"x")
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			empCd,nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_baab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	If Rs1.EOF or Rs1.BOF Then
+		empCd = ""
+		nmKrn = ""	
+	Else
+		empCd = Rs1("empCd")
+		nmKrn = Rs1("nmKrn")
+	End If
+
+	Rs1.Close
+	Set Rs1 = Nothing	
+	
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+	GELE = Request("GELE")
+	CHANNEL = Request("CHANNEL")
+	SAUP = Request("SAUP")
+	JIJUM = Request("JIJUM")
+	Rank = Request("Rank")
+	strMenu = "0101"
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+		sDef = ""
+		sDef = " SELECT * "
+		sDef=sDef&" FROM tbl_m_haad A "
+		sDef=sDef&" WHERE a.cmpCd = '"& cmpCd &"' "
+		sDef=sDef&" and dprCd='"&dprCd&"'" 	
+		
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not (Rs.EOF or Rs.BOF) Then	
+			rule = Rs("idTax_Type")
+		Else 
+			rule = "9"
+		End if
+
+	If cmpCd = "C107" THEN
+		sDef = ""
+		sDef = " SELECT isnull(MAX(right(empCd,5)),'00000') AS MAX_empCd "
+		sDef=sDef&" FROM tbl_t_baab A "
+		sDef=sDef&" left outer join tbl_m_haab b on a.cmpCd = b.cmpCd "
+		sDef=sDef&" WHERE b.cmpCd = '"& cmpCd &"' "
+		sDef=sDef&" and left(empCd,"&Len(rule)&")='"&rule&"'" 
+		
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not (Rs.EOF or Rs.BOF) Then	
+			MAX_empCd = Rs("MAX_empCd")+1
+		Else
+			MAX_empCd = ""
+		End if
+
+		Rs.Close
+		Set Rs = Nothing
+
+		MAX_empCd_LEN = Len(MAX_empCd)
+
+		If MAX_empCd_LEN = "4" Then
+			MAX_empCd = "0"&MAX_empCd
+		elseIf MAX_empCd_LEN = "3" Then
+			MAX_empCd = "00"&MAX_empCd
+		ElseIf MAX_empCd_LEN = "2" Then
+			MAX_empCd = "000"&MAX_empCd
+		ElseIf MAX_empCd_LEN = "1" Then
+			MAX_empCd = "0000"&MAX_empCd
+		End If
+
+		'Response.write "aa" & MAX_empCd_LEN
+
+	End IF	
+
+	sDef = ""
+	sDef = sDef & " Select 	Top 1"
+	sDef = sDef & "			* "
+	sDef = sDef & "	 From tbl_t_baab "
+	sDef = sDef & " Where cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and empCd = '" & empCd &"' "	
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write sdef 
+End if
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+
+		Process = "Save"
+		empCd = Rs("empCd")	
+		fctCd = Rs("fctCd")
+		cusCd = Rs("upche")
+		dprCd = Rs("dprCd")
+'============================================================================
+sDef="select * from tbl_m_haad where cmpCd='"&cmpCd&"' and dprCd='"&dprCd&"'"
+Set eRs = dbcon.execute(sDef)
+dprLevel=""
+If Not(eRs.eof And eRs.bof) Then
+dprLevel=eRs("dprLevel")
+End If
+eRs.close
+Set eRs = Nothing
+'============================================================================
+		scmpCd = Rs("scmpCd")
+		memo = Rs("memo")
+		nmKrn = Rs("nmKrn")
+		nmEng = Rs("nmEng")
+		nmChn = Rs("nmChn")
+		Work_State = Rs("Work_State")
+		rank = Rs("rank")
+		payStp = Rs("payStp")
+		jobGrp = Rs("jobGrp")
+		jikmu = Rs("jikmu")
+		upmu = Rs("upmu")
+		psf = Rs("psf")
+		pst = Rs("pst")
+		hobong = Rs("hobong")
+		ofcRsp = Rs("ofcRsp")
+		psf = Rs("psf")
+		job = Rs("job")
+		idNmb1 = Rs("idNmb1")
+		idNmb2 = Rs("idNmb2")
+		If Left(idNmb2,1) ="1" Or Left(idNmb2,1) ="2" Or Left(idNmb2,1) ="5" Or Left(idNmb2,1) ="6" Then
+		yy="19" & Left(idNmb1,2)
+		mm="-" & Mid(idNmb1,3,2)
+		dd="-" & right(idNmb1,2)
+		End If
+		Birth_Date = Rs("Birth_Date")
+		If Birth_Date="" Or IsNull(Birth_Date) Then
+		Birth_Date=yy & mm & dd
+		End If
+		gender=Rs("gender")
+		If gender="" Or isnull(gender) then
+		gender=Left(idNmb2,1)
+		End If
+		'Response.write "aa" & gender
+		Birth_Date_U = Rs("Birth_Date_U")
+		Marry_Type = Rs("Marry_Type")
+		Marry_Date = Rs("Marry_Date")
+		Enter_Date = Rs("Enter_Date")
+		Enter_Date = Rs("Enter_Date")
+		Group_Date = Rs("Group_Date")
+		ReEnter_Date = Rs("ReEnter_Date")
+		Retire_Date = Rs("Retire_Date")
+		Level_Up_Date = Rs("Level_Up_Date")
+		Grade_Date = Rs("Grade_Date")
+		Transfer_Date = Rs("Transfer_Date")
+		Enter_Type = Rs("Enter_Type")
+		Last_Educ = Rs("Last_Educ")
+		Zip_Code = Rs("Zip_Code")
+		Address = Rs("Address")
+		Hand_Phone = Rs("Hand_Phone")
+		Tel = Rs("Tel")
+		Office_Tel = Rs("Office_Tel")
+		Email = Rs("Email")
+		vtr = Rs("vtr")
+		Handicap_Type = Rs("Handicap_Type")
+		Emp_Img = Rs("Emp_Img")
+		If emp_img = "" then
+			sss=""
+			sss=sss&" select top 1* from tbl_t_contract_file where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and realName='본인사진' order by regDate desc;"
+			Set pRs=dbcon.execute(sss)
+			If Not(pRs.eof And pRs.bof) Then
+			Emp_img = "/photo/"&cmpCd&"/"&pRs("filename")
+			else
+			Emp_img = ""
+			End If
+        Else
+			Emp_img = Emp_Img
+		End if
+		area = Rs("area")
+
+		Pay_type = Rs("Pay_type")
+		work_sigub = Rs("work_sigub")
+		work_num_Type = Rs("work_num_Type")
+		work_fr_time = Rs("work_fr_time")
+		work_to_time = Rs("work_to_time")
+		recess_time = Rs("recess_time")
+		Time_Type = Rs("Time_Type")
+		Spec_Skill = Rs("Spec_Skill") 
+		worktype = Rs("worktype") 
+		work_time = Rs("work_time") 
+		daywork_time = Rs("daywork_time") 
+		nightwork_time = Rs("nightwork_time") 
+
+		Handicap_kind = Rs("Handicap_kind") 
+		Handicap_gubun = Rs("Handicap_gubun") 
+		Handicap_div = Rs("Handicap_div") 
+		BossYN = Rs("BossYN") 
+		Hobby = Rs("Hobby") 
+		licenseYn = Rs("licenseYn") 
+		calculate_Date = Rs("calculate_Date") 
+		retire_reason = Rs("retire_reason") 
+
+		foreign_yn = Rs("foreign_yn")
+		If foreign_yn="" Or isnull(foreign_yn) then
+			gender=Left(idNmb2,1)
+			If gender = "5" Or  gender = "6" Or  gender = "7" Or  gender = "8" Then
+			foreign_yn="Y"
+			else
+			foreign_yn="N"
+			End if
+		End If
+		foreign_no = Rs("foreign_no") 
+		bank_code = Rs("bank_code") 
+		bank_no = Rs("bank_no") 
+		hobong = Rs("hobong") 
+		slevel = Rs("slevel") 
+		color_blind = Rs("color_blind") 
+		route = Rs("route") 
+		manager1 = Rs("manager1") 
+		manager2 = Rs("manager2")
+		yearMethod = Rs("yearMethod")
+		boostYn = Rs("boostYn")
+		pwd = Rs("pwd")
+		
+	
+	Else
+
+		Process = "Save"
+
+		If cmpCd="C107" Then
+			empCd = rule & Max_empCd
+		Else
+			empCd = ""
+		End If
+		
+		fctCd = ""
+		'dprCd = ""
+		nmKrn = ""
+		First_Name = ""
+		Last_Name = ""
+		Work_State = ""
+		rank = ""
+		payStp = ""
+		jobGrp = ""
+		pst = ""
+		ofcRsp = ""
+		psf = ""
+		job = ""
+		idNmb1 = ""
+		idNmb2 = ""
+		Birth_Date = ""
+		Birth_Date_U = ""
+		Marry_Type = ""
+		Marry_Date = ""
+		Enter_Date = ""
+		ReEnter_Date = ""
+		Retire_Date = ""
+		Level_Up_Date = ""
+		Grade_Date = ""
+		Transfer_Date = ""
+		Enter_Type = ""
+		Last_Educ = ""
+		Zip_Code = ""
+		Address = ""
+		Hand_Phone = ""
+		Tel = ""
+		Office_Tel = ""
+		dprCd = ""
+		vtr = ""
+		Handicap_Type = ""
+		Emp_img = ""
+		area = ""
+		Pay_type = ""
+		work_sigub = ""
+		work_num_Type = ""
+		work_fr_time = ""
+		work_to_time = ""
+		recess_time = ""
+		Time_Type = ""
+		Spec_Skill = ""
+		worktype = ""
+		work_time = ""
+		daywork_time = ""
+		nightwork_time = ""
+		Handicap_kind = ""
+		Handicap_gubun = ""
+		Handicap_div = ""
+		BossYN = ""
+		Hobby = ""
+		licenseYn = ""
+		calculate_Date = ""
+		retire_reason = ""
+		foreign_yn = ""
+		foreign_no = ""
+		bank_code = ""
+		bank_no = ""
+		hobong = ""
+		memo = ""
+		slevel = ""
+		GELE = ""
+		JIJUM = ""
+		CHANNEL = ""
+		SAUP = ""
+		color_blind = ""
+		psfpst=""
+		route=""
+		manager1=""
+		manager2=""
+		yearMethod=""
+		boostYn=""
+	End If
+
+'Response.write  Handicap_Type & "<--" 'GELE & "^" & CHANNEL & "^" & SAUP & "^" & JIJUM
+
+	Rs.Close
+	Set Rs = Nothing
+
+	TmpDate = Now()
+
+'Response.write "aa" & fctCd
+	If session("idLev")="A003" Then
+		fctCd=session("fctCd")
+	End If
+	If dprCd="" Then
+	dprCd=request("dprCd")
+	End if
+%>
+
+<script language="javascript">
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.empCd.value = "";
+			form.Process.value = "New";
+			form.action = "aaF10.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save() {
+
+		
+		if(form.empCd.value == "") {
+			alert("사원번호 입력은 필수입니다");
+			form.empCd.focus();
+			return;
+		}
+
+		if(form.nmKrn.value == "") {
+			alert("성명 입력은 필수입니다");
+			form.nmKrn.focus();
+			return;
+		}
+		
+		if (form.idNmb1.value==""||form.idNmb2.value=="") {
+			alert("주민번호 입력은 필수입니다");
+			form.idNmb1.focus();
+			return;	
+		} 
+
+//		if ((form.idNmb1.value.charAt(0) < "5") || (form.idNmb2.value.charAt(0) > "8")) {
+//			if(JuminID_Check(form.idNmb1.value,form.idNmb2.value)==false) {
+//				alert('주민등록번호를 확인해주세요');
+//				form.idNmb1.focus();
+//				return;
+//			} 
+//		}
+		
+		if(form.Hand_Phone.value == "") {
+			alert("핸드폰은 필수입니다");
+			form.Hand_Phone.focus();
+			return;
+		}
+
+//		if(form.dprCd.value == "") {
+//			alert("법인은 필수입니다");
+//			form.dprCd.focus();
+//			return;
+//		}	
+
+		if(form.Enter_Date.value == "") {
+			alert("입사일자는 필수입니다");
+			form.Enter_Date.focus();
+			return;
+		}
+		
+		if(form.Work_State.value == "") {
+			alert("근무상태는 필수입니다");
+			form.Work_State.focus();
+			return;
+		} else if(form.Work_State.value == "A005" && form.Retire_Date.value == "") {
+			alert("근무상태가 퇴직인 경우 퇴직일자는 필수입니다");
+			form.Retire_Date.focus();
+			return;
+		}
+
+
+		if(confirm("저장 하시겠습니까?")) {			
+			//var arr_DFcode = form.dprCd.value.split("/");
+			//form.dprCdtxt.value = arr_DFcode[0];
+			form.action = "aa10_ok.kmf";
+			form.submit();
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete() {
+		if(confirm("인사정보를 삭제 하시겠습니까?\n주의]해당 사원의 모든 데이터가 삭제됩니다")) {
+			if(confirm("삭제 하시겠습니까?")) {
+				form.Process.value = "Delete";
+				form.action = "aa10_ok.kmf";
+				form.submit();
+				return;
+			}
+		}
+		return;
+	}
+
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+
+	function photoup() 
+	{
+		if(form.Process.value == "Insert") {
+			alert("사원 데이터를 신규 저장 후에 이미지를 업로드 하실 수 있습니다");
+		} else {
+			empCd = form.empCd.value;
+			window.open("dprCd_photo.kmf?empCd=" + empCd + "&Ref=" + window.location,"photoup")//,"toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=830,height=350");
+		}
+		return;
+	}
+
+	function CheckOUT() {
+		if (document.form.Work_State.value != "A005") {
+			document.form.Retire_Date.value = "";
+			document.form.Retire_Date.disabled = true;
+		}else if (document.form.Work_State.value == "A005") {
+			document.form.Retire_Date.disabled = false;
+		}
+	}
+
+	function fnchange() {
+		form.action = "aaF10.exp";
+		form.submit();
+		return;
+	}
+
+	function fnchangeDept(val) {
+
+		form.action = "aaF10.exp";
+		form.submit();
+		return;
+	}
+
+	function fnchangeRank() {
+
+		form.action = "aaF10.exp";
+		form.submit();
+		return;
+	}
+
+	function Cng_FacCode() {
+
+		if(form.dprCd.value!="") {
+			var arr_DFcode = form.dprCd.value.split("/");
+
+
+			//alert(arr_DFcode[1]);
+
+			var FClen = form.fctCd.length;
+				for(i=0;i<FClen;i++) {
+				//alert(form.fctCd.options[i].value);
+					if(arr_DFcode[1]==form.fctCd.options[i].value) {
+						form.fctCd.options[i].selected = true;
+						return;
+					}
+			}
+		}
+	}
+
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa10_search.exp?empCd=" + SearchStr;
+		}
+	}
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	function jusoCallBack(roadFullAddr, zipNo){ 
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+	} 
+	function jusoCallBack11111(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(val, val1,val2){ 
+		//var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+	function focusout()
+	{
+		var frm = document.form;
+		 
+		frm.ReEnter_Date.value = frm.Enter_Date.value;
+	}
+
+	function nextgo(val) {
+		var frm = document.form;
+		var resno1 = "";
+		var resno2 = "";
+
+		resno = frm.idNmb1.value +"-"+ frm.idNmb2.value; 
+		birthYear = (resno.charAt(7) <= "2") ? "19" : "20";
+
+		form.Birth_Date.value=birthYear+frm.idNmb1.value.substr(0,2)+ "-" +frm.idNmb1.value.substr(2,2)+ "-" +frm.idNmb1.value.substr(4,2);
+
+		if ((resno.charAt(7)==1)||(resno.charAt(7)==3)||(resno.charAt(7)==5)) {
+			form.gender.value=1;
+		} else if ((resno.charAt(7)==2)||(resno.charAt(7)==4)||(resno.charAt(7)==6)){
+			form.gender.value=2;
+		}
+
+		form.foreign_yn.value = (resno.charAt(7) <= "4") ? "2" : "1";
+	}
+	 
+	function chkresno() 
+	{
+		var frm = document.form;
+		var resno1 = "";
+		var resno2 = "";
+ 
+		resno2 = frm.idNmb2.value;
+		fctCd = frm.fctCd.value;
+		
+		if ( resno2.substring(0,1) == "5" ||  resno2.substring(0,1) != "6")
+		{ 
+			resno1 = frm.idNmb1.value;		
+			resno = frm.idNmb1.value +"-"+ frm.idNmb2.value; 
+	 
+			// 주민번호의 형태와 7번째 자리(성별) 유효성 검사
+			fmt = /^\d{6}-[1234]\d{6}$/;
+			if (!fmt.test(resno))
+			{
+				alert("잘못된 주민등록번호입니다.."); 
+				frm.idNmb1.focus();
+				return false;
+			}
+
+			// 날짜 유효성 검사
+			birthYear = (resno.charAt(7) <= "2") ? "19" : "20";
+			birthYear += resno.substr(0, 2);
+			birthMonth = resno.substr(2, 2) - 1;
+			birthDate = resno.substr(4, 2);
+			birth = new Date(birthYear, birthMonth, birthDate);
+
+			if ( birth.getYear() % 100 != resno.substr(0, 2) ||	birth.getMonth() != birthMonth || birth.getDate() != birthDate) 
+			{
+				alert("잘못된 주민등록번호입니다.");
+				frm.idNmb1.focus();
+				return;
+			}
+
+			// Check Sum 코드의 유효성 검사
+			buf = new Array(13);
+
+			for (i = 0; i < 6; i++) buf[i] = parseInt(resno.charAt(i));
+			for (i = 6; i < 13; i++) buf[i] = parseInt(resno.charAt(i + 1));
+
+			multipliers = [2,3,4,5,6,7,8,9,2,3,4,5];
+
+			for (i = 0, sum = 0; i < 12; i++) sum += (buf[i] *= multipliers[i]);
+
+				if ((11 - (sum % 11)) % 10 != buf[12]) 
+				{
+					alert("잘못된 주민등록번호입니다."); 
+					frm.idNmb1.focus();
+					frm.isResChk.value = "1";
+					return false;
+				}
+ 
+			frm.isResChk.value = "0";    
+		 
+			dupCheck(frm.idNmb1.value, frm.idNmb2.value,fctCd);
+		} 
+	}
+function dupCheck(idNmb1, idNmb2,fctCd) {
+		//유효성 체크
+//	if (fnEmptyCheck("idNmb1", "아이디를 정확하게 입력해주세요.")) {
+//		return false;
+//	}
+
+	check = true;
+
+	$.ajax({
+		type: "POST",
+		url: "/include/dupCheck.kmf",
+		data: { 'idNmb1': idNmb1,'idNmb2': idNmb2,'fctCd': fctCd},
+		dataType:"json",
+		async: false,
+		cache: false,
+		success: function (data) {
+			canSubmit = data.ResultType;
+			//tmpId = $('#idNmb1').val();
+
+			if (data.ResultType != "Y") {
+				alert(data.ResultMessage);
+				frm.idNmb1.focus();
+				return false;
+			}
+		}
+	});
+}
+</script>
+
+<script type="text/javascript">	 
+
+  $(function () {
+	 //Date picker
+    $('#Enter_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+
+    $('#Group_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+
+	 //Date picker
+    $('#Retire_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+
+	 //Date picker
+    $('#Birth_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+
+	  //Date picker
+    $('#ReEnter_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+
+	  //Date picker
+    $('#Transfer_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+
+    })
+  })
+function goPage(val) {
+		form.action = val;
+		form.submit();
+}
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+
+<form name="form" action="aaF10.kmf" method="post">
+<input type="hidden" name="Page" value="<%=Page%>">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="Max_empCd" value="<%=MAX_empCd%>">
+<input type="hidden" name="Group_Code" value="<%=GROUP_CODE%>">
+<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+<input type='hidden' name='snmkrn' value='<%=snmkrn%>'/>
+<input type='hidden' name='sfctCd' value='<%=sfctCd%>'/>
+<input type='hidden' name='strMenu' value='<%=strMenu%>'/>
+<input type="hidden" name="New_Check" value="">
+<input type="hidden" name="Process" value="<%=Process%>">
+<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="dprCdtxt">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+<input type="hidden" name="bonsa" value="<%=bonsa%>">
+
+	<section class="content-header">
+      <h1>인사정보등록<%'=cusCd%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사관리</a></li>
+        <li><a href="#">인사정보등록</a></li>
+        <li class="active">개인Ⅰ</li>
+      </ol>
+    </section>
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+
+            <!-- /.box-header -->
+            <div class="box-body table-bordered table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<ul class="btn_area"  style="margin:auto;">
+					<li class="left" style="width:27%">
+						<div style="border:1px solid #ccc; background:#f8fafc; height:390px; text-align:center; margin-right:10px; margin-bottom:10px;">
+							<span class="text-center f13" style="line-height:330px" onclick="javascript:photoup();">
+								<img  src="<% If Trim(Emp_img) <> "" Then %>/photo/<%=cmpCd%>/<%=Emp_img%><%Else%>/img/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000;margin-top:47px;width:80%;height:75%;">
+							</span>
+						</div>
+					</li>
+					<li class="right" style="width:73%">
+						<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:30%;">
+							<col style="width:35%;">
+							<col style="width:35%;">
+						</colgroup>
+						<tbody>
+							<tr>
+								<th>부서*</th>							
+							 <td colspan="2">
+								<select name="dprCd" class="form-control select2">
+									<option value=""></option>
+									<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			dprCd,dprNm "
+										sDef = sDef & "	From "
+										sDef = sDef & "			tbl_m_haad "
+										sDef = sDef & "	Where "
+										sDef = sDef & "		cmpCd = '"&cmpCd&"' and dprLevel<>'9'"
+										
+										Set Rs1 = Dbcon.Execute(sDef)
+										
+										If Not (Rs1.EOF or Rs1.BOF) Then
+										
+											While Not Rs1.EOF
+											%>
+											<option value="<%=Trim(Rs1("dprCd"))%>" <% If dprCd = Trim(Rs1("dprCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("dprNm"))%></option>
+											<%
+											Rs1.MoveNext
+											Wend
+										
+										End If
+										
+										Set Rs1 = Nothing
+									%>
+								</select>  			 
+							 </td>
+							 </tr>
+							<tr>
+								<th>사번/성명*</th>
+									<td>
+									<div class="input-group input-group-sm">
+										<input type="text" class="form-control" name="empCd" value="<%=empCd%>" onkeypress="Emp_Search();">
+										<span class="input-group-btn">
+										<button type="button"  class="btn btn-info btn-flat"  onclick="form.submit();">조회</button>
+										</span>
+									</div>
+								</td>
+							 <td><input type="text" class="form-control" name="nmKrn" value="<%=nmKrn%>"></td>
+							</tr>
+							<tr>
+								<th>성명 한자</th>
+								<td colspan="2"><input type="text" class="form-control" name="nmChn" value="<%=nmChn%>"></td>
+							</tr>
+							<tr>
+								<th>성명 영문</th>
+								<td colspan="2"><input type="text" class="form-control" name="nmEng" value="<%=nmEng%>"></td>
+							</tr>
+							<tr>
+							<th>주민번호*</th>
+								<input type="hidden" name="isResChk" title="" style="width:150px;"/>
+								<td colspan="2">
+									<div class="row">
+										<div class="col-xs-6">
+											<input type="text" class="form-control" name="idNmb1" value="<%=idNmb1%>"  onkeyup="nextgo(this.value);"  maxlength="6" >
+										</div>
+										<div class="col-xs-6">
+											<input type="text" class="form-control" name="idNmb2" value="<%=idNmb2%>" maxlength="7" onkeyup="nextgo(this.value);"  onblur="chkresno();" autocomplete="off">
+										</div>		
+									</div>
+								</td>							
+							</tr>     
+							<tr>
+							<th>생년월일</th>
+								<td >
+									<!-- Date -->
+									  <div class="form-group">
+										 <div class="input-group date">
+											<div class="input-group-addon">
+											  <i class="fa fa-calendar"></i>
+											</div>
+											<input type="text" class="form-control pull-right" name="Birth_Date" id="Birth_Date" maxlength="10" value="<%=Birth_Date%>" onblur="focusout()" readonly>
+										 </div>
+										 <!-- /.input group -->
+									  </div>
+									  <!-- /.form group -->	
+								</td>
+							<td><%If session("idLev")="A001" then%>비번 : <%=pwd%><%End if%></td>
+							</tr>   
+							<tr>
+							<th>성별</th>
+								<td colspan="2">
+								<div  style="margin: 6px;">
+								<input type="radio" name="gender" id="gender" <%If gender = "1" Then Response.Write "checked" End If%> value="1">남</input>&nbsp;&nbsp;&nbsp;&nbsp;
+								<input type="radio" name="gender" id="gender" <%If gender = "2" Then Response.Write "checked" End If%> value="2">여</input>
+								</td>
+								</div>
+							</tr>   
+							<tr>
+						<th>외국인여부</th>
+						<td colspan="2">
+							<div  style="margin: 6px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								<input type="radio" name="foreign_yn" id="foreign_yn" <%If foreign_yn = "Y" Then Response.Write "checked" End If%> value="Y">예</input>&nbsp;&nbsp;&nbsp;&nbsp;
+								<input type="radio" name="foreign_yn" id="foreign_yn" <%If foreign_yn = "N" Then Response.Write "checked" End If%> value="N">아니오</input>
+								</td>
+							</div>
+						</td>
+						</tr>   
+						<th>전화번호*</td>
+							<td  colspan="2"><input type="text" class="form-control" name="Hand_Phone" value="<%=Hand_Phone%>"> <!--/ <input type="checkbox">--></td>
+						</tr>   
+						</tbody>
+					</table>
+					</div>
+				</li>
+			</ul>
+			<div class="tb_list"  style="border:1px solid #ccc;">
+			<table>
+			<caption>사업장</caption>
+			<colgroup>
+				<col style="width:25%;">
+				<col style="width:25%;">
+				<col style="width:25%;">
+				<col style="width:25%;">
+			</colgroup>
+			<tbody>
+	  <tr>
+
+			 <th>업체</th>
+			<td>
+			<select class="form-control select2" name="cusCd">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			cusCd,"
+						sDef = sDef & "			cusNm "
+						sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_haaa"  '''사업장
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+						If saupjang <> "" Then
+						sDef = sDef & "	and	cusCd = '"& saupjang &"'"
+						cusCd= saupjang
+						End If						
+						Set Rs1 = Dbcon.Execute (sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+							While Not Rs1.EOF
+					%>
+						<option value="<%=Trim(Rs1("cusCd"))%>" <%If cusCd = Trim(Rs1("cusCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("cusNm"))%></option>
+					<%
+							Rs1.MoveNext
+							Wend
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>
+		     </td>
+			 <th>소속대리점</th>
+			 <td><input type="text" class="form-control" name="memo" value="<%=memo%>"></td>
+		  </tr>
+		  <tr>
+			 <th>사업장</th>
+			 <td>
+				<select name="fctCd" class="form-control select2">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			fctCd,fctNm "
+						sDef = sDef & "	From "
+						sDef = sDef & "			tbl_m_haac "
+						sDef = sDef & "	Where "
+						sDef = sDef & "		cmpCd = '"&cmpCd&"'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+							%>
+							<option value="<%=Trim(Rs1("fctCd"))%>" <% If fctCd = Trim(Rs1("fctCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("fctNm"))%></option>
+							<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>  					 
+			 </td>
+			 <th>근무상태</th>
+			<td><select name="Work_State" class="form-control select2" onchange="javascript:CheckOUT();">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & "	From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & "	Where "
+						sDef = sDef & "			lrgCd='Work_State' "
+						sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+							%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <% If Work_State = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+							<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>              
+			</td>
+		  </tr>
+		  <tr>
+		  	<th>근무형태</th>
+			<td>
+			<select name="route" class="form-control">
+			<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='scope' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If route=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select> 
+           </td>
+
+		  		<th>직무</th>
+			 <td>
+			<select name="upmu" class="form-control">
+			<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='upmu' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If upmu=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select> 
+
+			</td>
+		  </tr>
+		  <tr>
+			 <th>직급</th>
+			 <td>
+				<select name="psf" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='psf' and use_Yn='Y' and left(smlCd,2)<>'A1'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If psf=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select> 
+			 
+			 </td>
+			 <th>직책</th>
+			 <td>
+				<select name="pst" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='pst' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If pst=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select> 
+
+			 </td>
+		  </tr>
+
+		  <tr>
+			 <th>호봉</th>
+			 <td><input type="text" class="form-control" name="hobong" value="<%=hobong%>"></td>
+			 <th>근로계약서종류</th>
+			 <td>
+				<select name="jobGrp" class="form-control">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & " Where "
+						sDef = sDef & "			lrgCd='jobGrp' "
+						sDef = sDef & "		and cmpCd = '"&cmpCd&"' and isnull(Use_Yn,'')<>'N'"
+						
+						Set Rs1 = Dbcon.Execute (sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+						%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <%If jobGrp = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+						<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>      			 
+			 </td>
+		  </tr>
+		  <tr>
+			 <th>입사일</th>
+				<td>
+				<!--<input type="text" class="form-control" id="Birth_Date" name="Birth_Date" value="<%=Birth_Date%>" onKeyUp="return Convert_Date(this)" maxlength="10">-->
+				<!-- Date -->
+				  <div class="form-group" style="margin: auto;">
+					 <div class="input-group date">
+						<div class="input-group-addon">
+						  <i class="fa fa-calendar"></i>
+							</div>
+							<input type="text" class="form-control pull-right" name="Enter_Date" id="Enter_Date" maxlength="10" value="<%=Enter_Date%>" onblur="focusout()" autocomplete="off">
+						   </div>
+						<!-- /.input group -->
+						 </div>
+					 <!-- /.form group -->	
+				</td>
+			 <th>퇴사일</th>
+				<td>
+				<!--<input type="text" class="form-control" id="Birth_Date" name="Birth_Date" value="<%=Birth_Date%>" onKeyUp="return Convert_Date(this)" maxlength="10">-->
+				<!-- Date -->
+				  <div class="form-group" style="margin: auto;">
+					 <div class="input-group date">
+						<div class="input-group-addon">
+						  <i class="fa fa-calendar"></i>
+							</div>
+							<input type="text" class="form-control pull-right" name="Retire_Date" id="Retire_Date" maxlength="10" value="<%=Retire_Date%>" onblur="focusout()" autocomplete="off">
+						   </div>
+						<!-- /.input group -->
+						 </div>
+					 <!-- /.form group -->	
+				</td>			 
+		  </tr>
+		  <tr>
+			 <th>1차승인자</th>
+				<td>
+				<select name="manager1" class="form-control">
+							<option value="">1차승인자를 선택하세요!</option>
+<%
+sDef=""
+sDef=sDef&" select empCd,nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' "
+
+If dprLevel<>"1" then'불스원서비스아닌 경우
+	If pst ="A005" Or pst="A007" Then
+	sDef=sDef&" and empCd in ('108872','108917') "'강희
+	else
+	'sDef=sDef&" and (pst in ('A005','A007') or empCd in ('108927','109347','109347','108917','800312','800331','800332','800333','800170','800307','800152','800336')) "'팀장 / sp팀장 /직급 : 프로(크린랩 김수진)
+	sDef=sDef&" and (pst in ('A005','A007') or empCd in ('108927','109347','109347','108917','800351','800331','800332','800333','800170','800307','800152','800336')) "'팀장 / sp팀장 /직급 : 프로(크린랩 김수진)
+	'sDef=sDef&" and dprCd='"&dprCd&"'"
+	End If
+
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If manager1=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%><%If request.servervariables("remote_addr")=session("ip") then%>(<%=fRs("empCd")%>)<%End if%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+Else'불스원서비스인경우
+
+	sDef=sDef&" and empCd in "
+	'sDef=sDef&" ('800326','800016','108872','800261','800025','800327','800178','800031','800234','800007','800170'"
+	sDef=sDef&" ('800326','800016','108872','800261','800025','800327','800178','800031','800234','800007'"
+	sDef=sDef&" ,'800249','800045','800213','800291','800033','800066','800041','800272','800166','800011','800095','800170','800307','800332','800333','800152','800331')"
+
+
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If manager1=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+
+End if
+%>							
+				</select> 
+				</td>
+			 <th>그룹입사일</th>
+				<td>
+				<!--<input type="text" class="form-control" id="Birth_Date" name="Birth_Date" value="<%=Birth_Date%>" onKeyUp="return Convert_Date(this)" maxlength="10">-->
+				<!-- Date -->
+				  <div class="form-group" style="margin: auto;">
+					 <div class="input-group date">
+						<div class="input-group-addon">
+						  <i class="fa fa-calendar"></i>
+							</div>
+							<input type="text" class="form-control pull-right" name="Group_Date" id="Group_Date" maxlength="10" value="<%=Group_Date%>" onblur="focusout()" autocomplete="off">
+						   </div>
+						<!-- /.input group -->
+						 </div>
+					 <!-- /.form group -->	
+				</td>
+
+		  </tr>
+		  <tr>
+			 <th>2차승인자<%'=sDef%></th>
+				<td>
+				<select name="manager2" class="form-control">
+							<option value="">2차승인자를 선택하세요!</option>
+<%
+If dprLevel<>"1" then
+
+	sDef=""
+	sDef=sDef&" select empCd,nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' "
+
+	sDef=sDef&" and empCd in ('108872','108917','800331') "'강희,임은희 김옥수
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If manager2=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+Else
+
+	sDef=""
+	sDef=sDef&" select empCd,nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' "
+
+	sDef=sDef&" and empCd in ('800016','800261','800327','800178','800031','800033','800331') "'김선익 이재호 김영국 윤정필 이병철 박도식 김옥수
+
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If manager2=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+
+End if
+%>		
+</select> 
+				</td>		
+
+			 <th>연차부여방법</th>
+				<td>
+				<select name="yearMethod" class="form-control">
+							<option value="">연차부여방법을 선택하세요!</option>
+							<option <%If yearMethod="회계" then%>selected<%End if%> value="회계">회계기준</option>
+							<option <%If yearMethod="입사" then%>selected<%End if%> value="입사">입사일기준</option>
+							<option <%If yearMethod="미생" then%>selected<%End if%> value="미생">연차미생성</option>
+				</select>
+				</td>							
+		  </tr>
+		  <tr>
+				<th>3차승인자</th>
+				<td>
+				<select name="vtr" class="form-control">
+							<option value="">3차승인자를 선택하세요!</option>
+<%
+If dprLevel<>"1" then
+	sDef=""
+	sDef=sDef&" select empCd,nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' "
+
+	sDef=sDef&" and empCd in ('108872') "'강희,임은희
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If vtr=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+Else
+	sDef=""
+	sDef=sDef&" select empCd,nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' "
+
+	sDef=sDef&" and empCd in ('800178') "'윤정필
+	Set fRs=dbcon.execute(sDef)
+	Do Until fRs.eof
+	%>
+								<option value="<%=fRs("empCd")%>" <%If vtr=fRs("empCd") then%>selected<%End if%>><%=fRs("nmKrn")%></option>
+	<%
+	fRs.movenext
+	Loop
+	fRs.close
+	Set fRs = Nothing
+
+End if
+%>		
+</select> 
+				</td>
+ 
+			 <th>연차촉진여부</th>
+				<td><input type="text" readonly class="form-control" value="<%=boostYn%>" placeholder="저장시 부서에따라 자동저장됩니다.">
+				<!--<select name="boostYn" class="form-control">
+							<option value="">연차촉진여부를 선택하세요!</option>
+							<option <%If boostYn="Y" then%>selected<%End if%> value="Y">예</option>
+							<option <%If boostYn="N" then%>selected<%End if%> value="N">아니오</option>
+					  </select>-->
+
+				</td>			 
+		  </tr>
+		</tbody>
+		</table>
+		</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+		</div><!--<div class="box-body">-->	
+		<%If Display_Yn="Y" then%>
+		<div class="box-footer">	   
+			<div class="pull-right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button></div>
+			<div class="pull-right"><button type="button" class="btn btn-info" onclick="javascript:Row_New();">신규</button></div>
+			<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+		</div>
+		<%End if%>
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+<script language="javascript">
+	function mcheck(){
+		if (document.form.scmpCd.value == "")
+		{
+			document.xxform.scmpCds.value = "";
+		}
+	}
+</script>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf?fctcd=<%=fctCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

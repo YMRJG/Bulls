@@ -1,0 +1,31 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<% 
+
+	Session.CodePage = 65001
+	Response.Charset = "utf-8"
+	Response.Expires = 0 
+	Response.Buffer = true 
+
+	cmpCd=request("cmpCd")
+	'Response.write "AA" & cmpCd
+	empCd=request("empCd")
+	docid=request("docid")
+	docno=request("docno")
+	'==========================================================================================================
+	sql = "Select * FROM tbl_t_doc where no='" & trim(docno) & "' and cmpCd='" & cmpCd & "'"
+	set rs9 = Dbcon.execute(sql)
+	If Not(rs9.eof And rs9.bof) Then
+		title=rs9("Title")
+	End if
+	Set rs9 = nothing
+	'==========================================================================================================
+
+	action="계약서 읽기"
+	ip=request.servervariables("REMOTE_ADDR")
+	memo="계약서 확인"
+	regId=session("userid")
+	iwhere = "s_report_read"
+	logInsert cmpCd,empCd,docid,docno,title,action,ip,memo,iwhere,regid
+
+%>

@@ -1,0 +1,406 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+
+empCd=session("empCd")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+
+If prvYymm= "" Then
+	prvYymm = Left(Date(),7)
+End If 
+
+tempDate = Day(Date())
+If tempDate > 7 Then
+	tempDate = tempDate - 7
+End if
+'response.write "====================================================>" & tempDate
+
+AfterDate = Replace(DateAdd("m", 1, prvYymm & "-01"),"-","")
+
+%>
+
+<script language="javascript">
+function SendIt() {
+	document.form.submit();
+}
+
+function checkDate(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		} else if (el.value.length == 7) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+</script>
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>스케줄관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active">개인정보</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+				<!--검색-->
+				<div class="well">
+				  <form class="form-inline" name="form2" method="post" action="aa10.exp">
+					<div class="form-group">
+					  <label for="prvYymm">스케줄년월:</label>
+					  <input type="text" class="form-control" id="prvYymm" placeholder="지급년월" name="prvYymm" value="<%=prvYymm%>">
+					</div>
+					
+					<button type="submit" class="btn bg-navy" onClick="javascript:Check_Search(form2,'aa10.exp');">조회</button>
+<%' If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then %>
+					<!--<button type="submit" class="btn bg-gray" onClick="javascript:Print_A001('<%=cmpCd%>','<%=empCd%>','<%=prvYymm%>','<%=sqnNmb%>');">전자문서열기</button>-->
+<%' End If %>
+				  </form>
+				</div>
+	<!--검색-->
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+   var startYear = currentYear-10;
+   var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	 $('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	 });
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer;
+border:0;
+height:24px;
+}
+</style>
+
+		
+<%
+			sDef = ""
+			sDef = sDef & " SELECT idx, cmpCd, empCd, Yymm, day, Jucha, sTime, eTime, RegDate, curDate, weekend  "
+			sDef = sDef & " FROM Payroll.dbo.tbl_t_TimeSchedule "
+			sDef = sDef & " WHERE cmpcd = '"& cmpcd &"' and empcd ='"& empcd &"' and  Yymm = '"& Replace(prvYymm,"-","") & "' "
+			sDef = sDef & " Order by  CAST(day AS INT) "
+'Response.write sdef
+			Set Rs = Dbcon.Execute(sDef)
+%>
+
+			<form name="form" action="aa10_ok.exp" method="post">
+			<input  type="hidden" name="Process" value="Save">
+			<input  type="hidden" name="cmpCd" value="<%=cmpCd%>">
+			<input  type="hidden" name="empCd" value="<%=empCd%>">
+			<input  type="hidden" name="pcity" value="<%=pcity%>">
+			<input  type="hidden" name="prvYymm" value="<%=prvYymm%>">
+			
+<%
+			If Not(Rs.eof) Then
+
+				cnt = Rs.recordcount
+				i = 1	
+				%>
+					<table  class="table table-bordered">
+						<tr>
+							<th>일자</th>
+							<th>출근시간</th>
+							<th>퇴근시간</th>
+							<th>대체휴무</th>
+						</tr>
+				<%
+						Do While Not Rs.eof		
+				%>
+						<tr>
+							<td>
+								<%=i%>일
+								<input  type="hidden" name="day<%=i%>" value="<%=i%>">
+								<input  type="hidden" name="curDate<%=i%>" value="<%=Rs("curDate")%>">
+							</td>
+							<td>
+								<%If tempDate > i Then
+									If Rs("sTime") = "" Then
+										sTime = "휴무"
+									Else		
+										sTime = Rs("sTime")
+									End if
+								%>
+									<%=sTime%>
+									<input  type="hidden" name="sTime<%=i%>" value="<%=sTime%>">
+								 <%Else%>
+									<select class="select_s_100" name="sTime<%=i%>">
+										<option value="휴무" <%If Rs("sTime") ="휴무" then%>Selected<%End if%>>휴무</option>
+										<option value="01:00" <%If Rs("sTime") ="01:00" then%>Selected<%End if%>>01:00</option>
+										<option value="02:00" <%If Rs("sTime") ="02:00" then%>Selected<%End if%>>02:00</option>
+										<option value="03:00" <%If Rs("sTime") ="03:00" then%>Selected<%End if%>>03:00</option>
+										<option value="04:00" <%If Rs("sTime") ="04:00" then%>Selected<%End if%>>04:00</option>
+										<option value="05:00" <%If Rs("sTime") ="05:00" then%>Selected<%End if%>>05:00</option>
+										<option value="06:00" <%If Rs("sTime") ="06:00" then%>Selected<%End if%>>06:00</option>
+										<option value="07:00" <%If Rs("sTime") ="07:00" then%>Selected<%End if%>>07:00</option>
+										<option value="08:00" <%If Rs("sTime") ="08:00" then%>Selected<%End if%>>08:00</option>
+										<option value="09:00" <%If Rs("sTime") ="09:00" then%>Selected<%End if%>>09:00</option>
+										<option value="10:00" <%If Rs("sTime") ="10:00" then%>Selected<%End if%>>10:00</option>
+										<option value="11:00" <%If Rs("sTime") ="11:00" then%>Selected<%End if%>>11:00</option>
+										<option value="12:00" <%If Rs("sTime") ="12:00" then%>Selected<%End if%>>12:00</option>
+										<option value="13:00" <%If Rs("sTime") ="13:00" then%>Selected<%End if%>>13:00</option>
+										<option value="14:00" <%If Rs("sTime") ="14:00" then%>Selected<%End if%>>14:00</option>
+										<option value="15:00" <%If Rs("sTime") ="15:00" then%>Selected<%End if%>>15:00</option>
+										<option value="16:00" <%If Rs("sTime") ="16:00" then%>Selected<%End if%>>16:00</option>
+										<option value="17:00" <%If Rs("sTime") ="17:00" then%>Selected<%End if%>>17:00</option>
+										<option value="18:00" <%If Rs("sTime") ="18:00" then%>Selected<%End if%>>18:00</option>
+										<option value="19:00" <%If Rs("sTime") ="19:00" then%>Selected<%End if%>>19:00</option>
+										<option value="20:00" <%If Rs("sTime") ="20:00" then%>Selected<%End if%>>20:00</option>
+										<option value="21:00" <%If Rs("sTime") ="21:00" then%>Selected<%End if%>>21:00</option>
+										<option value="22:00" <%If Rs("sTime") ="22:00" then%>Selected<%End if%>>22:00</option>
+										<option value="23:00" <%If Rs("sTime") ="23:00" then%>Selected<%End if%>>23:00</option>
+										<option value="24:00" <%If Rs("sTime") ="24:00" then%>Selected<%End if%>>24:00</option>
+									</select>
+								<%End if%>
+							</td>
+							<td>
+								<%If tempDate > i Then
+									If Rs("eTime") = "" Then
+										eTime = "휴무"
+									Else		
+										eTime = Rs("eTime")
+									End if
+								%>
+									<%=eTime%>
+									<input  type="hidden" name="eTime<%=i%>" value="<%=eTime%>">
+								 <%Else%>
+									<select class="select_s_100" name="eTime<%=i%>">
+										<option value="휴무" <%If Rs("eTime") ="휴무" then%>Selected<%End if%>>휴무</option>
+										<option value="01:00" <%If Rs("eTime") ="01:00" then%>Selected<%End if%>>01:00</option>
+										<option value="02:00" <%If Rs("eTime") ="02:00" then%>Selected<%End if%>>02:00</option>
+										<option value="03:00" <%If Rs("eTime") ="03:00" then%>Selected<%End if%>>03:00</option>
+										<option value="04:00" <%If Rs("eTime") ="04:00" then%>Selected<%End if%>>04:00</option>
+										<option value="05:00" <%If Rs("eTime") ="05:00" then%>Selected<%End if%>>05:00</option>
+										<option value="06:00" <%If Rs("eTime") ="06:00" then%>Selected<%End if%>>06:00</option>
+										<option value="07:00" <%If Rs("eTime") ="07:00" then%>Selected<%End if%>>07:00</option>
+										<option value="08:00" <%If Rs("eTime") ="08:00" then%>Selected<%End if%>>08:00</option>
+										<option value="09:00" <%If Rs("eTime") ="09:00" then%>Selected<%End if%>>09:00</option>
+										<option value="10:00" <%If Rs("eTime") ="10:00" then%>Selected<%End if%>>10:00</option>
+										<option value="11:00" <%If Rs("eTime") ="11:00" then%>Selected<%End if%>>11:00</option>
+										<option value="12:00" <%If Rs("eTime") ="12:00" then%>Selected<%End if%>>12:00</option>
+										<option value="13:00" <%If Rs("eTime") ="13:00" then%>Selected<%End if%>>13:00</option>
+										<option value="14:00" <%If Rs("eTime") ="14:00" then%>Selected<%End if%>>14:00</option>
+										<option value="15:00" <%If Rs("eTime") ="15:00" then%>Selected<%End if%>>15:00</option>
+										<option value="16:00" <%If Rs("eTime") ="16:00" then%>Selected<%End if%>>16:00</option>
+										<option value="17:00" <%If Rs("eTime") ="17:00" then%>Selected<%End if%>>17:00</option>
+										<option value="18:00" <%If Rs("eTime") ="18:00" then%>Selected<%End if%>>18:00</option>
+										<option value="19:00" <%If Rs("eTime") ="19:00" then%>Selected<%End if%>>19:00</option>
+										<option value="20:00" <%If Rs("eTime") ="20:00" then%>Selected<%End if%>>20:00</option>
+										<option value="21:00" <%If Rs("eTime") ="21:00" then%>Selected<%End if%>>21:00</option>
+										<option value="22:00" <%If Rs("eTime") ="22:00" then%>Selected<%End if%>>22:00</option>
+										<option value="23:00" <%If Rs("eTime") ="23:00" then%>Selected<%End if%>>23:00</option>
+										<option value="24:00" <%If Rs("eTime") ="24:00" then%>Selected<%End if%>>24:00</option>
+									</select>	
+								<%End if%>
+							</td>
+							<th>
+								<%If tempDate > i Then
+									If Rs("weekend") = "" Then
+										weekend = ""
+									Else		
+										weekend = Rs("weekend")
+									End If
+'Response.write weekend
+								%>
+									<%=weekend%>
+									<input  type="hidden" name="weekend<%=i%>" value="<%=weekend%>">
+								<%Else%>
+									<select class="select_s_100" name="weekend<%=i%>">
+										<option value=""></option>
+										<option value="대체휴무" <%If Rs("weekend") ="대체휴무" then%>Selected<%End if%>>대체휴무</option>
+										
+									</select>	
+								<%End if%>									
+							</th>
+						</tr>
+				<%
+							i = i + 1
+							Rs.movenext
+						Loop
+
+						Rs.Close
+						Set Rs = Nothing	
+				%>
+				</table>
+<%
+
+			Else
+
+				sDef = ""
+				sDef = sDef & " SELECT CONVERT(VARCHAR, DATEADD(D, NUMBER, '"& Replace(prvYymm,"-","") & "01" &"'), 112) AS 'DATE',  "
+				sDef = sDef & " left(CONVERT(VARCHAR, DATEADD(D, NUMBER, '"& Replace(prvYymm,"-","") & "01" &"'), 112),4) +'-'+substring(CONVERT(VARCHAR, DATEADD(D, NUMBER, '"& Replace(prvYymm,"-","") & "01" &"'), 112),5,2)+'-'+right(CONVERT(VARCHAR, DATEADD(D, NUMBER, '"& Replace(prvYymm,"-","") & "01" &"'), 112),2) as curDate "
+				sDef = sDef & " FROM MASTER..SPT_VALUES "
+				sDef = sDef & " WHERE TYPE = 'P' AND NUMBER <= DATEDIFF(D, '"& Replace(prvYymm,"-","") & "01" &"', '"& Replace(DateAdd("d",-1,DateAdd("m", 1, prvYymm & "-01")),"-","")  &"' )"
+	'Response.write sDef
+				Set Rs1 = Dbcon.Execute(sDef)
+				cnt = Rs1.recordcount
+				i = 1	
+	%>
+				
+
+					<table  class="table table-bordered">
+						<tr>
+							<th>일자</th>
+							<th>출근시간</th>
+							<th>퇴근시간</th>
+							<th>대체휴무</th>
+						</tr>
+				<%
+						Do While Not Rs1.eof				
+				%>
+						<tr>
+							<td>
+								<%=i%>일
+								<input  type="hidden" name="day<%=i%>" value="<%=i%>">
+								<input  type="hidden" name="curDate<%=i%>" value="<%=Rs1("curDate")%>">
+							</td>
+							<td>
+								<%If tempDate > i then%>
+									<input  type="hidden" name="sTime<%=i%>" value="휴무">
+								<%Else%>	
+									<select class="select_s_100" name="sTime<%=i%>">
+										<option value="휴무">휴무</option>
+										<option value="01:00">01:00</option>
+										<option value="02:00">02:00</option>
+										<option value="03:00">03:00</option>
+										<option value="04:00">04:00</option>
+										<option value="05:00">05:00</option>
+										<option value="06:00">06:00</option>
+										<option value="07:00">07:00</option>
+										<option value="08:00">08:00</option>
+										<option value="09:00">09:00</option>
+										<option value="10:00">10:00</option>
+										<option value="11:00">11:00</option>
+										<option value="12:00">12:00</option>
+										<option value="13:00">13:00</option>
+										<option value="14:00">14:00</option>
+										<option value="15:00">15:00</option>
+										<option value="16:00">16:00</option>
+										<option value="17:00">17:00</option>
+										<option value="18:00">18:00</option>
+										<option value="19:00">19:00</option>
+										<option value="20:00">20:00</option>
+										<option value="21:00">21:00</option>
+										<option value="22:00">22:00</option>
+										<option value="23:00">23:00</option>
+										<option value="24:00">24:00</option>
+									</select>	
+								<%End if%>	
+							</td>
+							<td>
+								<%If tempDate > i then%>
+									<input  type="hidden" name="eTime<%=i%>" value="휴무">
+								<%Else%>
+									<select class="select_s_100" name="eTime<%=i%>">
+										<option value="휴무">휴무</option>
+										<option value="01:00">01:00</option>
+										<option value="02:00">02:00</option>
+										<option value="03:00">03:00</option>
+										<option value="04:00">04:00</option>
+										<option value="05:00">05:00</option>
+										<option value="06:00">06:00</option>
+										<option value="07:00">07:00</option>
+										<option value="08:00">08:00</option>
+										<option value="09:00">09:00</option>
+										<option value="10:00">10:00</option>
+										<option value="11:00">11:00</option>
+										<option value="12:00">12:00</option>
+										<option value="13:00">13:00</option>
+										<option value="14:00">14:00</option>
+										<option value="15:00">15:00</option>
+										<option value="16:00">16:00</option>
+										<option value="17:00">17:00</option>
+										<option value="18:00">18:00</option>
+										<option value="19:00">19:00</option>
+										<option value="20:00">20:00</option>
+										<option value="21:00">21:00</option>
+										<option value="22:00">22:00</option>
+										<option value="23:00">23:00</option>
+										<option value="24:00">24:00</option>
+									</select>	
+								<%End if%>
+							</td>
+							<td>
+
+								<%If tempDate > i then%>
+									<input  type="hidden" name="weekend<%=i%>" value="">
+								<%Else%>
+									<select class="select_s_100" name="weekend<%=i%>">
+										<option value=""></option>
+										<option value="대체휴무">대체휴무</option>
+									</select>
+								<%End if%>
+							</td>
+
+						</tr>
+				<%
+							i = i + 1
+							Rs1.movenext
+						Loop
+
+						Rs1.Close
+						Set Rs1 = Nothing	
+				%>
+				</table>
+<%
+			End if
+%>		
+			
+
+			<table>
+				<tr>
+					<td align="right">
+						<button type="button"  class="btn btn-block bg-navy btn-sm pull-right" style="width:100px" onclick="SendIt()">저장</button>
+					</td>	
+				</tr>
+			</table>
+
+<!--내용-->
+		</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+</div>
+<input  type="hidden" name="cnt" value="<%=cnt%>">
+</form>
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

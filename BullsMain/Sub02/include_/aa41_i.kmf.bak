@@ -1,0 +1,265 @@
+<%
+sqnNmb = MyIf(Request("sqnNmb"),"","A001",Request("sqnNmb"))
+%>
+<script language="javascript">
+function Row_New() {
+	if(confirm("신규 입력하시겠습니까?")) {
+		sform.Item_sqnNmb.value = "";
+		sform.action = "aa41_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(Item_sqnNmb) {
+	sform.Item_sqnNmb.value = Item_sqnNmb;
+	sform.action = "aa41_detail.kmf";
+	sform.submit();
+}
+
+function Data_Copy(){
+	if(sform.Source_sqnNmb.value == sform.Destination_sqnNmb.value) {
+		alert("동일한 항목으로는 복사 하실수 없습니다.");
+		return;
+	}
+
+	if(confirm("공제항목 설정을 복사 하시겠습니까?")) {
+		location.href = "aa41_copy.kmf?Source=" + sform.Source_sqnNmb.value + "&Dest=" + sform.Destination_sqnNmb.value;
+	}
+	return;
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>공제항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">공제항목설정</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class="current"><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa43.kmf">월별공제항목</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa41.kmf" method="post">
+				<div class="searchbox">
+					<ul>	
+						<li>
+						<select name="Source_sqnNmb">
+							  <%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		smlCd,"
+							sDef = sDef & " 		smlNm"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_hada"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		cmpCd = 'Pubc'"
+							sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+							
+							Set Rs1 = Dbcon.Execute(sDef)
+							
+							If Rs1.EOF or Rs1.BOF Then
+							%>
+							<option value=""></option>
+							<%
+							Else
+								While Not Rs1.EOF
+							%>
+							  <option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>
+							<%
+								  Rs1.Movenext
+								 Wend
+							End If
+
+							  Set Rs1 = Nothing
+							  %>
+							  </select>
+						  에서
+							  <select name="Destination_sqnNmb">
+							  <%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		smlCd,"
+							sDef = sDef & " 		smlNm"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_hada"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+							sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+							
+							Set Rs1 = Dbcon.Execute(sDef)
+							
+							If Rs1.EOF or Rs1.BOF Then
+							%>
+							<option value=""></option>
+							<%
+							Else
+								While Not Rs1.EOF
+							%>
+							  <option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>
+							<%
+								  Rs1.Movenext
+								 Wend
+							End If
+
+							  Set Rs1 = Nothing
+							  %>
+							  </select>&nbsp;</li> 
+						<li><button type="submit" class="btn btn-default" onclick="javascript:Data_Copy();">복사</button></li> 
+						<li><span>■ 적용구분</span> 
+							<select name="sqnNmb" onchange="javascript:sform.submit();">
+							  <%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		smlCd,"
+							sDef = sDef & " 		smlNm"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_hada"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+							sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+							
+							Set Rs1 = Dbcon.Execute(sDef)
+							
+							If Rs1.EOF or Rs1.BOF Then
+							%>
+							<option value=""></option>
+							<%
+							Else
+								While Not Rs1.EOF
+							%>
+							  <option value="<%=Rs1("smlCd")%>" <%if Rs1("smlCd") = sqnNmb Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+							<%
+								  Rs1.Movenext
+								 Wend
+							End If
+
+							  Set Rs1 = Nothing
+							  %>
+							  </select>&nbsp;</li> </ul>
+					</div>
+					<br>
+					<h2 class="page-header">*공제항목 설정</h2>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:9%">
+								<col style="width:21%">
+								<col style="width:19%">
+								<col style="width:14%">
+								<col style="width:14%">
+								<col style="width:9%">
+								<col style="width:14%">
+							</colgroup>
+							<thead>
+							  <tr align="center" bgcolor="e4e4e4"> 
+								 <th>공제순번</span></td>
+								 <th>공제명칭</span> </td>
+								 <th>공제기준</span></td>
+								 <th>단수(단위)</span></td>
+								 <th>단수(처리)</span></td>
+								 <th>산식입력</span></td>
+								 <th>연말정산 구분</span></td>
+							  </tr>
+							<%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		A.Item_sqnNmb,"
+							sDef = sDef & " 		A.Item_Name,"
+							sDef = sDef & " 		B.smlNm		as Dedu_Type_Name,"
+							sDef = sDef & " 		C.smlNm		as Fraction_Type,"
+							sDef = sDef & " 		D.smlNm		as Fraction_Proc,"
+							sDef = sDef & "			Case When A.Cal_Expr <> '' Then 'Y' Else 'N' End as Cal_Expr,"
+							sDef = sDef & " 		E.smlNm		as Donation_Name"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_hacb A"
+							sDef = sDef & "			Left Outer Join tbl_m_hada B"
+							sDef = sDef & "		On	B.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Dedu_Type = B.smlCd"
+							sDef = sDef & "		and	B.lrgCd = 'Dedu_Type'"
+							sDef = sDef & "			Left Outer Join tbl_m_hada C"
+							sDef = sDef & "		On	C.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Fraction_Type = C.smlCd"
+							sDef = sDef & "		and	C.lrgCd = 'Fraction_Type'"		
+							sDef = sDef & "			Left Outer Join tbl_m_hada D"
+							sDef = sDef & "		On	D.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Fraction_Proc = D.smlCd"
+							sDef = sDef & "		and	D.lrgCd = 'Fraction_Proc'"
+							sDef = sDef & "			Left Outer Join tbl_m_hada E"
+							sDef = sDef & "		On	E.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Donation_Type = E.smlCd"
+							sDef = sDef & "		and	E.lrgCd = 'Donation_Type'"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+							sDef = sDef & " 	and	A.sqnNmb = '" & sqnNmb & "'"
+
+					If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+					'Response.write sDef
+					''Response.end
+					End If
+
+
+							Set Rs = Dbcon.Execute (sDef)
+							
+							If Not (Rs.EOF or Rs.BOF) Then
+								While Not Rs.EOF
+							%>
+							  <tr bgcolor="ffffff" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("Item_sqnNmb")%>');"> 
+								 <td><%=Rs("Item_sqnNmb")%></td>
+								 <td><%=Rs("Item_Name")%></td>
+								 <td><%=Rs("Dedu_Type_Name")%></td>
+								 <td><%=Rs("Fraction_Type")%></td>
+								 <td><%=Rs("Fraction_Proc")%></td>
+								 <td><%If Rs("Cal_Expr") = "Y" Then%><img src=../Image/icon_check.gif border=0 width="13" height="13"><%End If%></td>
+								 <td><%=Rs("Donation_Name")%></td>
+							  </tr>
+							<%
+								Rs.MoveNext
+								Wend
+							End If
+							%>
+							  </table>
+					</div>
+					<input type="hidden" name="Item_sqnNmb" value="">
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New()<% Else %>#<% End If %>;">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					</div>
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

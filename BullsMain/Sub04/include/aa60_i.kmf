@@ -1,0 +1,508 @@
+<%
+
+'empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+PrintType = chkRequest(Request("PrintType"),"x")
+Rcpt_Gubun = chkRequest(Request("Rcpt_Gubun"),"x")
+bsYymm = Left(chkRequest(Request("bsYymm"),"x"),7)
+Retire_Date = Left(chkRequest(Request("bsYymm"),"x"),10)
+'Response.write "**" & bsYymm
+
+If PrintType = "" or PrintType = "4" then PrintType = "1" End If
+If Rcpt_Gubun = "" then Rcpt_Gubun = "A001" End If
+
+'/********************** 성명 검색 시작 **********************/
+
+If empCd <> "" and nmKrn = "" then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Set Rs = Nothing
+ElseIf empCd = "" then
+	nmKrn = ""
+End If
+
+'/********************** 성명 검색  끝 **********************/
+
+'/******************* 퇴직관련 Setup *******************/
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 IsNull(Aveg_Pay,'A001') "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_hagd "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) then
+	Aveg_Pay = Rs(0)
+End If
+
+Set Rs = Nothing
+
+'/******************* 퇴직관련 Setup 끝 *******************/
+
+'/********************** 출력구분별 메인쿼리 시작**********************/
+
+Select Case PrintType
+
+	'/--------- 퇴직금 내역서 기준년월 ----------/
+	Case "1"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			'New'	as Tbl,"
+		sDef = sDef & "			A.bsYymm, "
+		sDef = sDef & "			A.Retire_Date, "
+		sDef = sDef & "			(Select Count(*) From tbl_t_faac Where cmpCd='" & cmpCd & "' And empCd=A.empCd And Retire_Yymm = A.bsYymm And Retire_Date = A.Retire_Date) As Retire_Data "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_faab A"
+		sDef = sDef & "			Left Outer Join tbl_t_baab B "
+		sDef = sDef & "			On A.cmpCd = B.cmpCd "
+		sDef = sDef & "			and A.empCd = B.empCd "
+		sDef = sDef & "	Where "
+		sDef = sDef & "			A.cmpCd = '" & cmpCd & "' "
+		sDef = sDef & "		and A.empCd = '" & empCd & "'"
+		sDef = sDef & " Order By "
+		sDef = sDef & "				A.bsYymm Desc"
+
+		'Response.write sDef
+		'Response.end
+
+	'/--------- 퇴직소득 원천징수 영수증 기준년월 ----------/
+	Case "2"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			Distinct A.bsYymm, "
+		sDef = sDef & "			 'New'	as Tbl,"
+		sDef = sDef & "			A.Retire_Date, "
+		sDef = sDef & "			Case When IsNull(A.Work_Year_LE,0) > 0 then 'Y' Else ''  End 	As Retire_Data	"
+'		sDef = sDef & "			Case When IsNull(A.Cur_Honr_Gpay,0) > 0 and A.Retire_Date<> C.Mid_bsYymm  and B.Enter_Date <> C.Mid_bsYymm and A.bsYymm <> C.bsYymm and IsNull(C.Mid_bsYymm,'') <> '' then 'Y' Else '' End As Retire_Data"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_faab A"
+		sDef = sDef & "			Left Outer Join tbl_t_baab B "
+		sDef = sDef & "			On A.cmpCd = B.cmpCd "
+		sDef = sDef & "			and A.empCd = B.empCd "
+
+		sDef = sDef & "			Left Outer Join (Select "
+		sDef = sDef & "						 cmpCd "
+		sDef = sDef & "						,empCd "
+		sDef = sDef & "						,bsYymm "
+		sDef = sDef & "						,Case When IsNull(Max(Retire_Date),'') <> '' then Convert(Varchar(10),DateAdd(Day,1,IsNull(Max(Retire_Date),'')),120) Else '' End  as Mid_bsYymm "
+		sDef = sDef & "					From  "
+		sDef = sDef & "						tbl_t_faab "
+		sDef = sDef & "					Where  "
+		sDef = sDef & "						cmpCd = '"& cmpCd &"'"
+' 주석 처리! 사유 : 명예퇴직금 출력물 연결 오류 2006-01-11 황안례
+'		sDef = sDef & "					and Base_Year like '"& Left(bsYymm,4) &"%' "
+'		sDef = sDef & "					and bsYymm < '"& Left(bsYymm,7) &"'"
+		sDef = sDef & "					and empCd = '"& empCd &"'"
+		sDef = sDef & "					Group by cmpCd, empCd,bsYymm) C "
+		sDef = sDef & "			On A.cmpCd = C.cmpCd "
+		sDef = sDef & "			and A.empCd = C.empCd "
+		sDef = sDef & "			and A.bsYymm > C.bsYymm "
+
+		sDef = sDef & "	Where "
+		sDef = sDef & "			A.cmpCd = '" & cmpCd & "' "
+		sDef = sDef & "		and A.empCd = '" & empCd & "'"
+		sDef = sDef & " Order By "
+		sDef = sDef & "			A.bsYymm Desc"
+		
+Case "3"
+
+		sDef = ""
+		sDef = sDef & " Select 										"
+		sDef = sDef & "			'New'	as Tbl,						"
+		sDef = sDef & "			bsYymm, 							"
+		sDef = sDef & "			Retire_Date,						"
+		sDef = sDef & "			''		as	Retire_Data, "
+		sDef = sDef & "			''		as	Print_Gubun "
+		sDef = sDef & " From 										"
+		sDef = sDef & "			tbl_t_faab 								"
+		sDef = sDef & "	Where 	1=1									"
+		sDef = sDef & "	And		cmpCd = '" & cmpCd & "' 		"
+		sDef = sDef & "	And 	empCd = '" & empCd & "'			"
+		sDef = sDef & "	And 	ISNULL(Rp_Taxdelay_Amt,0)  <> 0		"
+
+	Case Else
+		sDef = ""
+		sDef = sDef & " Select '' as Tbl,	'' as bsYymm,'' as Retire_Data,	A.Retire_Date "
+
+End Select
+
+'RESPONSE.WRITE SDEF
+
+Set Rs = Dbcon.Execute(sDef)
+
+'/********************** 출력구분별 메인쿼리 끝**********************/
+
+%>
+<script language="javascript">
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+function left(str, intC) {
+
+ return str.slice(0, intC);
+
+}
+function CalcuPrint() {
+
+	var conMsg  = "";
+   	if (document.form.bsYymm.value == "" ) {
+		alert("기준년월을 순서에 맞게 선택하십시오.");
+	    document.form.bsYymm.focus();
+	    return;
+	} else if (document.form.empCd.value == "" ) {
+		alert("사번을 선택하십시오.");
+	    document.form.empCd.focus();
+	    return;
+	}
+
+	if (document.form.PrintType[0].checked) {
+
+		conMsg = "퇴직금 계산 내역서를 미리보기 하시겠습니까?"
+
+//		alert(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length));
+				var _params_enc = {projectName:"Newmain",formName:"RTR_PRT_001",cmpCd:"<%=cmpCd%>",empCd:document.form.empCd.value,bsYymm:left(document.form.bsYymm.value,7)}; 
+				var _paramStr= JSON.stringify(_params_enc);
+				fncCommon(_paramStr);
+//		<%// If Aveg_Pay = "A001" then %>
+//			if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 25) {
+//				strRpx = "Retire_0030_A.rpx,Retire_0030_A_Sub1.rpx,Retire_0030_A_Sub2.rpx"
+//				strUrl = "Retire_0015_A.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 20) {
+//				strRpx = "Retire_0025_A.rpx,Retire_0025_A_Sub1.rpx,Retire_0025_A_Sub2.rpx"
+//				strUrl = "Retire_0015_A.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 15) {
+//				strRpx = "Retire_0020_A.rpx,Retire_0020_A_Sub1.rpx,Retire_0020_A_Sub2.rpx"
+//				strUrl = "Retire_0015_A.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 10) {
+//				strRpx = "Retire_0015_A.rpx,Retire_0015_A_Sub1.rpx,Retire_0015_A_Sub2.rpx"
+//				strUrl = "Retire_0015_A.asp"
+//			} else {
+//				strRpx = "Retire_0010_A.rpx,Retire_0010_A_Sub1.rpx,Retire_0010_A_Sub2.rpx"
+//				strUrl = "Retire_0010_A.asp"
+//			}
+//		<%// Else%>
+//			if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 25) {
+//				strRpx = "Retire_0030_B.rpx,Retire_0030_B_Sub1.rpx,Retire_0030_B_Sub2.rpx"
+//				strUrl = "Retire_0015_B.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 20) {
+//				strRpx = "Retire_0025_B.rpx,Retire_0025_B_Sub1.rpx,Retire_0025_B_Sub2.rpx"
+//				strUrl = "Retire_0015_B.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 15) {
+//				strRpx = "Retire_0020_B.rpx,Retire_0020_B_Sub1.rpx,Retire_0020_B_Sub2.rpx"
+//				strUrl = "Retire_0015_B.asp"
+//			} else if(document.form.bsYymm.value.substring(10,document.form.bsYymm.value.length) > 10) {
+//				strRpx = "Retire_0015_B.rpx,Retire_0015_B_Sub1.rpx,Retire_0015_B_Sub2.rpx"
+//				strUrl = "Retire_0015_B.asp"
+//			} else {
+
+//				strRpx = "Retire_0010_B.rpx,Retire_0010_B_Sub1.rpx,Retire_0010_B_Sub2.rpx"
+//				strUrl = "Retire_0010_B.asp"
+
+//			}
+//		<%// End If%>
+
+
+		strUrl = strUrl + "?bsYymm=" + form.bsYymm.value;
+		strUrl = strUrl + "&empCd=" + form.empCd.value;
+		strUrl = strUrl + "&nmKrn=" + form.nmKrn.value;
+		strUrl = strUrl + "&Print_Date=" + form.Print_Date.value;
+		strUrl = strUrl + "&Ref=" + window.location;
+
+	} else if (document.form.PrintType[1].checked) {
+
+		conMsg = "퇴직소득 원천징수영수증을 미리보기 하시겠습니까?"
+
+		if (document.form.Rcpt_Gubun[0].checked == true){
+			Rcpt_Gubun= "A001"		//발행자보고용
+		} else if (document.form.Rcpt_Gubun[1].checked == true){
+		 	Rcpt_Gubun= "A002"		//소득자보관용
+		} else if (document.form.Rcpt_Gubun[2].checked == true){
+		 	Rcpt_Gubun= "A003"		//발행자보관용
+		} else {
+			Rcpt_Gubun= "A003"
+		}
+			if (confirm(conMsg)) {
+				var _params_enc = {projectName:"Newmain",formName:"RTR_PRT_002",cmpCd:"<%=cmpCd%>",empCd:document.form.empCd.value,bsYymm:"<%=bsYymm%>",RETIRE_DATE:"<%=Retire_Date%>",PRINT_DATE:"",RCPT_GUBUN:Rcpt_Gubun}; 
+				var _paramStr= JSON.stringify(_params_enc);
+				fncCommon(_paramStr);
+//				var _params_enc = {projectName:"DEMO",formName:"form004",cmpCd:"<%=cmpCd%>",empCd:document.form.empCd.value,bsYymm:form.bsYymm.value,RETIRE_DATE:"<%=Retire_Date%>",PRINT_DATE:"",RCPT_GUBUN:Rcpt_Gubun}; 
+//				var _paramStr= JSON.stringify(_params_enc);
+//				fncCommon(_paramStr);
+			}
+
+	} else if (document.form.PrintType[2].checked) {
+		
+		conMsg = "퇴직소득 과세이연명세서를 미리보기 하시겠습니까?"
+
+		if (document.form.Rcpt_Gubun[0].checked == true){
+			Rcpt_Gubun= "A001"		//발행자보고용
+		} else if (document.form.Rcpt_Gubun[1].checked == true){
+		 	Rcpt_Gubun= "A002"		//소득자보관용
+		} else if (document.form.Rcpt_Gubun[2].checked == true){
+		 	Rcpt_Gubun= "A003"		//발행자보관용
+		} else {
+			Rcpt_Gubun= "A003"
+		}
+
+		strRpx = "Retire_0021.rpx"
+
+		strUrl = ""
+		strUrl = strUrl + "Retire_0021.asp"
+		strUrl = strUrl + "?bsYymm=" + form.bsYymm.value;
+		strUrl = strUrl + "&empCd=" + form.empCd.value;
+		strUrl = strUrl + "&nmKrn=" + form.nmKrn.value;
+		strUrl = strUrl + "&Print_Date=" + form.Print_Date.value;
+		strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+		strUrl = strUrl + "&Ref=" + window.location;
+		
+	}
+//	if (confirm(conMsg)) {
+//		ViewerReport(strRpx,strUrl);
+//	}
+
+}
+
+function CalcuDel(){
+	var sOPT ;
+	if (document.form.empCd.value ==""){
+		alert("사원번호를 입력해주세요");
+		return;
+	}
+	if (document.form.bsYymm.value ==""){
+		alert("기준년월을 선택해주세요");
+		return;
+	}
+
+	sOPT = "퇴직금 계산년월 " + document.form.bsYymm.value.substring(0,7);
+
+	conMsg = "" + sOPT + "의 데이터를 삭제 하시겠습니까?";
+	if (confirm(conMsg)==true) {
+		location.href = "aa60_ok.kmf?Del_Yymm=" + document.form.bsYymm.value + "&empCd=" + document.form.empCd.value ;
+	}
+}
+
+function TypeCheck() {
+
+	if(document.form.PrintType[1].checked == true) {
+		document.form.Rcpt_Gubun[0].disabled = false;
+		document.form.Rcpt_Gubun[1].disabled = false;
+		document.form.Rcpt_Gubun[2].disabled = false;
+	} else {
+		document.form.Rcpt_Gubun[0].disabled = true;
+		document.form.Rcpt_Gubun[1].disabled = true;
+		document.form.Rcpt_Gubun[2].disabled = true;
+	}
+	form.submit();
+}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+// 한글화 설정
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+    // datepicker 생성
+    $( "#Print_Date" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>큰제목 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">메뉴명</a></li>
+        <li class="active">큰제목</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<form Name="form" method="post" action="aa60.kmf">
+					<input type="hidden" name="blank" value="N">
+					<h2 class="page-header">*출력물</h2>
+							<!-- 컨텐츠 시작 -->
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:12%;">
+									<col style="width:38%;">
+									<col style="width:12%;">
+									<col style="width:38%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th>사원번호</td>
+									<td>
+									&nbsp;<input size="20" class=input_s_30 name="empCd" value="<%=empCd%>">
+										<input size="10" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" Readonly>
+									</td>
+									<th>영수일자</td>
+									<td>
+									<input size="12" class=input_s_30 name="Print_Date" id="Print_Date" maxlength="10" onKeyUp="return Convert_Date(this)"></td>
+								</tr>
+								<tr>
+									<th>기준년월</td>
+									<td>
+										&nbsp;<select name="bsYymm" onchange= "" class=select_s_30>
+										<%
+										If Rs.BOF and Rs.EOF then
+										%>
+											<option value="">해당사번의 출력데이터가 없습니다</option>
+										<%
+										Else
+
+											While Not Rs.EOF	%>
+												<option value="<%=Rs("Retire_Date")%><%=Rs("Retire_Data")%>"><%=Rs("Retire_Date")%></option>
+										<%
+												Rs.MoveNext
+											Wend
+
+										End If
+
+										Set Rs = Nothing
+										%>
+										</select></td>
+									<th>　</td>
+									<td>&nbsp; </td>
+								</tr>
+								<tr>
+									<th>출력구분</td>
+									<td colspan="3">
+									<input type="radio" name="PrintType" value="1" OnClick="TypeCheck(1)" <%If PrintType = "1" then Response.Write "Checked" End If%>> 퇴직금내역서
+									<input type="radio" name="PrintType" value="2" OnClick="TypeCheck(2)" <%If PrintType = "2" then Response.Write "Checked" End If%>> 퇴직소득 원천징수영수증
+									<input type="radio" name="PrintType" value="3" OnClick="TypeCheck(3)" <%If PrintType = "3" then Response.Write "Checked" End If%>> 과세이연명세서 </td>
+								</tr>
+								<tr>
+									<th>영수구분</td>
+									<td colspan="3">
+										<input type="radio" name="Rcpt_Gubun" value="A001"
+										<%	If PrintType <> "2" then Response.Write "disabled" End If
+											If (PrintType = "2" and Rcpt_Gubun = "A001") then Response.Write "Checked" End If%>>발행자 보고용
+										<input type="radio" name="Rcpt_Gubun" value="A002"
+										<%	If PrintType <> "2" then Response.Write "disabled" End If
+											If (PrintType = "2" and Rcpt_Gubun = "A002") then Response.Write "Checked" End If%>> 소득자 보관용
+										<input type="radio" name="Rcpt_Gubun" value="A003"
+										<%	If PrintType <> "2" then Response.Write "disabled" End If
+											If (PrintType = "2" and Rcpt_Gubun = "A003") then Response.Write "Checked" End If%> checked> 발행자 보관용
+										(* 퇴직소득 원천징수영수증만 해당)
+									</td>
+								</tr>
+								</table>
+								</div>
+								<br>
+								
+								<%If Display_Yn="Y" then%>
+								<div class="box-footer" align="right">	   
+									<span class="pull-right">
+									<button type="button" class="btn btn-success" onclick="javascript:CalcuPrint();"><i class="icon-print2" style="vertical-align:-2px; color:#fff"></i> 출력</button>&nbsp;&nbsp;
+									<button type="button" class="btn btn-danger"  onclick="javascript:CalcuDel();"><i class="icon-close" style="vertical-align:-2px; color:#fff"></i> 정산내역삭제</button>
+									</span>
+								</div>
+								<%End if%>
+					</form>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

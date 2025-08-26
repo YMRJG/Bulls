@@ -1,0 +1,356 @@
+<% 
+
+'Response.write sDef
+%>
+<script language="javascript">
+$(function() {
+
+	setCookie( 'sid', '<%=session("userId")%>' , 1 );
+
+});
+	function Row_Save(){
+
+//alert(form.scmpCd.value);
+		if(form.scmpCd.value == "") {
+			alert("매장 코드는 필수입력 항목입니다.");
+			form.scmpCd.focus();
+			return;
+		}	
+
+		if(form.scmpNm.value == "") {
+			alert("매장명은 필수입력 항목입니다.");
+			form.scmpNm.focus();
+			return;
+		}
+		if(confirm("수정 하시겠습니까?")) {
+			form.Process.value = "Save";
+			form.action = "aa50_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			form.Process.value = "Delete";
+			form.action = "aa50_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		form.action = "aa80.kmf";
+		form.submit();
+	}
+
+	function SearchPost(scmpZip, scmpAddr) {
+		window.open("../Common_Files/SearchPost.html?scmpZip="+scmpZip+"&scmpAddr="+scmpAddr ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.scmpBoss_Id1.value.length == 6) {
+				el.scmpBoss_Id2.focus();
+			}
+		}
+
+		return;
+	}
+
+function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('sido').value = siNm;
+	//document.getElementById('gugun').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	//alert(id);
+	/*
+	id=getCookies("sid");
+	var _params={userId:id};
+	//alert(_params);
+	$.ajax({
+		type:"POST",
+		url: "/tmpLogin_Ok.kmf",
+		data: _params,
+		success:function() {
+			//alert('aa');
+			},
+		error:function(request,status,error){
+			alert("오류가 발생 했습니다");
+		   }
+	});	
+	*/
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#sido").val(siNm);
+			$("#gugun").val(sggNm);
+			$("#"+zip).val(zipNo);
+} 
+function jusoCallBack1(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('sido').value = siNm;
+	//document.getElementById('gugun').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#"+zip).val(zipNo);
+} 
+
+	 
+	function goZipcode(val,val1,val2){
+		var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+		//var pop = window.open("/include/zipcode.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+
+	function Cng_FacCode() {
+		form.submit();
+	}
+
+function csSelect(val) {
+
+$('#scmpNm').val($('#channel').text().trim() + val);
+
+}
+function csClear() {
+
+}
+// 페이지 초기화 재귀 Submit
+function Init_Page_Submit() {
+	//sform.Page.value = "";
+	//sform.emp_Work_State.checked = false;
+	//sform.fctCd.value = '';
+	form.submit();
+}
+function brSelect(val) {
+//alert(val);
+//이후 ajax
+       $.ajax({
+            type: "POST",
+            url: "/ajax/ajax_bunryu.kmf",
+            data: { 'channel': val },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+                
+					//$("#bunryu").append("<option value=''></option>");
+				
+                if (data.ResultType == "Y") {
+					$('#bunryu option:first').remove();
+					$("#bunryu").append("<option value='"+data.ResultData+"'>"+data.ResultDataNm+"</option>");
+				} else {
+					alert(data.ResultMessage);
+					$('#bunryu option:first').remove();
+				}
+			}
+        });
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>체크리스트관리<%'=sDef%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">체크리스트관리</li>
+      </ol>
+   </section>
+<%
+'Response.write sDef
+%>
+	<form name="form" name="aa80_write.kmf" method="post">
+	<input type="hidden" name="Process" value="<%=Process%>">
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<!--<input type="hidden" name="scmpCd" value="<%=Right(scmpCd,4)%>">-->
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:40%;">
+							<col style="width:10%;">
+							<col style="width:40%;">
+						</colgroup>
+						<tbody>
+							<tr align="center">
+								<th><span >리테일명</span></td>
+								<td class="text-left">
+						
+		  <%If channel="" then%>
+			<select class="form-control select2" name='channel' id="channel" title="channel" onchange="brSelect(this.value);">
+
+		    </select>      
+		  <%else%>
+			  <select class="form-control select2" name='channel' id="channel" title="channel" onchange="brSelect(this.value);">
+			  <%
+			  sDef="select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='channel'"' and fctCd in ('A184','A185','A190','A191','A192','A193','A194')"
+			  Set sRs = Dbcon.execute(sDef)
+			  If Not(sRs.eof And sRs.bof) Then
+			  Do Until sRs.eof
+			  %>
+			  <option <%If channel=sRs("smlCd") then%>selected<%End if%> value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+			  <%
+			  sRs.movenext
+			  Loop
+			  End If
+			  sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		  <%End If%>
+
+						
+
+								</td>
+								<th><span >지점명</span></td>
+								<td class="text-left"><input type="text" class="form-control" id="store" name="store" value="<%=store%>" onBlur="csSelect(this.value);" placeholder="지점명을 입력하세요"> 
+							</tr>
+
+							<tr align="center">
+								<th>진행</th>
+								<td>
+								<select name="area" class="form-control">
+								<option value="">진행 선택</option>
+								<option value="진행">진행</option>
+								<option value="취소">취소</option>
+
+								</select>
+								</td>
+								
+								<th><span >구분</span></td>
+								<td class="text-left">
+								<select name="area" class="form-control">
+								<option value="">구분 선택</option>
+								<option value="진행">SMP</option>
+								<option value="취소">총판</option>
+
+								</select>
+								</td>
+								
+							</tr>
+							<tr align="center">
+								<th>행사명</th>
+								<td>
+								<select name="area" class="form-control">
+								<option value="">행사명 선택</option>
+								<option value="진행">골드</option>
+								<option value="취소">그린</option>
+								<option value="취소">유기농</option>
+
+								</select>
+								</td>
+								
+								<th>일수</th>
+								<td><input type="text" class="form-control" placeholder="예) 1"></td>
+							</tr>
+							<tr>
+								<th><span >MD팀</span></td>
+								<td class="text-left">
+								<select name="area" class="form-control">
+								<option value="">MD팀 선택</option>
+								<option value="진행">01팀</option>
+								<option value="취소">02팀</option>
+								<option value="취소">06팀</option>
+								<option value="취소">07팀</option>
+								<option value="취소">08팀</option>
+								<option value="취소">21팀</option>
+
+								</select>
+								</td>
+								<th></th>
+								<td></td>
+								
+							</tr>
+							<tr align="center">
+								<th>형태</th>
+								<td>
+								<select name="area" class="form-control">
+								<option value="">형태 선택</option>
+								<option value="진행">SMP순회</option>
+								<option value="취소">SMP고정</option>
+
+								</select>
+								</td>
+								
+								<th><span >거래처</span></td>
+								<td class="text-left"><input type="text" class="form-control" placeholder="강서시장도메인서광유통㈜"></td>
+								
+							</tr>
+
+							<tr>
+							   <th>행사자</td>
+								<td><input type="text" class="form-control"></td>
+							   <th>연락처</td>
+								<td><input type="text" class="form-control"></td>
+							</tr>
+						</table>
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+
+<script>
+	$("#channel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "channel을 선택하세요",
+
+		allowClear: true
+
+
+	});
+
+</script>

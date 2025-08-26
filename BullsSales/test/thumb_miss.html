@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+<style type="text/css">
+	.imagePreview{
+	width: 180px;
+	height: 180px;
+	  background-position: center center;
+	  background-size: cover;
+	  -webkit-box-shadow: 0 0 1px 1px rgba(0, 0, 0, .3);
+	  display: inline-block;
+	}
+</style>
+<script	src="/js/jquery-1.11.1.min.js"></script>
+ 
+<script src="/js/jquery.nailthumb.1.1.min.js"></script>
+<link rel="stylesheet" href="/css/jquery.nailthumb.1.1.min.css">
+ 
+</head>
+
+<body>
+<form name="form" id="sform"  enctype="multipart/form-data" action="thumb.html">
+	<div class="imagePreview"></div>
+<input id="uploadFile" type="file" name="file" class="img" />
+
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn">등록하기</button>
+
+</form>
+</body>
+<style type='text/css'>
+.imagePreview {
+  width: auto;
+  height: auto;
+  margin: 0 0 11px;
+  padding: 0px;
+  overflow: hidden;
+  position: relative;
+  text-align: left;
+}
+.imagePreview img.nailthumb-image {
+  margin: 0px;
+  padding: 0px;
+  max-width: none;
+  text-align: left;
+  float: left;
+}
+.imagePreview span.nailthumb-title {
+  background: none repeat scroll 0 0 rgba(0, 0, 0, 0.5);
+  bottom: 0;
+  color: White;
+  display: block;
+  font-size: 9px;
+  height: 20px;
+  left: 0;
+  margin-top: 2px;
+  line-height: 20px;
+  position: relative;
+  text-align: center;
+  width: 100%;
+  overflow: hidden;
+  float: left;
+}
+.imagePreview span.nailthumb-title .nailthumb-title-scroller {
+  padding-left: 2px;
+}
+.imagePreview img {
+  max-width: none;
+  text-align: left;
+}
+
+  </style>
+<script type="text/javascript">
+$(function() {
+     $('.imagePreview').nailthumb({
+      width:90,
+      height:90
+     });
+    
+	$("#uploadFile").on("change", function(){
+        var files = !!this.files ? this.files : [];
+        if (!files.length || !window.FileReader) return; 
+ 
+        if (/^image/.test( files[0].type)){ 
+            var reader = new FileReader(); 
+            reader.readAsDataURL(files[0]); 
+ 
+            reader.onloadend = function(){ 
+             $('.imagePreview').css("background-image", "url("+this.result+")"); 
+            };
+        }
+    });
+	$("#selectBtn").click(function(){ 
+				
+		var form = $('#sform')[0];
+        var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "up_ok.kmf",
+			enctype: 'multipart/form-data',
+			data: formData,
+			processData: false,    
+			contentType: false,      
+			cache: false,           
+			timeout: 600000,       
+			success:function() {
+				form.submit();
+				alert("저장완료.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+</html>

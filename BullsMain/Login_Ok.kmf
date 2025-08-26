@@ -1,0 +1,173 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+'userId = chkRequest(Request("userId"),"x")
+'userPw = chkRequest(Request("userPw"),"x")
+
+userId = Request("userId")
+userPw = Request("userPw")
+
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 cmpCd	"
+		sDef = sDef & " 		 ,'' as empCd	"
+		sDef = sDef & " 		 ,userId	"
+		sDef = sDef & " 		 ,userPass	"
+		sDef = sDef & " 		 ,ISNULL(userNm,'')	AS userNm	"
+		sDef = sDef & " 		 ,ISNULL(userEmail,'')	AS userEmail	"
+		sDef = sDef & " 		 ,ISNULL(userYn,'')	AS userYn	"
+		sDef = sDef & " 		 ,ISNULL(power,'')	AS power	"
+		sDef = sDef & " 		 ,'' as fctNm	"
+		sDef = sDef & " 		 ,'jaab' as tbl	"
+		sDef = sDef & " 		 ,ISNULL(idLev,'')	AS idLev	"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_m_jaab "
+		sDef = sDef & "	Where 	1=1 "
+		sDef = sDef & "		and cmpCd = 'C107' and left(userId,5)<>'C1070' "
+		sDef = sDef & "		and userId = '"&userId&"' "
+		sDef = sDef & "		and userPass = '"& userPw &"' "
+		sDef = sDef & "		and idLev='A001'"
+		'sDef = sDef & "	union all "'회원가입 직원들이 권한 부여 받고 로그인
+		'sDef = sDef & " Select "
+		'sDef = sDef & " 		 cmpCd	"
+		'sDef = sDef & " 		 ,'' as empCd	"
+		'sDef = sDef & " 		 ,userId	"
+		'sDef = sDef & " 		 ,userPass	"
+		'sDef = sDef & " 		 ,ISNULL(userNm,'')	AS userNm	"
+		'sDef = sDef & " 		 ,ISNULL(userEmail,'')	AS userEmail	"
+		'sDef = sDef & " 		 ,ISNULL(userYn,'')	AS userYn	"
+		'sDef = sDef & " 		 ,ISNULL(power,'')	AS power	"
+		'sDef = sDef & " 		 ,'' as fctNm	"
+		'sDef = sDef & " 		 ,'jaab' as tbl	"
+		'sDef = sDef & " 		 ,ISNULL(idLev,'')	AS idLev	"
+		'sDef = sDef & " From "
+		'sDef = sDef & "			tbl_m_jaab "
+		'sDef = sDef & "	Where 	1=1 "
+		'sDef = sDef & "		and cmpCd = 'C107' "
+		'sDef = sDef & "		and userId in ('ymrjg','swsim','cu5') "
+		'sDef = sDef & "		and userPass = '"& userPw &"' "
+		'sDef = sDef & "		and idLev='A001'"
+		sDef = sDef & "	union all "'회원가입 직원들이 권한 부여 받고 로그인
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 a.cmpCd	"
+		sDef = sDef & " 		 ,a.empCd	"
+		sDef = sDef & " 		 ,a.empCd	"
+		sDef = sDef & " 		 ,a.pwd	"
+		sDef = sDef & " 		 ,ISNULL(a.nmKrn,'')	AS userNm	"
+		sDef = sDef & " 		 ,ISNULL(a.email,'')	AS userEmail	"
+		sDef = sDef & " 		 ,'Y'	AS userYn	"
+		sDef = sDef & " 		 ,'N'	AS power	"
+		sDef = sDef & " 		 ,b.fctNm	"
+		sDef = sDef & " 		 ,'baab' as tbl	"
+		sDef = sDef & " 		 ,'A002' as idLev	"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_baab a "
+		sDef = sDef & "			inner join tbl_m_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd"
+		sDef = sDef & "	Where 	1=1 "
+		sDef = sDef & "		and a.cmpCd = 'C107' "
+		sDef = sDef & "		and isnull(a.empCd,'') = '"& Replace(userId,"-","") &"' and a.work_state in ('A001','A003') "
+		sDef = sDef & "		and a.pwd = '"& userPw &"'"		
+ 
+		Set Rs = Dbcon.Execute(sDef)
+		If request.servervariables("remote_addr")=session("ip") then
+		'Response.write sDef
+		'Response.end
+		End if
+		Set Rs = Dbcon.Execute(sDef)
+		
+		If Not (Rs.BOF and Rs.EOF) Then
+		
+			Session("cmpCd") = UCase(Rs("cmpCd"))
+			If Rs("empCd")="" then
+				Session("empCd") = Rs("userId")
+				Session("loginempCd") = Rs("userId")
+			Else
+				Session("empCd") = Rs("empCd")
+				Session("loginempCd") = Rs("empCd")
+			End If
+			If Len(userId)="7" And Left(userId,4)="C107" then
+				Session("dprCd") = "A" & Mid(userId,5,3)
+				Else
+				Session("dprCd")=""
+			End If
+			'Response.write session("dprCd")
+			'Response.end
+
+			Session("userId") = Rs("userId")
+			Session("userPass") = Rs("userPass")
+			Session("userNm") = Rs("userNm")
+			Session("userEmail") = Rs("userEmail")
+			Session("userYn") = Rs("userYn")
+			Session("power") = Rs("power")
+			Session("idLev") = Rs("idLev")
+If Session("idLev")="A003" Then
+%>
+<script Language="javascript">
+alert("아이디및비밀번호를 확인 하여 주시기 바랍니다1.");
+history.back();
+</script>
+<%
+Response.end
+End if
+			Ip = Request("REMOTE_ADDR")
+			SvIp = Request.ServerVariables("LOCAL_ADDR")
+
+			'------------- 로그정보 넣기
+
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_s_loginlog("
+			sDef = sDef & "						cmpCd,		empCd,			nmKrn,			Log_Date,	User_Ip, Server_Ip)"
+			sDef = sDef & "				Values("
+			sDef = sDef & "						'"& Session("cmpCd") &"','"& Session("userId") &"','"& Session("nmKrn") &"',GetDate(),'"& ip &"','dwo')"
+
+			Dbcon.Execute(sDef)
+
+sDef=""
+sDef=sDef&"select * from tbl_t_menu where cmpcd='"&Session("cmpCd")&"' and empCd='"&Session("userId")&"' and mnuIdx='711'"
+Set tRs=dbcon.execute(sDef)
+If Not(tRs.eof And tRs.bof) Then
+		pgm="aa10.kmf"
+Else
+			If Session("idLev")="A002" Then
+			pgm="blank.kmf"
+			Else
+			pgm="aa10.kmf"
+			End if
+End If
+tRs.close
+Set tRs = nothing
+
+
+
+%>
+
+
+<html>
+	<head>
+	<script language="javascript" src="/Script/sysPubScript.js"></script>
+	</head>
+	<body>
+
+		
+			<!--<form name="form" action="/main.kmf" method="post" target="_parent">-->
+			<form name="form" action="/Sub00/<%=pgm%>" method="post" target="_parent">
+			<input type="hidden" name="TargetGubun" value="<%=TargetGubun%>">
+			</form>
+	</body>
+</html>
+		
+<script langauge="javascript">
+	document.form.submit();
+</script>
+
+<%
+Else
+%>
+<script Language="javascript">
+alert("아이디및비밀번호를 확인 하여 주시기 바랍니다1.");
+history.back();
+</script>
+<% End If %>
+

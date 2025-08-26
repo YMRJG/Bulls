@@ -1,0 +1,68 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+Process		    = chkRequest(Request("Process"),"x")		  
+bsYymm       = chkRequest(Request("bsYymm"),"x")     
+prvYymm      = chkRequest(Request("prvYymm"),"x")    
+taxYn     = chkRequest(Request("taxYn"),"x")   
+idTaxType  = chkRequest(Request("idTaxType"),"x")
+Tax_Cnt         = chkRequest(Request("Tax_Cnt"),"9")
+TF_Cnt          = chkRequest(Request("TF_Cnt"),"9")        
+Tot_Cnt         = chkRequest(Request("Tot_Cnt"),"9")       
+Tax_Amt         = chkRequest(Request("Tax_Amt"),"9")       
+TF_Amt          = chkRequest(Request("TF_Amt"),"9")        
+Tot_Amt         = chkRequest(Request("Tot_Amt"),"9")
+Result_Tax      = chkRequest(Request("Result_Tax"),"9")
+printDt      = chkRequest(Request("printDt"),"Date")
+
+adtTax_AMT      = chkRequest(Request("adtTaxAmt"),"9")
+
+'/************************ 메인쿼리 시작 ************************/
+If Process = "init" Then
+	sDef = ""
+	sDef = sDef & " Delete From tbl_t_cbef "
+	sDef = sDef & " Where "	
+	sDef = sDef & " 		cmpCd ='"& cmpCd &"'"
+	sDef = sDef & " 	And	bsYymm ='"& bsYymm &"'"
+	sDef = sDef & " 	And	prvYymm ='"& prvYymm &"'"
+	sDef = sDef & " 	And	idTaxType='"& idTaxType &"'"
+	
+	Dbcon.Execute(sDef)
+'Response.Write "sDef >>>> " &sDef  & "<br>"
+End If	
+
+sDef = ""                                               			
+sDef = sDef & " Exec sp_gadb "                                      
+sDef = sDef & " 			 '"& Process		&"'"                
+sDef = sDef & " 			,'"& cmpCd 		&"'"	            
+sDef = sDef & " 			,'"& bsYymm 		&"'"	            
+sDef = sDef & " 			,'"& prvYymm 	&"'"                
+sDef = sDef & " 			,'"& taxYn 	&"'"                
+sDef = sDef & " 			,'"& idTaxType &"'"                
+sDef = sDef & " 			, "& Tax_Cnt
+sDef = sDef & " 			, "& TF_Cnt
+sDef = sDef & " 			, "& Tot_Cnt
+sDef = sDef & " 			, "& Tax_Amt
+sDef = sDef & " 			, "& TF_Amt
+sDef = sDef & " 			, "& Tot_Amt
+sDef = sDef & " 			, "& Result_Tax
+sDef = sDef & " 			, "& adtTax_AMT
+sDef = sDef & " 			,'"& printDt 	&"'"                    
+sDef = sDef & " 			,'"& User_ID		&"'"
+
+
+Dbcon.Execute sDef
+
+
+'Response.Write "sDef >>>> " &sDef  & "<br>"
+'Response.End
+
+'/************************ 메인쿼리 끝 ************************/
+%>
+<script language = "javascript">
+location.href="aa23.kmf?bsYymm=<%=bsYymm%>&prvYymm=<%=prvYymm%>&idTaxType=<%=idTaxType%>"
+</script>
+<br><br><br><br><br><br><br><br><br>

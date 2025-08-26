@@ -1,0 +1,445 @@
+<%
+gngHour=request("gnghr")
+qtngTime=request("qtngTi")
+gngOut=request("gngOu")
+rtrn=request("rtr")
+gngOut2=request("gngOu2")
+rtrn2=request("rtr2")
+gngOut3=request("gngOu3")
+rtrn3=request("rtr3")
+empCd=request("empCd")
+scmpCd=request("scmpCd")
+latitude=request("latitude")
+cmplatitude=request("cmplatitude")
+longitude=request("longitude")
+cmplongitude=request("cmplongitude")
+accuracy=request("accuracy")
+cmpGngHour=request("cmpGngHour")
+process=request("process")
+%>
+<html>
+<head>
+  <meta name="description" content="QR Code scanner" />
+  <meta name="keywords" content="qrcode,qr code,scanner,barcode,javascript" />
+  <meta name="language" content="English" />
+  <meta name="copyright" content="Lazar Laszlo (c) 2011" />
+  <meta name="Revisit-After" content="1 Days"/>
+  <meta name="robots" content="index, follow"/>
+  <meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Web QR</title>
+
+<style type="text/css">
+body{
+    width:100%;
+    text-align:center;
+}
+img{
+    border:0;
+}
+#main{
+    margin: 15px auto;
+    background:white;
+    overflow: auto;
+	width: 100%;
+}
+#header{
+    background:white;
+    margin-bottom:15px;
+}
+#mainbody{
+    background: white;
+    width:100%;
+	display:none;
+}
+#footer{
+    background:white;
+}
+#v{
+    width:320px;
+    height:240px;
+}
+#qr-canvas{
+    display:none;
+}
+#qrfile{
+    width:320px;
+    height:240px;
+}
+#mp1{
+    text-align:center;
+    font-size:35px;
+}
+#imghelp{
+    position:relative;
+    left:0px;
+    top:-160px;
+    z-index:100;
+    font:18px arial,sans-serif;
+    background:#f0f0f0;
+	margin-left:35px;
+	margin-right:35px;
+	padding-top:10px;
+	padding-bottom:10px;
+	border-radius:20px;
+}
+.selector{
+    margin:0;
+    padding:0;
+    cursor:pointer;
+    margin-bottom:-5px;
+}
+#outdiv
+{
+    width:320px;
+    height:240px;
+	border: solid;
+	border-width: 3px 3px 3px 3px;
+}
+#result{
+    border: solid;
+	border-width: 1px 1px 1px 1px;
+	padding:20px;
+	width:70%;
+}
+
+ul{
+    margin-bottom:0;
+    margin-right:40px;
+}
+li{
+    display:inline;
+    padding-right: 0.5em;
+    padding-left: 0.5em;
+    font-weight: bold;
+    border-right: 1px solid #333333;
+}
+li a{
+    text-decoration: none;
+    color: black;
+}
+
+#footer a{
+	color: black;
+}
+.tsel{
+    padding:0;
+}
+
+</style>
+<%
+If session("scmpCd")="Y024" Then
+dist=300
+Else
+dist=100
+End If
+%>
+
+<form action="aa10_ok.exp" method="post" name="form" class="absn_form">
+<input type="hidden" name="gnghr" value="<%=gngHour%>"/>
+<input type="hidden" name="qtngTi" value="<%=qtngTime%>"/>
+<input type="hidden" name="gngOu" value="<%=gngOut%>"/>
+<input type="hidden" name="rtr" value="<%=rtrn%>"/>
+<input type="hidden" name="gngOu2" value="<%=gngOut2%>"/>
+<input type="hidden" name="rtr2" value="<%=rtrn2%>"/>
+<input type="hidden" name="gngOu3" value="<%=gngOut3%>"/>
+<input type="hidden" name="rtr3" value="<%=rtrn3%>"/>
+<input type="hidden" name="empCd" value="<%=empCd%>"/>
+<input type="hidden" name="scmpCd" value="<%=scmpCd%>"/>
+<!-- 위치 -->
+<input type="hidden" name="latitude" value="<%=latitude%>"/>
+<input type="hidden" name="cmplatitude" value="<%=cmplatitude%>"/>
+<!-- 경도 -->
+<input type="hidden" name="longitude" value="<%=longitude%>"/>
+<input type="hidden" name="cmplongitude" value="<%=cmplongitude%>"/>
+<!-- 정확도 -->
+<input type="hidden" name="accuracy" value="<%=accuracy%>"/>
+<input type="hidden" name="cmpGngHour" value="<%=cmpGngHour%>"/>
+<input type="hidden" name="process" value="<%=process%>" />
+</form>
+<script type="text/javascript">
+ 
+    function geolocationInit() {
+        if (navigator.geolocation) {
+            var geo = navigator.geolocation;
+//alert(geo);
+			geo.getCurrentPosition(function (pos) {
+                // 위도
+                //alert("위도"+pos.coords.latitude);
+                // 경도
+                //alert("경도"+pos.coords.longitude);
+                // 정확도
+                //alert("정확도"+pos.coords.accuracy);
+                // 마지막 업데이트 시간(초)
+                //alert(pos.timestamp);
+				document.form.latitude.value=pos.coords.latitude;
+				document.form.longitude.value=pos.coords.longitude;
+				document.form.accuracy.value=pos.coords.accuracy;
+				initialize(document.form.latitude.value,document.form.longitude.value);
+ 
+            }, function (e) {
+                msg({
+                    0: '위치 정보 검색에 문제가 있습니다.(msg:' + e.message + ')',
+                    1: '현재 페이지에서 사용자가 위치 정보 검색을 거부했습니다.',
+                    2: '브라우저가 위치정보를 검색하지 못했습니다.(msg:' + e.message + ')',
+                    3: '브라우저의 위치 정보 검색 시간이 초과됐습니다.'
+                }[e.code]);
+ 
+            }, {
+                enableHeighAccuracy: true ,
+                timeout: 100000,
+                maximumAge: 0
+            });
+ 
+            /*
+ 
+            var watchid = geo.watchCurrentPosition(updatecallback, errorcallback, opt): 위치정보검색을 반복한다.
+            geo.clearWatch(watchid): 위치정보검색 반복을 중지한다.
+ 
+            enableHeighAccuracy: HTML5 지오로케이션 서비스가 고도 정확도 감지모드를 사용할 수 있는지 여부를 브라우저에게 알려준다.
+            하지만 이 기능을 활성화하면 위치를 파악하느라 더 많은 시간과 전력이 소모된다.(기본값: false)
+ 
+            timeout: 위치 정보를 계산하는 시간을 의미하며, 정의된 시간이 넘어가면 에러를 발생시킨다.
+ 
+            maximumAge: 현 위치 정보에 대한 만료시간을 정의합니다.
+ 
+ 
+ 
+ 
+            */
+        }
+        else {
+            alert('HTML 5 지오로케이션을 지원하지 않는 브라우저입니다.');
+        }
+    }
+ 
+    function msg(msg) {
+        alert(msg);
+    }
+ 
+// 위도 1도의 거리는 88900m 
+// 경도 1도의 거리는 111000m 
+function calcDist(lat1,lng1,lat2,lng2) {
+	var ret = 0;
+	var latA = 88.9;
+	var lngB = 111;
+		ret = Math.sqrt(
+			Math.pow((Math.abs(lat1 - lat2) * latA),2)
+			+
+			Math.pow((Math.abs(lng1 - lng2) * lngB),2)
+		) *1000;//m
+	return ret.toFixed(2);
+}
+function atnd_lvWork(val) {
+if (document.form.process.value=="gngHour")
+{
+atnd(val);
+} else {
+lvWork(val);
+}
+}
+function atnd(val){
+if (confirm("등록하시겠습니까?"))
+{
+	<%if cmplatitude <> "1" then%>
+	//alert(val);
+		// GPS 재확인
+		geolocationInit();
+		//alert(val);
+		var bb = val.replace('<br>','');
+		//alert(bb);
+		bb = bb.replace('</br>','');
+		bb = bb.replace('<b>','');
+		bb = bb.replace('</b>','');
+		bb = bb.replace('<br>','');
+		bb = bb.replace('<br>','');
+		var aa = bb.replace('scmpCd=','');
+		//alert(aa);
+
+			if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < 300)
+			{
+			//alert('aa');
+					form.action = "aa10_ok.exp";
+					if (document.form.scmpCd.value != aa)
+					{
+						alert("업장이 다릅니다. 귀하의 업장에서 다시 해주시기 바랍니다.");
+						form.action = "aa10.exp";
+						form.submit();
+						return false;
+					}
+					document.form.process.value="gngHour";
+					form.submit();
+					alert('GPS로 출근 처리 되었습니다.');
+					return;	
+			
+			} else {
+			alert(calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value));
+				//alert(document.form.latitude.value);
+				//alert(document.form.cmplatitude.value-0.007);
+				//alert(document.form.cmplatitude.value+0.007);
+				alert('출근 위치가 등록범위 밖 입니다.');
+				location.href = 'aa10.exp';
+				return;
+			}
+
+	<%else%>
+			form.action = "aa10_ok.exp";
+			document.form.process.value="gngHour";
+			form.submit();
+			alert('출근 처리 되었습니다.');
+			return;	
+
+	<%end if%>
+}
+	}
+function lvWork(val){
+	if (confirm("등록하시겠습니까?"))
+	{
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();
+		var bb = val.replace('<br>','');
+		//alert(bb);
+		bb = bb.replace('</br>','');
+		bb = bb.replace('<b>','');
+		bb = bb.replace('</b>','');
+		bb = bb.replace('<br>','');
+		bb = bb.replace('<br>','');
+		var aa = bb.replace('scmpCd=','');
+
+		if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < 300)
+			{
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				if (document.form.qtngTi.value !== "" && document.form.rtr.value=="" && document.form.rtr2.value=="" && document.form.rtr3.value=="")
+				{
+					alert("아직 복귀하지 않아 퇴근 처리를 할 수 없습니다")
+					return;
+				}
+				if (document.form.qtngTi.value == "")
+				{ 
+					form.action = "aa10_ok.exp";
+					if (document.form.scmpCd.value != aa)
+					{
+						alert("업장이 다릅니다. 귀하의 업장에서 다시 해주시기 바랍니다.");
+						form.action = "aa10.exp";
+						form.submit();
+						return false;
+					}
+					document.form.process.value="qtngTime";
+					form.submit();
+
+					alert('GPS로 퇴근 처리 되었습니다.');
+					return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+	}	else {
+
+			alert('퇴근 위치가 등록범위 밖 입니다.(위도,경도 오류)');
+			location.href = 'aa10.exp';
+			return;
+	}
+	<%else%>
+			if (document.form.qtngTi.value == "")
+			{ 
+				form.action = "aa10_ok.exp";
+				document.form.process.value="qtngTime";
+				form.submit();
+				alert('퇴근 처리 되었습니다.');
+				return;	
+			} else {
+				alert('이미 퇴근처리 되었습니다.');
+				return;
+			}
+
+	<%end if%>
+
+	}
+}
+
+</script>
+<script type="text/javascript" src="/js/llqrcode.js"></script>
+<script type="text/javascript" src="https://apis.google.com/js/plusone.js"></script>
+<script type="text/javascript" src="/js/webqr.js?dd=<%=now()%>"></script>
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-24451557-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+
+</head>
+
+<body>
+<div id="main">
+<div id="header">
+<div style="position:relative;top:+20px;left:0px;"><g:plusone size="medium"></g:plusone></div>
+<p id="mp1">
+QR 코드에<br>카메라를 대세요!!!!
+</p>
+<!--<ul>
+<li><a href="test.exp">Scan</a></li>
+<li><a href="create.html">Create</a></li>
+<li><a href="about.html">About</a></li>
+<li style="border: medium none;"><a href="contact.html">Contact</a></li>
+</ul>-->
+</div>
+<div id="mainbody">
+
+<table class="tsel" border="0" width="100%">
+<tr>
+<td valign="top" align="center" width="50%">
+<table class="tsel" border="0">
+<tr>
+<td><img class="selector" id="webcamimg" src="/img/vid.png" onclick="setwebcam()" align="left" /></td>
+<td><img class="selector" id="qrimg" src="/img/cam.png" onclick="setimg()" align="right"/></td></tr>
+<tr><td colspan="2" align="center">
+<div id="outdiv"></div>
+</td></tr>
+</table>
+</td>
+</tr>
+<tr><td colspan="3" align="center">
+<img src="/img/down.png"/>
+</td></tr>
+<tr><td colspan="3" align="center">
+<div id="result"></div>
+</td></tr>
+</table>
+<script async src="/js/adsbygoogle.js"></script>
+<!-- webqr_2016 -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-8418802408648518"
+     data-ad-slot="2527990541"
+     data-ad-format="auto"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</div>&nbsp;
+<!--<div id="footer">
+<img style="position:relative;top:0px;left:0px;margin:0;padding:0;" src="/img/comodo_secure_seal_100x85_transp.png"/>
+<h5 align="center">Copyright &copy; 2011 <a target="_blank" href="http://www.lazarsoft.info">Lazar Laszlo</a></h5>
+</div>-->
+</div>
+<canvas id="qr-canvas" width="1024" height="600"></canvas>
+<script type="text/javascript">load();</script>
+</body>
+
+</html>

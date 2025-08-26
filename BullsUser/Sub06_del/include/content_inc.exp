@@ -1,0 +1,191 @@
+<%
+
+'===============================================================================================================================================================================================
+	Dim Mid_Chk_Cnt, Mid_Enter_Yn, Old_Count
+	Dim Mid_Chk_Yn,		OLD_CUST_COUNT
+
+	'중도입사자 서류제출 확인여부
+	sDef = ""
+	sDef = sDef & " Select"
+	'sDef = sDef & "			IsNull(Count(*),0)"
+	sDef = sDef & "			IsNull(MID_CHK_YN,'') AS MID_CHK_YN"
+	sDef = sDef & " From 	TB6999"
+	sDef = sDef & " Where 	1=1"
+	sDef = sDef & "	And		Com_Code = '" & Com_Code & "' 	"
+	sDef = sDef & "	And 	Emp_No = '" & Emp_No & "'		"
+	sDef = sDef & "	And 	Base_Year = '" & Base_Year & "' "
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not Rs.BOF or Not Rs.EOF Then		
+		Mid_Chk_Yn = Rs(0)		
+	Else 	
+		Mid_Chk_Yn = ""
+	End If 	
+	
+	Set Rs = Nothing
+	
+	IF Mid_Chk_Yn = "Y" THEN	
+		'종전근무지 여부
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			IsNull(Count(*),0)"
+		sDef = sDef & " From 	TB6037"
+		sDef = sDef & " Where 	1=1"
+		sDef = sDef & "	And		Com_Code = '" & Com_Code & "' 	"
+		sDef = sDef & "	And 	Emp_No = '" & Emp_No & "'		"
+		sDef = sDef & "	And 	Base_Year = '" & Base_Year & "' "
+	
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not Rs.BOF or Not Rs.EOF Then			
+			OLD_CUST_COUNT = Rs(0)			
+		Else 		
+			OLD_CUST_COUNT = 0	
+		End If 	
+		
+		Set Rs = Nothing		
+	END IF
+	
+	'중도입사 여부 
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			Case When IsNull(Enter_Date,'') Between '"& Base_Year &"'+'-01-02' and '"& Base_Year &"'+'-12-31'  Then 'Y' "
+	sDef = sDef & "			     Else 'N' "
+	sDef = sDef & "			End"
+	sDef = sDef & " From 	TB1001"
+	sDef = sDef & " Where 	1=1"
+	sDef = sDef & "	And		Com_Code = '" & Com_Code & "' "
+	sDef = sDef & "	And 	Emp_No = '" & Emp_No & "'	"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	Mid_Enter_Yn = Rs(0)
+	
+	Set Rs = Nothing
+
+	'외국인 확인여부
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			CASE WHEN left(Jumin_No2,1)='5' or left(Jumin_No2,1)='6' THEN 'Y' ELSE 'N' END as FRGN_YN"
+	sDef = sDef & " From 	TB1001"
+	sDef = sDef & " Where 	1=1"
+	sDef = sDef & "	And		Com_Code = '" & Com_Code & "' 	"
+	sDef = sDef & "	And 	Emp_No = '" & Emp_No & "'		"
+	'sDef = sDef & "	And 	Base_Year = '" & Base_Year & "' "
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not Rs.BOF or Not Rs.EOF Then		
+		FRGN_YN = Rs(0)
+	Else 	
+		FRGN_YN = "N"
+	End If 	
+	
+	Set Rs = Nothing
+	
+		'종전근무지 여부
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			before_ch"
+		sDef = sDef & " From 	TB6807	"
+		sDef = sDef & " Where 	1=1"
+		sDef = sDef & "	And		Com_Code = '" & Com_Code & "' 	"
+		sDef = sDef & "	And 	Emp_No = '" & Emp_No & "'		"
+		sDef = sDef & "	And 	Base_Year = '" & Base_Year & "' "
+	
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not Rs.BOF or Not Rs.EOF Then			
+			before_ch = Rs(0)			
+		Else 		
+			before_ch = 0	
+		End If 	
+		
+		Set Rs = Nothing		
+
+%>
+<!--#include file="topbtn_inc.exp"-->
+
+<div>
+	<i class="fa fa-foursquare"></i> 기준년도 : <%=Base_Year%>년도
+</div>  
+<!-- 본인 및 부양가족-->    
+<!--#include file="family_inc.exp"-->
+
+<!--국세청,종전근무지-->
+<!--#include file="pdf_lastcom_inc.exp"-->
+
+<!--버튼 모음-->
+<!--#include file="allbutton_inc.exp"-->
+
+<%
+'==============================================================================================================
+' 특별 소득공제
+'==============================================================================================================
+'Response.write now()
+'Response.end
+base_year_end = base_year & "-01-16 오후 12"
+%>
+<!--연금저축-->
+<!--#include file="yengum_inc.exp"-->
+
+<!--특별공제-->
+<!--#include file="special_inc.exp"-->
+
+
+<!--연금보험료공제 -->
+
+<!-- 개인연금저축공제 Control -->
+<!--#include file="personpension_inc.exp"-->
+
+<!-- 소기업/소상공인 공제 Control -->
+<!--#include file="smallcompany_inc.exp"-->
+
+<!-- 주택마련저축 Control -->
+<!--#include file="homesave_inc.exp"--> 
+
+<!-- 투자조합 Control -->
+<!--#include file="invest_inc.exp"-->  
+
+<!-- 신용카드 Control -->
+<!--#include file="credit_inc.exp"-->
+
+<!-- 신용카드 하단부 Control -->
+<!--#include file="woori_inc.exp"--> 
+
+<!--세액감면 -->
+<!--#include file="alien_inc.exp"-->
+
+<!--세액공제 -->
+
+
+<!--연금계좌공제 -->
+<!--#include file="pension_inc.exp"-->
+
+<!--보험료공제 -->
+<!--#include file="insur_inc.exp"-->
+
+<!--의료비공제 -->
+<!--#include file="hospital_inc.exp"-->
+
+
+<!--교육비공제 -->
+<!--#include file="edu_inc.exp"-->
+
+<!--기부금공제 -->
+<!--#include file="gibugum_inc.exp"-->
+<!--월세액공제 -->
+<!--#include file="wolse_inc.exp"-->
+
+<!--외국납부세액 -->
+<!--#include file="foreigner_inc.exp"-->
+
+<!--미분양주택 차입금 이자(95년~97년) -->
+<!--#include file="mibunyang_inc.exp"-->
+
+<!--세액공제 -->
+<!--#include file="danil_inc.exp"-->
+
+<!--저장,가정산,삭제-->
+<!--#include file="bottombtn_inc.exp"-->

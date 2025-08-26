@@ -1,0 +1,119 @@
+
+<%
+AnlYymm = Request("AnlYymm")
+If AnlYymm = "" Then
+AnlYymm = Left(Date(),7)
+End If
+cmpCd = Session("cmpCD")
+empCd = Session("empCD")
+%>
+
+<script language="JavaScript">
+
+	function vctAcpt(cmpCd,idx,empCd,nmKrn,bsDt){
+		location.href="aa62_detail.exp?cmpCd="+cmpCd+"&idx="+idx+"&empCd="+empCd+"&nmKrn="+nmKrn+"&bsDt="+bsDt
+		return;
+	}
+
+	function vctApl(){
+		form.action = "aa62_ok.exp"
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#startDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt" ));
+});
+$( function() {
+
+    $( "#endDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt" ));
+});
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>휴가신청승인 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">휴가신청승인</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub06aa62" class="table table-striped">
+					<thead>
+						<tr>
+							<th>성명</th>
+							<th>신청일자</th>
+							<th>휴가종류</th>
+							<th>휴가일</th>					
+							<th>승인여부</th>					
+						</tr>
+					</thead>
+					</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+</div>
+<script>
+  $(function () {
+    $('#sub06aa62').DataTable({
+        "ajax": "/data/sub06aa62_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

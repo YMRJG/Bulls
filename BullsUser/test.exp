@@ -1,0 +1,103 @@
+<%
+'For Each key in Request.ServerVariables 
+ ' if Request.ServerVariables(key) = "" Then
+ ' else
+ '       Response.Write key & "  -->  " & Request.ServerVariables(key) & "<br><br>"
+ ' end if
+'Next
+
+
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<script src="http://code.jquery.com/jquery-1.11.0.js"></script>
+
+<script type="text/javascript">
+//<![CDATA[
+ 
+    bind(window, 'load', function () {
+        geolocationInit();
+    });
+ 
+    // 이벤트 할당
+    function bind(elem, type, handler, capture) {
+        type = typeof type === 'string' && type || '';
+        handler = handler || function () { ; };
+ 
+        if (elem.addEventListener) {
+            elem.addEventListener(type, handler, capture);
+        }
+        else if (elem.attachEvent) {
+            elem.attachEvent('on' + type, handler);
+        }
+ 
+        return elem;
+    };
+ 
+
+    function geolocationInit() {
+        if (navigator.geolocation) {
+            var geo = navigator.geolocation;
+//alert(geo);
+			geo.getCurrentPosition(function (pos) {
+                // 위도
+                //alert("위도"+pos.coords.latitude);
+                // 경도
+                //alert("경도"+pos.coords.longitude);
+                // 정확도
+                //alert("정확도"+pos.coords.accuracy);
+                // 마지막 업데이트 시간(초)
+                //alert(pos.timestamp);
+				document.form.latitude.value=pos.coords.latitude;
+				document.form.longitude.value=pos.coords.longitude;
+				document.form.accuracy.value=pos.coords.accuracy;
+				initialize(document.form.cmplatitude.value,document.form.cmplongitude.value);
+ 
+            }, function (e) {
+                msg({
+                    0: '위치 정보 검색에 문제가 있습니다.(msg:' + e.message + ')',
+                    1: '현재 페이지에서 사용자가 위치 정보 검색을 거부했습니다.',
+                    2: '브라우저가 위치정보를 검색하지 못했습니다.(msg:' + e.message + ')',
+                    3: '브라우저의 위치 정보 검색 시간이 초과됐습니다.'
+                }[e.code]);
+ 
+            }, {
+                enableHeighAccuracy: true ,
+                timeout: 100000,
+                maximumAge: 0
+            });
+ 
+            /*
+            var watchid = geo.watchCurrentPosition(updatecallback, errorcallback, opt): 위치정보검색을 반복한다.
+            geo.clearWatch(watchid): 위치정보검색 반복을 중지한다.
+            enableHeighAccuracy: HTML5 지오로케이션 서비스가 고도 정확도 감지모드를 사용할 수 있는지 여부를 브라우저에게 알려준다.
+            하지만 이 기능을 활성화하면 위치를 파악하느라 더 많은 시간과 전력이 소모된다.(기본값: false)
+            timeout: 위치 정보를 계산하는 시간을 의미하며, 정의된 시간이 넘어가면 에러를 발생시킨다.
+            maximumAge: 현 위치 정보에 대한 만료시간을 정의합니다.
+            */
+        }
+        else {
+            alert('HTML 5 지오로케이션을 지원하지 않는 브라우저입니다.');
+        }
+    }
+ 
+    function msg(msg) {
+        alert(msg);
+    }
+ 
+ 
+//]]>
+
+</script>
+</head>
+<body>
+    <ul>
+        <li>위도:<span id="latitude"></span></li>
+        <li>경도:<span id="longitude"></span></li>
+    </ul>
+</body>
+</html>

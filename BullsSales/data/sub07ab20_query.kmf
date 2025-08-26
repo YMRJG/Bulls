@@ -1,0 +1,61 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+bubCd=request("bubCd")
+schfctNm=request("schfctNm")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.*,b.smlNm,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_m_menu A left outer join tbl_m_hada b on a.cmpCd=b.cmpCd and b.lrgCd='menu' and a.lrgCd=b.smlCd"
+
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+
+sDef = sDef & " Order by a.lrgCd,a.mnuCd desc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					'bubCd="<a href='#' onclick=javascript:Item_Select('"&Rs("bubCd")&"','"&Rs("fctCd")&"');>"&Rs("bubCd")&"</a>"
+					smlNm=Rs("smlNm")
+					mnuCd=Rs("mnuCd")
+					mnuNm=Rs("mnuNm")
+					depth=Rs("depth")
+					folder=Rs("folder")
+					tabYn=Rs("tabYn")
+					If tabYn="N" Then
+					tabYn=""
+					End if
+					pgNm=Rs("pgNm")
+					useYn=Rs("useYn")
+					
+%>
+    [
+      "<%=smlNm%>",
+      "<%=mnuCd%>",
+      "<%=mnuNm%>",
+      "<%=depth%>단계",
+      "<%=folder%>",
+      "<%=tabYn%>",
+      "<%=pgNm%>",
+      "<%=useYn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

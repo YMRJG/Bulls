@@ -1,0 +1,148 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+ReDim prv_Seq_Array(30)
+ReDim imsiAmt(30)
+
+prvYymm = Request("prvYymm")
+sqnNmb = Request("sqnNmb")
+sdprCd = Request("emp_sdprCd")
+tdArr = Request("tdArr")
+
+arrtdArr = Split(tdArr,"#,")
+arrCnt = UBound(arrtdArr)
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			Item_sqnNmb,"
+sDef = sDef & "			item_Name"
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_m_habb "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "		and manager_check = 'Y'"
+sDef = sDef & " Order By"
+sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 	
+Set Rs = Dbcon.Execute(sDef)
+		
+For i = 1 To 30
+	If Not(Rs.EOF or Rs.BOF) Then
+		prv_Seq_Array(i) = Rs("Item_sqnNmb")
+		Rs.MoveNext
+	Else
+		prv_Seq_Array(i) = ""
+	End If
+Next
+	
+Set Rs = Nothing
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			Count(item_Name)			as prv_Count"
+sDef = sDef & "	From "
+sDef = sDef & "			tbl_m_habb"
+sDef = sDef & "	Where "
+sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & " 	and	manager_check = 'Y'"
+'Response.write sDef
+'Response.end
+Set Rs1 = Dbcon.Execute(sDef)
+
+	prv_Count = Rs1("prv_Count")
+	
+Set Rs1 = Nothing
+
+
+For i = 1 To arrCnt '인원 카운트 3명
+
+aarrtdArr =Split(arrtdArr(i),",")
+
+empCd=Trim(aarrtdArr(0))
+
+For k=1 To prv_Count
+imsiAmt(k)=Trim(aarrtdArr(k))
+Next
+For k=prv_Count+1 To 30
+imsiAmt(k)="1"
+Next
+sDef=""
+sDef=sDef&"select dprCd,fctCd from tbl_t_baab where cmpCd'"&cmpcd&"' and empCd='"&empcd&"'"
+
+Set eRs = dbcon.execute(sDef)
+If Not(eRs.eof And eRs.bof) Then
+dprCd=eRs("dprCd")
+fctCd=eRs("fctCd")
+End If
+eRs.close
+Set eRs = nothing
+
+'퇴근시간 수정
+		sDef = " if ( select count(*) from tbl_t_cbaf Where cmpCd='C107' and sqnNmb='A001' and prvYymm='"&prvYymm&"' and empCd='"&empCd&"') = 0 "
+		sDef = sDef & " Begin "
+		sDef = sDef & " Insert Into tbl_t_cbaf (cmpCd, prvYymm, sqnNmb, empCd, "
+For k=1 To 30
+		sDef = sDef & " prvAmt"&k&", "
+Next
+		sDef = sDef & " fctCd, dprCd, finishYn) "
+		sDef = sDef & " values ('"&cmpCd&"', "
+		sDef = sDef & " '"&prvYymm&"', "
+		sDef = sDef & " '"&sqnNmb&"', "
+		sDef = sDef & " '"&empCd&"', "
+vLoop=1
+For k=1 To 30
+kk=CStr(k)
+		'Response.write "aa" & k & "/" & prv_Seq_Array(k) & "<br>"
+If kk=Trim(prv_Seq_Array(vLoop)) then
+		sDef = sDef & " '"&imsiAmt(vLoop)&"', "
+		vLoop=vLoop+1
+Else
+		sDef = sDef & " '1', "
+End If
+Next
+		sDef = sDef & " '"&fctCd&"', "
+		sDef = sDef & " '"&dprCd&"', "
+		sDef = sDef & " '"&finishYn&"')"
+		sDef = sDef & " End "
+		sDef = sDef & " ELSE "
+
+		'sDef = ""
+		sDef = sDef & " Update tbl_t_cbaf "
+		sDef = sDef & " Set "
+vLoop=1
+For k=1 To 30
+kk=CStr(k)
+		'Response.write "aa" & k & "/" & prv_Seq_Array(k) & "<br>"
+If kk=Trim(prv_Seq_Array(vLoop)) then
+		sDef = sDef & " prvAmt"&k&"='"&imsiAmt(vLoop)&"', "
+		vLoop=vLoop+1
+Else
+		sDef = sDef & " prvAmt"&k&"='1', "
+End If
+Next
+		sDef = sDef & " fctCd='"&fctCd&"', "
+		sDef = sDef & " dprCd='"&dprCd&"', "
+		sDef = sDef & " wrker = '" & session("userId") & "',"
+		sDef = sDef & " wrkTime = '" & Date() & "'"
+		sDef = sDef & " Where cmpCd='C107' and sqnNmb='A001' and prvYymm='"&prvYymm&"' and empCd='"&empCd&"' "
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+%>
+<form name="form">
+<input type='hidden' name='prvYymm' value="<%=prvYymm%>"/>
+</form>
+
+<%
+	Response.write "<script language = 'javascript'>"
+	Response.write "alert ('모든 내역을 수정 하였습니다.');"
+	Response.write "form.action='aaF61.kmf';"
+	Response.write "form.submit(); "
+	Response.write "</script>"
+%>

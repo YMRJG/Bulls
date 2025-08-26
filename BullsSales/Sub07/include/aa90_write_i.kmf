@@ -1,0 +1,95 @@
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>설문등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">설문등록</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<div class="right_side">
+					<!--contents begin -->
+						<div class="right_content"> 
+					<%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		cmpNm "
+							sDef = sDef & " From tbl_m_haab "
+							sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+							Set Rs1 = Dbcon.execute(sdef)
+
+							If Not (Rs1.Eof or Rs1.Bof) Then
+								cmpNm = Rs1("cmpNm")
+							Else
+								cmpNm="aaa"
+							End If
+
+							Set Rs1 = Nothing
+					%>
+							<div class="list_header mt20">
+								<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+								<span class="s2 text_bold text_blue f15" style="margin-top:5px">설문함(<%=cmpNm%>)</span>   
+								<li class="right"><button type="button" id="table_id" class="btn_orange ml10">입력항목표보기</button></a></li>
+							</div>
+					<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+					<%
+							Dim intGoToPage
+
+							If Request.Form("GoToPage") <> "" then
+								intGoToPage = cint(Request.Form("GoToPage"))
+							else
+								If Request.QueryString("GoToPage") <> "" then
+									intGoToPage = cint(Request.QueryString("GoToPage"))
+								else
+									intGoToPage = 1
+								end if    
+							end if
+
+							Dim Mode
+
+							If Request("Mode") <> "" then
+								Mode = Request("Mode")
+							else
+								Mode = "0"
+							end if    
+
+							Dim intForumID 
+
+							if Trim(Request("ForumID")) <> "" then
+								intForumID = Request("ForumID")
+							else
+								intForumID = "0" '대분류
+							end if
+					%>
+
+					<!--table first begin -->
+							<div class="board_list mb30">
+							<!--#include virtual="/sub07/include/swrite_sub_i.kmf"-->
+							</div>
+						</div>
+					<!--contents end -->
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

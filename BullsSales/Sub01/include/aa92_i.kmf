@@ -1,0 +1,472 @@
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write "Display_Yn = " & Display_Yn & "<br>"
+	End if  
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	'cmpCd = Request("cmpCd")
+	'empCd = Request("empCd")
+	idx = Request("idx")
+
+	If idx = "" Then
+		idx = 0
+	End if
+
+	if page = "" then
+		page = 1
+	end if
+
+	sDef = ""
+	sDef = sDef & " Select a.empCd, a.nmKrn From tbl_t_baab a "
+	sDef = sDef & " Where a.cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and a.empCd = '" & empCd &"' "	
+'Response.write  sDef 
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Rs.close
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "		l.idx as idx,  l.cmpCd as cmpCd,  l.empCd as empCd,  l.fctCd as fctCd,  l.dprCd as dprCd "
+	sDef = sDef & "		,  l.license as license "
+	sDef = sDef & "		, ( select smlNm from tbl_m_hada where cmpCd = '" & cmpCd & "' and lrgCd='license' and smlCd = l.license ) as  licenseNm "
+	sDef = sDef & "		,  l.licensenum as licensenum,  l.pred as pred,  l.place as place,  l.gaindate as gaindate "
+	sDef = sDef & "		,  l.validdate as validdate,  l.duedate as duedate,  l.UseYn as UseYn,  l.regDate as regDate "
+	sDef = sDef & "	 From tbl_d_license as l "
+	sDef = sDef & " Where l.cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "	 and l.idx = " & idx & " "
+ 
+'Response.write  sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		cmpCd = Rs("cmpCd")	
+		empCd = Rs("empCd")
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		license = Rs("license")
+		licensenum = Rs("licensenum")
+		pred = Rs("pred")
+		place = Rs("place")
+		gaindate = Rs("gaindate")
+		validdate = Rs("validdate")
+		duedate = Rs("duedate")
+		licenseNm = Rs("licenseNm")
+		'UseYn = Rs("UseYn")
+		'regDate = Rs("regDate")
+	Else
+		fctCd = ""
+		dprCd = ""
+		license = ""
+		licensenum = ""
+		pred = ""
+		place = ""
+		gaindate = ""
+		validdate = ""
+		duedate = ""
+		licenseNm = ""
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+
+	%>
+<script language="javascript">
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.empCd.value = "";
+			form.Process.value = "New";
+			form.action = "aaF92.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save() {
+
+		if(form.empCd.value == "") {
+			alert("사원번호 입력은 필수입니다");
+			form.empCd.focus();
+			return;
+		}
+
+		if(form.licensenum.value == "") {
+			alert("자격증번호 입력은 필수입니다");
+			form.licensenum.focus();
+			return;
+		}
+
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "aa92_ok.kmf";
+			form.Process.value = "Insert";
+			form.submit();
+			return;
+		}
+	}
+
+	function Row_Delete() {
+		if(confirm("자격증정보를 삭제 하시겠습니까?")) {
+			form.Process.value = "Delete";
+			form.action = "aa92_ok.kmf";
+			form.submit();
+			return;
+  		}
+	}
+
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+
+	function CheckOUT() {
+		if (document.form.Work_State.value != "A005") {
+			document.form.Retire_Date.value = "";
+			document.form.Retire_Date.disabled = true;
+		}else if (document.form.Work_State.value == "A005") {
+			document.form.Retire_Date.disabled = false;
+		}
+	}
+
+	function Cng_FacCode() {
+		if(form.dprCd.value!="") {
+			var arr_DFcode = form.dprCd.value.split("/");
+			var FClen = form.fctCd.length;
+				for(i=0;i<FClen;i++) {
+					if(arr_DFcode[1]==form.fctCd.options[i].value) {
+						form.fctCd.options[i].selected = true;
+						return;
+					}
+			}
+		}
+	}
+
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa92_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+	$(function () {
+	 //Date picker
+    $('#validdate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+	  //Date picker
+    $('#duedate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+	 //Date picker
+    $('#gaindate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+  })
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+ 
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>자격/면허사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">자격/면허사항</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aaF92.kmf" method="post">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+					<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+					<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+					<ul class="btn_area">
+						<li class="right" style="width:100%">
+						<div class="tb_list">
+							<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:30%;">
+								<col style="width:20%;">
+								<col style="width:30%;">
+							</colgroup>
+							<tbody>
+								
+								<tr>
+									<th class="text_blue1 text_bold" height="30">사번*</th>
+									<td>
+										<%=empCd%>
+										<input type="hidden" class="input_s_60" name="empCd" value="<%=empCd%>">
+									</td>
+									<th class="text_blue1 text_bold">성명</th>
+									<td>
+										<%=nmKrn%>
+										<input type="hidden" class="input_s" name="nmKrn" value="<%=nmKrn%>">
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">자격증명</th>
+									<td>
+										<select name="license" class="form-control">
+											<option value=""></option>
+										<%
+												sDef = ""
+												sDef = sDef & " Select smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " Where lrgCd='license' "
+												sDef = sDef & "	and cmpCd = 'C007'"
+												
+												Set Rs1 = Dbcon.Execute (sDef)
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If Trim(license) = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												
+												End If
+												
+												Set Rs1 = Nothing
+					%>
+										</select>   </td>
+									<th class="text_blue1 text_bold">자격증번호</th>
+									<td>
+										<input type="text" id="licensenum" name="licensenum" class="input_s_70" value="<%=licensenum%>" size="15" maxlength="25">
+										<input type="checkbox" name = "pred" value="Y">
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">발급처</th>
+									<td><input type="text" id="place" name="place" class="form-control" value="<%=place%>" size="4" maxlength="10"></td>
+									<th class="text_blue1 text_bold">취득일자</th>
+									<td>
+										<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="gaindate" id="gaindate" maxlength="10" value="<%=gaindate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">유효일자</th>
+									<td>
+										<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="validdate" id="validdate" maxlength="10" value="<%=validdate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+									<th class="text_blue1 text_bold">교육예정일</th>
+									<td>
+										<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="duedate" id="duedate" maxlength="10" value="<%=duedate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+								</tr>
+							
+							</tbody>
+							</table>
+						</li>
+					</ul>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			l.idx as idx,  l.cmpCd as cmpCd,  l.empCd as empCd,  l.fctCd as fctCd,  l.dprCd as dprCd "
+						sDef = sDef & "			,  l.license as license "
+						sDef = sDef & "			, ( select smlNm from tbl_m_hada where cmpCd = '" & cmpCd & "' and lrgCd='license' and smlCd = l.license ) as  licenseNm "
+						sDef = sDef & "		,  l.licensenum as licensenum,  l.pred as pred,  l.place as place,  l.gaindate as gaindate "
+						sDef = sDef & "		,  l.validdate as validdate,  l.duedate as duedate,  l.UseYn as UseYn,  l.regDate as regDate "
+						sDef = sDef & "	 From tbl_d_license l  where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+						
+						Set Rs = Dbcon.Execute (sDef)
+					%>
+					<br>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:6%">
+								<col style="width:10%">
+								<col style="width:9%">
+								<col style="width:9%">
+								<col style="width:12%">
+								<col style="*">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>자격증명</th>
+									<th>자격증번호</th>
+									<th>발급처</th>
+									<th>취득일자</th>
+									<th>유효일자</th>
+									<th>교육예정일</th>
+								</tr>
+							</thead>
+						<tbody>
+							<%
+							If Rs.EOF and Rs.BOF Then
+							%>
+							<tr>
+								<td class="text-center" colspan="6">자료가 없습니다.</td>
+							</tr>
+							<% 
+							Else
+
+							Totalpage = Rs.pageCount
+							Rs.absolutepage = page
+							i = 1
+
+								While Not Rs.EOF and i <= Rs.pageSize
+							%>
+									<tr>
+										<td><a href="aaF92.kmf?idx=<%=Rs("idx")%>"><%=Rs("licenseNm")%></a></td>
+										<td><%=Rs("licensenum")%></td>
+										<td><%=Rs("place")%></td>
+										<td><%=Rs("gaindate")%></td>
+										<td><%=Rs("validdate")%></td>
+										<td><%=Rs("duedate")%></td>
+									</tr>
+							<%
+									Rs.MoveNext
+									i = i + 1
+
+								Wend
+							End If
+						
+							Rs.Close
+							Set Rs = Nothing
+
+							%>
+						</tbody>
+						</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	 
+					<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

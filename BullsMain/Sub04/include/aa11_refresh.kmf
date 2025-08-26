@@ -1,0 +1,223 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = MyRequest(Request("Process"),"x")
+Emp_No = MyRequest(Request("Emp_No"),"x")
+K_Name = MyRequest(Request("K_Name"),"x")
+Base_Year = MyRequest(Request("Base_Year"),"x")
+Base_Yymm = Left(MyRequest(Request("Base_Yymm"),"x"), 7)
+Aveg_Date = MyRequest(Request("Aveg_Date"),"Date")
+If MyRequest(Request("Mid_Retire_Date"),"Date") = "" Then
+	Mid_Retire_Date = Right(MyRequest(Request("Base_Yymm"),"x"), 10)
+Else
+	Mid_Retire_Date = MyRequest(Request("Mid_Retire_Date"),"Date")
+End If
+User_ID = MyRequest(Request("User_ID"),"x")
+End_Date = Request("End_Date")
+Retire_Date = Right(MyRequest(Request("Base_Yymm"),"x"), 10)
+
+Tax_Dedu_App_Yn = MyRequest(Request("Tax_Dedu_App_Yn"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		 Case When IsNull(A.Aveg_Date,'') ='' Then 'A001' Else 'A002' End  as Goout_Type "
+sDef = sDef & "			,A.Aveg_Date "
+sDef = sDef & " 		,A.Cur_Honr_Gpay "
+sDef = sDef & " 		,A.Ad_Notice_Allow "
+sDef = sDef & " 		,A.Retire_Insur "
+sDef = sDef & " 		,A.Dedu_Amt1 "
+sDef = sDef & " 		,A.Dedu_Amt2 "
+sDef = sDef & " 		,A.Dedu_Amt3 "
+sDef = sDef & " 		,A.Dedu_Amt4 "
+sDef = sDef & " 		,A.Adj_Year "
+sDef = sDef & " 		,A.Adj_Month "
+sDef = sDef & " 		,A.Adj_Day "
+sDef = sDef & " 		,A.Adj_Gpay "
+sDef = sDef & " 		,A.Adj_Bonus "
+sDef = sDef & " 		,A.Adj_Yyam "
+sDef = sDef & " 		,A.Adj_Tong_Amt"
+sDef = sDef & " 		,B.Retire_Date "
+sDef = sDef & " 		,A.Gugan1_Day "
+sDef = sDef & " 		,A.Gugan2_Day "
+sDef = sDef & " 		,A.Gugan3_Day "
+sDef = sDef & " 		,A.Gugan4_Day "
+sDef = sDef & " 		,A.RP_TAXDELAY_AMT "
+sDef = sDef & " 		,A.RP_COM_NAME "
+sDef = sDef & " 		,A.RP_REGI_NO "
+sDef = sDef & " 		,A.RP_BANK_NO "
+sDef = sDef & " 		,A.RP_OLD_GPAY_YN "
+sDef = sDef & " 		,A.RP_TRANSFER_DATE "
+sDef = sDef & " 		,A.RP_EXPIRY_DATE "
+sDef = sDef & " 		,A.End_Date "
+sDef = sDef & " 		,A.Retire_Cause "
+sDef = sDef & " 		,A.Yyam_Total "
+sDef = sDef & " From "
+sDef = sDef & " 		TB5001 A"
+sDef = sDef & " 		Left Outer Join TB1001 B "
+sDef = sDef & " 		On	A.Com_Code = B.Com_Code "
+sDef = sDef & " 		And A.Emp_No = B.Emp_No "
+sDef = sDef & " Where "
+sDef = sDef & " 		A.Com_Code = '"& Com_Code &"'"
+sDef = sDef & " 	And A.Emp_No	 = '"& Emp_No &"'"
+sDef = sDef & " 	And A.Base_Yymm= '"& Base_Yymm &"'"
+sDef = sDef & " 	And A.Retire_Date = '"& Retire_Date &"'"
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+IF Not (Rs.EOF and Rs.BOF) Then
+	Goout_Type = Rs("Goout_Type")
+	Aveg_Date = Rs("Aveg_Date")
+	Cur_Honr_Gpay = Rs("Cur_Honr_Gpay")
+	Ad_Notice_Allow = Rs("Ad_Notice_Allow")
+	Retire_Insur = Rs("Retire_Insur")
+	Dedu_Amt1 = Rs("Dedu_Amt1")
+	Dedu_Amt2 = Rs("Dedu_Amt2")
+	Dedu_Amt3 = Rs("Dedu_Amt3")
+	Dedu_Amt4 = Rs("Dedu_Amt4")
+	Adj_Year = Rs("Adj_Year")
+	Adj_Month = Rs("Adj_Month")
+	Adj_Day = Rs("Adj_Day")
+	Adj_Gpay = Rs("Adj_Gpay")
+	Adj_Bonus = Rs("Adj_Bonus")
+	Adj_Yyam = Rs("Adj_Yyam")
+	Adj_Tong_Amt = Rs("Adj_Tong_Amt")
+	Retire_Date = Rs("Retire_Date")
+	Gugan1_Day = ""
+	Gugan2_Day = ""
+	Gugan3_Day = ""
+	Gugan4_Day = ""
+	End_Date = Rs("End_Date")
+	Retire_Cause = Rs("Retire_Cause")
+	RP_TAXDELAY_AMT = Rs("RP_TAXDELAY_AMT")
+	RP_COM_NAME = Rs("RP_COM_NAME")
+	RP_REGI_NO = Rs("RP_REGI_NO")
+	RP_BANK_NO = Rs("RP_BANK_NO")
+	RP_OLD_GPAY_YN = Rs("RP_OLD_GPAY_YN")
+	RP_TRANSFER_DATE = Rs("RP_TRANSFER_DATE")
+	RP_EXPIRY_DATE = RS("RP_EXPIRY_DATE")
+	YYAM_TOTAL = RS("YYAM_TOTAL")
+	
+Else
+	Goout_Type = ""
+	Aveg_Date = ""
+	Cur_Honr_Gpay = "0"
+	Ad_Notice_Allow = "0"
+	Retire_Insur = "0"
+	Dedu_Amt1 = "0"
+	Dedu_Amt2 = "0"
+	Dedu_Amt3 = "0"
+	Dedu_Amt4 = "0"
+	Adj_Year = "0"
+	Adj_Month = "0"
+	Adj_Day = "0"
+	Adj_Gpay = "0"
+	Adj_Bonus = "0"
+	Adj_Yyam = "0"
+	Adj_Tong_Amt = "0"
+	Retire_Date = ""
+	Gugan1_Day = ""
+	Gugan2_Day = ""
+	Gugan3_Day = ""
+	Gugan4_Day = ""
+	End_Date = ""
+	Retire_Cause = ""
+	RP_TAXDELAY_AMT = "0"
+	RP_COM_NAME = ""
+	RP_REGI_NO = ""
+	RP_BANK_NO = ""
+	RP_OLD_GPAY_YN = ""
+	RP_TRANSFER_DATE = ""
+	RP_EXPIRY_DATE = ""
+	YYAM_TOTAL = "0"
+
+End If
+
+If Goout_Type = "A001" Then 
+	Base_year = Left(Retire_Date,4)
+ElseIf Goout_Type = "A002" Then
+	Base_Year = Left(End_Date,4)
+End If
+
+If Goout_Type = "" Then	%>
+	<script language="javascript">
+		alert("퇴직금 데이타가 없습니다.다시 확인하시기 바랍니다.");
+		document.location = "aa11.kmf?Emp_No=<%=Emp_No%>";
+	</script>
+
+<%
+ElseIf Goout_Type = "A002" and (Mid_Retire_Date = "")Then
+%>
+	<script language="javascript">
+		alert("중도 정산의 초기화일 경우 중간정산일을 입력하셔야 합니다.");
+		document.location = "aa11.kmf?Emp_No=<%=Emp_No%>&Base_Yymm=<%=Retire_Date%>"
+	</script>
+<%
+Else
+
+	sDef = ""
+	sDef = sDef & "Exec Pr_5001"
+	sDef = sDef & " 				    '"& Process 		&"'"
+	sDef = sDef & " 				   ,'"& Base_Year		&"'"
+	sDef = sDef & " 				   ,'"& Com_Code 		&"'"
+	sDef = sDef & " 				   ,'"& Emp_No 			&"'"
+	sDef = sDef & " 				   ,'"& Goout_Type		&"'"
+	sDef = sDef & " 				   ,'"& Base_Yymm		&"'"
+	sDef = sDef & " 				   ,'"& Aveg_Date		&"'"
+	sDef = sDef & " 				   ,'"& Mid_Retire_Date &"'"
+	sDef = sDef & " 				   , "& Cur_Honr_Gpay	
+	sDef = sDef & " 				   , "& Ad_Notice_Allow
+	sDef = sDef & " 				   , "& Retire_Insur	
+	sDef = sDef & " 				   , "& Dedu_Amt1	
+	sDef = sDef & " 				   , "& Dedu_Amt2	
+	sDef = sDef & " 				   , "& Dedu_Amt3	
+	sDef = sDef & " 				   , "& Dedu_Amt4	
+	sDef = sDef & " 				   , "& Adj_Year
+	sDef = sDef & " 				   , "& Adj_Month
+	sDef = sDef & " 				   , "& Adj_Day
+	sDef = sDef & " 				   , "& Adj_Gpay	
+	sDef = sDef & " 				   , "& Adj_Bonus
+	sDef = sDef & " 				   , "& Adj_Yyam	
+	sDef = sDef & " 				   , "& Adj_Tong_Amt 
+   sDef = sDef & " 				   ,'"& Gugan1_Day		&"'" 
+   sDef = sDef & " 				   ,'"& Gugan2_Day		&"'" 
+   sDef = sDef & " 				   ,'"& Gugan3_Day		&"'" 
+   sDef = sDef & " 				   ,'"& Gugan4_Day		&"'" 
+	sDef = sDef & "					   ,'0'"
+	sDef = sDef & "					 ,'"& End_Date &"'"	
+	sDef = sDef & "					 ,'"& Tax_Dedu_App_Yn &"'"	
+	sDef = sDef & "					 ,'"&	Retire_Cause &"'"
+	sDef = sDef & "					 ,'"&	RP_TAXDELAY_AMT &"'"
+	sDef = sDef & "					 ,'"&	RP_COM_NAME &"'"
+	sDef = sDef & "					 ,'"&	RP_REGI_NO &"'"
+	sDef = sDef & "					 ,'"&	RP_BANK_NO &"'"
+	sDef = sDef & "					 ,'"&	RP_OLD_GPAY_YN &"'"
+	sDef = sDef & "					 ,'"&	RP_TRANSFER_DATE &"'"
+	sDef = sDef & "					 ,'"& RP_EXPIRY_DATE & "'"
+	sDef = sDef & "						 ,'"& YYAM_TOTAL & "'"
+	sDef = sDef & "						 ,''"
+	sDef = sDef & "						 ,'0'"
+	sDef = sDef & "						 ,'0'"
+	sDef = sDef & "						 ,'0'"
+	sDef = sDef & "						 ,'0'"
+	sDef = sDef & "						 ,'0'"
+	sDef = sDef & "						,0 "
+	sDef = sDef & "						,0 "
+
+
+	sDef = sDef & " 				   ,'"& User_ID &"'"
+	
+
+	Dbcon.Execute(sDef)
+	
+	
+%>
+	<script language="javascript">
+	alert("퇴직금이 재계산 되었습니다.");
+	document.location = "aa11.kmf?Emp_No=<%=Emp_No%>&K_Name=<%=K_Name%>&Base_Yymm=<%=Retire_Date%>"
+	</script>
+<%
+End If
+%>

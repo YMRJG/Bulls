@@ -1,0 +1,139 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+<%
+cmpCd = Trim(session("cmpCd"))
+dprCd=Trim(request("dprCd"))
+ForumID=Trim(request("ForumID"))
+%>
+{
+  "data": [
+<%
+
+SDEF = ""
+SDEF = SDEF & " SELECT "
+SDEF = SDEF & " 			ROW_NUMBER() OVER(ORDER BY ref asc,step desc) AS ROWNUM,count(*) over() as cnt "
+SDEF = SDEF & " 			,a.*													"
+SDEF = SDEF & " FROM	tbl_t_notice a"
+SDEF = SDEF & " inner join tbl_m_haad b on a.cmpCd=b.cmpCd and a.dprCd=b.dprCd "
+
+SDEF = SDEF & " where a.delGu='N' and a.cmpCd='C107' and a.qForumID='"& ForumID &"'"
+If session("idLev")="A003" then
+SDEF = SDEF & " and a.dprCd='"&session("dprCd")&"'"
+End If
+If session("userId")="C107001" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A007','A013')"
+End If
+'If session("userId")="C107033" Then
+'sDef = sDef & " and b.fctCd in ('A002','A006')"
+'End If
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and b.fctCd in ('A007','A013')"
+End if
+
+If session("userId")="C107002" Then
+sDef = sDef & " and B.fctCd in ('A011')"
+End If		
+	If session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and b.fctCd in ('A008','A003')"
+	End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+SDEF = SDEF & " order by ref desc,step asc"
+'Response.write SDEF
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+
+		vLoop=1
+      
+		  if Not oRs.BOF and Not oRs.EOF then
+			tcnt=oRs("cnt")
+		  Do until (oRs.EOF)
+
+			idx=oRs("idx")
+			vName = (oRs("nmKrn"))
+			vDate = Left(oRs("Submit_Date"), 10)
+			vSubj = Replace(oRs("Subject"), "&quot;", "'")
+			If Len(vSubj) > 30 Then
+			 vSubj = Mid(vSubj, 1, 30) & "..."
+			End If
+			qFilename = (oRs("qFilename"))
+			If qFilename <> "" Then
+				ficon = "<a href='/down/down.asp?file="&qfilename&"' title='"&qfilename&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon = ""
+			End If
+			regDate=oRs("regDate")
+			num = oRs("ROWNUM")
+			dprCd = oRs("dprCd")
+
+			If oRs("step") = 0 Then
+			subject = "<a href='aa20_view.kmf?idx="&idx&"&ForumID="&ForumID&"&cmpCd="&dprCd&"'>"&vSubj&"</a>"
+			else
+			subject = "&nbsp;&nbsp;&nbsp;<i class='fa fa-fw fa-arrow-right'></i>[답변] <a href='aa20_view.kmf?idx="&oRs("ref")&"&ForumID="&ForumID&"&cmpCd="&cmpCd&"'>"&vSubj&"</a>"
+			End If
+
+
+If ForumID = "A010" Then 
+dprNm="전 부서"
+End if
+If ForumID = "A020" Then 
+If oRs("dprCd")="" Then
+dprNm="전 부서"
+else
+If oRs("dprCd")<>"HHHHHH" then
+			vSql=""
+			vSql=vSql&"select * from tbl_m_haad where cmpCd='C107' and dprCd='"&oRs("dprCd")&"'"
+			Set ooRs = dbcon.execute(vSql)
+			If Not(ooRs.eof And ooRs.bof) Then
+			dprNm=ooRs("dprNm")
+			Else
+			dprNm="오류"
+			End If
+			ooRs.close
+			Set ooRs = nothing
+
+End If
+End if
+End If 
+If ForumID = "A030" Then 
+If oRs("dprCd")<>"HHHHHH" then
+			vSql=""
+			vSql=vSql&"select * from tbl_m_haad where cmpCd='"&oRs("dprCd")&"'"
+			Set ooRs = dbcon.execute(vSql)
+			If Not(ooRs.eof And ooRs.bof) Then
+			dprNm=ooRs("cmpNm")
+			Else
+			dprNm="오류"
+			End If
+			ooRs.close
+			Set ooRs = nothing
+Else
+dprNm="전체"
+End If
+End If 
+%>
+    [
+	 "<input type='checkbox' name='chk' value='<%=idx%>'>",
+      "<%=num%>",
+      "<%=dprNm%>",
+      "<%=subject%>",
+      "<%=ficon%>",
+      "<%=vName%>",
+      "<%=vDate%>"
+    ] <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+					   Loop
+						oRs.close
+						Set oRs = nothing
+					 End If
+
+%>
+ 
+  ]
+
+}

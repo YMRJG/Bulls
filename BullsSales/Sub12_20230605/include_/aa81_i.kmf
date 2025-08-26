@@ -1,0 +1,1075 @@
+<%
+	prvYymm = chkRequest(Request("prvYymm"),"x")
+	sqnNmb = chkRequest(Request("sqnNmb"),"x")
+		
+	page = Request("page")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S = Request("dprCd_S")
+
+	If sqnNmb = "" Then
+		sqnNmb = "A001"
+	End If
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			empCd,nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_baab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	If Rs1.EOF or Rs1.BOF Then
+		empCd = ""
+		nmKrn = ""	
+	Else
+		empCd = Rs1("empCd")
+		nmKrn = Rs1("nmKrn")
+	End If
+
+	Rs1.Close
+	Set Rs1 = Nothing
+
+	If prvYymm = "" Then
+
+		sDef = ""	
+		sDef = sDef & " Select "
+		sDef = sDef & "			Max(prvYymm)"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_cbab "
+		sDef = sDef & "	Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and sqnNmb = 'A001'"
+
+		Set Rs1 = Dbcon.Execute(sDef)
+
+		If Not (Rs1.BOF or Rs1.EOF) Then
+			prvYymm = Rs1(0)
+		End If
+
+		Rs1.Close
+		Set Rs1 = Nothing
+
+	End If
+
+	Dim PayHistory_YN, Rs2
+
+	sDef = ""	
+	sDef = sDef & " Select "
+	sDef = sDef & "		Case When Count(*) > 0 Then 'Y' Else 'N' End As PayHistory_YN "
+	sDef = sDef & " From "
+	sDef = sDef & "		tbl_t_cbab A "
+	sDef = sDef & " Where "
+	sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "   	and A.prvYymm = '" & prvYymm & "'"
+	sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & "	  	and A.empCd = '" & empCd & "'"
+
+	Set Rs2 = Dbcon.Execute(sDef)
+
+	If Not (Rs2.BOF or Rs2.EOF) Then
+		PayHistory_YN = Rs2(0)
+	End If
+
+	Rs2.Close
+	Set Rs2 = Nothing
+
+%>
+<script language="JavaScript">
+
+	function Row_Delete(KName,SeqNo) {
+		
+		if (SeqNo == "A001") {
+			var SeqName = "급여"
+		} else if (SeqNo == "A002") {
+			var SeqName = "상여"
+		} else if (SeqNo == "A003") {
+			var SeqName = "성과급"
+		} else if (SeqNo == "A004") {
+			var SeqName = "연월차"
+		} else if (SeqNo == "A005") {
+			var SeqName = "일시금"
+		} else if (SeqNo == "A010") {
+			var SeqName = "퇴직급여"
+		} else if (SeqNo == "A011") {
+			var SeqName = "보험급여"
+		} else {
+			var SeqName = ""
+		}
+
+		var PayHistory_YN = "<%=PayHistory_YN%>";
+		
+		if (PayHistory_YN == "Y"){
+			alert("저장된 급여History가 있습니다. History 삭제후 급여데이타를 삭제하시기 바랍니다.");
+			return;
+		}
+
+		if (confirm(KName + "의 <%=prvYymm%>월 " + SeqName + "를 삭제하시겠습니까?")) {
+			
+			document.form.action = "aa81_ok.kmf";
+			document.form.submit();
+		}
+	}
+
+	function Check_prvYymm(el) {
+		if(event.keyCode == 13) {
+			if(el.value.length == 7) {
+				form.submit();
+			}
+		}
+		if (document.body==null) return true;
+		if (document.body.createTextRange==null) return true;
+
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if ((key >= "0") && (key <= "9")) {
+			return;
+		} else {
+			return false;
+		}
+	}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여명세서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여명세서</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">급여계산</a></span></li>
+					<li class="current"><span><a class="tab" href="aa81.kmf">급여명세서</a></span></li>
+					<li class=""><span><a class="tab" href="aa82.kmf">전월이전급여명세</a></span></li>
+					<li class=""><span><a class="tab" href="aa91.kmf">급여마감</a></span></li>
+					<li class=""><span><a class="tab" href="aa84.kmf">급여명세서메일발송</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa81.kmf" method="post">
+					<div class="searchbox">
+						<ul>	
+							<li><span>■ 지급년월 </span> <input size="10" class=input_s_30 id="prvYymm" name="prvYymm" maxlength="7" value="<%=prvYymm%>" onkeypress="return Check_prvYymm(this)" onKeyUp="return Convert_Yymm(this)"> <input type="button" id="btn_prvYymm" value="" /></li> 
+							<li><span>■ 급/상여 구분 </span> 
+												<%
+											sDef = ""
+											sDef = sDef & " Select"
+											sDef = sDef & "			smlCd,"
+											sDef = sDef & "			smlNm "
+											sDef = sDef & "	From"
+											sDef = sDef & "			tbl_m_hada"
+											sDef = sDef & "	Where"
+											sDef = sDef & "			lrgCd = 'sqnNmb'"
+											sDef = sDef & "		and cmpCd = 'Pubc'"
+											sDef = sDef & " Order By "
+											sDef = sDef & "			smlCd"
+
+											Set Rs1 = dbCon.Execute (sDef)
+										  %>
+												<select name="sqnNmb" class="select_s_30">
+											  <%
+												While Not Rs1.EOF
+											  If sqnNmb = Trim(Rs1("smlCd")) then
+										  %>
+												<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+										  <%
+											  Else
+										  %>
+												<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+										  <%
+											  End If
+												Rs1.MoveNext
+												Wend
+										  %>
+											  </select>	
+							
+							&nbsp;</li> 
+							<li><span>■ 사원번호 </span> <input size="16" class=input_s_30 id="empCd" name="empCd" maxlength="10" value="<%=empCd%>" ReadOnly>&nbsp;<input class=input_s_30 name="nmKrn" size="10" maxlength="5" value="<%=nmKrn%>" ReadOnly>&nbsp;</li> 
+							<li><!--<button type="button" class="btn_blue_s ml5" onClick="javascript:Check_Search(form,'aa81.kmf');"><i class="icon-search" style="vertical-align:-2px; color:#fff"></i> 조회</button>-->
+								 <button type="submit" class="btn btn-default" onclick="javascript:Check_Search(form,'aa81.kmf');">조회</button>	
+							</li> 
+						</ul>
+					</div>
+				</form>	
+				
+				
+				<form name="form" action="aa81.kmf" method="post">
+				<input type="hidden" name="Page" value="<%=Page%>">
+				<input type='hidden' name='wkrState_S' value='<%=wrkState_S%>'/>
+				<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+				<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+				<input type="hidden" name="blank" value="N">
+				<%
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			Count(Item_Name)			as prv_Count"
+					sDef = sDef & "	From "
+					sDef = sDef & "			tbl_m_habc"
+					sDef = sDef & "	Where "
+					sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+					sDef = sDef & " 	and	prvYymm = '" & prvYymm & "'"
+					sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+
+
+					Set Rs1 = Dbcon.Execute(sDef)
+
+					prv_Count = Rs1("prv_Count")
+
+					Set Rs1 = Nothing
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			Count(Item_Name)		as Dedu_Count"
+					sDef = sDef & "	From "
+					sDef = sDef & "			tbl_m_hacc"
+					sDef = sDef & "	Where "
+					sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+					sDef = sDef & " 	and	prvYymm = '" & prvYymm & "'"
+					sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+
+
+					Set Rs1 = Dbcon.Execute(sDef)
+
+					Dedu_Count = Rs1("Dedu_Count")
+
+					Set Rs1 = Nothing
+
+					If (prv_Count + Dedu_Count) < 1 Then
+				%>
+						<div class="tb_list">
+							<table>
+								<tr>
+									<th>데이타가 없습니다.</td>
+								</tr>
+							</table>
+						</div>
+					  <%
+					Else
+
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			Item_sqnNmb,"
+						sDef = sDef & "			Item_Name"
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_m_habc "
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and prvYymm = '" & prvYymm & "'"
+						sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+						sDef = sDef & " Order By"
+						sDef = sDef & "			Item_sqnNmb"
+				 
+						Set Rs = Dbcon.Execute(sDef)
+							
+						ReDim prvNmKrn(30)
+						ReDim prv_Seq_Array(30)
+
+						For i = 1 To 30
+							If Not(Rs.EOF or Rs.BOF) Then
+								prvNmKrn(i) = Rs("Item_Name")
+								prv_Seq_Array(i) = Rs("Item_sqnNmb")
+								Rs.MoveNext
+							Else
+								prvNmKrn(i) = ""
+								prv_Seq_Array(i) = ""
+							End If
+						Next
+
+						Set Rs = Nothing
+
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			Item_sqnNmb,"
+						sDef = sDef & "			Item_Name"
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_m_hacc "
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and prvYymm = '" & prvYymm & "'"
+						sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+						sDef = sDef & " Order By"
+						sDef = sDef & "			Item_sqnNmb"
+
+						Set Rs = Dbcon.Execute(sDef)
+
+						ReDim Dedu_Name_Array(30)
+						ReDim Dedu_Seq_Array(30)
+
+						For i = 1 To 30
+							If Not(Rs.EOF or Rs.BOF) Then
+								Dedu_Name_Array(i) = Rs("Item_Name")
+								Dedu_Seq_Array(i) = Rs("Item_sqnNmb")
+								Rs.MoveNext
+							Else
+								Dedu_Name_Array(i) = ""
+								Dedu_Seq_Array(i) = ""
+							End If
+						Next
+						
+						Set Rs = Nothing
+
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			A.prvYymm,		A.sqnNmb,			A.empCd,			A.nmKrn,		D.Wife,"
+						sDef = sDef & "			D.Family,			A.fctNm,			A.dprNm,		A.Enter_Date,		A.Retire_Date,"
+						sDef = sDef & "			A.Work_State,		A.pstNm,		A.jobGrpNm,		A.payStp,			B.smlNm as work_Name,"
+						sDef = sDef & "			IsNull(A.Etc_TF_Amt,0) + IsNull(A.Ngt_Wrk_TF_Amt,0) + IsNull(A.Frgn_TF_Amt,0) + IsNull(A.Frgn_Wrk_TF_Amt,0) + IsNull(A.RD_TF_AMT,0) + IsNull(A.NO_RETURN_TF_Amt,0) + IsNull(A.UPBRING_TF_Amt,0) as All_TF_Amt, A.Etc_Amt,"
+						sDef = sDef & "			A.Work_Earn_Amt,	A.Base_Amt,			Case When D.Wife = 'Y' Then 1 Else 0 End + D.Family + 1 as Care_Family,"
+						sDef = sDef & "			Case When A.Div_Day_Type = 'A001' Then '정상 입니다.'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A002' Then '중도입사자 입니다'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A003' Then '중도퇴사자 입니다'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A004' Then '중도입퇴사자 입니다'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A005' Then '수습자 입니다'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A006' Then '개인휴직자 입니다'"
+						sDef = sDef & "				 When A.Div_Day_Type = 'A007' Then '업무상 휴직자 입니다' Else '오류입니다' End as Div_Day_Type,"
+						sDef = sDef & "			A.prvAmt1,		A.prvAmt2,		A.prvAmt3,		A.prvAmt4,		A.prvAmt5,"
+						sDef = sDef & "			A.prvAmt6,		A.prvAmt7,		A.prvAmt8,		A.prvAmt9,		A.prvAmt10,"
+						sDef = sDef & "			A.prvAmt11,		A.prvAmt12,		A.prvAmt13,		A.prvAmt14,		A.prvAmt15,"
+						sDef = sDef & "			A.prvAmt16,		A.prvAmt17,		A.prvAmt18,		A.prvAmt19,		A.prvAmt20,"
+						sDef = sDef & "			A.prvAmt21,		A.prvAmt22,		A.prvAmt23,		A.prvAmt24,		A.prvAmt25,"
+						sDef = sDef & "			A.prvAmt26,		A.prvAmt27,		A.prvAmt28,		A.prvAmt29,		A.prvAmt30,"
+						sDef = sDef & "			A.deduAmt1,		A.deduAmt2,		A.deduAmt3,		A.deduAmt4,		A.deduAmt5,"
+						sDef = sDef & "			A.deduAmt6,		A.deduAmt7,		A.deduAmt8,		A.deduAmt9,		A.deduAmt10,"
+						sDef = sDef & "			A.deduAmt11,		A.deduAmt12,		A.deduAmt13,		A.deduAmt14,		A.deduAmt15,"
+						sDef = sDef & "			A.deduAmt16,		A.deduAmt17,		A.deduAmt18,		A.deduAmt19,		A.deduAmt20,"
+						sDef = sDef & "			A.deduAmt21,		A.deduAmt22,		A.deduAmt23,		A.deduAmt24,		A.deduAmt25,"
+						sDef = sDef & "			A.deduAmt26,		A.deduAmt27,		A.deduAmt28,		A.deduAmt29,		A.deduAmt30,"
+						sDef = sDef & "			A.prvTotal,		A.deduTotal,		A.Remain_Amt,		IsNull(C.Notice,'')	as Notice"
+
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_t_cbab A"
+						sDef = sDef & " 		Left Outer Join tbl_m_hada B"
+						sDef = sDef & " 	On	A.cmpCd = B.cmpCd"
+						sDef = sDef & " 	And	B.lrgCd = 'Work_State'"
+						sDef = sDef & " 	And	A.Work_State = B.smlCd"
+						sDef = sDef & "			Left Outer Join tbl_t_cbfc C"
+						sDef = sDef & "		On	A.cmpCd = C.cmpCd "
+						sDef = sDef & "		and	A.prvYymm = C.prvYymm"
+						sDef = sDef & "		and A.sqnNmb = C.sqnNmb "
+						sDef = sDef & "		and A.empCd = C.empCd"
+						sDef = sDef & "			Left Outer Join tbl_t_caab D"
+						sDef = sDef & "		On	A.cmpCd = D.cmpCd "
+						sDef = sDef & "		and	A.empCd = D.empCd"		
+						
+						sDef = sDef & " Where A.cmpCd = '" & cmpCd & "' "
+						sDef = sDef & "   	and A.prvYymm = '" & prvYymm & "' "
+						sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "' "
+						sDef = sDef & "	  	and A.empCd = '" & empCd & "' "
+
+				 
+				'If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+					'Response.write sDef
+					'Response.end
+				'End if
+
+						Set Rs = Dbcon.Execute(sDef)
+
+						ReDim prv_Value_Array(30)
+						ReDim Dedu_Value_Array(30)
+
+						If Not (Rs.BOF or Rs.EOF) Then
+							dprNm = Rs("dprNm")
+							fctNm = rs("fctNm")
+							Enter_Date = Rs("Enter_Date")
+							Retire_Date = Rs("Retire_Date")
+							work_Name = Rs("work_Name")
+							pstNm = Rs("pstNm")
+							jobGrpNm = Rs("jobGrpNm")
+							payStp = Rs("payStp")
+							All_TF_Amt = Convert_FormatNumber(Rs("All_TF_Amt"))
+							Etc_Amt = Convert_FormatNumber(Rs("Etc_Amt"))
+							Work_Earn_Amt = Convert_FormatNumber(Rs("Work_Earn_Amt"))
+							Base_Amt = Convert_FormatNumber(Rs("prvAmt1"))
+							'Base_Amt = Convert_FormatNumber(Rs("Base_Amt")) '기본급항목이 위 아래가 달라서 하나로 통일 2020-09-18 이활성
+							Div_Day_Type = Rs("Div_Day_Type")
+							Notice = Replace(Rs("Notice"),chr(10),"<br>")
+
+							For i = 1 to prv_Count
+								prv_Value_Array(i) = Convert_FormatNumber(Rs(cInt(prv_Seq_Array(i))+20))
+							Next
+
+							For i = 1 to Dedu_Count
+								Dedu_Value_Array(i) = Convert_FormatNumber(Rs(cInt(Dedu_Seq_Array(i))+50))
+							Next
+
+							prvTotal	= Convert_FormatNumber(Rs("prvTotal"))
+							deduTotal = Convert_FormatNumber(Rs("deduTotal"))
+							Remain_Amt = Convert_FormatNumber(Rs("Remain_Amt"))
+
+				'			If CDbl(Remain_Amt) < 0 Then
+				'				Remain_Amt = 0
+				'			End If			
+
+						Else
+
+							For i = 1 to prv_Count
+								prv_Value_Array(i) = 0
+							Next
+
+							For i = 1 to Dedu_Count
+								Dedu_Value_Array(i) = 0
+							Next
+
+							ErrorMsg = "A001"
+						End If		
+
+						Set Rs = Nothing
+
+						If ErrorMsg = "A001" Then
+				%>
+							<div class="tb_list">
+								<table>
+									<caption>인사정보</caption>
+									<colgroup>
+									<col style="width:20%;">
+									<col style="width:30%;">
+									<col style="width:20%;">
+									<col style="width:30%;">
+									</colgroup>
+									<tbody>
+									<tr>
+										<th><%=Mid(prvYymm,1,4)%>년 <%=Mid(prvYymm,6,2)%>월 
+										<%
+											sDef = ""
+											sDef = sDef & " Select smlNm From tbl_m_hada "
+											sDef = sDef & " Where lrgCd = 'sqnNmb' and smlCd = '"& sqnNmb &"' and cmpCd = 'Pubc'"
+
+											Set SeqRs = Dbcon.Execute(sDef)
+											Response.Write SeqRs(0) & " 데이타가 없습니다."
+											Set SeqRs = Nothing
+										%>
+										</th>
+									</tr>
+								</table>
+				<%
+						Else
+				%>
+							<% If Display_Yn = "Y" Then %>
+								<div class="box-footer" align="right">	   
+									<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+								</div>
+							<% End If %>
+							<h2 class="page-header">*지급내역</h2>
+							<div class="tb_list mt20">
+								<table>
+									<caption>사업장</caption>
+									<colgroup>
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									</colgroup>
+									<tbody>
+									<tr> 
+										<td colspan="10" height="2" width="99%"></td>
+									</tr>
+									<tr> 
+										<th><%=prvNmKrn(1)%></td>
+										<td>
+											<% If prv_Seq_Array(1) <> "" Then %>  
+												<%=Convert_FormatNumber(prv_Value_Array(1))%>
+											<% Else %>
+												&nbsp;
+											<% End If %> 
+										</td>
+										<th><%=prvNmKrn(2)%></td>
+										<td>
+											<% If prv_Seq_Array(2) <> "" Then %>
+											<%=Convert_FormatNumber(prv_Value_Array(2))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(3)%></th>
+										<td> 
+											<% If prv_Seq_Array(3) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(3))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(4)%></td>
+										<td> 
+											<% If prv_Seq_Array(4) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(4))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(5)%></td>
+										<td>
+											<% If prv_Seq_Array(5) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(5))%>
+											<% End If %>
+										</td>
+									</tr>
+
+									<% If prv_Count > 5 Then %>
+										<tr>
+										<th><%=prvNmKrn(6)%></td>
+										<td> 
+											<% If prv_Seq_Array(6) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(6))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(7)%></td>
+										<td> 
+											<% If prv_Seq_Array(7) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(7))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(8)%></td>
+										<td> 
+											<% If prv_Seq_Array(8) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(8))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(9)%></td>
+										<td> 
+											<% If prv_Seq_Array(9) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(9))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(10)%></td>
+										<td> 
+											<% If prv_Seq_Array(10) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(10))%>
+											<% End If %>
+										</td>
+										</tr>
+									<% End If%>
+
+									<% If prv_Count > 10 Then %>
+										<tr>
+										<th><%=prvNmKrn(11)%></td>
+										<td> 
+											<% If prv_Seq_Array(11) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(11))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(12)%></td>
+										<td> 
+											<% If prv_Seq_Array(12) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(12))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(13)%></td>
+										<td> 
+											<% If prv_Seq_Array(13) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(13))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(14)%></td>
+										<td> 
+											<% If prv_Seq_Array(14) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(14))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(15)%></td>
+										<td> 
+											<% If prv_Seq_Array(15) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(15))%>
+											<% End If %>
+										</td>
+										</tr>
+									<% End If%>
+				  
+									<% If prv_Count > 15 Then %>
+										<tr>
+										<th><%=prvNmKrn(16)%></td>
+										<td> 
+											<% If prv_Seq_Array(16) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(16))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(17)%></td>
+										<td> 
+											<% If prv_Seq_Array(17) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(17))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(18)%></td>
+										<td> 
+											<% If prv_Seq_Array(18) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(18))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(19)%></td>
+										<td> 
+											<% If prv_Seq_Array(19) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(19))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(20)%></td>
+										<td> 
+											<% If prv_Seq_Array(20) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(20))%>
+											<% End If %>
+										</td>
+										</tr>
+									<% End If%>
+
+									<% If prv_Count > 20 Then %>
+										<tr>
+										<th><%=prvNmKrn(21)%></td>
+										<td> 
+											<% If prv_Seq_Array(21) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(21))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(22)%></td>
+										<td> 
+											<% If prv_Seq_Array(22) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(22))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(23)%></td>
+										<td> 
+											<% If prv_Seq_Array(23) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(23))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(24)%></td>
+										<td> 
+											<% If prv_Seq_Array(24) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(24))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(25)%></td>
+										<td> 
+											<% If prv_Seq_Array(25) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(25))%>
+											<% End If %>
+										</td>
+										</tr>
+									<% End If%>
+
+									<% If prv_Count > 25 Then %>
+										<tr>
+										<th><%=prvNmKrn(26)%></td>
+										<td> 
+											<% If prv_Seq_Array(26) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(26))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(27)%></td>
+										<td> 
+											<% If prv_Seq_Array(27) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(27))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(28)%></td>
+										<td> 
+											<% If prv_Seq_Array(28) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(28))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(29)%></td>
+										<td> 
+											<% If prv_Seq_Array(29) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(29))%>
+											<% End If %>
+										</td>
+										<th><%=prvNmKrn(30)%></td>
+										<td> 
+											<% If prv_Seq_Array(30) <> "" Then %>
+												<%=Convert_FormatNumber(prv_Value_Array(30))%>
+											<% End If %>
+										</td>
+										</tr>
+									<% End If%>
+								</table>
+							</div>
+							<br>
+							<h2 class="page-header">*공제내역</h2>
+							<div class="tb_list mt20">
+								<table>
+									<caption>사업장</caption>
+									<colgroup>
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									<col style="width:10%;">
+									</colgroup>
+									<tbody>
+									<tr> 
+										<td colspan="10" height="2" width="688"></td>
+									</tr>
+
+									<tr> 
+										<th><%=Dedu_Name_Array(1)%></th>
+										<td>
+											<% If Dedu_Seq_Array(1) <> "" Then %>
+												<%=Convert_FormatNumber(Dedu_Value_Array(1))%>
+											<% Else %>
+												&nbsp;
+											<% End If %>  
+										</td>
+										<th><%=Dedu_Name_Array(2)%></td>
+										<td>
+											<% If Dedu_Seq_Array(2) <> "" Then %>
+												<%=Convert_FormatNumber(Dedu_Value_Array(2))%>
+											<% End If %>
+										</td>
+										<th><%=Dedu_Name_Array(3)%></td>
+										<td> 
+											<% If Dedu_Seq_Array(3) <> "" Then %>
+												<%=Convert_FormatNumber(Dedu_Value_Array(3))%>
+											<% End If %>
+										</td>
+										<th><%=Dedu_Name_Array(4)%></td>
+										<td> 
+											<% If Dedu_Seq_Array(4) <> "" Then %>
+												<%=Convert_FormatNumber(Dedu_Value_Array(4))%>
+											<% End If %>
+										</td>
+										<th><%=Dedu_Name_Array(5)%></td>
+										<td>
+											<% If Dedu_Seq_Array(5) <> "" Then %>
+												<%=Convert_FormatNumber(Dedu_Value_Array(5))%>
+											<% End If %>
+										</td>
+									</tr>
+
+									<% If Dedu_Count > 5 Then %>
+										<tr>
+											<th><%=Dedu_Name_Array(6)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(6) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(6))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(7)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(7) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(7))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(8)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(8) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(8))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(9)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(9) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(9))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(10)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(10) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(10))%>
+												<% End If %>
+											</td>
+										</tr>
+									<% End If%>
+
+									<% If Dedu_Count > 10 Then %>
+										<tr>
+											<th><%=Dedu_Name_Array(11)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(11) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(11))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(12)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(12) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(12))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(13)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(13) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(13))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(14)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(14) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(14))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(15)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(15) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(15))%>
+												<% End If %>
+											</td>
+										</tr>
+									<% End If%>
+				  
+									<% If Dedu_Count > 15 Then %>
+										<tr>
+											<th><%=Dedu_Name_Array(16)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(16) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(16))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(17)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(17) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(17))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(18)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(18) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(18))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(19)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(19) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(19))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(20)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(20) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(20))%>
+												<% End If %>
+											</td>
+										</tr>
+									<% End If%>
+
+									<% If Dedu_Count > 20 Then %>
+										<tr>
+											<th><%=Dedu_Name_Array(21)%></th>
+											<td> 
+												<% If Dedu_Seq_Array(21) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(21))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(22)%></th>
+											<td> 
+												<% If Dedu_Seq_Array(22) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(22))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(23)%></th>
+											<td> 
+												<% If Dedu_Seq_Array(23) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(23))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(24)%></th>
+											<td> 
+												<% If Dedu_Seq_Array(24) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(24))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(25)%></th>
+											<td> 
+												<% If Dedu_Seq_Array(25) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(25))%>
+												<% End If %>
+											</td>
+										</tr>
+									<% End If%>
+
+									<% If Dedu_Count > 25 Then %>
+										<tr>
+											<th><%=Dedu_Name_Array(26)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(26) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(26))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(27)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(27) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(27))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(28)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(28) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(28))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(29)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(29) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(29))%>
+												<% End If %>
+											</td>
+											<th><%=Dedu_Name_Array(30)%></td>
+											<td> 
+												<% If Dedu_Seq_Array(30) <> "" Then %>
+													<%=Convert_FormatNumber(Dedu_Value_Array(30))%>
+												<% End If %>
+											</td>
+										</tr>
+									<% End If%>
+								</table>
+							</div>
+
+							<div class="tb_list mt20">
+								<table>
+									<caption>사업장</caption>
+									<colgroup>
+										<col style="width:20%;">
+										<col style="width:20%;">
+										<col style="width:60%;">
+									</colgroup>
+									<tbody>
+									<tr> 
+										<td rowspan="3" width="72%" style = "padding-right:5px;">
+											<% If Notice <> "" Then %>
+												<table border="0" width="100%" height="75" id="table1" style="border-collapse:collapse;border:1px solid #d4d4d4" cellspacing="0" cellpadding="0" style ="padding:5px;">
+													<tr>
+														<td><%=Notice%></td>
+													</tr>
+												</table>
+											<% End if %>
+										</td>
+										<td style="border:1px solid d4d4d4; border-right:0px none;"   width="88" bgcolor="#e4e4e4" height="25">지급총액&nbsp; </td>
+										<td align="right" style="border:1px solid d4d4d4 ;padding-right:5px;" width="110" bgcolor="#FFFFFF" height="25"><%=Convert_FormatNumber(prvTotal)%></td>
+									</tr>
+									<tr> 
+										<td style="border:1px solid d4d4d4; border-right:0px none;" width="88" bgcolor="#e4e4e4" height="25">공제총액&nbsp; </td>
+										<td align="right" style="border:1px solid d4d4d4 ;border-top:0px;padding-right:5px;" width="110" bgcolor="#FFFFFF" height="25"> <%=Convert_FormatNumber(deduTotal)%></td>
+									</tr>
+									<tr> 
+										<td style="border:1px solid d4d4d4; border-right:0px none;" width="88" bgcolor="#e4e4e4" height="25">실지급액&nbsp; </td>
+										<td align="right" style="border:1px solid d4d4d4 ;border-top:0px;padding-right:5px;" width="110" bgcolor="#FFFFFF" height="25"> <%=Convert_FormatNumber(Remain_Amt)%></td>
+									</tr>
+								</table>
+							</div>
+							<br>
+							<h2 class="page-header">*급여명세</h2>
+							<div class="tb_list mt20">
+								<table>
+									<caption>사업장</caption>
+									<colgroup>
+									<col style="width:25%;">
+									<col style="width:25%;">
+									<col style="width:25%;">
+									<col style="width:25%;">
+									</colgroup>
+									<tbody>
+									<tr> 
+										<td colspan="4" height="2"></td>
+									</tr>
+									
+									<tr> 
+										<th>사업장</td>
+										<td colspan="3" bgcolor="ffffff">&nbsp;<%=fctNm%></td>
+									</tr>
+									
+									<tr> 
+										<th>부 서</td>
+										<td colspan="3" bgcolor="ffffff">&nbsp;<%=dprNm%></td>
+									</tr>
+
+									<tr> 
+										<th>직 위</td>
+										<td>&nbsp;<%=pstNm%></td>
+										<th>직 급</td>
+										<td width="175">&nbsp;<%=jobGrpNm%>&nbsp;&nbsp;&nbsp;&nbsp;<%=payStp%>&nbsp;&nbsp;호봉</td>
+									</tr>
+
+									<tr> 
+										<th>입사일</td>
+										<td>&nbsp;<%=Enter_Date%></td>
+										<th>퇴사일</td>
+										<td width="175"><font color="red">&nbsp;<%=Retire_Date%></font></td>
+									</tr>
+									
+									<tr> 
+										<th>기타소득</td>
+										<td>&nbsp;<%=Etc_Amt%>원</td>
+										<th>비과세합계</td> 
+										<td width="175">&nbsp;<%=All_TF_Amt%>원</td>
+									</tr>
+									
+									<tr> 
+										<th>기본급</td>
+										<td>&nbsp;<%=Base_Amt%>원</td>
+										<th>과세표준</td>
+											<td width="175">&nbsp;<%=Work_Earn_Amt%>원</td>
+									</tr>
+
+									<tr> 
+										<th>근무상태</td>
+										<td>&nbsp;<%=work_Name%></td>
+										<th>특이사항</td>
+										<td>&nbsp;<font color="blue"><b><%=Div_Day_Type%></b></font></td>
+									</tr>
+								</table>
+							<% End If %>
+						<% End If %>
+					</div>
+				</div>
+				</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer;
+	border:0;
+	height:24px;
+}
+</style>

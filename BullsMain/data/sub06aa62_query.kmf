@@ -1,0 +1,275 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+dprCd=request("dprCd")
+empCd=request("empCd")
+nmKrn=request("nmKrn")
+schacpt=request("schacpt")
+startDt=request("startDt")
+endDt=request("endDt")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " A.empCd			as	empCd "
+	sDef = sDef & " ,A.idx			as idx "
+	sDef = sDef & " ,B.nmKrn		as	nmKrn "
+	sDef = sDef & " ,B.pst		as	pst "
+	sDef = sDef & " ,A.bsDt			as	bsDt "
+	sDef = sDef & " ,D.smlNm		as	holyTypeNm "
+	sDef = sDef & " ,C.smlNm		as	acptNm "
+	sDef = sDef & " ,A.acpt "
+	sDef = sDef & " ,dd.dprNm "
+	sDef = sDef & " ,A.startDt		as	startDt "
+	sDef = sDef & " ,A.endDt		as	endDt "
+	sDef = sDef & " ,case when A.gtype='휴가' and A.holyType='A001' then convert(varchar(10),datediff(day,startDt,endDt)+1)	when A.gtype='휴가' and A.holyType in ('A002','A003') then '0.5' else '' end	as	dday "
+	sDef = sDef & " ,A.startTime	as	startTime "
+	sDef = sDef & " ,A.endTime		as	endTime "
+	sDef = sDef & " ,A.swHM	as	swHM "
+	sDef = sDef & " ,A.ewHM		as	ewHM "
+	sDef = sDef & " ,A.gType		as	gType "
+	sDef = sDef & " ,isnull(a.filename,'')		as	filename1 "
+	sDef = sDef & " ,isnull(a.filename2,'')		as	filename2 "
+	sDef = sDef & " ,isnull(a.filename3,'')		as	filename3 "
+	sDef = sDef & " ,isnull(a.filename4,'')		as	filename4 "
+	sDef = sDef & " ,isnull(a.filename5,'')		as	filename5 "
+	sDef = sDef & " ,isnull(B.manager1,'') as manager1 "
+	sDef = sDef & " ,isnull(B.manager2,'') as manager2 "
+	sDef = sDef & " ,isnull(B.vtr,'') as manager3 "
+	sDef = sDef & " ,isnull(B1.nmKrn,'') as managerNm1 "
+	sDef = sDef & " ,isnull(B2.nmKrn,'') as managerNm2 "
+	sDef = sDef & " ,isnull(B3.nmKrn,'') as managerNm3 ,isnull(a.contents,'') as contents"
+	sDef = sDef & " ,count(*) over() as cnt"
+	sDef = sDef & " From vctList A "
+	sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd = B.empCd "
+	sDef = sDef & " Left Outer Join tbl_t_baab B1 On B.cmpCd = B1.cmpCd and B.manager1 = B1.empCd "
+	sDef = sDef & " Left Outer Join tbl_t_baab B2 On B.cmpCd = B2.cmpCd and B.manager2 = B2.empCd "
+	sDef = sDef & " Left Outer Join tbl_t_baab B3 On B.cmpCd = B3.cmpCd and B.vtr = B3.empCd "
+	sDef = sDef & " Left Outer Join tbl_m_hada C On C.cmpCd = 'Pubc' and A.acpt = c.smlCd and c.lrgCd = 'vctAcpt' "
+	sDef = sDef & " Left Outer Join tbl_m_hada D On A.cmpCd = D.cmpCd And A.holyType = D.smlCd and D.lrgCd = 'holyType' "
+	sDef = sDef & " Left Outer Join tbl_m_haad DD On b.cmpCd=DD.cmpCd And b.dprCd=dd.dprCd "
+	sDef = sDef & " Where A.cmpCd = '" & session("cmpCd") & "' and startDt between '"&startDt&"' and '"&endDt&"'"
+	'sDef = sDef & " and (isnull(B.manager1,'') = '" & session("empCd") & "' or isnull(B.manager2,'') = '" & session("empCd") & "' or isnull(B.ddprCd,'') = '" & session("empCd") & "') "
+
+If session("userId")="C107" Or session("userId")="CU5" Then
+'sDef = sDef & " and dd.dprLevel in ('1')"'휘슬러 제스프리
+End If
+
+'개인권한으로 들어온경우
+If session("idLev")="A002" then 
+		sDef = sDef & " and (b.manager1='"&session("userId")&"' or b.manager2='"&session("userId")&"' or b.vtr='"&session("userId")&"') "
+		'sDef = sDef & " and dd.dprLevel in ('1')"
+End If
+
+'	If session("dprCd")<>"" Then
+'	sDef = sDef & " and b.dprCd = '" & session("dprCd") & "'"
+'	End If
+	
+	If empCd<>"" Then
+	sDef = sDef & " and b.empCd = '" & empCd & "'"
+	End If
+
+	If nmKrn<>"" Then
+	sDef = sDef & " and b.nmKrn like '%" & nmKrn & "%'"
+	End If
+
+	If schacpt<>"" Then
+	sDef = sDef & " and A.acpt = '" & schacpt & "'"
+	End If
+
+
+	sDef=sDef&" order by A.startDt desc;"
+
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End if
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+
+			idx=Rs("idx")
+			acpt=Rs("acpt")
+			dprNm=Rs("dprNm")
+			nmKrn=Rs("nmKrn")
+			pst=Rs("pst")
+			bsDt=Rs("bsDt")
+			holyTypeNm=Rs("holyTypeNm")
+			startDt=Rs("startDt")
+			endDt=Rs("endDt")
+			dday=Rs("dday")
+			If Rs("gType") ="육아" Then
+			startTime=Rs("swHM")
+			endTime=Rs("ewHM")
+			else
+			startTime=Rs("startTime")
+			endTime=Rs("endTime")
+			End if
+			manager1=Trim(Rs("manager1"))
+			manager2=Trim(Rs("manager2"))
+			manager3=Trim(Rs("manager3"))
+			managerNm1=Trim(Rs("managerNm1"))
+			managerNm2=Trim(Rs("managerNm2"))
+			managerNm3=Trim(Rs("managerNm3"))
+			contents=Trim(Replace(Rs("contents"),",",""))
+			contents=Trim(Replace(contents,"'",""))
+
+agreeNm = managerNm1 & "/" & managerNm2 & "/" & managerNm3
+'승인단계 찾기
+chcekYn="N"
+If manager1=session("userId") And manager2<>"" Then
+acptLevel="1"
+	If acpt="N" Or acpt="" then
+	checkYn="Y"
+	Else
+	checkYn="N"
+	End if
+End if
+If manager2=session("userId") And manager3<>"" Then
+acptLevel="2"
+	If acpt="1" then
+	checkYn="Y"
+	Else
+	checkYn="N"
+	End if
+
+End if
+If manager1=session("userId") And manager2="" And manager3="" Then
+acptLevel="Y"
+	If acpt="N"  Or acpt="" then
+	checkYn="Y"
+	Else
+	checkYn="N"
+	End if
+End if
+If manager2=session("userId") And manager3="" Then
+acptLevel="Y"
+	If acpt="1" then
+	checkYn="Y"
+	Else
+	checkYn="N"
+	End if
+End if
+If manager3=session("userId") Then
+acptLevel="Y"
+	If acpt="2" then
+	checkYn="Y"
+	Else
+	checkYn="N"
+	End if
+End if
+'Response.write "aa" & acpt
+			Select Case Rs("gType")
+			Case "휴반"
+			gTypeNm="휴가반납"
+			Case "시외"
+			gTypeNm="시간외근무"
+			Case "육아"
+			gTypeNm="육아기단축"
+			Case Else
+			gTypeNm=Rs("gType")
+			End Select
+'Response.write "aa" & manager1 & manager2&manager3&session("empCd")
+'승인단계별 체크박스
+			If session("idLev")<>"A003" Then'A001,A002
+				If checkYn="Y" Then
+					aa="<input type='checkbox' name='chk' value='"&idx&"'>"
+					acptNm= "<a href='#' onclick=javascript:vctAcpt('"&cmpCd&"','"&idx&"','"&Rs("empCd")&"','"&Rs("nmKrn")&"','"&Rs("bsDt")&"','"&acptLevel&"')>"& Rs("acptNm")&"</a>"
+				Else
+					aa="X"
+					acptNm= Rs("acptNm")
+				End If
+			Else
+				'If session("userId")="C107001" Or session("userId")="C107002" then 
+				'	If acpt="1" And pst<>"A007" Then
+				'		aa="<input type='checkbox' name='chk' value='"&idx&"'>"
+				'	Else
+				'		aa="X"
+				'	End If
+				'ElseIf session("userId")="C107000" then 
+				'	If acpt="2" Then
+				'		aa="<input type='checkbox' name='chk' value='"&idx&"'>"
+				'	Else
+				'		aa="X"
+				'	End If
+				'End if
+			End If
+						filename1=Trim(Rs("filename1"))
+						If filename1<>"" then
+						bb1="<a href='//mbulls.paybell.kr/down/down_vct.asp?cmpCd="&session("cmpCd")&"&empCd="&Rs("empCd")&"&file="&filename1&"'>첨부1</a>"
+						Else
+						bb1=""
+						End If
+						filename2=Trim(Rs("filename2"))
+						If filename2<>"" then
+						bb2="&nbsp;&nbsp; <a href='//mbulls.paybell.kr/down/down_vct.asp?cmpCd="&session("cmpCd")&"&empCd="&Rs("empCd")&"&file="&filename2&"'>첨부2</a>"
+						Else
+						bb2=""
+						End If
+						filename3=Trim(Rs("filename3"))
+						If filename3<>"" then
+						bb3="&nbsp;&nbsp; <a href='//mbulls.paybell.kr/down/down_vct.asp?cmpCd="&session("cmpCd")&"&empCd="&Rs("empCd")&"&file="&filename3&"'>첨부3</a>"
+						Else
+						bb3=""
+						End If
+						filename4=Trim(Rs("filename4"))
+						If filename4<>"" then
+						bb4="&nbsp;&nbsp; <a href='//mbulls.paybell.kr/down/down_vct.asp?cmpCd="&session("cmpCd")&"&empCd="&Rs("empCd")&"&file="&filename4&"'>첨부4</a>"
+						Else
+						bb4=""
+						End If
+						filename5=Trim(Rs("filename5"))
+						If filename5<>"" then
+						bb5="&nbsp;&nbsp; <a href='//mbulls.paybell.kr/down/down_vct.asp?cmpCd="&session("cmpCd")&"&empCd="&Rs("empCd")&"&file="&filename5&"'>첨부5</a>"
+						Else
+						bb5=""
+						End If
+						
+						cc=""
+						If acpt="R" Then
+						else
+							If gTypeNm="휴직" Then
+							cc="<button type='button'class='btn btn-primary' onclick=javascript:exportFileSave('"&Rs("empCd")&"','F107','"&startDt&"');>출력(휴직)</button>"
+							End If
+
+							If gTypeNm="복직" Then
+							cc="<button type='button'class='btn btn-primary' onclick=javascript:exportFileSave('"&Rs("empCd")&"','F1071','"&startDt&"');>출력(복직)</button>"
+							End If
+						End If
+
+						If Rs("empCd")="800331" And startDt="2024-12-27" Then
+						dday="3"
+						End if
+
+%>
+		 [
+			 "<%=aa%>",
+			 "<%=dprNm%>",
+			"<%=nmKrn%>",
+			"<%=gTypeNm%>",
+			"<%=holyTypeNm%>",
+			"<%=startDt%>",
+			"<%=endDt%>",
+			"<%=dday%>",
+			"<%=startTime%>",
+			"<%=endTime%>",
+			"<%=agreeNm%>",
+			"<%=acptNm%>",
+			"<%=bb1%><%=bb2%><%=bb3%><%=bb4%><%=bb5%>",
+			"<%=cc%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

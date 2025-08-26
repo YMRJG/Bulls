@@ -1,0 +1,129 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--상단 인클루드 -->
+<%
+'일반인 회원가입
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+
+
+Process = Trim(request("process"))
+cmpCd = "K99999"
+nmKrn = Trim(request("nmKrn"))
+birthDay = Trim(request("birthDay"))
+hp1=Trim(request("hp1"))
+hp2=Trim(request("hp2"))
+hp3=Trim(request("hp3"))
+sex=Trim(request("sex"))'''''
+
+userId=Trim(request("userId"))
+userPw=Trim(request("userPw"))
+
+work_state="A001"
+'enterDate=Trim(request("enterDate"))
+'retireDate=Trim(request("retireDate"))
+'empCd=Trim(request("empCd"))
+email=Trim(request("email"))'''''
+zipCode=Trim(request("zipCode"))'''''
+addr1=Trim(request("addr1"))'''''
+addr2=Trim(request("addr2"))'''''
+xCoordi=Trim(request("xCoordi"))'''''
+yCoordi=Trim(request("yCoordi"))'''''
+
+
+position=""
+dprCd1=""
+dprCd2=""
+cmpTel1=""
+cmpTel2=""
+cmpTel3=""
+
+'검진정보(본인)
+empidx=""
+exmKind=""
+gongdanYn=""
+supAmt=""
+rating=""
+fctCd=""
+'검진예약정보
+relation="A000"
+fmnmKrn=Trim(request("nmKrn"))
+fmbirthDay=Trim(request("birthDay"))
+fmsex=Trim(request("sex"))
+
+
+'추후 개발 되야함
+regId = Trim(request("userId"))
+delGu = "N"
+
+
+'Response.write process &"//"&docid
+'Response.End
+
+
+	sDef = ""
+	sDef = sDef & " Exec sp_tbltemptarget"
+	sDef = sDef & "	 			 '" & process & "'"
+	'인사
+	sDef = sDef & " 			,'" & cmpCd & "'"
+	sDef = sDef & " 			,'" & baseYear & "'"
+	sDef = sDef & " 			,'" & nmKrn & "'"
+	sDef = sDef & " 			,'" & birthDay & "'"
+	sDef = sDef & " 			,'" & sex & "'"
+	sDef = sDef & " 			,'" & hp1 & "'"
+	sDef = sDef & " 			,'" & hp2 & "'"
+	sDef = sDef & " 			,'" & hp3 & "'"
+	sDef = sDef & " 			,'" & enterDate & "'"
+	sDef = sDef & " 			,'" & empCd & "'"
+	sDef = sDef & " 			,'" & email & "'"
+	sDef = sDef & " 			,'" & zipCode & "'"
+	sDef = sDef & " 			,'" & addr1 & "'"
+	sDef = sDef & " 			,'" & addr2 & "'"
+	sDef = sDef & " 			,'" & xCoordi & "'"
+	sDef = sDef & " 			,'" & yCoordi & "'"
+	sDef = sDef & " 			,'" & position & "'"
+	sDef = sDef & " 			,'" & dprCd1 & "'"
+	sDef = sDef & " 			,'" & dprCd2 & "'"
+	sDef = sDef & " 			,'" & cmpTel1 & "'"
+	sDef = sDef & " 			,'" & cmpTel2 & "'"
+	sDef = sDef & " 			,'" & cmpTel3 & "'"
+
+	sDef = sDef & " 			,'" & relation & "'"
+	'대상자
+	sDef = sDef & " 			,'" & empidx & "'"
+	sDef = sDef & " 			,'" & exmKind & "'"
+	sDef = sDef & " 			,'" & gongdanYn & "'"
+	sDef = sDef & " 			,'" & supAmt & "'"
+	sDef = sDef & " 			,'" & rating & "'"
+	sDef = sDef & " 			,'" & fctCd & "'"
+	sDef = sDef & " 			,'" & fmnmKrn & "'"
+	sDef = sDef & " 			,'" & fmbirthDay & "'"
+	sDef = sDef & " 			,'" & fmsex & "'"
+	'예약
+	'정보
+	sDef = sDef & " 			,'" & userId & "'"
+	sDef = sDef & " 			,'" & userPw & "'"
+	sDef = sDef & " 			,'" & regId & "'"
+	sDef = sDef & " 			,'" & delGu & "'"
+
+'Exec sp_tblmcompany 'Save' ,'H004' ,'hhhhhhhh' ,'' ,'' ,',' ,',' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'000001' ,''
+									
+
+'Response.write sDef
+'Response.End
+
+	Dbcon.Execute(sDef)
+
+%>
+<script language="javascript">
+alert("정상 가입되었습니다.")
+document.location = "/"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

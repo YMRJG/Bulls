@@ -1,0 +1,242 @@
+
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	lrgCd = request("lrgCd")
+	smlCd = request("smlCd")
+	smlNm = request("smlNm") 
+	use_yn = request("use_yn") 
+	medium_code = request("medium_code") 
+
+	If ( lrgCd <> "" And  lrgCd_div = "" ) Then
+		lrgCd_div = lrgCd
+	else
+		lrgCd_div = request("lrgCd_div")
+	End if
+
+	if page = "" then
+		page = 1
+	end if
+ 
+%> 
+<script language="javascript">
+
+	function Row_Search(){ 
+		sform.action = "aa75.kmf";
+		sform.submit(); 
+	}
+
+	function Row_Save(){
+		
+		if(sform.lrgCd.value == "") {
+			alert("중분류 영문명은 필수입력 항목입니다.");
+			sform.lrgCd.focus();
+			return;
+		}
+
+		if(sform.smlCd.value == "") {
+			alert("코드 필수입력 항목입니다.");
+			sform.smlCd.focus();
+			return;
+		}
+
+		if(sform.smlNm.value == "") {
+			alert("코드명은 필수입력 항목입니다.");
+			sform.smlNm.focus();
+			return;
+		}
+
+		if(sform.use_yn.selectedIndex == "0") {
+			alert("사용여부 필수입력 항목입니다.");
+			sform.use_yn.focus();
+			return;
+		}
+
+		if(sform.smlCd.value == "") {
+			alert("법인명은 필수입력 항목입니다.");
+			sform.smlCd.focus();
+			return;
+		}
+
+		if(confirm("코드를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa75_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa75_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa75.kmf";
+		sform.submit();
+	}
+
+	function lrgCd_OnClick(f){ 
+		var frm = document.sform;
+		frm.lrgCd_div.value = f;			 		
+	}
+ 
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>세부코드등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">세부코드등록</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa74.kmf">기초코드중분류</a></span></li>
+					<li class="current"><span><a class="tab" href="aa75.kmf">세부코드등록</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+<form name="sform">
+					<h2 class="page-header">*세부코드관리</h2>	
+					<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+
+							</colgroup>
+							<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400">중분류</span></th>
+								<td colspan="3">
+									<select class="select_s" name="lrgCd" onchange="lrgCd_OnClick(this.value);">
+										<option value=""></option>
+										<%
+											sDef = ""
+											sDef = sDef & " Select "
+											sDef = sDef & "			lrgCd , lrgNm "
+											sDef = sDef & " From tbl_m_hada_div "
+											sDef = sDef & " Where ( cmpCd = '" & cmpCd &"' or cmpCd = 'pubc') "
+											sDef = sDef & " and use_yn = 'Y' "
+											
+											Set Rs = Dbcon.Execute (sDef)
+											
+											If Not (Rs.EOF or Rs.BOF) Then
+												While Not Rs.EOF
+										%>
+											<option value="<%=Trim(Rs("lrgCd"))%>" <%If lrgCd = Trim(Rs("lrgCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs("lrgNm"))%></option>
+										<%
+												Rs.MoveNext
+												Wend
+											End If
+											
+											Set Rs = Nothing
+										%>
+									</select>
+								</td>	
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">코드</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="13" class=input_s name="smlCd" value="<%=smlCd%>" maxlength="4" ></b>
+								</td>		
+								<th><span style="font-weight: 400">코드명</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="13" class=input_s name="smlNm" value="<%=smlNm%>" maxlength="12" ></b>
+								</td> 
+							</tr>				 
+							<tr align="center">
+								<th><span style="font-weight: 400">사용여부</span></th>
+								<td class="text-left">
+									<select name="use_yn" class="select_s">
+										<option value=""></option>
+										<option value="Y" <%If use_yn = "Y" Then Response.Write "selected" End If%>>예</option>
+										<option value="N" <%If use_yn = "N" Then Response.Write "selected" End If%>>아니오</option>
+									</select>           
+								</td> 
+								<th><span style="font-weight: 400">정렬순서</span></td>
+								<td class="text-left">
+									&nbsp;<b><input size="13" class=input_s name="medium_code" value="<%=medium_code%>"></b>
+								</td>		 
+							</tr>		
+						</table>
+					</div> 
+					<%If Display_Yn="Y" then%>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Search()<% Else %>#<% End If %>;">조회</button>
+					</div>
+					<%End if%>
+					<br>
+					<div class="tb_list">
+						<table id="sub07aa75" class="table table-striped">
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:25%;">
+								<col style="width:25%;">
+								<col style="width:25%;">
+								<col style="width:25%;">
+							</colgroup>
+							<thead>
+								<tr align="center">
+									<th><span style="font-weight: 400">중분류</span></th>	
+									<th><span style="font-weight: 400">코드</span></th>						
+									<th><span style="font-weight: 400">코드명</span></th>						
+									<th><span style="font-weight: 400">사용여부</span></th>						
+								</tr>
+							</thead>
+						</table>
+					</div> 
+					<input type="hidden" name="Process" value="<%=Process%>">
+					
+				</form>	
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub07aa75').DataTable({
+        "ajax": "/data/sub07aa75_query.kmf?lrgCd_div=<%=lrgCd_div%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ],
+		"columnDefs": [
+			   {"className": "dt-center", "targets": "_all"}
+		]
+    })
+  })
+</script>

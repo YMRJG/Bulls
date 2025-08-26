@@ -1,0 +1,147 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<%
+wrkToday = Request("wrkToday")
+If wrkToday = "" Then
+wrkToday = Date()
+End If
+dept = Request("dept")
+empCd=session("empCd")
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa20_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>매출등록-순회,고정(엑셀업로드가능)</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">매출관리</a></li>
+        <li class="active">매출등록-순회,고정(엑셀업로드가능)</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-danger">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+				<form name='form' action = "aa20.exp" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+	<table  class="table table-bordered table-striped">
+		<tr>
+			<th align="center">일자</th>
+			</tr>
+		<tr>
+			<td class="text-center" colspan="4">자료가 없습니다.</td>
+		</tr>
+</table>
+</form>
+			</div><!--box-body-->
+			<div class="box-body text-center">
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

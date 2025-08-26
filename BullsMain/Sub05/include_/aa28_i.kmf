@@ -1,0 +1,506 @@
+<%
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+
+Search_bsYymm = chkRequest(Request("Search_bsYymm"),"x")
+Search_Brackets_ID_No = chkRequest(Request("Search_Brackets_ID_No"),"x")
+Search_fctCd  = chkRequest(Request("Search_fctCd"),"x")
+Search_nmKrn = chkRequest(Request("Search_nmKrn"),"x")
+Search_Income_Section = chkRequest(Request("Search_Income_Section"),"x")
+Search_Trade_Person_Section = chkRequest(Request("Search_Trade_Person_Section"),"x")
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+
+rDef = ""
+rDef = rDef & "( "
+rDef = rDef & "	SELECT 	 A.cmpCd "
+rDef = rDef & "			,A.IDX "
+rDef = rDef & "			,ISNULL(A.fctCd,'''')			AS fctCd "
+rDef = rDef & "			,ISNULL(A.bsYymm,'''')			AS bsYymm "
+rDef = rDef & "			,ISNULL(A.prvDt,'''')		AS prvDt "
+rDef = rDef & "			,ISNULL(A.nmKrn,'''')			AS nmKrn "
+rDef = rDef & "			,COMMON.DBO.F_GET_DECRYPT_JUMINNO(ISNULL(A.BRACKETS_ID_NO,0),''A010'')	AS BRACKETS_ID_NO "
+rDef = rDef & "			,COMMON.DBO.F_FINDCODE(''AAAA'',''115'',ISNULL(A.TRADE_PERSON_SECTION,''''))	AS TRADE_PERSON_SECTION "
+rDef = rDef & "			,ISNULL(A.BRACKETS_SECTION,'''')	AS BRACKETS_SECTION "
+rDef = rDef & "			,ISNULL(A.ACCOUNT,'''')			AS ACCOUNT "
+rDef = rDef & "			,ISNULL(A.REAL_NAME_YN,'''')		AS REAL_NAME_YN "
+rDef = rDef & "			,ISNULL(A.INCOME_SECTION,'''')	AS INCOME_SECTION "
+rDef = rDef & "			,COMMON.DBO.F_FINDCODE(''AAAA'',''117'',A.INCOME_SECTION ) AS TAX_CODE "
+rDef = rDef & "			,ISNULL(A.prvTotal,0)		AS prvTotal "
+rDef = rDef & "			,ISNULL(A.TAX_RATE,0)			AS TAX_RATE "
+rDef = rDef & "			,ISNULL(A.DECI_INCOME,0)		AS DECI_INCOME "
+rDef = rDef & "			,ISNULL(A.DECI_LAW,0)			AS DECI_LAW "
+rDef = rDef & "			,ISNULL(A.DECI_Jumin,0)			AS DECI_Jumin "
+rDef = rDef & "			,ISNULL(A.DECI_AFDC,0)			AS DECI_AFDC "
+rDef = rDef & "			,''''								AS USER_DEPT_CODE "
+rDef = rDef & "	FROM	tbl_t_ccbd  A "
+rDef = rDef & " WHERE	1 = 1 "
+rDef = rDef & " 	AND	A.cmpCd = ''" & cmpCd & "''"
+
+	
+If Not(Search_nmKrn = "") Then
+	rDef = rDef & "	AND nmKrn like ''" & Search_nmKrn &"%''"
+End If
+
+
+If Not(Search_Brackets_ID_No = "") Then
+	rDef = rDef & "	AND COMMON.DBO.F_GET_DECRYPT_JUMINNO(ISNULL(A.BRACKETS_ID_NO,0),''A020'') LIKE ''%"& Replace(Search_Brackets_ID_No,"-","") &"%''"
+End If
+
+	
+If Not (Search_bsYymm = "") Then
+	rDef = rDef & " AND A.bsYymm LIKE ''" & Search_bsYymm & "%''"
+End If
+
+If Not (Search_fctCd = "") Then
+	rDef = rDef & " AND fctCd = ''" & Search_fctCd & "''"
+End If
+
+If Not (Search_Income_Section = "") Then 
+	rDef = rDef & "	AND A.INCOME_SECTION =''"& Search_Income_Section &"''"
+End If 
+
+If Not (Search_Trade_Person_Section = "") Then
+	rDef = rDef & "	AND A.TRADE_PERSON_SECTION =''"& Search_Trade_Person_Section &"''"
+End If
+
+rDef = rDef & " ) A "
+	
+
+		
+PageSize = 10	
+
+
+sDef = ""
+sDef = sDef & " Exec sp_paging  "	
+sDef = sDef & "				 'A.*'"					
+sDef = sDef & "				,'idx'"					
+sDef = sDef & "				,'"& rDef & "'"			
+sDef = sDef & "				," & Page 			
+sDef = sDef & "				," & PageSize			
+sDef = sDef & "				,1"						
+sDef = sDef & "				,1"						
+sDef = sDef & "				,''"					
+sDef = sDef & "				,'idx'"					
+sDef = sDef & "				,''"					
+			
+Set Rs = Dbcon.Execute (sDef)
+
+%>
+<script language="javascript">
+function Row_Select(num) {
+	Searchform.IDX.value = num;
+	Searchform.submit();
+}
+
+
+function ERowCheck(flag) {
+	if (document.getElementsByName("PrintOk").length == 1){
+			document.all.PrintOk.checked = (flag == 'Check') ? true:false;
+	} else if (document.getElementsByName("PrintOk").length > 1) {
+		for(var i = 0; i < document.getElementsByName("PrintOk").length; i++) {
+			document.all.PrintOk[i].checked = (flag == 'Check') ? true:false;
+		}
+	}
+}
+
+function EchkCheck() {
+
+	if (document.all.EchkAll.checked==false){
+			ERowCheck('UnCheck');
+	}else{	
+			ERowCheck('Check');
+	}
+}
+
+
+function AllPrint(){
+	var str= "";
+		
+	if (document.getElementsByName("PrintOk").length == 1){
+		if (document.all.PrintOk.checked == true){
+			str = document.all.PrintOk.value;
+		}
+	}else if (document.getElementsByName("PrintOk").length > 1){
+	
+		for (var i = 0; i< document.all.PrintOk.length;i++){
+			if (document.all.PrintOk[i].checked == true){
+				if (str == "") {
+					str = document.all.PrintOk[i].value;
+				} else {
+					str = str + ","+document.all.PrintOk[i].value;
+				}
+			}
+		}
+	}
+	
+	alert(str);
+	
+	if (str==""){
+		alert("출력할 데이타를 선택해주시기 바랍니다.");
+		return;	
+	}
+	
+	var conMsg = "이자배당소득영수증을 미리보시겠습니까?";
+
+	if (confirm(conMsg)) {
+
+      	 	var sOPT;
+        	var conMsg  = "";
+        	var Rcpt_Gubun = document.sform.Rcpt_Gubun.value;
+        	ViewerInstall();
+        		
+        	strRpx = "Tax_0018.rpx"
+        	strUrl = "Tax_0018.asp?cmpCd=<%=cmpCd%>&idx=" + str + "&Rcpt_Gubun=" + Rcpt_Gubun;
+ 	
+ 			ViewerReport(strRpx,strUrl);
+		}
+
+	sform.submit();
+
+}
+
+
+function Prev_Page(Page){
+	if (Page < 1) {
+		sform.Page.value = 1;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(sform.TotalPage.value)){
+		sform.Page.value = sform.TotalPage.value;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+
+function Go_Page(Page){
+	sform.Page.value = Page;
+	sform.submit();
+}
+
+
+
+function PrintIt(bsYymm,idx) {
+
+	var sOPT;
+	var conMsg  = "";
+	ViewerInstall();
+		
+	strRpx = "Tax_0018.rpx"
+	strUrl = "Tax_0018.asp?bsYymm=" + bsYymm + "&idx=" + idx ;
+
+	ViewerReport(strRpx,strUrl);
+
+}
+
+function NotWrite(){
+	alert("개정 소득세법 시스템 적용으로 인하여  \n\n5월21일부터 전산 등록이 가능합니다! ")
+	return;
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>이자배당소득 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">이자배당소득</li>
+      </ol>
+   </section>
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa21.kmf">원천세</a></span></li>
+					<li class=""><span><a class="tab" href="aa22.kmf">지방소득세</a></span></li>
+					<li class=""><span><a class="tab" href="aa23.kmf">사업소세</a></span></li>
+					<li class=""><span><a class="tab" href="aa24.kmf">기타소득</a></span></li>
+					<li class=""><span><a class="tab" href="aa25.kmf">사업소득</a></span></li>
+					<li class="current"><span><a class="tab" href="aa28.kmf">이자배당소득</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+				<form name="sform" action="Tax_0028.asp" method="post">
+				<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+				<input type="hidden" name="Page" value="<%=Page%>">	
+				<div class="searchbox2">
+				<ul>	
+					<li><span>■ 사업장</span> 
+						<Select name="Search_fctCd1" class=select_s_30>
+						<%
+						  sDef = ""
+						  sDef = sDef & " Select "
+						  sDef = sDef & "			fctCd	,fctNm"
+						 sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_haac"
+						  sDef = sDef & " Where "
+						  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+				
+						Set Rs1 = Dbcon.Execute(sDef)
+						%>
+							<Option Selected Value = "">전체</option>
+						<%
+						While Not Rs1.EOF
+						%>
+							<Option value="<%=Rs1("fctCd")%>" <% If Search_fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+						<%
+						Rs1.MoveNext
+						Wend
+				
+						Set Rs1= Nothing
+						%>
+						</Select>&nbsp;
+					</li> 
+					<li><span>■ 귀속년월</span> <input size="7"  maxlength="7" class=input_s_30 name="Search_bsYymm" id="Search_bsYymm" Onkeyup="javascript:Convert_Yymm(this);" value="<%=Search_bsYymm%>" onkeypress="javascript:Check_Enter(sform,'aa25.kmf?Page=1');">&nbsp;<input type="button" id="btn_Search_bsYymm" value="" /></li> 
+					<li><span>■ 이자/배당</span> 
+						<select name="Search_Income_Section" class="select_s_30">
+							<Option Selected Value = ""></option>
+								<%
+							  sDef = ""
+							  sDef = sDef & " SELECT   smlCd	"
+							  sDef = sDef & " 		,smlNm "
+							 sDef = sDef & " FROM 	tbl_m_hada "
+							  sDef = sDef & " WHERE 	1=1 "
+							  sDef = sDef & " 	AND cmpCd = 'Pubc'"
+							  sDef = sDef & " 	AND lrgCd ='117'"
+					
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							While Not Rs1.EOF
+							%>
+								<Option value="<%=Rs1("smlCd")%>" <% If Search_Income_Section = Rs1("smlCd") Then Response.Write "Selected" %>><%=Rs1("smlNm")%></option>
+							<%
+								Rs1.MoveNext
+							  Wend
+					
+							Set Rs1= Nothing
+							%>
+						</select>&nbsp;
+					</li> 
+					<li><span>■ 법인/개인</span> 
+						<select name="Search_Income_Section" class="select_s_30">
+							<Option Selected Value = ""></option>
+								<%
+							  sDef = ""
+							  sDef = sDef & " SELECT   smlCd	"
+							  sDef = sDef & " 		,smlNm "
+							 sDef = sDef & " FROM 	tbl_m_hada "
+							  sDef = sDef & " WHERE 	1=1 "
+							  sDef = sDef & " 	AND cmpCd = 'Pubc'"
+							  sDef = sDef & " 	AND lrgCd ='117'"
+					
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							While Not Rs1.EOF
+							%>
+								<Option value="<%=Rs1("smlCd")%>" <% If Search_Income_Section = Rs1("smlCd") Then Response.Write "Selected" %>><%=Rs1("smlNm")%></option>
+							<%
+								Rs1.MoveNext
+							  Wend
+					
+							Set Rs1= Nothing
+							%>
+						</select>&nbsp;
+					</li> 
+					<li><span>■ 주민번호</span> <input size="14" class=input_s_30 name="Search_Brackets_ID_No"  maxlength="20" value="<%=Search_Brackets_ID_No%>">&nbsp;</li> 
+					<li><span>■ 성명</span><input size="7" class=input_s_30 name="Search_nmKrn" value="<%=Search_nmKrn%>" onkeypress="javascript:Check_Enter(sform,'Tax_0028.asp?Page=1');"> 
+					<button type="submit" class="btn btn-default" onclick="javascript:Check_Search(sform,'aa28.kmf');">조회</button></li> 
+				</ul>
+				</div>
+				</form>
+
+				<h2 class="page-header">*이자배당소득</h2>
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:4%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:4%">
+							<col style="width:22%">
+							<col style="width:12%">
+							<col style="width:4%">
+							<col style="width:11%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:5%">
+						</colgroup>
+						<thead>
+							<tr align="center" bgcolor="e4e4e4"> 
+								<th rowspan="2">관리<br>번호</td>
+								<th rowspan="2">소득<br>구분</td>
+								<th rowspan="2">귀속<br>년월</td>
+								<th rowspan="2">법인<br>개인</td>
+								<th>성명(상호)</td>
+								<th rowspan="2">지급액</td>
+								<th rowspan="2">세율</td>
+								<th rowspan="2">소득세</td>
+								<th rowspan="2">법인세</td>
+								<th rowspan="2">지방<br>소득세</td>
+								<th rowspan="2"> 농특세</td>
+								<th rowspan="2"> 출력</td>
+							</tr>
+							<tr align="center" bgcolor="e4e4e4"> 
+								<th>주민(사업자)번호</td>
+							</tr>
+							<%
+							If (Rs.EOF and Rs.BOF) Then
+							%>
+							<tr align="center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+								<td bgcolor=ffffff height="27" colspan="13"> 　해당 조건에 대한 데이터가 없습니다</td>
+							</tr>
+							<%
+							Else
+									TotalPage = Rs.PageCount
+									Rs.absolutepage = Page
+									i = 1
+				  
+								While Not Rs.EOF and i <= Rs.PageSize
+							%>
+							<tr align="center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+								<td class="text-center" height="40" style="cursor:hand;" rowspan="2" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("IDX")%></td>
+								<td class="text-center" height="40" style="cursor:hand;" rowspan="2" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("TAX_CODE")%></td>
+								<td class="text-center" height="40" style="cursor:hand;" rowspan="2" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("bsYymm")%></td>
+								<td class="text-center" height="40" style="cursor:hand;" rowspan="2" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("TRADE_PERSON_SECTION")%></td>
+								<td class="text-center" height="20" style="cursor:hand;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("nmKrn")%></td>
+								<td class="text-right" height="40" style="cursor:hand;" rowspan="2" style="padding-right:2px;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("prvTotal"))%></td>
+								<td bgcolor=ffffff height="40" style="cursor:hand;" rowspan="2" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("TAX_RATE"))%>%</td>
+								<td bgcolor=ffffff height="40" style="cursor:hand;" class="text-right" rowspan="2" style="padding-right:2px;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("DECI_INCOME"))%></td>
+								<td class="text-right" height="40" style="cursor:hand;" rowspan="2" style="padding-right:2px;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("DECI_LAW"))%></td>
+								<td class="text-right" height="40" style="cursor:hand;" rowspan="2" style="padding-right:2px;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("DECI_Jumin"))%></td>
+								<td class="text-right" height="40" style="cursor:hand;" rowspan="2" style="padding-right:2px;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Convert_FormatNumber(Rs("DECI_AFDC"))%></td>
+								<td bgcolor=ffffff height="40" style="cursor:hand;" rowspan="2"><a href="javascript:PrintIt('<%=Rs("bsYymm")%>','<%=Rs("idx")%>');"><img src=../Image/icon_print_dot.gif border=0 alt=출력 width="25" height="23"></a></td>
+							</tr>
+							<tr align="center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+								<td class="text-center" height="20" style="cursor:hand;" onclick="javascript:Row_Select('<%=Rs("idx")%>');"><%=Rs("BRACKETS_ID_NO")%></td>
+							</tr>
+							<%
+										Rs.MoveNext
+										i = i + 1
+									Wend
+								  End If
+								 
+								 
+								Set Rs = Rs.NextRecordSet
+					
+								TotalPage = Rs("PageCount")				
+									
+								Rs.Close
+									 
+									 
+								  Set Rs = Nothing
+								  
+							%>
+						</table>		
+					</div>
+
+				<div class="pagination mt30" title="페이지 수 매기기">
+					<span class="control">
+						<% If Cint(Page) > 1 Then %>
+							<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_Brackets_ID_No=<%=Search_Brackets_ID_No%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=Search_fctCd%>&Search_nmKrn=<%=Search_nmKrn%>&Search_Income_Section=<%=Search_Income_Section%>&Search_Trade_Person_Section=<%=Search_Trade_Person_Section%>"><i class="ic">‹</i></a></span>
+						<% End if%>
+					</span>
+
+					<span class="pages">
+						<% If TotalPage > 0 Then %>
+								<span class="m on"><a href="#"><%=Page%></a></span> /
+								<span class="m"><a href="#"><%=TotalPage%></a></span>
+						<% End if%>
+					</span>
+
+					<span class="control">
+						 <% If Cint(Page) < TotalPage Then %>
+							<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_Brackets_ID_No=<%=Search_Brackets_ID_No%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=Search_fctCd%>&Search_nmKrn=<%=Search_nmKrn%>&Search_Income_Section=<%=Search_Income_Section%>&Search_Trade_Person_Section=<%=Search_Trade_Person_Section%>"><i class="ic">›</i></a></span>
+						<% End if%>
+					</span>
+				</div>
+
+				<form name="Searchform" action = "Tax_0028_Detail.asp" method="post">
+					<input type="hidden" name="Search_Brackets_ID_No" value="<%=Search_Brackets_ID_No%>">
+					<input type="hidden" name="Search_bsYymm" value="<%=Search_bsYymm%>">
+					<input type="hidden" name="Search_nmKrn" value="<%=Search_nmKrn%>">
+					<input type="hidden" name="Search_fctCd" value="<%=Search_fctCd%>">
+					<input type="hidden" name="Search_Income_Section" value="<%=Search_Income_Section%>">
+					<input type="hidden" name="Search_prvDt" value="<%=Search_prvDt%>">
+					<input type="hidden" name="Search_Trade_Person_Section" value="<%=Search_Trade_Person_Section%>">
+					<input type="hidden" name="IDX" value="">
+					<input type="hidden" name="Page" value="<%=Page%>">
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Search_bsYymm').monthpicker(options);
+
+   $('#btn_Search_bsYymm').bind('click', function () {
+      $('#Search_bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Search_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+
+

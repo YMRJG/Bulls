@@ -1,0 +1,88 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+
+cmpCd = session("cmpCd")
+
+hoGubun = request("hoGubun")
+hoKind = request("hoKind")
+maxDay = request("maxDay")
+minusMethod = request("minusMethod")
+payAddYn = request("payAddYn")
+reflectDay = request("reflectDay")
+reflectMethod = request("reflectMethod")
+applyMethod = request("applyMethod")
+applyRate = request("applyRate")
+applyItem = request("applyItem")
+limitContent = request("limitContent")
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from tbl_m_annual "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and cmpCd = '"& cmpCd &"'"
+sDef = sDef & "	And hoGubun = '"& hoGubun &"'"
+sDef = sDef & "	And hoKind = '"& hoKind &"'"
+
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+
+		sDef = ""
+		sDef = sDef & " insert into tbl_m_annual (cmpCd, hoGubun, hoKind, maxDay, minusMethod, payAddYn, reflectDay, reflectMethod, applyMethod, applyRate, applyItem, limitContent "
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& hoGubun &"'"
+		sDef = sDef & " 				    ,'"& hoKind &"'"
+		sDef = sDef & " 				    ,'"& maxDay &"'"
+		sDef = sDef & " 				    ,'"& minusMethod &"'"
+		sDef = sDef & " 				    ,'"& payAddYn &"'"
+		sDef = sDef & " 				    ,'"& reflectDay &"'"
+		sDef = sDef & " 				    ,'"& reflectMethod &"'"
+		sDef = sDef & " 				    ,'"& applyMethod &"'"
+		sDef = sDef & " 				    ,'"& applyRate &"'"
+		sDef = sDef & " 				    ,'"& applyItem &"'"
+		sDef = sDef & " 				    ,'"& limitContent &"'"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		'If cmpCd="C018" Then
+		'Response.write sDef
+		'response.end 
+		'End If
+		DbCon.Execute (sDef)
+
+Else
+	sDef = ""
+	sDef = sDef & " Update tbl_m_annual Set "
+
+	sDef = sDef & "	 maxDay  =  '"&maxDay&"' "
+	sDef = sDef & "	 ,minusMethod  =  '"&minusMethod&"' "
+	sDef = sDef & "	 ,maxDay  =  '"&feeAmt1&"' "
+	sDef = sDef & "	 ,payAddYn  =  '"&payAddYn&"' "
+	sDef = sDef & "	 ,reflectDay  =  '"&reflectDay&"' "
+	sDef = sDef & "	 ,reflectMethod  =  '"&reflectMethod&"' "
+	sDef = sDef & "	 ,applyMethod  =  '"&applyMethod&"' "
+	sDef = sDef & "	 ,applyRate  =  '"&applyRate&"' "
+	sDef = sDef & "	 ,applyItem  =  '"&applyItem&"' "
+	sDef = sDef & "	 ,limitContent  =  '"&limitContent&"' "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		And hoGubun = '"& hoGubun &"'"
+	sDef = sDef & "		And hoKind = '"& hoKind &"'"
+
+	DbCon.Execute (sDef)
+End If
+'Response.write sDef
+'Response.end
+
+%>
+
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+location.href="aa00.kmf";
+</script>

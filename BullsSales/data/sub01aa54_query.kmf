@@ -1,0 +1,109 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " SELECT   IDX "
+	sDef = sDef & "			,a.cmpCd "
+	sDef = sDef & "			,a.nmKrn "
+	sDef = sDef & "			,a.empCd "
+	sDef = sDef & "			,print_Gubun "
+	sDef = sDef & "			,DBO.FNC_FINDCD('Pubc','40',print_Gubun) AS print_Yn_NAME"
+	sDef = sDef & "			,print_NUM "
+	sDef = sDef & "			,bsYr "
+	sDef = sDef & "			,print_USE "
+	sDef = sDef & "			,print_TO "
+	sDef = sDef & "			,print_DATE_FROM "
+	sDef = sDef & "			,print_DATE_TO "
+	sDef = sDef & "			,print_DATE_REQ "
+	sDef = sDef & "			,print_DATE_WRITE "
+	sDef = sDef & "			,Target_Gubun "
+	sDef = sDef & "			,ID_NO "
+	sDef = sDef & "			,print_DATE "
+	sDef = sDef & "			,Ref_Name1 "
+	sDef = sDef & "			,Ref_Name2 "
+	sDef = sDef & "			,Convert(Varchar(10),mdfDt,120) as mdfDt "
+	sDef = sDef & "			,IsNull(print_Yn,'')	as	print_Yn "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN '출력' ELSE '승인' END Print_Gubun1 "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN '<img src=/images/print.gif border=0>' ELSE '' END AS print_STATE "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN DBO.fnc_findCd('Pubc','40',print_Yn) ELSE '' END AS print_MSG "
+	sDef = sDef & "			,IsNull(jumin_hidden,'N')	as	jumin_hidden,count(*) over() as cnt "
+	sDef = sDef & " FROM 	tbl_m_iafb a inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+	sDef = sDef & " WHERE 	a.cmpCd = 'C107' "
+	If session("idLev")="A003" Then
+	sDef = sDef & " and 	b.dprCd = '"& session("dprCd") & "' "
+	Else
+		If session("userId")="C107001" Then
+			sDef = sDef & " and 	b.fctCd in ('A002','A003','A007','A013') "
+		End If
+'If session("userId")="C107033" Then
+'sDef = sDef & " and b.fctCd in ('A002','A006')"
+'End if
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and b.fctCd in ('A007','A013')"
+End If
+If session("userId")="C107039" Then
+sDef = sDef & " and b.fctCd in ('A004','A006')"
+End if
+
+	If session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and b.fctCd in ('A008','A003')"
+	End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and b.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If				
+		If session("userId")="C107002" Then
+			sDef = sDef & " and 	b.fctCd in ('A011') "
+		End if
+	End if
+	sDef = sDef & " ORDER BY "
+	sDef = sDef & " 		IDX DESC"
+
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			IDX=Rs("IDX")
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			print_DATE_REQ=Rs("print_DATE_REQ")
+			print_Gubun=Rs("print_Gubun")
+			print_Gubun1=Rs("print_Gubun1")
+			print_DATE_WRITE=Rs("print_DATE_WRITE")
+			mdfDt=Rs("mdfDt")
+			print_Yn_Name=Rs("print_Yn_Name")
+			If print_Gubun1 = "출력" Then
+				aaa = "<button type='button' class='btn btn-info ml5' onClick=print_"&print_gubun&"('"&session("cmpCd")&"','"&empCd&"','"&IDX&"');>"&print_Gubun1&"</button>"
+			else
+				aaa = "<button type='button' class='btn btn-danger ml5' onClick=goOk('"&IDX&"');>"&print_Gubun1&"</button>"
+			End if
+
+
+%>
+		 [
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=print_Date_Write%>",
+			"<%=print_Yn_Name%>",
+			"<%=mdfDt%>",
+			"<%=aaa%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

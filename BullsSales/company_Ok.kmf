@@ -1,0 +1,86 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+
+If Session("userId") = "" Then
+
+%>
+	<script language="vbs">
+	msgbox" 자동으로 로그아웃 되었습니다." & vbCrLf & " 다시 로그인 해주십시오." , 0 + 48 ,"확인"
+	parent.location = "<%=HelloURLInsaInt%>"  
+	</script>
+<%
+End If
+
+Dim cmpCd,  Type_DB, userNm	,userLev
+Dim TargetURL,Cnt,	power
+TargetURL = Request("TargetURL")
+
+
+
+if TargetURL<>"" then
+%>
+<script>
+	location.href = "<%=TargetURL%>";
+</script>
+<%	
+	response.end
+end if
+
+cmpCd = Request("cmpCd")
+     
+userId = Session("userId")
+userNm = Request("userNm")
+userLev = Session("userLev")
+userYn = Session("userYn")
+
+If userId = "" Then
+		userId = Request("userId")
+End If
+
+If userId = "" Then
+		userId = Request("userId1")
+End If
+
+If userLev = "" Then
+		userLev = Request("userLev")
+End If
+
+If userLev = "" Then
+		userLev = Request("userLev1")
+End If
+
+If userYn = "" Then
+		userYn = Request("userYn")
+End If
+
+	sDef = "Select isNull(Serv_Type,'') Serv_Type,group_main From tbl_m_haab Where cmpCd = '"& cmpCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+		If Not (Rs.BOF or Rs.EOF) Then
+
+		Session("Serv_Type")=Rs("Serv_Type")
+		Session("group_main")=Rs("group_main")
+		Response.Cookies("Serv_Type").Path="/"
+	 	Response.Cookies("Serv_Type") = Session("Serv_Type")
+
+		End If
+
+	Set Rs = Nothing
+
+	Serv_Type = Session("Serv_Type")
+
+'해당 DB의 로그인 페이지로 이동
+
+'Select Case ucase(Type_Db)
+
+'	Case "Payroll"
+	Response.Redirect "/Log.kmf?cmpCd="& cmpCd &"&userId="&userId &"&userNm="& userNm & "&userLev="& userLev & "&Serv_Type="& Serv_Type & "&userYn="& userYn
+'	Case Else
+	%>
+		<!--<script language="javascript">
+//		alert("로그인 오류");
+//		document.location = "company.kmf?userId=<%=userId%>&userLev=<%=userLev%>&userYn=<%=userYn%>"
+		</script>-->
+	<%'End Select%>

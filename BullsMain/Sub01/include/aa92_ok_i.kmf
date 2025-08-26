@@ -1,0 +1,82 @@
+<%
+	Process = chkRequest(Request("Process"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+
+	'변수를 받아온다. 
+	idx = chkRequest(Request("iidx"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	dprCd = chkRequest(Request("dprCd"),"x")
+	license = chkRequest(Request("license"),"x")
+	getPlace = chkRequest(Request("getPlace"),"x")
+	getDate = chkRequest(Request("getDate"),"x")
+	expireDate = chkRequest(Request("expireDate"),"x")
+	orderby=request("orderby")
+	Process=request("Process")
+'response.write pred & "<br><br>" 
+
+		'삭제시는
+		If Process = "DELETE" Then
+			sDef = " " 
+			sDef = sDef & " delete from tbl_t_license "
+			sDef = sDef & " Where cmpCd = '"& cmpCd &"' AND idx = "& idx &" "
+
+			Dbcon.Execute (sDef)
+		Else
+
+			sDef = ""
+			sDef = sDef & " Select empCd "
+			sDef = sDef & " From tbl_t_license "
+			sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+			sDef = sDef & "	and idx = '" & idx & "'"
+
+		  'response.write sDef & "<br><br>" 
+
+			Set Rs = Dbcon.Execute (sDef)
+			
+			If Not (Rs.Eof Or Rs.Bof) Then
+				Process1 = "Update"
+			Else
+				Process1 = "Insert"
+			End If
+
+			'입력일때
+			If Process1 = "Insert" Then
+				sDef = ""
+				sDef = sDef & " Insert into tbl_t_license ( cmpCd, empCd, fctCd, dprCd, license,"
+				sDef = sDef & " getPlace, getDate, expireDate, UseYn,orderby, regDate) "
+				sDef = sDef & " values ('" & cmpCd & "', '" & empCd & "', '" & fctCd & "','" & dprCd & "','" & license & "',"
+				sDef = sDef & " '" & getPlace & "', '" & getDate & "','" & expireDate & "','Y','" & orderby & "', getdate() ) "
+			'수정일때
+			Else
+				sDef = " " 
+				sDef = sDef & " Update tbl_t_license Set "
+				sDef = sDef & " getPlace = '"& getPlace &"',"
+				sDef = sDef & " orderby = '"& orderby &"',"
+				sDef = sDef & " getDate = '"& getDate &"',"
+				sDef = sDef & " expireDate = '"& expireDate &"' "
+				sDef = sDef & " Where cmpCd = '"& cmpCd &"' and idx = '"& idx &"' "
+			End if
+			
+		   'response.write sDef
+		   'response.end 
+			Dbcon.Execute (sDef)
+		End If	
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aaF92.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">	
+</form>
+<%If Process="DELETE" then%>
+<script langauge="javascript">
+alert("정상 삭제 되었습니다.");
+	document.sform.submit();
+</script>
+<%else%>
+<script langauge="javascript">
+alert("정상 등록 되었습니다.");
+	document.sform.submit();
+</script>
+<%End if%>
+<body>
+</body>

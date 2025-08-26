@@ -1,0 +1,538 @@
+<% 
+	
+	bubCd = Request("tbubCd")
+	fctCd = Request("fctCd")
+ 
+If fctCd="" Then
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			max(right(fctCd,3)) as max_fctcd  "
+		
+		sDef = sDef & "	 From tbl_d_haac h "
+
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF or Rs.BOF) Then
+
+			MAX_fctCd_LEN = Len(Rs("MAX_fctCd"))
+
+			MAX_fctCd=Rs("MAX_fctCd")+1
+
+			If MAX_fctCd_LEN = "3" Then
+				MAX_fctCd = MAX_fctCd
+			ElseIf MAX_fctCd_LEN = "2" Then
+				MAX_fctCd = "0"&MAX_fctCd
+			ElseIf MAX_fctCd_LEN = "1" Then
+				MAX_fctCd = "00"&MAX_fctCd
+			End If
+		fctCd="A"&MAX_fctCd
+		End If
+		Rs.close
+		Set Rs = nothing
+
+else'fctCd
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			* ,  "
+		sDef = sDef & "			( select bubNm from tbl_d_haaa where cmpCd = '" & cmpCd & "' and bubCd = h.bubCd ) as bubNm "
+		
+		sDef = sDef & "	 From tbl_d_haac h "
+
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+			'sDef = sDef & "		and bubCd = '" & bubCd & "' "
+		
+		sDef = sDef & "		and fctCd = '" & fctCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF or Rs.BOF) Then
+			fctCd = Rs("fctCd")
+			fctNm = Rs("fctNm")
+			fctFNm = Rs("fctFNm")
+			fctRegi_No = Rs("fctRegi_No")
+			fctBoss_Name = Rs("fctBoss_Name")
+			Zip_Code = Rs("Zip_Code")
+			Address = Rs("Address")
+			Address1 = Rs("Address1")
+			xCoordi = Rs("xCoordi")
+			yCoordi = Rs("yCoordi")
+			area1 = Rs("area1")
+			area2 = Rs("area2")
+			chrgName = Rs("chrgName")
+			chrgDprNm = Rs("chrgDprNm")
+			chrgTel = Rs("chrgTel")
+			bubCd = Rs("bubCd")
+			bubNm = Rs("bubNm")
+			danjiNm = Rs("danjiNm")
+			houseBlock = Rs("houseBlock")
+			houseArea = Rs("houseArea")
+			aptScale = Rs("aptScale")
+			houseZone = Rs("houseZone")
+			houseHold = Rs("houseHold")
+			gotoYn = Rs("gotoYn")
+			gotoStart = Rs("gotoStart")
+			gotoEnd = Rs("gotoEnd")
+			nhiPer = Rs("nhiPer")
+			npiPer = Rs("npiPer")
+			longPer = Rs("longPer")
+			hirePer = Rs("hirePer")
+			badPer = Rs("badPer")
+			Process = "Save"
+		Else
+			fctCd = ""
+			fctNm = ""
+			fctFNm = ""
+			fctRegi_No = ""
+			fctBoss_Name = ""
+			Zip_Code = ""
+			Address = ""
+			Address1 = ""
+			xCoordi = ""
+			yCoordi = ""
+			area1 = ""
+			area2 = ""
+			chrgName = ""
+			chrgDprNm = ""
+			chrgTel = ""
+			bubCd = ""
+			bubNm = ""
+			danjiNm = ""
+			houseBlock = ""
+			houseArea = ""
+			aptScale = ""
+			houseZone = ""
+			houseHold = ""
+			gotoYn = ""
+			gotoStart = ""
+			gotoEnd = ""
+			nhiPer = ""
+			npiPer = ""
+			longPer = ""
+			hirePer = ""
+			badPer = ""
+
+			Process = "Insert"
+		End If
+
+ 
+	Set Rs = Nothing
+End if
+%>
+<script language="javascript">
+$(function() {
+
+	setCookie( 'sid', '<%=session("userId")%>' , 1 );
+
+});
+	function Row_Save(){
+
+//alert(form.fctCd.value);
+		if(form.fctCd.value == "") {
+			alert("사업장 코드는 필수입력 항목입니다.");
+			form.fctCd.focus();
+			return;
+		}	
+
+		if(form.fctNm.value == "") {
+			alert("사업장명은 필수입력 항목입니다.");
+			form.fctNm.focus();
+			return;
+		}
+		if(confirm("수정 하시겠습니까?")) {
+			form.Process.value = "Save";
+			form.action = "aa20_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			form.Process.value = "Delete";
+			form.action = "aa20_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		form.action = "aa20.kmf";
+		form.submit();
+	}
+
+	function SearchPost(Zip_Code, Address) {
+		window.open("../Common_Files/SearchPost.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.fctBoss_Id1.value.length == 6) {
+				el.fctBoss_Id2.focus();
+			}
+		}
+
+		return;
+	}
+
+function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('area1').value = siNm;
+	//document.getElementById('area2').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	//alert(id);
+//	id=getCookies("sid");
+//	var _params={userId:id};
+	//alert(_params);
+//	$.ajax({
+//		type:"POST",
+//		url: "/tmpLogin_Ok.kmf",
+//		data: _params,
+//		success:function() {
+			//alert('aa');
+//			},
+//		error:function(request,status,error){
+//			alert("오류가 발생 했습니다");
+//		   }
+//	});	
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#area1").val(siNm);
+			$("#area2").val(sggNm);
+			$("#"+zip).val(zipNo);
+} 
+function jusoCallBack1(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('area1').value = siNm;
+	//document.getElementById('area2').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#"+zip).val(zipNo);
+} 
+
+	 
+	function goZipcode(val,val1,val2){
+		//var pop = window.open("/include/zipcode.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+
+	}
+
+
+	function Cng_FacCode() {
+		form.submit();
+	}
+/*주소로 좌표 얻기 */
+function searchAddressToCoordinate(address) {
+  naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],
+      point = new naver.maps.Point(item.x, item.y);
+	  $('#xCoordi').val(item.x);
+	  $('#yCoordi').val(item.y);
+	//alert(item.x+':'+item.y);
+    if (item.roadAddress) {
+      htmlAddresses.push('[도로명 주소] ' + item.roadAddress);
+    }
+
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      '<h4 style="margin-top:5px;">검색 주소 : '+ address +'</h4><br />',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+    map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업장관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">사업장관리</li>
+      </ol>
+   </section>
+<%
+'Response.write sDef
+%>
+	<form name="form" name="aa20_detail.kmf" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<!--<input type="hidden" name="fctCd" value="<%=Right(fctCd,4)%>">-->
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400"><i class="fa fa-check" style="color:red;"></i>사업장코드</span></td>
+								<td class="text-left"><input size="4" class="form-control" name="fctCd" value="<%=fctCd%>" maxlength="4" readonly></td>
+								<th><span style="font-weight: 400"><i class="fa fa-check" style="color:red;"></i>사업장명</span></td>
+								<td class="text-left"><input size="16" class="form-control" name="fctNm" value="<%=fctNm%>"></td>
+								<th><span style="font-weight: 400"><i class="fa fa-check" style="color:red;"></i>법인코드</span></td>
+								<td class="text-left">
+<% 
+									sDef = "" 
+									sDef = sDef & " select "
+									sDef = sDef & "		h.bubCd as bubCd, h.bubNM as bubNM, h.fctCd as fctCd "
+									sDef = sDef & " from tbl_d_haaa h "
+									'sDef = sDef & "		left outer join tbl_t_baab b on h.cmpcd = b.cmpcd and h.bubCd = b.bubCd "
+									sDef = sDef & " where h.cmpCd = '" & cmpCd & "' "
+	 
+									Set Rs2 = Dbcon.Execute (sDef)
+%>
+									<select class="form-control" name="bubCd">
+										<option value=""></option>
+<% 	
+										While Not Rs2.EOF 
+%>
+											<option value="<%=Rs2("bubCd")%>" <%If bubCd  = Rs2("bubCd") Then Response.Write "Selected" End If%>><%=Rs2("bubNM")%></option>	
+<%	 										
+											Rs2.MoveNext 
+										wEnd 
+										Set Rs2 = Nothing	
+%>	 
+									</select>    
+								</td>
+							</tr>
+
+							<tr align="center">
+								<th><span style="font-weight: 400">사업자등록번호</span></td>
+								<td class="text-left">
+								<input size="13" class="form-control" name="fctRegi_No" value="<%=fctRegi_No%>" maxlength="13" onClick="return CheckSelect(this);" onKeyUp="return Check_Regi(this);"></td>
+								<th><span style="font-weight: 400">대표자</span></td>
+								<td class="text-left" colspan="3"><input size="13" class="form-control" name="fctBoss_Name" value="<%=fctBoss_Name%>"></td>
+								
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400"><i class="fa fa-check" style="color:red;"></i>우편번호</span></td>
+								<td class="text-left">		
+									<div class="input-group input-group-sm">
+										<input type="text" class="form-control" id="Zip_Code" name="Zip_Code" readonly value="<%=Zip_Code%>"> 
+										<span class="input-group-btn">
+										<button type="button" class="btn btn-info btn-flat"  Onclick="goZipcode('Zip_Code','Address','Address1');">검색</button>
+										</span>
+									</div>
+								</td>
+								<th><i class="fa fa-check" style="color:red;"></i>주소</td>
+								<td colspan="2"><input ID="Address" class="form-control" name="Address" readonly value="<%=Address%>"></td>
+								<td><input ID="Address1" class="form-control" name="Address1" value="<%=Address1%>"></td>
+							</tr>
+							<tr>
+							  <th><i class="fa fa-check" style="color:red;"></i>x좌표(위도)</td>
+							  <td>
+								<input type="text" class="form-control" name="xCoordi" id="xCoordi" readonly value="<%=xCoordi%>">
+							  </td>
+							  <th><i class="fa fa-check" style="color:red;"></i>y좌표(경도)</td>
+							  <td>
+								<input type="text" class="form-control" Name="yCoordi"  id="yCoordi" readonly value="<%=yCoordi%>">
+							  </td>
+							  <th><i class="fa fa-check" style="color:red;"></i>지역</td>
+							  <td>
+								<input type="text" class=input_s_30 Name="area1"  id="area1" readonly value="<%=area1%>"> / <input type="text" class=input_s_30 Name="area2"  id="area2" readonly value="<%=area2%>">
+							  </td>
+							</tr>
+							<%If xCoordi<>"" then%>
+							<tr>
+							  <th colspan="6">
+									<div id="map" style="width:100%;height:200px;"></div>
+									<code id="snippet" class="snippet"></code>
+							  </th>
+							</tr>
+							<%End if%>
+
+							<tr align="center">
+								<th><span style="font-weight: 400">담당자</span></td>
+								<td class="text-left"><input size="13" class="form-control" name="chrgName" value="<%=chrgName%>"></td>
+								<th>담당자전화</td>
+								<td class="text-left"><input size="13" class="form-control" name="chrgTel" value="<%=chrgTel%>"></td>
+								<th>담당자 부서</td>
+								<td class="text-left"><input size="13" class="form-control" name="chrgDprNm" value="<%=chrgDprNm%>"></td>
+							</tr>
+							<tr>
+								<th>단지명</th>
+								<td>
+									<input type="text" class="form-control" name="danjiNm" value="<%=danjiNm%>">
+								</td> 
+								<th>개동</th>
+								<td>
+									<input type="text" class="form-control" name="houseBlock" value="<%=houseBlock%>">
+								</td>		
+								<th>관리면적</th>
+								<td colspan="3">
+									<input type="text" class="form-control" name="houseArea" value="<%=houseArea%>" placeholder=" ㎡">
+								</td>		
+							</tr>   
+							<tr>						
+								<th>사업장형태</th>
+								<td>
+									<input type="radio" id="aptScale1" name="aptScale" <%If aptScale="1" then%>checked<%End if%> value="1">단지&nbsp;&nbsp;&nbsp;&nbsp;
+									<input type="radio" id="aptScale2" name="aptScale" <%If aptScale="2" then%>checked<%End if%> value="2">주상복합
+								</td>
+								<th>지회</th>
+								<td>
+									<input type="text" class="form-control" name="houseZone" value="<%=houseZone%>">
+								</td>		
+								<th>세대수</th>
+								<td>
+									<input type="text" class="form-control" name="houseHold" value="<%=houseHold%>" placeholder=" 세대">
+								</td>		
+							</tr>
+
+						</table>
+					</div>
+			<h2 class="page-header">*환경설정</h2>
+			<div class="tb_list">
+			<table>
+			<caption>사업장</caption>
+			<colgroup>
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+			</colgroup>
+			<tbody>
+				<tr>
+					<th>출퇴근방법</th>
+					<td>
+						<input type="radio" id="gotoYn" name="gotoYn" <%If gotoYn="1" then%>checked<%End if%> value="1">GPS&nbsp;&nbsp;&nbsp;&nbsp;
+						<input type="radio" id="gotoYn" name="gotoYn" <%If gotoYn="2" then%>checked<%End if%> value="2">QR 코드<br>
+						<input type="radio" id="gotoYn" name="gotoYn" <%If gotoYn="3" then%>checked<%End if%> value="3">로그인
+						<input type="radio" id="gotoYn" name="gotoYn" <%If gotoYn="4" then%>checked<%End if%> value="4">장부사용
+					</td>
+					<th>출근시간</th>
+					<td>
+						<input type="text" class="form-control" id="gotoStart" name="gotoStart" value="<%=gotoStart%>" placeholder="예) 09:00">
+					</td>
+					<th>퇴근시간</th>
+					<td>
+						<input type="text" class="form-control" id="gotoEnd" name="gotoEnd" value="<%=gotoEnd%>" placeholder="예) 18:00">
+					</td>
+				</tr>
+				<tr>
+					<th>건강요율</th>
+					<td><input type="text" class="form-control" id="nhiPer" name="nhiPer" value="<%=nhiPer%>" placeholder="예) 0.0343"></td>
+					<th>국민요율</th>
+					<td>
+						<input type="text" class="form-control" id="npiPer" name="npiPer" value="<%=npiPer%>" placeholder="예) 0.045">
+					</td>
+					<th>장기요양요율</th>
+					<td>
+						<input type="text" class="form-control" id="longPer" name="longPer" value="<%=longPer%>" placeholder="예) 0.1152">
+					</td>
+				</tr>
+				<tr>
+					<th>고용요율</th>
+					<td>
+						<input type="text" class="form-control" id="hirePer" name="hirePer" value="<%=hirePer%>" placeholder="예) 0.0105">
+					</td>
+					<th>산재요율</th>
+					<td>
+						<input type="text" class="form-control" id="badPer" name="badPer" value="<%=badPer%>" placeholder="예) 0.00993">
+					</td>
+					<th></th>
+					<td></td>
+				</tr>
+
+					</tbody>
+					</table>
+				</div>
+			<br>
+			<br>
+					<input type="hidden" name="Process" value="<%=Process%>">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+var map = new naver.maps.Map('map', {
+    center: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    zoom: 15
+});
+
+var marker = new naver.maps.Marker({
+    position: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    map: map
+});
+
+
+var infoWindow = new naver.maps.InfoWindow({
+  anchorSkew: true
+});
+
+map.setCursor('pointer');
+
+    //Date picker
+    $('#buildDay').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+    });
+</script>

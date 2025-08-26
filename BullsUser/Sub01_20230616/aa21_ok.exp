@@ -1,0 +1,63 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+cmpCd = Request("cmpCd")
+empCd = Request("empCd")
+fctCd = session("fctCd")
+dprCd = session("dprCd")
+gType = Request("gType")
+
+Select Case gType
+Case "휴가"
+holyType = Request("holyType")
+startDt = Request("startDt")
+endDt = Request("endDt")
+contents = Request("CONTENTS")
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "휴반"
+holyType = Request("holyType2")
+startDt = Request("startDt2")
+endDt = Request("endDt2")
+contents = Request("CONTENTS2")
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "시외"
+startDt = Request("startDt3")
+endDt = ""
+contents = Request("CONTENTS3")
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+startTime = Request("sHM")
+endTime = Request("eHM")
+Case "휴직"
+holyType = Request("holyType4")
+startDt = Request("startDt4")
+endDt = Request("endDt4")
+contents = Request("CONTENTS4")
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "복직"
+holyType = Request("holyType5")
+startDt = Request("startDt5")
+endDt = Request("endDt5")
+contents = Request("CONTENTS5")
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case Else
+
+End select
+
+sDef = " Insert Into vctList (cmpCd, fctCd, empCd, bsDt, holyType, acpt, acptDt, implYn, startDt, endDt, subject, contents, noVct, pinchHitter, pinchHitterNm, wrker, wrkTime, startTime, endTime,dprCd,gType) Values('"&cmpCD&"','"&fctCd&"','"&empCd&"','"&Date()&"','"&holyType&"','N','','A001','"&startDt&"','"&endDt&"','"&subject&"','"&contents&"','','','','"&userId&"',CONVERT(CHAR(23), getDate(), 25),'"&startTime&"','"&endTime&"','"&dprCd&"','"&gType&"' )"
+
+Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+	alert("신청이 완료 되었습니다.");
+	location.href = "aa21.exp"
+</script>
+ 

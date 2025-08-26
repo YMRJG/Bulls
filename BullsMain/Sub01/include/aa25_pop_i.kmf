@@ -1,0 +1,903 @@
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+	strGubun = Request("strGubun")
+	dprCd_d = chkRequest(Request("dprCd"),"x")
+	process = chkRequest(Request("process"),"x")
+
+	'If request("process") = "New" then
+	empCd = request("EmpCd")
+	'End If
+	
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+	GELE = Request("GELE")
+	CHANNEL = Request("CHANNEL")
+	SAUP = Request("SAUP")
+	JIJUM = Request("JIJUM")
+	Rank = Request("Rank")
+	strMenu = "0101"
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+
+
+	sDef = ""
+	sDef = sDef & " Select 	Top 1"
+	sDef = sDef & "			empCd,				fctCd,			dprCd as dprCd,"
+	sDef = sDef & "			nmKrn,				nmEng,				First_Name,			Last_Name,					Work_State,"
+	sDef = sDef & "			rank,			payStp,			jobGrp,			pst,				ofcRsp,"
+	sDef = sDef & "			psf,			job,				idNmb1,			idNmb2,			Birth_Date,"
+	sDef = sDef & "			Birth_Date_U,		Marry_Type,			Marry_Date,			Enter_Date,			ReEnter_Date,		Retire_Date,"
+	sDef = sDef & "			Level_Up_Date,		Grade_Date,			Transfer_Date,		Enter_Type,"
+	sDef = sDef & "			Last_Educ,			Zip_Code,			Address,			Hand_Phone,			Tel,				Office_Tel,"
+	sDef = sDef & "			email,				vtr,				Handicap_Type,	Military_Type,	Military_Kind,	Military_sDate,	Military_eDate,	worktype, 	"
+	sDef = sDef & "			Emp_img,area ,Pay_type, work_sigub,	work_num_Type,work_fr_time,work_to_time,recess_time ,Time_Type, scmpCd, scmpNm, major, Spec_Skill,  "
+	sDef = sDef & "	  	   work_time, daywork_time, nightwork_time, Handicap_kind, Handicap_gubun, Handicap_div, BossYN, Hobby ,   "
+	sDef = sDef & "	  	   licenseYn, calculate_Date , retire_reason, foreign_yn, foreign_no, bank_code, bank_no, hobong, bohoonYn, bohoonWhy,   "
+	sDef = sDef & "	  	   slevel, GELE, JIJUM, CHANNEL, SAUP, color_blind,psf+pst+ofcRsp as psfpst,group_date "
+	sDef = sDef & "	 From vw_t_baab "
+	sDef = sDef & " Where cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and empCd = '" & empCd &"' "	
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write sdef 
+End if
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+
+		Process = "Save"
+		empCd = Rs("empCd")	
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		scmpCd = Rs("scmpCd")
+		scmpNm = Rs("scmpNm")
+		nmKrn = Rs("nmKrn")
+		nmEng = Rs("nmEng")
+		First_Name = Rs("First_Name")
+		Last_Name = Rs("Last_Name")
+		Work_State = Rs("Work_State")
+		rank = Rs("rank")
+		payStp = Rs("payStp")
+		jobGrp = Rs("jobGrp")
+		pst = Rs("pst")
+		ofcRsp = Rs("ofcRsp")
+		psf = Rs("psf")
+		job = Rs("job")
+		idNmb1 = Rs("idNmb1")
+		idNmb2 = Rs("idNmb2")
+		Birth_Date = Rs("Birth_Date")
+		Birth_Date_U = Rs("Birth_Date_U")
+		Marry_Type = Rs("Marry_Type")
+		Marry_Date = Rs("Marry_Date")
+		Enter_Date = Rs("Enter_Date")
+		ReEnter_Date = Rs("ReEnter_Date")
+		Retire_Date = Rs("Retire_Date")
+		Level_Up_Date = Rs("Level_Up_Date")
+		Grade_Date = Rs("Grade_Date")
+		Transfer_Date = Rs("Transfer_Date")
+		Enter_Type = Rs("Enter_Type")
+		Last_Educ = Rs("Last_Educ")
+		major = Rs("major")
+		Zip_Code = Rs("Zip_Code")
+		Address = Rs("Address")
+		Hand_Phone = Rs("Hand_Phone")
+		Tel = Rs("Tel")
+		Office_Tel = Rs("Office_Tel")
+		Email = Rs("Email")
+		vtr = Rs("vtr")
+		Handicap_Type = Rs("Handicap_Type")
+		Military_Type = Rs("Military_Type")
+		Military_Kind = Rs("Military_Kind")
+		sss=""
+		sss=sss&" select top 1* from tbl_t_contract_file where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and realName='본인사진' order by regDate desc;"
+		Set pRs=dbcon.execute(sss)
+		If Not(pRs.eof And pRs.bof) Then
+		Emp_img = "http://dw.paybell.kr/upload/"&cmpCd&"/"&pRs("filename")
+		else
+		Emp_img = ""
+		End if
+		area = Rs("area")
+
+		Pay_type = Rs("Pay_type")
+		work_sigub = Rs("work_sigub")
+		work_num_Type = Rs("work_num_Type")
+		work_fr_time = Rs("work_fr_time")
+		work_to_time = Rs("work_to_time")
+		recess_time = Rs("recess_time")
+		Time_Type = Rs("Time_Type")
+		Spec_Skill = Rs("Spec_Skill") 
+		worktype = Rs("worktype") 
+		work_time = Rs("work_time") 
+		daywork_time = Rs("daywork_time") 
+		nightwork_time = Rs("nightwork_time") 
+
+		Handicap_kind = Rs("Handicap_kind") 
+		Handicap_gubun = Rs("Handicap_gubun") 
+		Handicap_div = Rs("Handicap_div") 
+		BossYN = Rs("BossYN") 
+		Hobby = Rs("Hobby") 
+		licenseYn = Rs("licenseYn") 
+		calculate_Date = Rs("calculate_Date") 
+		retire_reason = Rs("retire_reason") 
+
+		foreign_yn = Rs("foreign_yn") 
+		foreign_no = Rs("foreign_no") 
+		bank_code = Rs("bank_code") 
+		bank_no = Rs("bank_no") 
+		hobong = Rs("hobong") 
+		slevel = Rs("slevel") 
+		color_blind = Rs("color_blind") 
+		psfpst = Rs("psfpst") 
+		group_date = Rs("group_date") 
+		bohoonYn = Rs("bohoonYn") 
+		bohoonWhy = Rs("bohoonWhy") 
+		Military_sdate = Rs("Military_sdate") 
+		Military_edate = Rs("Military_edate") 
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			dprCd,dprNm "
+		sDef = sDef & "	From "
+		sDef = sDef & "			tbl_m_haad "
+		sDef = sDef & "	Where "
+		sDef = sDef & "		cmpCd = '"&cmpCd&"' and dprCd='"&dprCd&"'"
+		
+		Set Rs1 = Dbcon.Execute(sDef)
+		
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		dprNm=Rs1("dprNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+		
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='psf' and use_Yn='Y' and smlCd='"&psf&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		psfNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='pst' and use_Yn='Y' and smlCd='"&pst&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		pstNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+'근속기간
+If work_state = "A001" then
+						datdif_d = DateDiff("d",enter_date,Date())
+						datdif_m = DateDiff("m",enter_date,Date())'46
+
+						datdif_y = Fix(datdif_m / 12)'
+						mm=CInt(datdif_m)-cint(datdif_y*12)
+End if
+If work_state = "A005" then
+						datdif_d = DateDiff("d",enter_date,retire_date)
+						datdif_m = DateDiff("m",enter_date,retire_date)'46
+
+						datdif_y = Fix(datdif_m / 12)'
+						mm=CInt(datdif_m)-cint(datdif_y*12)
+End if
+		Emp_Img = Rs("Emp_Img")
+		If emp_img = "" then
+			sss=""
+			sss=sss&" select top 1* from tbl_t_contract_file where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and realName='본인사진' order by regDate desc;"
+			Set pRs=dbcon.execute(sss)
+			If Not(pRs.eof And pRs.bof) Then
+			Emp_img = "/photo/"&cmpCd&"/"&pRs("filename")
+			else
+			Emp_img = ""
+			End If
+        Else
+			Emp_img = Emp_Img
+		End if
+	Else
+
+		empCd = ""
+		
+		fctCd = ""
+		'dprCd = ""
+		nmKrn = ""
+		First_Name = ""
+		Last_Name = ""
+		Work_State = ""
+		rank = ""
+		payStp = ""
+		jobGrp = ""
+		pst = ""
+		ofcRsp = ""
+		psf = ""
+		job = ""
+		idNmb1 = ""
+		idNmb2 = ""
+		Birth_Date = ""
+		Birth_Date_U = ""
+		Marry_Type = ""
+		Marry_Date = ""
+		Enter_Date = ""
+		ReEnter_Date = ""
+		Retire_Date = ""
+		Level_Up_Date = ""
+		Grade_Date = ""
+		Transfer_Date = ""
+		Enter_Type = ""
+		Last_Educ = ""
+		major = ""
+		Zip_Code = ""
+		Address = ""
+		Hand_Phone = ""
+		Tel = ""
+		Office_Tel = ""
+		dprCd = ""
+		vtr = ""
+		Handicap_Type = ""
+		Emp_img = ""
+		area = ""
+		Pay_type = ""
+		work_sigub = ""
+		work_num_Type = ""
+		work_fr_time = ""
+		work_to_time = ""
+		recess_time = ""
+		Time_Type = ""
+		Spec_Skill = ""
+		worktype = ""
+		work_time = ""
+		daywork_time = ""
+		nightwork_time = ""
+		Handicap_kind = ""
+		Handicap_gubun = ""
+		Handicap_div = ""
+		BossYN = ""
+		Hobby = ""
+		licenseYn = ""
+		calculate_Date = ""
+		retire_reason = ""
+		foreign_yn = ""
+		foreign_no = ""
+		bank_code = ""
+		bank_no = ""
+		hobong = ""
+		slevel = ""
+		GELE = ""
+		JIJUM = ""
+		CHANNEL = ""
+		SAUP = ""
+		color_blind = ""
+		psfpst=""
+		Group_Date = ""
+		bohoonYn = ""
+		bohoonWhy = ""
+
+	End If
+
+'Response.write  Handicap_Type & "<--" 'GELE & "^" & CHANNEL & "^" & SAUP & "^" & JIJUM
+
+	Rs.Close
+	Set Rs = Nothing
+
+'Response.write "aa" & fctCd
+	If session("idLev")="A003" Then
+		fctCd=session("fctCd")
+	End if
+%>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+<form name="form" action="aaF25.kmf" method="post">
+<input type="hidden" name="Page" value="<%=Page%>">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="Max_empCd" value="<%=MAX_empCd%>">
+<input type="hidden" name="Group_Code" value="<%=GROUP_CODE%>">
+<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+<input type='hidden' name='snmkrn' value='<%=snmkrn%>'/>
+<input type='hidden' name='sfctCd' value='<%=sfctCd%>'/>
+<input type='hidden' name='strMenu' value='<%=strMenu%>'/>
+<input type="hidden" name="New_Check" value="">
+<input type="hidden" name="Process" value="<%=Process%>">
+<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="dprCdtxt">
+<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+
+				</div>
+            <!-- /.box-header -->
+            <div class="box-body table-bordered table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<li class="left" style="width:30%">
+				<div class="tb_list">
+				<table>
+				<tbody>
+					  <tr>
+						 <th style="width:45%">사번</th>
+						 <td><%=empCd%><input type="hidden" class="form-control" name="empCd" value="<%=empCd%>">
+							<!--<div class="input-group input-group-sm">
+										<input type="text" class="form-control" name="empCd" value="<%=empCd%>" onkeypress="Emp_Search();" >
+										<span class="input-group-btn" >
+										<button type="button"  class="btn btn-info btn-flat" onclick="form.submit();">조회</button>
+										</span>
+							</div>-->
+						 </td>
+					  </tr>
+					  <tr>
+						 <th>입사일</th>
+						 <td><%=enter_date%></td>
+					  </tr>
+					  <tr>
+						 <th>그룹입사일</th>
+						 <td><%=group_date%></td>
+					  </tr>
+					  <tr>
+						 <th>퇴사일</th>
+						 <td><%=retire_date%></td>
+					  </tr>
+					  <tr>
+						 <th>근속기간</th>
+						 <td><%=datdif_y%>년<%=mm%>개월</td>
+					  </tr>
+					</tbody>
+				</table>
+				</div>
+				</li>
+				<ul class="btn_area">
+					<li class="left" style="width:15%">
+						<div style="border:1px solid #ccc; background:#f8fafc; height:218px; text-align:center; margin-right:10px">
+							<span class="text-center f13" style="line-height:216px">
+								<img  src="<% If Trim(Emp_img) <> "" Then %>/photo/<%=cmpCd%>/<%=Emp_img%><%Else%>/img/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000;margin-top:30px;width:80%;height:75%;">
+							</span>
+						</div>
+					</li>
+					<li class="right" style="width:85%">
+						<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:16.6%;">
+							<col style="width:16.6%;">
+							<col style="width:16.6%;">
+							<col style="width:16.6%;">
+							<col style="width:16.6%;">
+							<col style="width:16.6%;">
+						</colgroup>
+				<tbody>
+					  <tr>
+						 <th>성명</th>
+							<td><%=nmKrn%></td>
+						 <th>영문</th>
+							<td><%=nmEng%></td>
+						 <th>주민등록번호</th>
+							<td><%=idNmb1%>-<%=idNmb2%></td>
+					  </tr>
+					  <tr>
+						 <th>전화번호</th>
+						 <td><%=Hand_Phone%></td>
+						 <th>메일주소</th>
+						 <td colspan="3"><%=email%></td>
+					  </tr>
+					  <tr>
+						<th>우편번호</th>
+							<td><%=Zip_Code%></td>
+							<th>주소</th>
+						<td colspan="3"><%=Address%> <%=Address1%></td>
+					  </tr>
+					  <tr>
+						 <th>부서</th>
+						 <td><%=dprNm%></td>
+						 <th>직급</th>
+						 <td><%=psfNm%></td>
+						 <th>직책</th>
+						 <td><%=pstNm%></td>
+					  </tr>
+					  <%
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='Military_type' and use_Yn='Y' and smlCd='"&Military_type&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		mNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='Military_Kind' and use_Yn='Y' and smlCd='"&Military_Kind&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		mkNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+					  %>
+					  <tr>
+						 <th>군필여부</th>
+						 <td><%=mNm%></td>
+						 <th>군별</th>
+						 <td><%=mkNm%></td>
+						 <th>병역기간</th>
+						 <td><%=Military_sdate%>~<%=Military_edate%></td>
+					  </tr>
+					  <%
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='Pubc' and lrgCd='Last_Educ' and smlCd='"&Last_Educ&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		Last_EducNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+					  %>
+					  <tr>
+						 <th>최종학력</th>
+						 <td><%=Last_EducNm%></td>
+						 <th>학교명</th>
+						 <td><%=scmpNm%></td>
+						 <th>전공</th>
+						 <td><%=major%></td>
+					  </tr>
+					  <tr>
+						 <th>장애여부</th>
+						 <td><%=Handicap_Type%></td>
+						 <th>보훈여부</th>
+						 <td><%=bohoonYn%></td>
+						 <th>보훈사유</th>
+						 <td><%=bohoonWhy%></td>
+					  </tr>
+					</tbody>
+					</table>
+					</div>
+				</li>
+			</ul>	
+			
+			<h2 class="page-header"></h2>
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+			</colgroup>
+			<tbody>
+				  <tr>
+					 <th colspan="5">경력사항</th>
+				  </tr>
+				  <tr>
+					 <th>회사명</th>
+					 <th>직위</th>
+					 <th>직책</th>
+					 <th>업무</th>
+					 <th>재직기간</th>
+				  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_career "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by orderby"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		cdatdif_d=0
+		cdatdif_m=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td><%=Rs1("careerNm")%></td>
+					 <td><%=Rs1("jikwi")%></td>
+					 <td><%=Rs1("yPayAmt")%></td>
+					 <td><%=Rs1("upmu")%></td>
+					 <td><%=Rs1("career_sDate")%>~<%=Rs1("career_eDate")%></td>
+				  </tr>
+<%
+If Rs1("career_sDate")="" And Rs1("career_eDate")="" Then
+else
+						cdatdif_d = cdatdif_d + DateDiff("d",Rs1("career_sDate"),Rs1("career_eDate"))+1
+						cdatdif_m = cdatdif_m + DateDiff("m",Rs1("career_sDate"),Rs1("career_eDate"))
+'Response.write "aa" & cdatdif_d & "bb" & cdatdif_m & "<br>"
+End if
+
+
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+				  </tr>
+<%
+Next
+						cdatdif_y = Fix(cdatdif_d / 365)'
+						If cdatdif_d > cdatdif_y*365 then
+						cmm=Round((CInt(cdatdif_d)-cint(cdatdif_y*365)) / 30)
+						Else
+						cmm=0
+						End if
+%>
+				  <tr>
+					 <th colspan="2">총 경력</th>
+					 <td colspan="3"><%=cdatdif_y%>년 <%=cmm%>개월 </td>
+			  </tr>
+			</tbody>
+			</table>
+		</div>
+      <div class="row">
+        <div class="col-xs-6">
+			<h2 class="page-header"></h2>
+			<li class="left">
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+			</colgroup>
+			<tbody>
+		  <tr>
+			 <th colspan="3">인사발령</th>
+		  </tr>
+		  <tr>
+			 <th>명령</th>
+			 <th>내용</th>
+			 <th>일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_bal "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by orderby"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td><%=Rs1("balNm")%></td>
+					 <td><%=Rs1("balContent")%></td>
+					 <td><%=Rs1("bal_sDate")%>~<%=Rs1("bal_eDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		</tbody>
+			</table>
+		</div>
+
+		</li>
+		</div>
+		 <div class="col-xs-6">
+			<h2 class="page-header"></h2>
+			<li class="left">
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+			</colgroup>
+			<tbody>
+		  <tr>
+			 <th colspan="3">상벌현황</th>
+		  </tr>
+		  <tr>
+			 <th>명령</th>
+			 <th>내용</th>
+			 <th>일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_sangbul "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by orderby"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td><%=Rs1("sbNm")%></td>
+					 <td><%=Rs1("sbContent")%></td>
+					 <td><%=Rs1("sb_sDate")%>~<%=Rs1("sb_eDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		</tbody>
+			</table>
+		</div>
+
+		</li>
+		</div>
+		</div>
+
+
+      <div class="row">
+        <div class="col-xs-6">
+			<h2 class="page-header"></h2>
+			<li class="left">
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+			</colgroup>
+			<tbody>
+		  <tr>
+			 <th colspan="3">자격사항</th>
+		  </tr>
+		  <tr>
+			 <th>자격명</th>
+			 <th>취득일자</th>
+			 <th>만기일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_license "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by orderby"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td><%=Rs1("license")%></td>
+					 <td><%=Rs1("getDate")%></td>
+					 <td><%=Rs1("expireDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+					 <td>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		</tbody>
+			</table>
+		</div>
+
+		</li>
+		</div>
+		 <div class="col-xs-6">
+			<h2 class="page-header"></h2>
+			<li class="left">
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+				<col style="width:33.3%;">
+			</colgroup>
+			<tbody>
+		  <tr>
+			 <th colspan="3">휴직내역</th>
+		  </tr>
+		  <tr>
+			 <th>사유</th>
+			 <th colspan="2">기간</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_leave "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by orderby"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td><%=Rs1("reason")%></td>
+					 <td colspan="2"><%=Rs1("leave_sdate")%> ~ <%=Rs1("leave_edate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td>&nbsp;</td>
+					 <td colspan="2">&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		</tbody>
+			</table>
+		</div>
+
+		</li>
+		</div>
+		</div>
+
+
+
+
+		
+
+		 
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+		</div><!--<div class="box-body">-->	
+		<%If Display_Yn="Y" then%>
+		<!--<div class="box-footer" align="right">	   
+			<button type="button" class="btn btn-info" onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+		</div>-->
+		<%End if%>
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+
+
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+<script language="javascript">
+	function mcheck(){
+		if (document.form.scmpCd.value == "")
+		{
+			document.xxform.scmpCds.value = "";
+		}
+	}
+</script>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf?fctcd=<%=fctCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

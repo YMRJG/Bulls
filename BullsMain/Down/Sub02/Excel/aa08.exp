@@ -1,0 +1,405 @@
+<%
+'Option Explicit
+%>
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+Dim	Search_Gubun,		Jiguk_Yymm,		CheckNum
+
+Search_Gubun = Request("Search_Gubun")
+Jiguk_Yymm = Request("Jiguk_Yymm")
+CheckNum = Request("CheckNum")
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name=ProgId content=FrontPage.Editor.Document>
+<meta name=Generator content="Microsoft FrontPage 5.0">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author></o:Author>
+  <o:LastAuthor>cyber04</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2002-04-07T06:58:23Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:
+	}	
+
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>인원현황</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>225</x:DefaultRowHeight>
+     <x:Print>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+  <tr>
+    <td>
+    <%
+    Select Case Search_Gubun
+    	Case "Age"
+    		Response.Write "연령별"
+    	Case "Sch"
+    		Response.Write "학력별"
+    	Case "Jik_Gun"
+    		Response.Write "학력별"
+    	Case "Enter_Type"
+    		Response.Write "입사구분별"
+    End Select
+    %></td>
+    <td>1월</td>
+    <td>2월</td>
+    <td>3월</td>
+    <td>4월</td>
+    <td>5월</td>
+    <td>6월</td>
+    <td>7월</td>
+    <td>8월</td>
+    <td>9월</td>
+    <td>10월</td>
+    <td>11월</td>
+    <td>12월</td>
+  </tr>
+<%
+	If Search_Gubun = "Age" Then
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		Case 	When A.Age_Sector = 'A' Then '~ 20'"
+		sDef = sDef & " 				When A.Age_Sector = 'B' Then '20 ~ 30'"
+		sDef = sDef & " 				When A.Age_Sector = 'C' Then '31 ~ 35'"
+		sDef = sDef & " 				When A.Age_Sector = 'E' Then '36 ~ 40'"
+		sDef = sDef & " 				When A.Age_Sector = 'D' Then '40 ~ 45'"
+		sDef = sDef & " 				When A.Age_Sector = 'F' Then '46 ~ 50'"
+		sDef = sDef & " 				When A.Age_Sector = 'G' Then '50 ~'"
+		sDef = sDef & " 		Else		'주민번호오류' End		as Name,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-01' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-01' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-01' Then 1 Else 0 End) End) as Month01,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-02' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-02' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-02' Then 1 Else 0 End) End) as Month02,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-03' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-03' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-03' Then 1 Else 0 End) End) as Month03,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-04' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-04' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-04' Then 1 Else 0 End) End) as Month04,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-05' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-05' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-05' Then 1 Else 0 End) End) as Month05,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-06' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-06' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-06' Then 1 Else 0 End) End) as Month06,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-07' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-07' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-07' Then 1 Else 0 End) End) as Month07,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-08' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-08' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-08' Then 1 Else 0 End) End) as Month08,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-09' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-09' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-09' Then 1 Else 0 End) End) as Month09,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-10' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-10' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-10' Then 1 Else 0 End) End) as Month10,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-11' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-11' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-11' Then 1 Else 0 End) End) as Month11,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-12' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-12' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-12' Then 1 Else 0 End) End) as Month12"
+		sDef = sDef & " From"
+		sDef = sDef & " 	("
+		sDef = sDef & " 	Select"
+		sDef = sDef & " 			A.Com_Code,"
+		sDef = sDef & " 			A.Emp_No,"
+		sDef = sDef & " 			A.Birth_Date,"
+		sDef = sDef & " 			A.Jiguk_Yymm,"
+		sDef = sDef & " 			A.Age,"
+		sDef = sDef & " 			Case 	When Age < 20 Then 'A'"
+		sDef = sDef & " 					When Age >= 20 and Age <= 30 Then 'B'"
+		sDef = sDef & " 					When Age >= 31 and Age <= 35 Then 'C'"
+		sDef = sDef & " 					When Age >= 36 and Age <= 40 Then 'D'"
+		sDef = sDef & " 					When Age >= 40 and Age <= 45 Then 'E'"
+		sDef = sDef & " 					When Age >= 46 and Age <= 50 Then 'F'"
+		sDef = sDef & " 					When Age >= 50 Then 'G'"
+		sDef = sDef & " 			Else		'H' End 		as Age_Sector,"
+		sDef = sDef & " 			A.Jiguk_Total"
+		sDef = sDef & " 	From"
+		sDef = sDef & " 		("
+		sDef = sDef & " 		Select"
+		sDef = sDef & " 				A.Com_Code,"
+		sDef = sDef & " 				A.Emp_No,"
+		sDef = sDef & " 				A.Birth_Date,"
+		sDef = sDef & " 				A.Jiguk_Yymm,"
+		sDef = sDef & " 				Case 	When Substring(A.Birth_Date,6,5) < Substring(Convert(Varchar(10),DateAdd(Day,-1,DateAdd(Month,1,A.Jiguk_Yymm + '-01')),120),5,6) Then"
+		sDef = sDef & " 							   DateDiff(Year,A.Birth_Date,'2003-01-31')"
+		sDef = sDef & " 						Else"
+		sDef = sDef & " 							   DateDiff(Year,A.Birth_Date,'2003-01-31') - 1 End		as Age,"
+		sDef = sDef & " 				A.Jiguk_Total"
+		sDef = sDef & " 		From"
+		sDef = sDef & " 			("
+		sDef = sDef & " 			Select"
+		sDef = sDef & " 					B.Com_Code,"
+		sDef = sDef & " 					B.Emp_No,"
+		sDef = sDef & " 					Case 	When Substring(B.Jumin_No2,1,1) = '1' or Substring(B.Jumin_No2,1,1) = '2' or Substring(B.Jumin_No2,1,1) = '5' or Substring(B.Jumin_No2,1,1) = '6' Then"
+		sDef = sDef & " 								   '19' + Substring(B.Jumin_No1,1,2) + '-' + Substring(B.Jumin_No1,3,2) + '-' + Substring(B.Jumin_No1,5,2)"
+		sDef = sDef & " 							Else	   '20' + Substring(B.Jumin_No1,1,2) + '-' + Substring(B.Jumin_No1,3,2) + '-' + Substring(B.Jumin_No1,5,2) End as Birth_Date,"
+		sDef = sDef & " 					A.Jiguk_Yymm,"
+		sDef = sDef & " 					A.Jiguk_Total"
+		sDef = sDef & " 			From"
+		sDef = sDef & " 					TB2101 A"
+		sDef = sDef & " 					Left Outer Join TB1001 B"
+		sDef = sDef & " 				On	A.Com_Code = B.Com_Code"
+		sDef = sDef & " 				and	A.Emp_No = B.Emp_No"
+		sDef = sDef & " 			Where"
+		sDef = sDef & " 					A.Com_Code = '" & Com_Code & "'"
+		sDef = sDef & " 				and	A.Jiguk_Yymm Like '" & Jiguk_Yymm & "%'"
+		sDef = sDef & " 				and	A.Seq_No = 'A001'"
+		sDef = sDef & " 				and	B.Jumin_No1 <> '888888'"
+		sDef = sDef & " 			) A"
+		sDef = sDef & " 		) A"
+		sDef = sDef & " 	) A"
+		sDef = sDef & " Group By"
+		sDef = sDef & " 		A.Age_Sector"
+		sDef = sDef & " Order By"
+		sDef = sDef & " 		A.Age_Sector"
+	Else
+		sDef = ""	
+		sDef = sDef & " Select"
+		sDef = sDef & " 		B.Small_Name																as Name,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-01' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-01' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-01' Then 1 Else 0 End) End) as Month01,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-02' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-02' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-02' Then 1 Else 0 End) End) as Month02,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-03' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-03' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-03' Then 1 Else 0 End) End) as Month03,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-04' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-04' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-04' Then 1 Else 0 End) End) as Month04,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-05' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-05' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-05' Then 1 Else 0 End) End) as Month05,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-06' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-06' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-06' Then 1 Else 0 End) End) as Month06,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-07' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-07' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-07' Then 1 Else 0 End) End) as Month07,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-08' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-08' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-08' Then 1 Else 0 End) End) as Month08,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-09' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-09' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-09' Then 1 Else 0 End) End) as Month09,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-10' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-10' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-10' Then 1 Else 0 End) End) as Month10,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-11' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-11' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-11' Then 1 Else 0 End) End) as Month11,"
+		sDef = sDef & " 		Convert(Decimal(18),Sum(Case When A.Jiguk_Yymm  Like '%-12' Then A.Jiguk_Total Else 0 End) /"
+		sDef = sDef & " 		Case When Sum(Case When A.Jiguk_Yymm  Like '%-12' Then 1 Else 0 End) = 0 Then 1 Else Sum(Case When A.Jiguk_Yymm  Like '%-12' Then 1 Else 0 End) End) as Month12"
+		sDef = sDef & " From"
+		sDef = sDef & " 	("
+		sDef = sDef & " 		Select"
+		sDef = sDef & " 				B.Com_Code,"
+		sDef = sDef & " 				B.Emp_No,"
+		If Search_Gubun = "Sch" Then
+			sDef = sDef & " 				B.Last_Educ,"
+		ElseIf Search_Gubun = "Jik_Gun" Then
+			sDef = sDef & " 				B.Jik_Gun,"
+		ElseIf Search_Gubun = "Enter_Type" Then 
+			sDef = sDef & " 				B.Enter_Type,"
+		End If
+		sDef = sDef & " 				A.Jiguk_Yymm,"
+		sDef = sDef & " 				A.Jiguk_Total"
+		sDef = sDef & " 		From"
+		sDef = sDef & " 				TB2101 A"
+		sDef = sDef & " 				Left Outer Join TB1001 B"
+		sDef = sDef & " 			On	A.Com_Code = B.Com_Code"
+		sDef = sDef & " 			and	A.Emp_No = B.Emp_No"
+		sDef = sDef & " 		Where"
+		sDef = sDef & " 				A.Com_Code = '" & Com_Code & "'"
+		sDef = sDef & " 			and	A.Jiguk_Yymm Like '" & Jiguk_Yymm & "%'"
+		sDef = sDef & " 			and	A.Seq_No = 'A001'"
+		sDef = sDef & " 			and	B.Jumin_No1 <> '888888'"
+		sDef = sDef & " 		) A"
+		sDef = sDef & " 		Left Outer Join ASP_Common.dbo.TB7030 B"
+		If Search_Gubun = "Sch" Then
+			sDef = sDef & " 	On	A.Last_Educ = B.Small_Code"
+		 	sDef = sDef & " 	and	B.Com_Code = 'Pubc'"
+			sDef = sDef & " 	and	B.Large_Code = 'Last_Educ'"
+		ElseIf Search_Gubun = "Jik_Gun" Then
+			sDef = sDef & " 	On	A.Jik_Gun = B.Small_Code"
+			sDef = sDef & " 	and	A.Com_Code = B.Com_Code"
+			sDef = sDef & " 	and	B.Large_Code = 'Jik_Gun'"
+		ElseIf Search_Gubun = "Enter_Type" Then
+	    	sDef = sDef & " 	On	A.Enter_Type = B.Small_Code"
+			sDef = sDef & " 	and	B.Com_Code = 'Pubc'"
+			sDef = sDef & " 	and	B.Large_Code = 'Enter_Type'"
+		End If
+
+		sDef = sDef & " Group By"
+		sDef = sDef & " 		B.Small_Name"
+		sDef = sDef & " Order By"
+		sDef = sDef & " 		B.Small_Name"
+	End If
+
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		While Not Rs.EOF
+%>
+  <tr>
+    <td><%=Rs("Name")%></td>
+    <td><%=FormatNumber(Rs("Month01"),0)%></td>
+    <td><%=FormatNumber(Rs("Month02"),0)%></td>
+    <td><%=FormatNumber(Rs("Month03"),0)%></td>
+    <td><%=FormatNumber(Rs("Month04"),0)%></td>
+    <td><%=FormatNumber(Rs("Month05"),0)%></td>
+    <td><%=FormatNumber(Rs("Month06"),0)%></td>
+    <td><%=FormatNumber(Rs("Month07"),0)%></td>
+    <td><%=FormatNumber(Rs("Month08"),0)%></td>
+    <td><%=FormatNumber(Rs("Month09"),0)%></td>
+    <td><%=FormatNumber(Rs("Month10"),0)%></td>
+    <td><%=FormatNumber(Rs("Month11"),0)%></td>
+    <td><%=FormatNumber(Rs("Month12"),0)%></td>
+  </tr>
+<%
+		Rs.MoveNext
+		Wend
+
+	End If
+	
+Set Rs = Nothing
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Pay.xls"
+
+Response.End
+%>
+</table>
+</body>
+</html>

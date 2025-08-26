@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="keywords" content="">
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <link rel="icon" href="/assets/images/favlogo.png" type="image/png">
+  <title><!--#include virtual="/include/title.ini"--></title>
+   <link href="/css/icons.css" rel="stylesheet">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/css/responsive.css" rel="stylesheet">
+    
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+          <script src="js/html5shiv.min.js"></script>
+          <script src="js/respond.min.js"></script>
+    <![endif]-->
+<script>
+function goJoin() {
+var frm = document.form;
+frm.action="join_go.html";
+frm.submit();
+}
+</script>
+
+<script language="javascript">
+
+// 쿠키값 가져오기
+function getCookies(key)
+{
+  var cook = document.cookie + ";";
+  var idx =  cook.indexOf(key, 0);
+  var val = "";
+
+  if(idx != -1)
+  {
+	cook = cook.substring(idx, cook.length);
+	begin = cook.indexOf("=", 0) + 1;
+	end = cook.indexOf(";", begin);
+	val = unescape( cook.substring(begin, end) );
+}
+  return val;
+}
+
+// 쿠키값 설정
+function setCookie(name, value, expiredays)
+{
+  var today = new Date();
+  today.setDate( today.getDate() + expiredays );
+  document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + today.toGMTString() + ";"
+}
+
+
+
+function SendCheck(type) {
+
+	if (document.form.userId.value == "") {
+		alert("아이디을 입력하지 않았습니다. 아이디을 입력해 주십시요.");
+		document.form.userId.focus();
+		return false;
+	}
+
+// 모바일에서 로그인시 아이디체크 ---------------------------------------------------
+	var filter = "win16|win32|win64|mac|macintel";
+	var vWebType = "";
+
+	if (navigator.platform ) {
+		if (filter.indexOf(navigator.platform.toLowerCase()) < 0) {
+			vWebType = "MOBILE";
+		} else {
+			vWebType = "PC";
+		}
+	}else{
+		//혹시나 예외상황시 모바일로 설정
+		vWebType = "MOBILE";
+	}
+	document.form.platform.value=vWebType;
+	
+	var mob_email = '<%=mob_email%>';
+
+
+// 모바일에서 로그인시 아이디체크 ---------------------------------------------------
+	if (document.form.userPw.value == "" && type == 2 ) {
+		alert("비밀번호를 입력하지 않았습니다. 비밀번호를 입력해 주십시요");
+		document.form.userPw.focus();
+		return false;
+	}
+
+	if (document.form.saveid.checked)
+	{
+		saveLogin(document.form.userId.value,document.form.userPw.value);
+	}
+	else saveLogin('','');
+
+	if (type == 1)	{
+		//if (confirm("임시비밀번호를 발송하시겠습니까?"))
+		if (confirm("비밀번호를 초기화하시겠습니까?"))
+		{
+		document.form.action = "Login_clear_ok.asp";
+		document.form.submit();
+		} else {
+		return false;
+		}
+	} else {
+		//document.form.action = "PayLog_Proc.asp";
+		//document.form.action = "Login_Ok.exp";
+		document.form.submit();	
+	}
+
+
+}
+
+// 쿠키에 로그인 정보 저장
+function saveLogin(id,id1)
+{
+	 if(id != "")
+	 {
+	  // userid 쿠키에 id 값을 7일간 저장
+	  setCookie("userId", id, 30);
+	  setCookie("userPw", id1, 30);
+	 }else{
+	  // userid 쿠키 삭제
+	  setCookie("userId", id, -1);
+	  setCookie("userPw", id1, -1);
+	 }
+}
+
+function confirmSave(checkbox)
+{
+  var isRemember;
+//alert('aa');
+  // 로그인 정보 저장한다고 선택할 경우
+  if(!checkbox.checked)
+  {
+    isRemember = confirm("로그인상태를 유지 하시겠습니까? \n\nPC에서 이용시 개인정보가 유출될수 있으니 주의해주세요!");
+
+    if(!isRemember)
+      checkbox.checked = false;
+  }
+}
+
+// 쿠키에서 로그인 정보 가져오기
+function getLogin()
+{
+ var frm = document.form;
+
+ // userid 쿠키에서 id 값을 가져온다.
+ var id = getCookies("userId");
+ var userPw = getCookies("userPw");
+
+ if ((document.form.Check.value == "Y") || (document.form.Check.value == "")) {
+
+	 // 가져온 쿠키값이 있으면
+	 if(id != "")
+	 {
+	  frm.userId.value = id;
+	  frm.userPw.value = userPw;
+	  frm.saveid.checked = true;
+	  //frm.submit();
+	 }
+ }
+
+}
+function setCookie( name, value, expiredays ) {
+var todayDate = new Date();
+todayDate.setDate( todayDate.getDate() + expiredays );
+document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+}
+function closeWin() {
+if ( document.notice.chkbox.checked ){
+setCookie( "maindiv1", "done" , 1 );
+}
+document.all['divpop1'].style.visibility = "hidden";
+}
+</script>
+
+
+<script> 
+var userAgent = navigator.userAgent.toLowerCase(); // 접속 핸드폰 정보 
+   
+// 모바일 홈페이지 바로가기 링크 생성 
+if(userAgent.match('iphone')) { 
+    document.write('<link rel="apple-touch-icon" href="/img/icon.png" />') 
+} else if(userAgent.match('ipad')) { 
+    document.write('<link rel="apple-touch-icon" sizes="72*72" href="/img/icon.png" />') 
+} else if(userAgent.match('ipod')) { 
+    document.write('<link rel="apple-touch-icon" href="/img/icon.png" />') 
+} else if(userAgent.match('android')) { 
+    document.write('<link rel="shortcut icon" href="/img/icon.ico" />') 
+} else {
+	document.write('<link rel="shortcut icon" href="/img/icon.png" />') 
+}
+
+</script>
+
+
+
+
+<script language="javascript">
+<!--
+function setCookie( name, value, expiredays )
+{
+  var todayDate = new Date();
+  todayDate.setDate( todayDate.getDate() + expiredays );
+  document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+}
+function getCookie( name )
+{
+  var nameOfCookie = name + "=";
+  var x = 0;
+  while ( x <= document.cookie.length )
+  {
+    var y = (x+nameOfCookie.length);
+    if ( document.cookie.substring( x, y ) == nameOfCookie ) {
+      if ( (endOfCookie=document.cookie.indexOf( ";", y )) == -1 )
+        endOfCookie = document.cookie.length;
+      return unescape( document.cookie.substring( y, endOfCookie ) );
+    }
+    x = document.cookie.indexOf( " ", x ) + 1;
+    if ( x == 0 )
+      break;
+  }
+  return "";
+}
+
+
+
+//-->
+</script>
+
+
+</head>
+
+<body class="sticky-header">
+
+ <!--Start login Section-->
+  <section class="login-section">
+       
+  
+                        <div style="margin:5% auto;"></div>
+		
+  </section>
+ <!--End login Section-->
+
+ <!--Start login Section-->
+  <section class="login-section" style="background: #085563;">
+       <div class="container">
+           <div class="row" >
+               <div class="login-wrapper" >
+                   <div class="login-inner" >
+                       
+                       <div class="form-group text-center">
+                         <img src="/img/komef_logo.png" width="150" alt="logo"/>
+                      
+                           	   <h3><span><font color="#4E91BB">개인 로그인</font></span></h3>
+
+                       </div>
+
+			<form name="form" id="form" action="login_ok.kmf" method="post">
+			<input type="hidden" name="platform" id="platform">
+						<div class="form-group">
+                              <input type="text" class="form-control" name="userId" id="userId" placeholder="아이디를 입력하세요" >
+                        </div>
+                           
+                        <div class="form-group">
+                            <input type="password" class="form-control" name="userPw" id="userPw"  placeholder="비밀번호를 입력하세요" >
+                        </div>
+
+						<div class="form-group">
+                           <div class="pull-left">
+                            <div class="checkbox primary">
+                              <input type="checkbox"  name="saveid" id="saveid" onClick="confirmSave(this)" value="saveid">
+                              <label for="saveid">아이디저장</label>
+                            </div>
+                           </div>
+                           
+                           <div class="pull-right">
+                           	   <a href="reset-password.html" class="a-link">
+                               / 비밀번호찾기
+                               </a>
+                           </div>
+                           <div class="pull-right">
+                           	   <a href="reset-password.html" class="a-link">
+                               <i class="fa fa-unlock-alt"></i> 아이디찾기
+                               </a>
+                           </div>
+                           
+                         </div>
+                          
+                           <div class="form-group">
+                               <input type="button" value="로그인" class="btn btn-primary btn-block" onClick="javascript:SendCheck(2);">
+                           </div>
+						   <div class="form-group text-center">
+                              <input type="button" value="회원가입" class="btn btn-danger btn-block" onclick="javascript:goJoin();">
+                           </div>
+  						<div class="form-group">
+                           <div class="pull-right">
+                           	   <span><font color="#4E91BB">KOMEF Tel : 1544-2992</font></span>
+                           </div>
+                         </div>
+  						<div class="form-group">
+                           <div class="pull-right">
+                           	   <font color="#4E91BB"><i class="fa fa-envelope"></i></font> hong@naver.com
+                           </div>
+                         </div>
+                          
+            </form>
+ 
+                   </div>
+               </div>
+               
+           </div>
+       </div>
+  </section>
+ <!--End login Section-->
+<!--Start login Section-->
+  <section class="login-section">
+       <div class="container">
+  
+                        <div class="copy-text"> 
+                         <p class="m-0">Copyright &copy; 2019 KOMEF & JSYS All Rights Reserved.</p>
+ 
+       </div>
+  </section>
+ <!--End login Section-->
+
+
+
+
+    <!--Begin core plugin -->
+    <script src="/assets/js/jquery.min.js"></script>
+    <script src="/assets/js/bootstrap.min.js"></script>
+    <!-- End core plugin -->
+
+<!-- iCheck -->
+<script src="/AL/plugins/iCheck/icheck.min.js"></script>
+<script>
+  $(function () {
+    $('input').iCheck({
+      checkboxClass: 'icheckbox_square-blue',
+      radioClass: 'iradio_square-blue',
+      increaseArea: '20%' /* optional */
+    });
+  });
+</script>
+</body>
+</html>
+
+<SCRIPT language=Javascript>
+ <!--
+
+	$(document).ready(function() { 
+		//소수점포함 
+		$('.num_only3').css('imeMode','disabled').keypress(function(event) { 
+			if(event.which && ( event.which < 45 || event.which > 57) ) { 
+				event.preventDefault(); 
+			} 
+		}).keyup(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^0-9]/g, '') ); 
+			} 
+		}).mouseleave(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^0-9]/g, '') ); 
+			} 
+		}); 
+	});
+
+ //-->
+</SCRIPT>

@@ -1,0 +1,90 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+Function Ceil(ByVal intParam)
+ Ceil = -(Int(-(intParam)))
+End Function
+
+cmpCd = Session("cmpCd")
+year_eDate=left(request("eDate"),4)+1
+
+bsDate=Date()
+bsDate=year_eDate&"-01-01"
+
+bsYr=request("bsYr")
+If bsYr="" Then
+	bsYr=Left(bsDate,4)
+End If
+
+befYr=bsYr-1
+bef0101=befYr & "-01-01"
+bs0101=bsYr & "-01-01"
+
+'response.write bef0101 & "/" & bs0101
+'response.end
+
+	sDef=""
+	sDef=sDef&" select a.cmpCd,a.empCd,a.bsYr,max(b.dprCd) as dprCd, "
+	sDef=sDef&" max(case when a.gubun='start' then isnull(calcnt,0)+isnull(calcnt1,0) else 0 end) "
+	sDef=sDef&" - sum(case when a.gubun='use' then isnull(calcnt,0) else 0 end) "
+	sDef=sDef&" as iwolcnt "
+	 
+	sDef=sDef&" from tbl_t_annual a  "
+	sDef=sDef&" inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+	sDef=sDef&" where a.cmpCd='"&cmpcd&"' and a.bsYr='"&befYr&"' "'and a.empCd='400060'"
+	'sDef=sDef&" where a.cmpCd='"&cmpcd&"' and a.bsYr='"&befYr&"' and a.empCd='800348'"
+	sDef=sDef&" group by a.cmpCd,a.empCd,a.bsYr "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+vLoop=0
+	Do until Rs.EOF
+			
+		cmpCd=Rs("cmpCd")
+		empCd=Rs("empCd")
+		dprCd=Rs("dprCd")
+		if Cint(Rs("iwolcnt")) < 0 then
+		iwolcnt=Rs("iwolcnt")
+		else
+		iwolcnt=0
+		end if
+		If empCd="800000" Or empCd="800152" Or empCd="800310" Then
+		iwolcnt=0
+		End if
+		calcuDate=bsDate
+		gubun="iwol"
+		'Response.write "aa" & enter_date & "bb" & dMonth
+		'Response.end
+		'cnt=15
+
+		sDef="if ( select count(*) from tbl_t_annual Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = '"&gubun&"' and bsYr='"&bsYr&"') = 0"
+		sDef=sDef&" Begin "
+		sDef=sDef&" Insert Into tbl_t_annual (cmpCd, empCd, dprCd, bsYr, calcuDate, gubun,calcnt, yearMethod, boostYn, memo, regId, regDate) "
+		sDef=sDef&" values('"&cmpCd&"','"&empCd&"','"&dprCd&"','"&bsYr&"','"&calcuDate&"','"&gubun&"','"&iwolcnt&"','"&yearMethod&"','"&boostYn&"','소멸생성','"&Session("userId")&"','"&bsDate&"') "
+		
+		sDef=sDef&" End "
+		sDef=sDef&" else "
+		sDef=sDef&" Begin "
+		sDef=sDef&" update a set calcnt='"&iwolcnt&"',memo='소멸생성' from tbl_t_annual  a Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = '"&gubun&"' and bsYr='"&bsYr&"' "
+		sDef=sDef&" End "
+'response.write sDef & "<br>"
+		Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+vLoop=vLoop+1
+	Loop
+'Response.end
+	Rs.close
+	Set Rs = Nothing
+%>
+<form name="form">
+
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('"&vLoop&"건 이월처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='abF11.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

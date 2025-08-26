@@ -1,0 +1,150 @@
+<%
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : 통화($) 변환 표시
+'	Usage : Convert_FormatNumber(1200000)
+'	Return Value : 1,200,000
+Private Function Convert_FormatNumber(Get_Num)
+
+	If Get_Num = "" or IsNull(Get_Num) Then
+		Convert_FormatNumber = 0
+	Else
+		Convert_FormatNumber = FormatNumber(Get_Num,0)
+	End If
+
+End Function
+
+Private Function RsFormatValue(Rs, FieldType, FieldName)
+
+	If Rs is Nothing Then
+   		If UCase(FieldType) = "N" Then
+			RsFormatValue = 0
+		Else
+			RsFormatValue = ""
+		End If
+	Else 
+		If (Rs.BOF and Rs.EOF) Then
+	   	    If UCase(FieldType) = "N" Then
+				RsFormatValue = 0
+			Else
+				RsFormatValue = ""
+			End If
+		Else
+	   	    If UCase(FieldType) = "N" Then
+	   	    	If IsNull(Rs(FieldName)) Then
+	 				RsFormatValue = 0
+				Else
+					RsFormatValue = FormatNumber(Rs(FieldName),0)
+				End If 	
+			Else
+				RsFormatValue = Rs(FieldName)
+			End If
+		End If
+	End If
+
+End Function
+
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : 조건에 맞는 선택 값
+'	Usage : MyIf(Comp1,Comp2,Val1,Val2)
+'			Comp1 과 Comp2 가 같을 경우 Val1 아니면 Val2를 반환
+
+Private Function MyIf(Comp1, Comp2, Val1, Val2)
+	If Comp1 = Comp2 Then
+		MyIf = Val1
+	Else
+		MyIf = Val2
+	End If
+
+End Function
+
+Private Function Get_Len(Str)
+
+	If Len(Str) = 0 or IsNull(Str) = True Then
+		GetLen = 0
+	 	Exit Function
+	End If
+
+	Str_Len = 0
+
+	For i = 1 To Len(Str)
+		If Asc(Mid(Str, i, 1)) >= 0 And Asc(Mid(Str, i, 1)) <= 127 Then
+			Str_Len = Str_Len + 1	'영문인 경우
+		Else
+		 Str_Len = Str_Len + 2		'한글인 경우
+		End If
+	Next
+
+	Get_Len = Str_Len
+
+End Function
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : Request객체에서 SQL Injection을 방지하는 사용자 정의 함수
+'	Usage : MyRequest(Args,Data_Type)
+'			Args : Request로 받아들이는 변수값
+'			Data_Type : x -> 문자,   9 -> 숫자
+
+Private Function MyRequest(Args,Data_Type)
+	Args = Trim(Args)
+	Args = Replace(Args,"'","")
+	Args = Replace(Args,"/","")
+	Args = Replace(Args,"--","")
+	Args = Replace(Args,"?","")
+	Args = Replace(Args,";","")
+	Args = Replace(Args,"\","")
+
+
+	If Data_Type = "9" Then
+		If Args <> "" Then
+			If IsNumeric(Args) Then
+				Args = CDbl(Args)
+			Else
+				Response.Write "<script language='javascript'>" & vbCrLf
+				Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & Args & "'" & vbCrLf
+				Response.Write "</script>" & vbCrLf
+				Response.End 
+			End If
+		Else
+			Args = 0
+		End If
+	End If
+	
+	If Data_Type = "Date" and Args <> "" Then
+		If Not IsDate(Args) or Get_Len(Args) <> 10 Then
+			Response.Write "<script language='javascript'>" & vbCrLf
+			Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & Args & "'" & vbCrLf
+			Response.Write "</script>" & vbCrLf
+			Response.End 	
+		End If
+	End If
+
+	MyRequest = Args
+End Function
+
+
+'사용자 정의함수
+'	작성자 : 정원식
+'	함수명 : 파일업로드화면에서 파일명 필드에 웹쉘파일이 올라오는 것은 막는 함수
+'	Usage : chkString(fName)
+Private Function chkString(fName)
+
+	if  instr(fName,"'") <> 0 Or instr(fName,"/") <> 0 Or instr(fName,"--") <> 0 Or instr(fName,"?") <> 0 Or instr(fName,";") <> 0 Or instr(fName,"\") <> 0 Or instr(Ucase(fName),".ASP") <> 0 Or instr(Ucase(fName),".HTM") <> 0 Or instr(Ucase(fName),".EXE") <> 0 Or instr(Ucase(fName),".BAT") <> 0  Then
+ 
+ 			Response.Write "<script language='javascript'>" & vbCrLf
+			Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & fName & "'" & vbCrLf
+			Response.Write "</script>" & vbCrLf
+			Response.End 	
+			
+	End	if
+
+	chkString = fName
+ 
+End Function	
+
+%>
+

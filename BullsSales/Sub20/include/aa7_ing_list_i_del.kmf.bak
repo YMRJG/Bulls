@@ -1,0 +1,1122 @@
+<% 
+	If Len(session("userid"))>= 7 And Left(session("userid"),1)="C" Then
+		If cmpCd <> "C131" And cmpCd <> "C143" Then 
+			saupjang="A" & Mid(session("userid"),5,3)
+		Else
+			saupjang=""
+		End If 
+	Else 
+		saupjang=""
+	End If
+	
+	If Len(session("userid"))>= 10 And Left(session("userid"),1)="C" Then
+		If cmpcd = "C143" Then
+		Else
+			buse="A" & right(session("userid"),3)
+		End if
+	Else 
+		buse=""
+	End If
+	
+'Response.write "aa" & saupjang & "^"&" bb" & buse & "^" & session("userid")
+
+	pSize=request("pSize")
+	
+	if pSize="" Then
+		pSize="6"
+	End if
+
+	Work_State_Type = MyIf(MyRequest(Request("Work_State_Type"),"x"),"","All",MyRequest(Request("Work_State_Type"),"x"))
+	Work_State = MyRequest(Request("Work_State"),"x")
+	
+	If Work_State="" Then
+		Work_State="A001"
+	End If
+	
+	Work_State_S = MyRequest(Request("Work_State_S"),"x")
+	If Work_State_S="" Then
+	'Work_State_S="A001"
+	End if
+
+	Search_Dept = MyRequest(Request("Search_Dept"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	finishGu=Trim(request("finishGu"))
+	retireGu=Trim(request("retireGu"))
+	signYN=Trim(request("signYN"))
+	writeYN=Trim(request("writeYN"))
+	schYM=Trim(request("schYM"))
+	schSignYM=Trim(request("schSignYM"))
+	schName=Trim(request("schName"))
+	schidNmb=Trim(request("schidNmb"))
+	schTel=Trim(request("schTel"))
+	signYN=Trim(request("signYN"))
+	writeYN=Trim(request("writeYN"))
+	dprCd_S=Trim(request("dprCd_S"))
+	docno=Trim(request("docno"))
+
+	'초기 리스트 조회시 현재달로 셋팅	
+	'2020-11-09 이활성
+	'If schYM = ""  Then
+	'	schYM = Left(date,7)
+	'End if
+ 
+%>
+<script>
+	function Name_Search() {
+		if(event.keyCode == 13) {
+			search();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function setView(empCd,docno,swym) {
+	//alert(empCd+docno);
+	var obj = document.getElementById(empCd+docno+swym);
+		if (obj.style.display=='none')
+		{
+		obj.style.display='inline';
+		} else {
+		obj.style.display='none';
+		}
+	}
+
+	function newContract_copy(empCd,docno,groupdocno,swyy,swmm) {
+		frm=document.Nform;
+
+		if (confirm("복사기능을 사용하시겠습니까?\n단 근로자님의 가장 최근 계약서가 복사됩니다."))
+		{
+			frm.copyyn.value='y';
+		} else {
+			frm.copyyn.value='n';
+		}
+		frm.empCd.value=empCd;
+		frm.no.value=docno;
+		frm.groupdocno.value=groupdocno;
+		frm.swyy.value=swyy;
+		frm.swmm.value=swmm;
+		frm.action="aa70.kmf";
+		frm.submit();
+		return;
+	}
+
+	function newContract(empCd,docno) {
+		frm=document.Nform
+			frm.empCd.value=empCd;
+			frm.no.value=docno;
+			frm.action="aa70.kmf";
+			frm.submit();
+			return;
+	}
+
+	function SetChecked()
+	{
+		frm=document.Nform ;
+		len = frm.elements.length;
+		var i=0;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked==true)
+				{
+					frm.elements[i].checked=false;
+				} else {
+					frm.elements[i].checked=true;
+				}
+			}
+		}
+		document.Nform.elements
+	}
+
+	function search() {
+		frm=document.Nform
+		frm.page.value=1;
+		frm.action="aa7_ing_list.kmf";
+		frm.submit();
+		return;
+	}
+
+	function ExcelDown(cmpCd) {
+		var frm = document.Nform;
+		if (cmpCd=="C200" && frm.docno.value=="")
+		{
+			alert("문서종류를 선택해 주십시오");
+			return false;
+		}
+		if (cmpCd=="C200")
+		{
+
+		//alert (" 999 " + frm.docno.value) ;
+
+			 if (confirm("서명된 계약서 다운로드 하시겠습니까?")){
+				frm.action="aa7_excelDown_"+frm.docno.value+".kmf";
+				frm.submit();
+			}
+		} else {
+			 if (confirm("서명된 계약서 다운로드 하시겠습니까?")){
+				frm.action="aa7_excelDown.kmf";
+				frm.submit();
+			}
+		}
+	}
+
+	function personalMailSend(en) {
+		alert("데모버젼은 카톡발송만 가능 합니다.");
+		return;
+		var frm = document.Nform;
+		frm.empCd.value=en;
+		 if (confirm("작성된 계약서 안내메일을 보내시겠습니까?")){
+			frm.action="aa7_sendMail.kmf";
+			frm.submit();
+		}
+	}
+
+	function personalSmsSend(en) {
+		alert("데모버젼은 카톡발송만 가능 합니다.");
+		return;
+		var frm = document.Nform;
+		frm.empCd.value=en;
+		 if (confirm("작성된 계약서 안내문자를 보내시겠습니까?")){
+			frm.action="aa7_sendSms.kmf";
+			frm.submit();
+		}
+	}
+
+	function allMailSend(en) {
+		alert("데모버젼은 카톡발송만 가능 합니다.");
+		return;
+		var frm = document.Nform;
+		frm.empCd.value="";
+		frm.all.value="all";
+		 if (confirm("작성된 계약서 안내메일을 전체로 보내시겠습니까?")){
+			frm.action="aa7_sendMail.kmf";
+			frm.submit();
+		}
+	}
+
+	function allKakao(en) {
+	//alert("데모버젼은 선택카톡발송만 가능 합니다.");
+	//return;
+		var frm = document.Nform;
+		frm.empCd.value="";
+		frm.all.value="all";
+		frm.gubun.value=en;//1미전송자,2:미서명자
+		 if (confirm("작성된 계약서 알림톡을 전체에게 보내시겠습니까?")){
+			frm.action="aa7_sendKakao.kmf";
+			frm.submit();
+		}
+	}
+
+	function allSmsSend(en) {
+		alert("데모버젼은 카톡발송만 가능 합니다.");
+		return;
+		var frm = document.Nform;
+		frm.empCd.value="";
+		frm.all.value="all";
+		 if (confirm("작성된 계약서 안내문자를 전체로 보내시겠습니까?")){
+			frm.action="aa7_sendSms.kmf";
+			frm.submit();
+		}
+	}
+
+	function partMailSend(en) {
+	//alert("데모버젼은 카톡발송만 가능 합니다.");
+	//return;
+		var frm = document.Nform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+
+		frm.empCd.value="";
+		frm.all.value="";
+		 if (confirm("선택한 분에게 작성된 계약서 안내메일을 보내시겠습니까?")){
+			frm.action="aa7_sendMail.kmf";
+			frm.submit();
+		}
+
+	}
+
+	function partDel(en) {
+	//alert("데모버젼은 카톡발송만 가능 합니다.");
+	//return;
+		var frm = document.Nform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+
+		frm.empCd.value="";
+		frm.all.value="";
+		 if (confirm("선택한 분을 정말 삭제 하시겠습니까?")){
+			frm.action="aa7_delete.kmf";
+			frm.submit();
+		}
+
+	}
+
+	function partSmsSend(en) {
+		alert("데모버젼은 카톡발송만 가능 합니다.");
+		return;
+		var frm = document.Nform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+
+		frm.empCd.value="";
+		frm.all.value="";
+		 if (confirm("선택한 분에게 작성된 계약서 안내문자를 보내시겠습니까?")){
+			frm.action="aa7_sendSms.kmf";
+			frm.submit();
+		}
+	}
+
+	function partKakao(en) {
+		var frm = document.Nform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		
+		//alert(frm.chk.value);
+		frm.empCd.value="";
+		frm.all.value="";
+		 if (confirm("선택한 분에게 작성된 계약서 알림톡을 보내시겠습니까?")){
+			//frm.action="aa7_sendKakao.kmf";
+			frm.action="aa7_sendKakao.kmf";
+			frm.submit();
+		}
+	}
+
+	function setPhoneNumber(val){
+		var numList = val.split("\-");
+		document.smsForm.sphone1.value=numList[0];
+		document.smsForm.sphone2.value=numList[1];
+		document.smsForm.sphone3.value=numList[2];
+	}
+</script>
+
+<script type="text/javascript">
+	exportFileSaveALLC010 = function(val,val1,val2,val3,val4)
+	{	
+		if (val1=="")
+		{
+			alert("계약년월로 조회후 사용 가능 합니다.");
+			return false;
+		}
+
+		if (val3=="")
+		{
+			alert("부서를 선택하여주세요.");
+			return false;
+		}
+		
+		if (val2=="")
+		{
+			alert("문서종류를 선택하여주세요.");
+			return false;
+		}
+		var _exportStartDate = new Date();			 
+		var _params = {PROJECT_NAME:"SIGN_ALL",FORM_ID:"contractID"+val4+"_ALL"+val4,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				
+		var _ubparams = {};
+		_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+		_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+		_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+		_params.CIRCULATION = "1";					//부수
+		_params.FILE_NAME = "Mview.ubx";
+		_ubparams.cmpCd=val; //파라미터 
+		_ubparams.schYM=val1; //파라미터 
+		_ubparams.docno=val2; //파라미터
+		_ubparams.dprcd=val3; //파라미터
+		var _jsonParams = JSON.stringify(_ubparams);
+		_params.UBPARAMS = _jsonParams;
+			
+		var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+
+		 $.ajax({
+				url:_url,
+				type:'post',
+				data:_params,
+				success:function(data){
+					var _date = new Date();
+					
+					var diff = _date.getTime() - _exportStartDate.getTime();
+					var diffSec = Math.floor( diff / 1000% 60 );         
+					var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+					
+					var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+					var _item = JSON.parse(  decodeURIComponent(data) );
+					var _data = _item.Data;
+					// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+					//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+					$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+				   
+					getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+					console.log(_data.filePath + _data.fileName);
+					//getDownLoadFile2( _data.filePath + _data.fileName);
+				}
+			});
+		};
+	
+		exportFileSaveALLC011 = function(val,val1,val2,val3)
+		{	
+			if (val1=="")
+			{
+				alert("계약년월로 조회후 사용 가능 합니다.");
+				return false;
+			}
+
+			if (val2=="")
+			{
+				alert("문서종류를 선택하여주세요.");
+				return false;
+			}
+			var _exportStartDate = new Date();			 
+			var _params = {PROJECT_NAME:"SIGN_ALL",FORM_ID:"contractID"+val2+"_ALL",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+			var _ubparams = {};
+			_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+			_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+			_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+			_params.CIRCULATION = "1";					//부수
+			_params.FILE_NAME = "Mview.ubx";
+			_ubparams.cmpCd=val; //파라미터 
+			_ubparams.schYM=val1; //파라미터 
+			_ubparams.docno=val2; //파라미터
+			_ubparams.dprcd=val3; //파라미터
+			var _jsonParams = JSON.stringify(_ubparams);
+			_params.UBPARAMS = _jsonParams;
+				
+			var _url = "http://1.255.226.38:8080/UBIFORM/ubiform.do";
+
+			 $.ajax({
+					url:_url,
+					type:'post',
+					data:_params,
+					success:function(data){
+						var _date = new Date();
+						
+						var diff = _date.getTime() - _exportStartDate.getTime();
+						var diffSec = Math.floor( diff / 1000% 60 );         
+						var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+						
+						var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+						var _item = JSON.parse(  decodeURIComponent(data) );
+						var _data = _item.Data;
+						// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+						//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+						$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+					   
+						getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+						console.log(_data.filePath + _data.fileName);
+						//getDownLoadFile2( _data.filePath + _data.fileName);
+					}
+			 });
+		 };
+//한우물용
+		exportFileSaveALL = function(val,val1,val2,groupdocid,docid1,docid2,docid3)
+		{	
+			var _exportStartDate = new Date();
+
+			var _params = {PROJECT_NAME:"SIGN_V2",FORM_ID:"contractID"+val1+"_ALL",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+
+			//document.write('현재3= ' + val + '==' + val1 + '==' + val2 + '==' + groupdocid + '==' + docid1 + '==' + docid2 + '==' + docid3 );
+
+			var _ubparams = {};
+			_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+			_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+			_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+			_params.CIRCULATION = "1";					//부수
+			_params.FILE_NAME = "Mview.ubx";
+			_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+			_ubparams.empCd=val; //파라미터 
+			_ubparams.docno=val1; //파라미터
+			_ubparams.docid=val2; //파라미터
+			_ubparams.groupdocid=groupdocid; //파라미터
+			_ubparams.docid1=docid1; //파라미터
+			_ubparams.docid2=docid2; //파라미터
+			_ubparams.docid3=docid3; //파라미터
+			var _jsonParams = JSON.stringify(_ubparams);
+			_params.UBPARAMS = _jsonParams;
+
+			var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+
+				$.ajax({
+					url:_url,
+					type:'post',
+					data:_params,
+					success:function(data){
+					var _date = new Date();
+
+					var diff = _date.getTime() - _exportStartDate.getTime();
+					var diffSec = Math.floor( diff / 1000% 60 );         
+					var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+
+					var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+					var _item = JSON.parse(  decodeURIComponent(data) );
+					var _data = _item.Data;
+					// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+					//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+					$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+
+					getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+					console.log(_data.filePath + _data.fileName);
+					//getDownLoadFile2( _data.filePath + _data.fileName);
+					}
+				});
+		 };
+		 
+		 exportFileSave = function(val,val1,val2)
+		 {	
+			 var _exportStartDate = new Date();
+			 if (val1=="C010" || val1=="D010" || val1=="Y010" || val1=="Z010" || val1=="I010" || val1=="J010"  || val1=="G010"  || val1=="H010" || val1=="I007"  )
+			 {
+
+				var _params = {PROJECT_NAME:"SIGN_V2_ALL",FORM_ID:"contractID"+val1+"_ALL",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+			 } else {		
+				 
+
+				//반가와요이고 사직서라면 
+				//if (val1 =='I131' || val1 =='I141' || val1 =='I142')
+				//{
+				//	var _params = {PROJECT_NAME:"DEMO_V2_ALL",FORM_ID:"contractIDI131",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				//}
+				if (val1=="L010")
+				{
+					var _params = {PROJECT_NAME:"SIGN_V2_ALL",FORM_ID:"contractID"+val1+"_ALL",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				}
+				else if (val1=="M143")
+				{
+					var _params = {PROJECT_NAME:"SIGN_V2_ALL",FORM_ID:"contractID"+val1,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				}
+				else if (val1=="F143")
+				{
+					var _params = {PROJECT_NAME:"SIGN_V2_ALL",FORM_ID:"contractID"+val1,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				}
+				else{
+					<%If cmpcd = "C200" then%>	
+						var _params = {PROJECT_NAME:"DONGWOO",FORM_ID:"contractID"+val1,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+					<%Else%>	
+					
+						if (val1=="F031" || val1=="G031" || val1=="H031" )	{
+							var _params = {PROJECT_NAME:"SIGN_V2",FORM_ID:"contractID"+val1+"_1",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+						}
+						else{
+							var _params = {PROJECT_NAME:"SIGN_V2",FORM_ID:"contractID"+val1,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+						}
+					<%End if%>	
+				}
+			 }		
+
+			var _ubparams = {};
+			_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+			_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+			_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+			_params.CIRCULATION = "1";					//부수
+			_params.FILE_NAME = "Mview.ubx";
+			<%If cmpcd = "C143" then%>	
+				_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+				_ubparams.schYM='<%=replace(schYM,"-","")%>'; //파라미터 
+				_ubparams.docno=val1; //파라미터
+				_ubparams.empCd=val; //파라미터 
+				_ubparams.docid=val2; //파라미터
+			<%ElseIf cmpcd = "C010" and docno = "L010" then%>	
+				_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+				_ubparams.schYM='<%=replace(schYM,"-","")%>'; //파라미터 
+				_ubparams.docno=val1; //파라미터
+				_ubparams.empCd=val; //파라미터 
+				_ubparams.docid=val2; //파라미터
+			<%Else%>
+				_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+				_ubparams.empCd=val; //파라미터 
+				_ubparams.docno=val1; //파라미터
+				_ubparams.docid=val2; //파라미터
+			<%End if%>
+			var _jsonParams = JSON.stringify(_ubparams);
+			_params.UBPARAMS = _jsonParams;
+				
+			var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+
+			 $.ajax({
+					url:_url,
+					type:'post',
+					data:_params,
+					success:function(data){
+						var _date = new Date();
+						
+						var diff = _date.getTime() - _exportStartDate.getTime();
+						var diffSec = Math.floor( diff / 1000% 60 );         
+						var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+						
+						var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+						var _item = JSON.parse(  decodeURIComponent(data) );
+						var _data = _item.Data;
+						// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+						//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+						$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+					   
+						getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+						console.log(_data.filePath + _data.fileName);
+						//getDownLoadFile2( _data.filePath + _data.fileName);
+					}
+			 });
+		 };
+		 
+		// UBIFORNM 다운로드 메소드를 호출하여 저장된 파일을 호출 하도록 하는 샘플
+		getDownLoadFile = function(_path)
+		{
+
+			//alert('==getDownLoadFile =A998000042==');
+
+			var _params = {METHOD_NAME:"downloadFile",CALL:"VIEWER5",FILE_TYPE:"exec"};
+			_params.URL = base64Encode(_path);										// 유비폼 파일 다운로드 URL전달시에는  BASE64인코딩된 문자로 전달해야 서버에서 Decode하여 파일을 로드하기 때문에 Base64Encode 처리 
+			
+				var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";			// 유비폼 URL
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile");
+		};
+		
+		// 샘플로 작성된 파일다운로드 서비스를 호출하여 다운로드 받는 샘플
+		getDownLoadFile2 = function(_path)
+		{
+
+			//alert('==getDownLoadFile2 =A998000042==');
+
+			var _params = {};
+			_params.URL = encodeURIComponent(_path);
+			console.log('_path');
+				var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile2");
+		}
+
+		
+		//  IFRAME에서 받아서 오픈할수 잇도록 서비스 호출  
+		function OpenWindowWithPost(url, params)
+		{
+
+			//alert('==OpenWindowWithPost =A998000042==');
+			//alert('==OpenWindowWithPost =A998000042==' + url);
+			//alert('==OpenWindowWithPost =A998000042==' + params);
+
+			console.log("OpenWindowWithPost");
+			// 서버에 전송할 Parameter 처리 
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", url);
+		    
+			for (var i in params)
+			{
+				if (params.hasOwnProperty(i))
+				{
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = i;
+					input.value = params[i];
+					form.appendChild(input);
+				}
+			}
+
+			document.body.appendChild(form);
+			
+			// PDF파일을 받을수 있도록 IFrame를 Form에 Target로 지정
+			form.setAttribute("target", "pdfIframe");					// 생성되어 있는 IFrame의 이름으로 지정
+			
+			// FORM 전송
+			form.submit();
+			
+			// 전송 완료후 Form 제거 
+			document.body.removeChild(form);
+
+			console.log("OpenWindowWithPost");
+		}
+		
+		// BASE64 인코딩 처리 
+		function initBase64() {
+		    enc64List = new Array();
+		    dec64List = new Array();
+		    var i;
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(65 + i);
+		    }
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(97 + i);
+		    }
+		    for (i = 0; i < 10; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(48 + i);
+		    }
+		    enc64List[enc64List.length] = "+";
+		    enc64List[enc64List.length] = "/";
+		    for (i = 0; i < 128; i++) {
+		        dec64List[dec64List.length] = -1;
+		    }
+		    for (i = 0; i < 64; i++) {
+		        dec64List[enc64List[i].charCodeAt(0)] = i;
+		    }
+		}
+		
+		function base64Encode(str) {
+			initBase64();
+			var c, d, e, end = 0;
+			var u, v, w, x;
+			var ptr = -1;
+			var input = str.split("");
+			var output = "";
+			while(end == 0) {
+			c = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end = 1) ? 0 : 0);
+			d = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end += 1) ? 0 : 0);
+			e = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end += 1) ? 0 : 0);
+			u = enc64List[c >> 2];
+			v = enc64List[(0x00000003 & c) << 4 | d >> 4];
+			w = enc64List[(0x0000000F & d) << 2 | e >> 6];
+			x = enc64List[e & 0x0000003F];
+			if (end >= 1) {x = "=";}
+			if (end == 2) {w = "=";}
+			if (end < 3) {output += u + v + w + x;}
+			}
+			var formattedOutput = "";
+			var lineLength = 76;
+			while (output.length > lineLength) {
+			formattedOutput += output.substring(0, lineLength) + "\n";
+			output = output.substring(lineLength);
+			}
+			formattedOutput += output;
+			return formattedOutput;
+		}
+
+
+		function fncCommon(_paramStr) {
+		//alert(_paramStr);
+			var aesUtil = new AesUtil(128);
+			var _encodeAesStr = aesUtil.encode( _paramStr);
+			//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+			var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+			//alert(_encodeEmpNO);
+			var _url = "http://1.255.226.38:8080/UBIFORM/UView5/index.jsp";
+
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", _url); 
+			form.setAttribute("target", "ubiform2"); 
+			for (var i in _params)
+			{
+				if (_params.hasOwnProperty(i))
+				{
+					var param = document.createElement('input');
+					param.type = 'hidden';
+					param.name = i;
+					param.value = encodeURI( _params[i] );
+					//alert(param.value);
+					form.appendChild(param);
+				}
+			}
+
+			document.body.appendChild(form);
+
+			var uview = window.open("","ubiform2","width=1100,height=800");
+
+			if( uview ){
+				form.submit();
+				document.body.removeChild(form);
+			}
+			else{
+				console.log("uview is null");
+			}
+		}
+
+	function fncPrint(val,val1,val2,val3){
+						//strUrl = strUrl + "&COM_CODE=<%=COM_CODE%>";				
+						//strUrl = strUrl + "&Fac_Code_To=" + Nform.Fac_Code_To.value;
+						//strUrl = strUrl + "&Fac_Code_From=" + Nform.Fac_Code_From.value;
+						//strUrl = strUrl + "&Emp_No1=" + Nform.Emp_No1.value;
+						//strUrl = strUrl + "&Emp_No2=" + Nform.Emp_No1.value;
+						//strUrl = strUrl + "&Base_Ymd=" + Nform.Base_Ymd.value;
+						//strUrl = strUrl + "&Target_All=" + Nform.Target_All.value;
+						//strUrl = strUrl + "&Print_Page=" + Nform.Print_Page.value;					
+						//strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+						//strUrl = strUrl + "&Year_Len=N"	;
+						//strUrl = strUrl + "&Jumin_Hidden=" + Jumin_hidden;
+		var _params_enc = {projectName:"SIGN_ALL",formName:"contractIDC011_ALL",cmpCd:val,schYM:val1,docno:val2,dprcd:val3}; 
+		var _paramStr= JSON.stringify(_params_enc);
+		fncCommon(_paramStr);
+ 
+	}
+				 
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전자계약 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">전자계약</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+			 <%
+				sn=request.servervariables("script_name")
+				sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(groupdocno,'')=no"
+				Set Rs = Dbcon.Execute (sDef)
+			 %>
+           <div class="box">
+
+            <div class="box-header table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aaF7_list.kmf">계약진행상황</a></span></li>
+
+					<%	While Not Rs.EOF 
+							sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(no,'')='"&request("no")&"'"
+							Set Rs9 = Dbcon.Execute (sDef)
+							If Not(Rs9.eof And Rs9.bof) then
+								gdno=Rs9("groupdocno")
+							End If
+							Rs9.close
+							Set Rs9 = Nothing
+					
+							dno=Rs("no")
+							gdno=Rs("no")
+							title=Rs("title")
+				%>
+					<li <%If request("no")=dno Or Rs("no")=request("groupdocno") then%>class="current"<%else%>class=""<%End if%>><span><a class="tab" href="aa70.kmf?no=<%=dno%>&groupdocno=<%=gdno%>"><%=title%></a></span></li>
+				<% 		Rs.MoveNext 
+						wEnd 
+						Set Rs = Nothing	
+				%>
+
+				</ul> 
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+				
+			</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="Nform" action="aa7_ing_list.kmf" method="post">
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="all" value="">
+					<input type="hidden" name="empCd" value="">
+					<input type="hidden" name="no" value="">
+					<input type="hidden" name="returnurl" value="aaF7_list.kmf">
+					<input type="hidden" name="action" value="go">
+					<input type="hidden" name="rphone" value="010-2104-2663">
+					<input type="hidden" name="rdate" value="">
+					<input type="hidden" name="rtime" value="">
+					<input type="hidden" name="destination" value="" size=80>
+					<input type="hidden" name="testflag" maxlength="1" value="N">
+					<input type="hidden" name="nointeractive" maxlength="1">
+					<input type="hidden" name="repeatFlag" value="">
+					<input type="hidden" name="repeatNum" value="">
+					<input type="hidden" name="repeatTime" value="">
+					<input type="hidden" name="smsType" value="S">
+					<input type="hidden" name="copyyn" value="">
+					<input type="hidden" name="groupdocno" value="<%=groupdocno%>">
+					<input type="hidden" name="swyy" value="<%=swyy%>">
+					<input type="hidden" name="swmm" value="<%=swmm%>">
+					<input type="hidden" name="Totalpage" value="<%=Totalpage%>">
+					<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+					<input type="hidden" name="page" value="<%=page%>">
+					<input type="hidden" name="empCd_Sort" value="<%=empCd_Sort%>">
+					<input type="hidden" name="nmKrn_Sort" value="<%=nmKrn_Sort%>">
+					<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+					<input type="hidden" name="Print_no" value="<%=Print_No%>">
+					<input type="hidden" name="Submit_Place" value="<%=Submit_Place%>">
+					<input type="hidden" name="Use" value="<%=Use%>">
+					<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+					<input type="hidden" name="prvDt" value="<%=prvDt%>">
+					<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+					<input type="hidden" name="retireGu" value="<%=retireGu%>">
+					<input type="hidden" name="finishGu" value="N">
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+								<tr>
+									<td>계약년월</td>
+									<td><input type="text" class="form-control" id="schYM" name="schYM"  value="<%=schYM%>" onChange="javascript:Name_Search()"></td>
+									<td>사업장</td>
+									<td>
+									</td>
+									<td>성명</td>
+									<td><input type="text" class="form-control" name="schName" value="<%=schName%>" onkeypress="javascript:Name_Search()"></td>
+								</tr>
+								<tr>
+									<td>문서종류</td>
+									<td><select class="form-control" name="docno" title="문서명" onChange="javascrupt:search();">
+										<option value = "">전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 groupdocno,title "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_t_doc "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and no=groupdocno and useYN='Y'"
+
+										If session("idLev") = "A002" Then
+														sDef = sDef & "			and no in ('I010','J010')"
+										End if
+
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("groupdocno")%>" <% If Rs1("groupdocno") = docno Then Response.Write "selected" End If %>><%=Rs1("title")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>
+									</select>     
+									</td>
+									<td>작성여부</td>
+									<td><input type="radio" name="writeYN" <%If writeYN="Y" then%>checked<%End if%> value="Y">작성완료 <input type="radio" name="writeYN" <%If writeYN="N" then%>checked<%End if%> value="N">미작성 <input type="radio" name="writeYN" <%If writeYN="" then%>checked<%End if%> value="">전체</td>
+									<td>서명여부</td>
+									<td><input type="radio" name="signYN" <%If signYN="Y" then%>checked<%End if%> value="Y">서명완료 <input type="radio" name="signYN"  <%If signYN="N" then%>checked<%End if%> value="N">미서명 <input type="radio" name="signYN"  <%If signYN="" then%>checked<%End if%> value="">전체</td>
+								</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			<div class="box-footer">
+			   <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+			   <button type="button" class="btn btn-primary pull-right" onclick="javascript:search();">조회</button><button type="button" class="btn btn-info pull-right" onclick="javascript:exportFileSaveALLC010('<%=session("cmpCd")%>','<%=schYM%>','<%=docno%>','<%=dprCd_s%>','<%=docno_z%>');">전체PDF받기</button>
+			</div>
+ 
+
+<!--datatables 내용 부분--------------------------------------------------------------------------------------------------------->
+		<% 
+			If session("goods") = "" Then 
+				session("goods") = "C200"
+			End If 
+
+			If Len(buse) = 0  then
+				buse = ""
+			End if
+
+			Set Cmd = Server.CreateObject("ADODB.Command")
+			With Cmd
+				.ActiveConnection = Dbcon
+
+				.CommandType = adCmdStoredProc
+
+				.Commandtext = "[dbo].[sp_sasub01aa7]"
+
+				.Parameters.Append .CreateParameter("@cmpCd",		adVarWChar, adParamInput, 4)
+				.Parameters.Append .CreateParameter("@saupjang",	adVarWChar, adParamInput, 4)
+				.Parameters.Append .CreateParameter("@buse",		adVarWChar, adParamInput, 20)
+				.Parameters.Append .CreateParameter("@schYM",		adVarWChar, adParamInput, 7)
+				.Parameters.Append .CreateParameter("@schSignYM",	adVarWChar, adParamInput, 7)
+				.Parameters.Append .CreateParameter("@schName",		adVarWChar, adParamInput, 40)
+				.Parameters.Append .CreateParameter("@schidNmb",	adVarWChar, adParamInput, 14)
+				.Parameters.Append .CreateParameter("@dprCd_S",		adVarWChar, adParamInput, 20)
+				.Parameters.Append .CreateParameter("@docno",		adVarWChar, adParamInput, 4)
+				.Parameters.Append .CreateParameter("@Work_State_S",adVarWChar, adParamInput, 4)
+				.Parameters.Append .CreateParameter("@schTel",		adVarWChar, adParamInput, 18)
+				.Parameters.Append .CreateParameter("@signYN",		adVarWChar, adParamInput, 1)
+				.Parameters.Append .CreateParameter("@writeYN",		adVarWChar, adParamInput, 1)
+				.Parameters.Append .CreateParameter("@retireGu",	adVarWChar, adParamInput, 1)
+				.Parameters.Append .CreateParameter("@goods",		adVarWChar, adParamInput, 4)
+				.Parameters.Append .CreateParameter("@nowPage",		adInteger, adParamInput, 0)
+				.Parameters.Append .CreateParameter("@pageSize",	adInteger, adParamInput, 0)
+				.Parameters("@cmpCd") = cmpCd
+				.Parameters("@saupjang") = saupjang
+				.Parameters("@buse") = buse
+				.Parameters("@schYM") = schYM
+				.Parameters("@schSignYM") = schSignYM
+				.Parameters("@schName") = schName
+				.Parameters("@schidNmb") = schidNmb
+				.Parameters("@dprCd_S") = dprCd_S
+				.Parameters("@docno") = docno
+				.Parameters("@Work_State_S") = Work_State_S
+				.Parameters("@schTel") = schTel
+				.Parameters("@signYN") = signYN
+				.Parameters("@writeYN") = writeYN
+				.Parameters("@retireGu") = retireGu
+				.Parameters("@goods") = session("goods")
+				.Parameters("@nowPage") = page
+				.Parameters("@pageSize") = pSize
+
+				Set Rs = .execute
+			End With
+				'/***********************// 메인 쿼리 끝*********************/
+			If   (Request.ServerVariables("REMOTE_ADDR") = session("ip"))  Then
+				sdef="sp_sasub01aa7 '"&cmpCd&"','"&saupjang&"','"&buse&"','"&schYM&"','"&schSignYM&"','"&schName&"','"&schidNmb&"','"&dprCd_S&"','"&docno&"','"&Work_State_S&"','"&schTel&"','"&signYN&"','"&writeYN&"','"&retireGu&"','"&session("goods")&"','"&page&"','"&pSize&"'" 
+				'Response.write sdef
+			End if
+%>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+            <div class="box-body">
+               <table id="sub10aa7list" class="table table-bordered">
+				<thead>
+					<tr>
+						<th><input type="checkbox" name="All" onClick="javascript:SetChecked();"><input type="hidden" name="gubun"></th>
+						<th>문서번호<br>부서명</th>
+						<th>계약년월</th>
+						<th>성명/고유번호</th>
+						<th>생년월일</th>
+						<th>입사일자<br>카톡일시</th>
+						<th>전화번호<br>서명일시</th>
+						<th>문서명<br>발송내역</th>
+						<th>작성</th>
+						<th>서명</th>
+					</tr>
+				</thead>
+
+
+				</table>
+			</div><!--box-body-->
+			
+		</div>
+	</div><!--<div class="col-xs-12">-->
+  </div><!--<div class="row">-->
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#schYM').monthpicker(options);
+    $('#schSignYM').monthpicker(options);
+
+	$('#btn_schYM').bind('click', function () {
+		$('#schYM').monthpicker('show');
+	});
+
+	$('#btn_schSignYM').bind('click', function () {
+		$('#schSignYM').monthpicker('show');
+	});
+</script>
+<script>
+  $(function () {
+ 
+	$('#sub10aa7list').DataTable({
+
+       "ajax": "/data/sub10aa7list_query.kmf",
+		"dom": 'Bfrtip',
+		"pageLength": 5,
+        "bPaginate": true,
+		"bStateSave": true,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel', 'pdf', 'print'
+		],
+		"columnDefs": [
+			   {"className": "dt-center", "targets": "_all"}
+		]
+
+    });
+  })
+</script>
+

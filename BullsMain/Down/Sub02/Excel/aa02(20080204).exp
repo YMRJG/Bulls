@@ -1,0 +1,429 @@
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=ks_c_5601-1987">
+<meta name=ProgId content=FrontPage.Editor.Document>
+<meta name=Generator content="Microsoft FrontPage 6.0">
+
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>full2000</o:Author>
+  <o:LastAuthor>full2000</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2001-10-29T04:27:28Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///C:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+	.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>급여자료</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+
+<body>
+<table border=0 cellpadding=0 cellspacing=0 width=320>
+<tr>
+<%
+
+Jiguk_Yymm	= Request("Jiguk_Yymm")
+Seq_No		= Request("Seq_No")
+Term		= Request("Term")
+Jiguk_Date_Type	=	Request("Jiguk_Date_Type")
+
+'사업장 코드
+Fac_Code = Request("Fac_Gubun")
+%>
+<TD class=xl25 > 지급년월 </TD>
+<TD class=xl25 > 급여구분 </TD>
+<%Select Case Term
+	Case "Jik_Gun" %>
+		<TD class=xl25 > 직군코드</TD>
+		<TD class=xl25 > 직군명</TD>
+<%	Case "Dept_Code" %>
+		<TD class=xl25 > 부서코드 </TD>
+		<TD class=xl25 > 부서명 </TD>
+<%	Case "Wonga_Type" %>
+		<TD class=xl25 > 원가구분코드</TD>
+		<TD class=xl25 > 원가구분명</TD>
+<%
+End Select
+%>
+<TD class=xl25 > 인원 </TD>
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "				Item_Name "
+sDef = sDef & " From "
+sDef = Sdef & "				ASP_Common.dbo.TB7012 "
+sDef = sDef & "	Where "
+sDef = sDef & "				Com_Code ='" & Com_Code & "' "
+sDef = sDef & "			And Seq_No = '" & Seq_No & "' "
+sDef = sDef & "			And Jiguk_Yymm ='" & Jiguk_Yymm & "' "
+sDef = sDef & " Order By "
+sDef = sDef & "				Item_Seq_No "
+
+Set Rs = Dbcon.Execute(sDef)
+
+j=0
+While Not Rs.EOF
+%>
+	<TD class=xl25 width="50"><%=Rs("Item_name")%></TD>
+<%
+	j= j+1
+   Rs.MoveNext
+Wend
+
+Set Rs = Nothing
+%>
+	<TD class=xl25 >지급액 계</TD>
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "				Item_Name "
+sDef = sDef & " From "
+sDef = sDef & "				ASP_Common.dbo.TB7022 "
+sDef = sDef & " Where "
+sDef = sDef & "				Com_Code ='" & Com_Code& "' "
+sDef = sDef & "			And Seq_No = '" & Seq_No & "' "
+sDef = sDef & "			And Jiguk_Yymm ='" & Jiguk_Yymm & "' "
+sDef = sDef & " Order By "
+sDef = sDef & "			Item_Seq_No"
+
+Set Rs = Dbcon.Execute(sDef)
+
+d=0
+
+While Not Rs.EOF
+%>	
+	<TD class=xl25 ><%=Rs("Item_name")%></TD>
+<%
+	d= d+1
+	Rs.MoveNext
+Wend
+
+Set Rs = Nothing
+
+'/***** 지급액 계 공제액 계 및 실지급액 계 ******/
+%>
+	<TD class=xl25 >공제액 계</TD>
+	<TD class=xl25 >실지급액 계</TD>
+	<TD class=xl25 >비과세</TD>
+	<TD class=xl25 >생산직 비과세</TD>
+	<TD class=xl25 >국외근로</TD>		
+	<TD class=xl25 >외국인비과세</TD>		
+	<TD class=xl25 >비급여</TD>		
+	<TD class=xl25 >기타소득</TD>		
+</TR>
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 			 A.Jiguk_Yymm "
+sDef = sDef & " 			,Case When C.Jiguk_Name is Null Then D.Small_Name Else C.Jiguk_Name End	as Title "
+
+Select Case Term
+	Case "Jik_Gun"
+		sDef = sDef & "		,A.Jik_Gun " 
+		sDef = sDef & "		,A.Jik_Gun_Name " 
+	Case "Dept_Code"
+		sDef = sDef & "		,A.Dept_Code "
+		sDef = sDef & "		,A.Dept_Name " 
+	Case "Wonga_Type"
+		sDef = sDef & "		,A.Wonga_Type "
+		sDef = sDef & "		,B.Small_Name " 
+End Select
+
+sDef = sDef & " 			,Count(A.Emp_No)			as EmpCnt "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt1)		,Sum(A.Jiguk_Amt2)		,Sum(A.Jiguk_Amt3)		,Sum(A.Jiguk_Amt4)		,Sum(A.Jiguk_Amt5) "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt6)		,Sum(A.Jiguk_Amt7)		,Sum(A.Jiguk_Amt8)		,Sum(A.Jiguk_Amt9)		,Sum(A.Jiguk_Amt10) "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt11)		,Sum(A.Jiguk_Amt12)		,Sum(A.Jiguk_Amt13)		,Sum(A.Jiguk_Amt14)		,Sum(A.Jiguk_Amt15) "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt16)		,Sum(A.Jiguk_Amt17)		,Sum(A.Jiguk_Amt18)		,Sum(A.Jiguk_Amt19)		,Sum(A.Jiguk_Amt20) "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt21)		,Sum(A.Jiguk_Amt22)		,Sum(A.Jiguk_Amt23)		,Sum(A.Jiguk_Amt24)		,Sum(A.Jiguk_Amt25) "
+sDef = sDef & " 			,Sum(A.Jiguk_Amt26)		,Sum(A.Jiguk_Amt27)		,Sum(A.Jiguk_Amt28)		,Sum(A.Jiguk_Amt29)		,Sum(A.Jiguk_Amt30) "
+sDef = sDef & "				,Sum(A.Jiguk_Total)"
+sDef = sDef & " 			,Sum(A.Dedu_Amt1)		,Sum(A.Dedu_Amt2)		,Sum(A.Dedu_Amt3)		,Sum(A.Dedu_Amt4)		,Sum(A.Dedu_Amt5) "
+sDef = sDef & " 			,Sum(A.Dedu_Amt6)		,Sum(A.Dedu_Amt7)		,Sum(A.Dedu_Amt8)		,Sum(A.Dedu_Amt9)		,Sum(A.Dedu_Amt10) "
+sDef = sDef & " 			,Sum(A.Dedu_Amt11)		,Sum(A.Dedu_Amt12)		,Sum(A.Dedu_Amt13)		,Sum(A.Dedu_Amt14)		,Sum(A.Dedu_Amt15) "
+sDef = sDef & " 			,Sum(A.Dedu_Amt16)		,Sum(A.Dedu_Amt17)		,Sum(A.Dedu_Amt18)		,Sum(A.Dedu_Amt19)		,Sum(A.Dedu_Amt20) "
+sDef = sDef & " 			,Sum(A.Dedu_Amt21)		,Sum(A.Dedu_Amt22)		,Sum(A.Dedu_Amt23)		,Sum(A.Dedu_Amt24)		,Sum(A.Dedu_Amt25) "
+sDef = sDef & " 			,Sum(A.Dedu_Amt26)		,Sum(A.Dedu_Amt27)		,Sum(A.Dedu_Amt28)		,Sum(A.Dedu_Amt29)		,Sum(A.Dedu_Amt30) "
+sDef = sDef & " 			,Sum(A.Dedu_Total)		,Sum(A.Remain_Amt)		,Sum(A.Etc_TF_Amt)		,Sum(A.Ngt_Wrk_TF_Amt) "
+sDef = sDef & "     		,Sum(A.Frgn_TF_Amt)		,Sum(A.Frgn_Wrk_TF_Amt)	,Sum(A.No_Pay_Amt)		,Sum(A.Etc_Amt) "
+sDef = sDef & " From "
+sDef = sDef & " 			TB2101 A "
+
+sDef = sDef & " 			Left Outer Join ASP_Common.dbo.TB7030 B "
+sDef = sDef & " 		On 	A.Com_Code = B.Com_Code "
+sDef = sDef & " 		And B.Large_Code = 'Wonga_Type' "
+sDef = sDef & " 		And A.Wonga_Type = B.Small_Code "
+
+sDef = sDef & " 			Left Outer Join ASP_Common.dbo.TB7034 C"
+sDef = sDef & " 		On	A.Com_Code = C.Com_Code "
+sDef = sDef & " 		And A.Seq_No = C.Seq_No "
+sDef = sDef & " 		And A.Jiguk_Yymm = C.Jiguk_Yymm "
+
+sDef = sDef & " 			Left Outer Join ASP_Common.dbo.TB7030 D "
+sDef = sDef & " 		On	A.Seq_No = D.Small_Code "
+sDef = sDef & " 		And	D.Large_Code = 'Seq_No' "
+sDef = sDef & " 		And	D.Com_Code = 'Pubc'"
+
+sDef = sDef & " 			Left Outer Join TB1001 E "
+sDef = sDef & " 		On	A.Com_Code = E.Com_Code "
+sDef = sDef & " 		And	A.Emp_No = E.Emp_No "
+
+sDef = sDef & " Where "
+sDef = sDef & " 			A.Com_Code = '" & Com_Code & "' "
+sDef = sDef & " 		And A.Jiguk_Yymm = '" & Jiguk_Yymm & "' "
+sDef = sDef & " 		And A.Seq_No = '" & Seq_No & "' "
+
+If Fac_Code <> "all" Then
+	sDef = sDef & "     And A.Fac_Code = '" & Fac_Code & "'"
+End If
+
+If Jiguk_Date_Type <> "" Then
+	sDef = sDef & "		And A.Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+End If
+
+sDef = sDef & " Group By "
+sDef = sDef & " 		A.Jiguk_Yymm "
+
+Select Case Term
+	Case "Jik_Gun"
+		sDef = sDef & "	,A.Jik_Gun	,A.Jik_Gun_Name " 
+	Case "Dept_Code"
+		sDef = sDef & "	,A.Dept_Code	,A.Dept_Name" 
+	Case "Wonga_Type"
+		sDef = sDef & "	,A.Wonga_Type	,B.Small_Name" 
+End Select
+
+sDef = sDef & " 		,D.Small_Name	,C.Jiguk_Name "
+
+sDef = sDef & " UNION "
+
+sDef = sDef & " Select "
+sDef = sDef & " 		 A.Jiguk_Yymm ,'합계'	,''	,''	"
+sDef = sDef & " 		,Count(A.Emp_No) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt1)		,Sum(A.Jiguk_Amt2)		,Sum(A.Jiguk_Amt3)		,Sum(A.Jiguk_Amt4)		,Sum(A.Jiguk_Amt5) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt6)		,Sum(A.Jiguk_Amt7)		,Sum(A.Jiguk_Amt8)		,Sum(A.Jiguk_Amt9)		,Sum(A.Jiguk_Amt10) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt11)		,Sum(A.Jiguk_Amt12)		,Sum(A.Jiguk_Amt13)		,Sum(A.Jiguk_Amt14)		,Sum(A.Jiguk_Amt15) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt16)		,Sum(A.Jiguk_Amt17)		,Sum(A.Jiguk_Amt18)		,Sum(A.Jiguk_Amt19)		,Sum(A.Jiguk_Amt20) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt21)		,Sum(A.Jiguk_Amt22)		,Sum(A.Jiguk_Amt23)		,Sum(A.Jiguk_Amt24)		,Sum(A.Jiguk_Amt25) "
+sDef = sDef & " 		,Sum(A.Jiguk_Amt26)		,Sum(A.Jiguk_Amt27)		,Sum(A.Jiguk_Amt28)		,Sum(A.Jiguk_Amt29)		,Sum(A.Jiguk_Amt30) "
+sDef = sDef & "			,Sum(A.Jiguk_Total)"
+sDef = sDef & " 		,Sum(A.Dedu_Amt1)		,Sum(A.Dedu_Amt2)		,Sum(A.Dedu_Amt3)		,Sum(A.Dedu_Amt4)		,Sum(A.Dedu_Amt5) "
+sDef = sDef & " 		,Sum(A.Dedu_Amt6)		,Sum(A.Dedu_Amt7)		,Sum(A.Dedu_Amt8)		,Sum(A.Dedu_Amt9)		,Sum(A.Dedu_Amt10) "
+sDef = sDef & " 		,Sum(A.Dedu_Amt11)		,Sum(A.Dedu_Amt12)		,Sum(A.Dedu_Amt13)		,Sum(A.Dedu_Amt14)		,Sum(A.Dedu_Amt15) "
+sDef = sDef & " 		,Sum(A.Dedu_Amt16)		,Sum(A.Dedu_Amt17)		,Sum(A.Dedu_Amt18)		,Sum(A.Dedu_Amt19)		,Sum(A.Dedu_Amt20) "
+sDef = sDef & " 		,Sum(A.Dedu_Amt21)		,Sum(A.Dedu_Amt22)		,Sum(A.Dedu_Amt23)		,Sum(A.Dedu_Amt24)		,Sum(A.Dedu_Amt25) "
+sDef = sDef & " 		,Sum(A.Dedu_Amt26)		,Sum(A.Dedu_Amt27)		,Sum(A.Dedu_Amt28)		,Sum(A.Dedu_Amt29)		,Sum(A.Dedu_Amt30) "
+sDef = sDef & " 		,Sum(A.Dedu_Total)		,Sum(A.Remain_Amt)		,Sum(A.Etc_TF_Amt) 		,Sum(A.Ngt_Wrk_TF_Amt) "
+sDef = sDef & "     	,Sum(A.Frgn_TF_Amt)		,Sum(A.Frgn_Wrk_TF_Amt)	,Sum(A.No_Pay_Amt)		,Sum(A.Etc_Amt) "
+sDef = sDef & " From "
+sDef = sDef & " 		TB2101 A "
+sDef = sDef & " 			Left Outer Join TB1001 B "
+sDef = sDef & " 		On	A.Com_Code = B.Com_Code "
+sDef = sDef & " 		And	A.Emp_No = B.Emp_No "
+sDef = sDef & " Where "
+sDef = sDef & " 			A.Com_Code = '" & Com_Code & "' "
+sDef = sDef & " 		And A.Jiguk_Yymm = '" & Jiguk_Yymm & "' "
+sDef = sDef & " 		And A.Seq_No = '" & Seq_No & "' "
+
+If Fac_Code <> "all" Then
+	sDef = sDef & "     and A.Fac_Code = '" & Fac_Code & "'"
+End If
+
+If Jiguk_Date_Type <> "" Then
+	sDef = sDef & "		and A.Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+End If
+
+sDef = sDef & " Group By "
+sDef = sDef & " 		A.Jiguk_Yymm "
+
+Set Rs = Dbcon.Execute(sDef)
+
+'숫자세기
+jto = 5 + j
+dto = 36 + d
+
+While Not Rs.EOF
+   'strLine = ""
+
+	For j = 0 to 3
+   %>
+      <TD x:str><%=Rs(j)%></TD>
+   <%
+   Next
+   %>
+		<TD><%=Rs(4)%></TD>
+   <%
+	For j = 5 to jto -1
+   %>
+      <TD><%=Rs(j)%></TD>
+   <%
+   Next
+	%>
+      <TD><%=Rs(35)%></TD>
+	<%
+   For d = 36 to dto - 1
+	%>     
+		<TD><%=Rs(d)%></TD>
+ 	<%
+   Next
+
+   For f = 66 to 73
+   %>
+   		<TD><%=Rs(f)%></TD>
+   <%
+   Next
+	%>
+</tr>
+<%
+   Rs.MoveNext
+Wend
+
+Set Rs = Nothing
+%>
+</table>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%
+Response.Buffer = true
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Pay.xls"
+
+Response.End
+%>

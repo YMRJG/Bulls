@@ -1,0 +1,187 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+dprCd=request("dprCd")
+empCd=request("empCd")
+sDate=request("sDate")
+eDate=request("eDate")
+startDay=request("startDay")
+endDay=request("endDay")
+anda005=request("anda005")
+onlya005=request("onlya005")
+hoKind=request("hoKind")
+bsYr=request("bsYr")
+bsYymm=request("bsYymm")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End If
+sDef=""
+'Response.write "aa" & onlya005
+If request("emp_sdprcd")<>"" Then
+dprCd=emp_sdprcd
+End if
+
+sDef=""
+sDef=sDef&" select a.cmpCd,a.empCd,a.nmKrn "
+sDef=sDef&" ,Max(case when aaa.gubun='iwol' then isnull(aaa.calcnt,0) else 0 end) as iwol "
+sDef=sDef&" ,Max(case when aa.gubun='start' then isnull(aa.calcnt,0)+isnull(aa.calcnt1,0) else 0 end) as start "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='1' then b.calcnt else 0 end) as a01 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='2' then b.calcnt else 0 end) as a02 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='3' then b.calcnt else 0 end) as a03 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='4' then b.calcnt else 0 end) as a04 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='5' then b.calcnt else 0 end) as a05 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='6' then b.calcnt else 0 end) as a06 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='7' then b.calcnt else 0 end) as a07 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='8' then b.calcnt else 0 end) as a08 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='9' then b.calcnt else 0 end) as a09 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='10' then b.calcnt else 0 end) as a10 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='11' then b.calcnt else 0 end) as a11 "
+sDef=sDef&" ,sum(case when  month(b.calcuDate)='12' then b.calcnt else 0 end) as a12 "
+sDef=sDef&" ,sum(isnull(b.calcnt,0)) as tuse "
+sDef=sDef&" ,max(c.smlNm) as pstNm "
+sDef=sDef&" ,max(d.fctNm) as fctNm "
+sDef=sDef&" ,max(dd.dprNm) as dprNm "
+sDef=sDef&" ,max(c.smlNm) as upmu "
+sDef=sDef&" ,max(a.hand_phone) as hand_phone "
+sDef=sDef&" ,max(a.idNmb1) as idNmb1 "
+sDef=sDef&" ,max(a.manager1) as manager1 "
+sDef=sDef&" ,max(f.nmKrn) as manager1Nm ,count(*) over() as cnt"
+sDef=sDef&" from tbl_t_baab a  "
+sDef=sDef&" left outer join tbl_t_annual aa on a.cmpCd=aa.cmpCd and a.empCd=aa.empCd and aa.bsYr=left('"&bsYr&"',4) and aa.gubun='start' "
+sDef=sDef&" left outer join tbl_t_annual aaa on a.cmpCd=aaa.cmpCd and a.empCd=aaa.empCd and aaa.bsYr=left('"&bsYr&"',4) and aaa.gubun='iwol' "
+sDef=sDef&" left outer join tbl_t_annual b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and left(b.calcuDate,4)='"&bsYr&"' and b.gubun='use' "
+sDef=sDef&" left outer join vctList bb on b.cmpCd=bb.cmpCd and b.empCd=bb.empCd and b.vctidx=bb.idx "
+					sDef = sDef & " Left Outer Join tbl_m_hada ddd on a.cmpCd = ddd.cmpCd and ddd.lrgCd='holyType' and isnull(bb.holyType,'')=ddd.smlCd"
+sDef=sDef&" left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and a.upmu=c.smlCd and c.lrgCd='upmu'   "
+sDef=sDef&" left outer join tbl_m_haac d on a.cmpCd=d.cmpCd and a.fctCd=d.fctCd   "
+sDef=sDef&" left outer join tbl_m_haad dd on a.cmpCd=dd.cmpCd and a.dprCd=dd.dprCd   "
+sDef=sDef&" left outer join tbl_t_baab f on a.cmpCd=f.cmpCd and a.manager1=f.empCd "
+sDef=sDef&" where a.cmpCd='"&cmpCd&"'   "
+sDef=sDef&" and left(aa.calcuDate,4)='"&bsYr&"'  "
+sDef=sDef&" and  a.fctCd like '%'+'"&fctCd&"'+'%' "
+sDef=sDef&" and  a.dprCd like '%'+'"&dprCd&"'+'%' "
+sDef=sDef&" and a.manager1 like '%'+'"&manager1&"'+'%' "
+sDef=sDef&" and a.empCd like '"&empCd&"'+'%' "
+'sDef=sDef&" --and e.scmpNm like '%'+@scmpNm+'%' "
+sDef=sDef&" and a.upmu like '%'+'"&upmu&"'+'%' "
+sDef=sDef&" and (case when '"&session("userId")&"'='C107001' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107001' then 'A003' else '1' end  "
+sDef=sDef&" or case when '"&session("userId")&"'='C107001' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107001' then 'A002' else '1' end)  "
+sDef=sDef&" and case when '"&session("userId")&"'='C107002' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107002' then 'A001' else '1' end "
+
+If onlya005="Y" Then
+	sDef=sDef&" and a.work_state='A005'"
+
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+	If anda005="Y" then
+	sDef=sDef&" and (a.work_state='A001' or a.work_state='A005')"
+		If startDay<>"" And endDay<>"" then
+		sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+		End if
+		If startDay<>"" And endDay="" then
+		sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+		End if
+		If startDay="" And endDay<>"" then
+		sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+		End if
+	else
+	sDef=sDef&" and a.work_state='A001'"
+	End if
+End If
+					If hoKind<>"" Then
+						sDef = sDef & " And bb.holyType ='"&hoKind&"'"
+					End If
+sDef=sDef&" group by a.cmpCd,a.empCd,a.nmKrn  "
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+'Response.end
+End if
+Set Rs = dbcon.execute(sDef)
+
+vLoop=1
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("cnt")
+mcnt=0
+ucnt=0
+rcnt=0
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+fctNm=Rs("fctNm")
+dprNm=Rs("dprNm")
+iwol=Rs("iwol")
+start=Rs("start")
+tuse=Rs("tuse")
+a1=Rs("a01")
+a2=Rs("a02")
+a3=Rs("a03")
+a4=Rs("a04")
+a5=Rs("a05")
+a6=Rs("a06")
+a7=Rs("a07")
+a8=Rs("a08")
+a9=Rs("a09")
+a10=Rs("a10")
+a11=Rs("a11")
+a12=Rs("a12")
+tuse=Rs("tuse")
+rcnt=CDbl(iwol)+CDbl(start)-CDbl(tuse)
+If a1="0" Then a1=""
+If a2="0" Then a2=""
+If a3="0" Then a3=""
+If a4="0" Then a4=""
+If a5="0" Then a5=""
+If a6="0" Then a6=""
+If a7="0" Then a7=""
+If a8="0" Then a8=""
+If a9="0" Then a9=""
+If a10="0" Then a10=""
+If a11="0" Then a11=""
+If a12="0" Then a12=""
+%>
+    [
+					
+					   "<%=vLoop%>",
+						"<%=empCd%>",
+						"<%=nmKrn%>",
+						"<%=dprNm%>",
+						"<%=iwol%>",
+						"<%=start%>",
+						"<%=tuse%>",
+						"<%=rcnt%>",
+						"<%=a1%>",
+						"<%=a2%>",
+						"<%=a3%>",
+						"<%=a4%>",
+						"<%=a5%>",
+						"<%=a6%>",
+						"<%=a7%>",
+						"<%=a8%>",
+						"<%=a9%>",
+						"<%=a10%>",
+						"<%=a11%>",
+						"<%=a12%>"
+
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

@@ -1,0 +1,94 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+
+USERID = session("USERID")
+tdArr = Request("tdArr2")
+valueArray = Split(tdArr,"#,")
+arrCnt = UBound(valueArray)
+If submit_date = "" Then
+submit_date = Date()
+End if
+'Response.write valueArray(1)
+'Response.end
+For i = 1 To arrcnt
+		empCd = Split(valueArray(i),",")(1)
+
+		SDEF = ""
+		SDEF = SDEF & " SELECT																			"
+		SDEF = SDEF & " 		ISNULL(MAX(A.GROUP_NO),0)+1      AS	Group_No   							"
+		SDEF = SDEF & " FROM                                                                            "
+		SDEF = SDEF & " 	(                                                                           "
+		SDEF = SDEF & " 		SELECT	                                                                "
+		SDEF = SDEF & " 				 A.cmpCd                                             			"
+		SDEF = SDEF & " 				,ISNULL(MAX(A.GROUP_NO),0)	AS	GROUP_NO        				"
+		SDEF = SDEF & " 		FROM		tbl_t_dbba A                                                "
+		SDEF = SDEF & " 		WHERE		1=1                                                     	"
+		SDEF = SDEF & " 		AND		A.cmpCd = '"& cmpCd &"'                           				"
+		SDEF = SDEF & " 		AND		A.empCd = '"& empCd &"'                           				"
+		SDEF = SDEF & " 		GROUP BY	A.cmpCd ,A.empCd                                            "
+		SDEF = SDEF & " 		UNION ALL                                                               "
+		SDEF = SDEF & " 		SELECT	                                                                "
+		SDEF = SDEF & " 				 A.cmpCd                                             			"
+		SDEF = SDEF & " 				,ISNULL(MAX(A.GROUP_NO),0)	AS	GROUP_NO        				"
+		SDEF = SDEF & " 		FROM		tbl_t_dbbb A                                    			"
+		SDEF = SDEF & " 		WHERE		1=1                                         			    "
+		SDEF = SDEF & " 		AND		A.cmpCd = '"& cmpCd &"'                   				        "
+		SDEF = SDEF & " 		AND		A.empCd = '"& empCd&"'                   				        "
+		SDEF = SDEF & " 		GROUP BY	A.cmpCd ,A.empCd                                 			"
+		SDEF = SDEF & " 	) A                                                         	            "
+
+			
+		Set Rs = Dbcon.Execute(SDEF)
+				
+		Group_No = Rs("Group_No")
+				
+		Set Rs = Nothing		
+'insert into tbl_t_dbdd
+		sDef = ""
+		sDef = sDef & " Exec  sp_daab"
+		sDef = sDef & "			'" & cmpCd & "',	'" & Submit_Date & "',	'" & Group_No & "',	'" & empCd & "',"
+		sDef = sDef & "			'" & Session("User_ID") & "'"
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+		sDef = ""
+		sDef = sDef & " Exec sp_tbltdaac_rprt_ins "
+		sDef = sDef & " 				'"&Split(valueArray(i),",")(0)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(1)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(5)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(6)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(7)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(9)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(10)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(11)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(12)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(13)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(14)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(15)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(16)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(17)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(18)&"'"
+		sDef = sDef & " 				,'"&Split(valueArray(i),",")(21)&"'"
+		sDef = sDef & " 				,'"& USERID &"'"
+			
+'Response.write sDef
+		Dbcon.Execute(sDef)
+
+
+
+Next
+'Response.end
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa31.kmf" method="post">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+document.sform.submit();
+form.submit();
+</script>

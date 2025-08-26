@@ -1,0 +1,80 @@
+<%If Rs("work_state")="A009" then%>
+		<tr style="background-color:#cccccc;">
+			<td class="text-center">X</td>
+			<td class="text-center">
+			<b>오류</b>
+			<!--<br>카톡:<%=Rs("smsCnt")%>,메일:<%=Rs("mailCnt")%></td>-->
+			<td class="text-center"><%=Rs("swYM")%></td>
+			<td class="text-center"><%=Rs("nmKrn")%><br><%=Rs("empCd")%></td>
+			<td class="text-center"><%=Left(Rs("Jumin_No"),6)%></td>
+			<!--<td class="text-center"><%'=Rs("Dept_Name")%></td>-->
+			<td class="text-center"><%=Rs("Enter_Date")%></td>
+			<td class="text-center"><%=Rs("Hand_Phone")%></td>
+			<td class="text-center"><%=Rs("title")%></td>
+			<td class="text-center"></td>
+			<td class="text-center">x</td>
+			<%If Trim(signCnt)="3" then%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a23")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="2" then%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%else%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 Or Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%End if%>
+		</tr>
+<%else'정상%>
+		<tr>
+			<td class="text-center"><%If chkYN="1" then%><input type="checkbox" name="chk" value="<%=Rs("docid")%>"><%else%>X<%End if%></td>
+			<td class="text-center">
+			<a href="javascript:void(0);" onclick="javascript:exportFileSave('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>');"><%=Rs("docid")%></a><br><%=Rs("dprNm")%>
+			<!--<br>카톡:<%=Rs("smsCnt")%><%If sendNm<>"" then%>(<%=sendNm%>)<%End if%>,메일:<%=Rs("mailCnt")%></td>-->
+			<td class="text-center"><%=Rs("swYM")%></td>
+			<td class="text-center"><!--<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>">--><%=Rs("nmKrn")%><br><%=Rs("empCd")%><!--</a>--></td>
+			<td class="text-center"><%=Left(Rs("Jumin_No"),6)%></td>
+			<!--<td class="text-center"><%'=Rs("Dept_Name")%></td>-->
+			<td class="text-center"><%=Rs("Enter_Date")%><br><%=Left(sendDate,10)%></td>
+			<td class="text-center"><%=Rs("Hand_Phone")%><br><%=Left(signDate,10)%></td>
+			<td class="text-center"><%=Rs("title")%><br>카톡:<%=Rs("smsCnt")%><%If sendNm<>"" then%>(<%=sendNm%>)<%End if%> 메일:<%=Rs("mailCnt")%></td>
+			<%If session("idLev")="A003" then%>
+			<td>
+				<% If Rs("startDt1") <> "" and cint(Rs("a21")) < 50 Then %>대기
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="" Then %>대기
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="Y" Then %>승인
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="N" Then %>반려
+				<% End If %>
+			</td>
+			<%else%>
+			<td class="text-center">
+				<% If Rs("startDt1") <> "" and cint(Rs("a21")) < 50 Then %>대기
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="" Then %><a href="#" name="agreeYn" value="Y"  onclick="javascript:agreeyn('<%=docid%>','Y');">승인</a>/<a href="javascript:void(0);" onclick="javascript:agreeyn('<%=docid%>','N');">반려</a>
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="Y" Then %>승인
+				<% ElseIf Rs("startDt1") <> "" and cint(Rs("a21")) > 50 and Rs("agreeYn")="N" Then %>반려
+				<% End If %>
+			</td>
+			<%End if%>
+			<td class="text-center">
+				<a href="aa70.kmf?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><font color="red"><%If Rs("startDt1") <> "" then%>O<%else%>x<%End if%></font></a><br>
+				<%'If finishGu="N" then%>
+					<button type="button" class="btn_blue ml5" onclick="javascript:newContract_copy('<%=Rs("empCd")%>','<%=docno%>','<%=groupdocno%>','<%=Rs("swYY")%>','<%=Rs("swMM")%>');">신규</button> 
+				<%'End if%>
+			</td>
+			<%If Trim(signCnt)="9" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a27")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a28")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a29")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="8" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a27")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a28")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="7" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a27")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="6" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="5" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="4" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="3" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="2" then%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%else%>
+			<td class="text-center"><%If cint(Rs("a21")) > 50 Or cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%End if%>
+		</tr>
+<%End if%>

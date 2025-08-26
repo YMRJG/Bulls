@@ -1,0 +1,352 @@
+<%
+	GELE = Request("GELE")
+	CHANNEL = Request("CHANNEL")
+	SAUP = Request("SAUP")
+	JIJUM = Request("JIJUM")
+	empCd = request("empCd")
+	nmKrn = request("nmKrn")
+	popYn = Request("popYn")
+	wrkToday = Trim(Request("wrkToday"))
+
+	If wrkToday = "" Then
+		wrkToday = Date()
+	End If
+
+	wrkToday1 = Trim(Request("wrkToday1"))
+
+	If wrkToday1 = "" Then
+		wrkToday1 = Date()
+	End If
+
+	dept = Request("dept")
+
+	if Page = "" then
+		Page = 1
+	end if
+
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "aa60_create.kmf?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		document.form.action="aa60_manage.kmf"
+		document.form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+
+	$( "#wrkToday1" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+});
+
+function down_1() {
+//alert("작업완료.테스트 중입니다.");
+//return;
+	if (confirm("근태리스트를 다운로드 하시겠습니까?"))
+	{
+		form.action="aa60_excel_ok.kmf";
+		form.submit();
+	}
+}
+
+ function fnchangeDept() {
+
+		form.action = "aa60_list.kmf";
+		form.submit();
+		return;
+	}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>출퇴근관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">출퇴근관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60.kmf">출퇴근현황</a></span></li>
+					<li class="current"><span><a class="tab" href="aa60_list.kmf">출퇴근관리</a></span></li>
+					<li class=""><span><a class="tab" href="aa63.kmf">개인별출근</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<form name='form' action = "aa60_list.kmf" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+				<div class="searchbox">
+					<ul>	
+						<li>
+							<span>■ 기준일자</span>
+							<input class='input_s_10' id="wrkToday" name='wrkToday' onchange="javascript:ChgToday()" value="<%=wrkToday%>"/> ~ <input class='input_s_10' id="wrkToday1" name='wrkToday1' onchange="javascript:ChgToday()" value="<%=wrkToday1%>"/>
+							<span>■ 사번/성명</span>
+							<input type='text' name='empCd' id='empCd' class='input_s_15' value="<%=empCd%>"/>&nbsp;&nbsp;<input type='text' name='nmKrn' id='nmKrn' value="<%=nmKrn%>" class='input_s_10' />
+							<button type="submit" class="btn btn-default"  onclick='javascript:ChgToday();'>조회</button>
+						</li> 
+					</ul>
+				</div>
+				<br>	
+				<div class="list_header mt20">
+					<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+					<span class="s2 text_bold text_blue f15" style="margin-top:5px">출퇴근리스트</span>   
+					<ul>
+						<li>
+							<a href="javascript:void();"  onclick="javascript:down_1();">
+								<button type="submit" class="btn btn-default" onclick="form.submit();">엑셀다운로드</button>
+							</a> 
+						</li>	
+					</ul>
+				</div>
+				<% 
+						rDef = ""
+						rDef = rDef & " (Select "
+						rDef = rDef & " 		 A.empCd			,A.nmKrn			,A.idNmb "
+						rDef = rDef & " 		,A.dprNm 		,A.pst_Name		,A.Enter_Date "
+						rDef = rDef & " 		,A.Retire_Date		,A.Address "
+						rDef = rDef & " 		,Case When Substring(A.idNmb,8,1) in (''1'',''3'',''5'') Then ''남''"
+						rDef = rDef & " 		 	  When Substring(A.idNmb,8,1) in (''2'',''4'',''6'') Then ''여''"
+						rDef = rDef & " 		 	  Else '''' End as Gender "
+						rDef = rDef & " From viewbaab A"
+						rDef = rDef & " Where A.cmpCd = ''"& cmpCd &"''"
+					
+						If Not (Search_Dept = "") Then
+							rDef = rDef & "	and	A.dprCd = ''"& Search_Dept &"''"
+						End If
+
+						If Work_State <> "" Then
+							rDef = rDef & "	and	A.Work_State = ''"& Work_State &"''"
+						End If
+
+						rDef = rDef & ") A"
+						
+						PageSize = 10	
+
+						sDef = ""
+						sDef = sDef & " Exec sp_paging  "	
+						sDef = sDef & "				 'A.*'"					
+						sDef = sDef & "				,'A.empCd'"				
+						sDef = sDef & "				,'"& rDef & "'"			
+						sDef = sDef & "				," & Page 			
+						sDef = sDef & "				," & PageSize			
+						sDef = sDef & "				,1"					
+						sDef = sDef & "				,1"					
+						sDef = sDef & "				,''"					
+						sDef = sDef & "				,'A.empCd'"			
+						sDef = sDef & "				,''"					
+						
+						Set Rs = Dbcon.Execute (sDef)
+						%>	    
+				<div class="left_list mt20">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:15%">
+						<col style="width:15%">
+						<col style="width:15%">
+						<col style="width:15%">
+						<col style="width:15%">
+						<col style="width:15%">
+						<col style="width:15%">
+					</colgroup>
+					<tbody>
+						<tr>
+							<th>거래처</th>
+							<th>채널</th>
+							<th>사업장</th>
+							<th>출근일</th>
+							<th>사원번호</th>
+							<th>성명</th>
+							<th>출근</th>
+							<th>퇴근</th>
+						</tr>
+				<%
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " a.empCd	as	empCd1 "
+					sDef = sDef & " ,a.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as strNm "
+					sDef = sDef & " ,isnull(c.gngHour,'') as	gngHour "
+					sDef = sDef & " ,isnull(c.qtngTime,'') as	qtngTime "
+					sDef = sDef & " ,isnull(c.gngOut,'') as	gngOut "
+					sDef = sDef & " ,isnull(c.rtrn,'') as	rtrn "
+					sDef = sDef & " ,isnull(c.wrkToday,'')	as	wrkToday "
+					sDef = sDef & " ,b.cmpGngHour as	cmpGngHour "
+					sDef = sDef & " ,b.cmpQtngHour as	cmpQtngHour "
+					'sDef = sDef & " , Case When datediff(hour,isnull(gnghour,''),isnull(qtngTime,'')) >='4' then datediff(hour,isnull(gnghour,''),isnull(qtngTime,'')) -1 else datediff(hour,isnull(gnghour,''),isnull(qtngTime,'')) end as	wrkTime "
+				'	sDef = sDef & " , Case When datediff(hour,isnull(gngOut,''),isnull(rtrn,'')) <> '' then datediff(hour,isnull(gngOut,''),isnull(qtngTime,''))  else '' end as	outTime "
+					sDef = sDef & " ,C.crtMng as		crtMng, "
+					sDef = sDef & "       A.GELE, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'GELE' and smlCd = A.GELE ) as GELENM, "
+					sDef = sDef & "		 A.CHANNEL, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'CHANNEL' and smlCd = A.CHANNEL) as CHANNELNM, "
+					sDef = sDef & "		 A.SAUP, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'SAUP' and smlCd = A.SAUP) as SAUPNM, "
+					sDef = sDef & "		 A.JIJUM, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'JIJUM' and smlCd = A.JIJUM) as JIJUMNM "
+					sDef = sDef & " From tbl_t_baab a "
+					sDef = sDef & " Left Outer Join absnAndTrdn c on a.cmpCd = c.cmpCd and a.empCd = c.empCd "
+					sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+					sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+					sDef = sDef & " And c.wrkToday between '"& wrkToday &"' and '"& wrkToday1 &"'"' and len(a.empCd)='7'"
+					
+					If GELE <> "" Then
+						sDef = sDef & " And A.GELE = '"&GELE&"'"
+					End If
+
+					If CHANNEL <> "" Then
+						sDef = sDef & " And A.CHANNEL = '"&CHANNEL&"'"
+					End If
+
+					If SAUP <> "" Then
+						sDef = sDef & " And A.SAUP = '"&SAUP&"'"
+					End if
+
+					If dept <> "" Then
+						sDef = sDef & " And A.dprCd = '"&dept&"'"
+					End If
+
+					If empCd <> "" Then
+						sDef = sDef & " And a.empCd = '"& empCd &"'"
+					End If
+				'	Response.write sDef
+					'Response.end
+					Set Rs = Dbcon.Execute(sDef)
+					
+
+						If Rs.EOF and Rs.BOF Then
+						%>
+						<tr>
+							<td class="text-center" colspan="8">자료가 없습니다.</td>
+						</tr>
+						<% 
+						Else
+						RowCnt=1
+							While Not Rs.EOF
+				%>
+
+						<tr >
+							<input type="hidden" name = 'RowCnt' value=<%=rowCnt%>/>
+							<input type='hidden' name='empCd1' value="<%=Rs("empCd1")%>"/>
+							<input type='hidden' name='cmpCd' value="<%=Rs("cmpCd")%>"/>
+							<input type='hidden' name ='wrkToday2' value="<%=Rs("wrkToday")%>"/>
+							
+							<td><%=Rs("GELENM")%></td>
+							<td><%=Rs("CHANNELNM")%></td>
+							<td><%=Rs("SAUPNM")%></td>
+
+							<td><%=Rs("wrkToday")%></td>
+							<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("empCd1")%></td>
+							<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("strNm")%></td>
+							<td><input type="text"class='input_s2' style='text-align:center;' name='gngHour' value='<%=Rs("gngHour")%>'/></td>
+							<td><input type="text"class='input_s2' style='text-align:center;' name='qtngTime' value='<%=Rs("qtngTime")%>'/></td>
+						</tr>
+
+				<%
+								
+								Rs.MoveNext
+								RowCnt = RowCnt + 1
+					
+							Wend
+						End If
+						
+						Rs.Close
+						Set Rs = Nothing
+				%>
+					</tbody>
+					</table>
+					</form>
+				</div> 
+					<% If Display_Yn = "Y" Then %>
+						<div class="box-footer" align="right">	   
+							<button type="button" class="btn btn-info" onclick="javascript:createAbsn('gng');">미출근자 자료 생성</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-success" onclick="javascript:createAbsn('qtng');">미퇴근자 자료 생성</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-success" onclick="javascript:timeAllChg();">시간 전체 수정</button>
+						</div>
+					<% End If %>
+				</div>
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

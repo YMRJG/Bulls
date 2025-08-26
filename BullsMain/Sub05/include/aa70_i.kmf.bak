@@ -1,0 +1,500 @@
+<%
+Tax_Gubun = chkRequest(Request("Tax_Gubun"),"x")
+Tax_Yymm = chkRequest(Request("Tax_Yymm"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+'/-- 현재 페이지번호 
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+'/********************** 성명 검색 시작 **********************/
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+'/********************** 메인쿼리 시작 **********************/
+
+rDef = ""
+rDef = rDef & "(Select"
+rDef = rDef & " 		 A.empCd as empCd"
+rDef = rDef & " 		,B.nmKrn "
+rDef = rDef & " 		,A.Income_Type "
+rDef = rDef & " 		,C.smlNm as Income_Name "
+rDef = rDef & " 		,A.Tax_Amt "
+rDef = rDef & " 		,A.Reflect_Gubun "
+rDef = rDef & " 		,D.smlNm as Reflect_Name "
+rDef = rDef & " 		,A.Tax_Yymm "
+rDef = rDef & " 		,A.prvYymm "
+rDef = rDef & " 		,A.sqnNmb "
+rDef = rDef & " 		,E.smlNm as sqnNmb_Name "
+rDef = rDef & " 		,A.Note "
+rDef = rDef & " 		,ISNULL(A.TAX_TF_AMT,0)	as	TAX_TF_AMT	"
+rDef = rDef & " 		,ISNULL(A.NO_RETURN_TF_AMT,0)	as	NO_RETURN_TF_AMT	"
+rDef = rDef & " From"
+
+rDef = rDef & " 		tbl_t_cadb A "
+
+
+
+rDef = rDef & " 		Left Outer Join	tbl_t_baab B "
+rDef = rDef & " 	On	A.cmpCd = B.cmpCd "
+rDef = rDef & " 	And	A.empCd = B.empCd "
+
+rDef = rDef & " 		Left Outer Join	tbl_m_hada C "
+rDef = rDef & " 	On	C.cmpCd = A.cmpCd "
+rDef = rDef & " 	And	C.lrgCd = ''Income_Type''"
+rDef = rDef & " 	And C.smlCd = A.Income_Type "
+
+rDef = rDef & " 		Left Outer Join	tbl_m_hada D "
+rDef = rDef & " 	On	D.cmpCd = ''Pubc'' "
+rDef = rDef & " 	And	D.lrgCd = ''Reflect_Gubun''"
+rDef = rDef & " 	And D.smlCd = A.Reflect_Gubun "
+
+rDef = rDef & " 		Left Outer Join	tbl_m_hada E "
+rDef = rDef & " 	On	E.cmpCd = ''Pubc'' "
+rDef = rDef & " 	And	E.lrgCd = ''sqnNmb''"
+rDef = rDef & " 	And E.smlCd = A.sqnNmb "
+
+
+rDef = rDef & " Where"
+rDef = rDef & " 		A.cmpCd = ''" & cmpCd & "''"
+
+'/---- 검색조건 : 사원번호 ----/	
+If empCd <> "*" and empCd <> "" Then
+	rDef = rDef & " 	And	A.empCd = ''" & empCd & "''"
+
+End If
+
+'/---- 검색조건 : 귀속년월 ----/	
+
+If Tax_Yymm <> "*" and Tax_Yymm <> "" Then
+	rDef = rDef & "     And A.Tax_Yymm = ''" & Tax_Yymm & "''"
+
+End If
+
+rDef = rDef & "	 )  A"
+'rDef = rDef & " ORDER BY A.Tax_Yymm DESC" 	
+
+'/***********************// 메인 쿼리 끝*********************/
+
+'/*********** 레코드 페이징 갯수 ***********/
+		
+PageSize = 10	
+
+'/************** 페이징 관련 프로시져 *********************/
+sDef = ""
+sDef = sDef & " Exec sp_paging  "	
+sDef = sDef & "				 'A.*'"					'/*** 반환할 필드
+sDef = sDef & "				,'empCd'"				'/*** Not in 조건 사용시 필요한 PK
+sDef = sDef & "				,'"& rDef & "'"			'/*** 검색할 테이블명
+sDef = sDef & "				," & Page 				'/*** 현재 페이지 번호
+sDef = sDef & "				," & PageSize			'/*** 페이징할 레코드수
+sDef = sDef & "				,1"						'/*** 전체페이지수 반환여부
+sDef = sDef & "				,1"						'/*** 전체레코드수 반환여부
+sDef = sDef & "				,''"					'/*** 검색 조건 
+		
+sDef = sDef & "				,'A.Tax_Yymm	,A.Income_Type '"			'/*** 정렬 조건
+sDef = sDef & "				,''"					'/*** 그룹 조건
+
+Set Rs = Dbcon.Execute (sDef)
+
+
+IF Session("Serv_Type") = "A004" THEN
+	Display_Yn = "Y"
+	Rw_Type = "Y"
+END IF
+
+	
+%>
+<script language="javascript">
+//수정
+function RowUpdate(Getform) {
+
+	Msg = "수정 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Update";
+		Getform.submit();
+		return;
+	}
+}
+
+//삭제
+function RowDelete(Getform) {
+
+	Msg = "삭제 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Delete";
+		Getform.submit();
+		return;
+	}
+}
+
+//등록
+function RowSave(){
+	if (document.Eform.empCd.value ==""){
+		alert("사번을 입력해주시기 바랍니다.");
+		document.Eform.empCd.focus();
+		return;		
+	}
+
+	if (document.Eform.Income_Type.value ==""){
+		alert("소득구분은 필수사항입니다.");
+		document.Eform.Income_Type.focus();
+		return;		
+	}
+
+	if (document.Eform.Reflect_Gubun.value ==""){
+		alert("반영구분은 필수사항입니다.");
+		document.Eform.Reflect_Gubun.focus();
+		return;		
+	}
+
+	if (document.Eform.Tax_Yymm.value ==""){
+		alert("급여반영월은 필수사항입니다.");
+		document.Eform.Tax_Yymm.focus();
+		return;		
+	}
+
+	if (document.Eform.prvYymm.value ==""){
+		alert("원천세반영월은 필수사항입니다.");
+		document.Eform.prvYymm.focus();
+		return;		
+	}	
+
+	if (document.Eform.sqnNmb.value ==""){
+		alert("급상여구분은 필수사항입니다.");
+		document.Eform.sqnNmb.focus();
+		return;		
+	}
+
+	Eform.submit();
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기타근로소득 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">기타근로소득</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aa70.kmf" method="post">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 귀속년월</span> <input size="8" maxLength="7" class=input_s_30 name="Tax_Yymm" id="Tax_Yymm" value="<%=Tax_Yymm%>" onkeyup="javascript:return Convert_Yymm(this);" onkeypress="Check_Enter(form,'aa70.kmf');">&nbsp;<input type="button" id="btn_Tax_Yymm" value="" /></li> 
+						<li><span>■ 사원번호</span> <input size="10" class=input_s_30 name="empCd" value="<%=empCd%>" onkeypress="Check_Enter(form,'aa70.kmf');" ondblclick="javascript:Choice_EmpNo(form,Eform);">&nbsp;</li> 
+						<li><span>■ 성명</span> <input size="10" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" Readonly> 
+						<button type="submit" class="btn btn-info" onclick="javascript:Check_Search(form,'aa70.kmf');">조회</button></li> 
+					</ul>
+					</div>
+					</form>
+					<h2 class="page-header">*기타소득</h2>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:7%">
+								<col style="width:7%">
+								<col style="width:9%">
+								<col style="width:9%">
+								<col style="width:7%">
+								<col style="width:7%">
+								<col style="width:10%">
+								<col style="width:7%">
+								<col style="width:7%">
+								<col style="width:7%">
+								<col style="width:9%">
+								<col style="width:14%">
+							</colgroup>
+							<thead>
+									<tr> 
+										<th rowspan="2">사원번호</td>
+										<th rowspan="2">성명</td>
+										<th rowspan="2">소득구분</td>
+										<th rowspan="2">소득액</td>
+										<th rowspan="2">비과세</td>					
+										<th rowspan="2" align = "center">미신고<br>비과세</td>										
+										<th rowspan="2">반영유형</td>
+										<th colspan="2">반영월</td>
+										<th rowspan="2">급상여<br>구분</td>
+										<th rowspan="2">비고</td>
+										<th rowspan="2">　</td>
+									</tr>
+									<tr> 
+										<th width="56">급여</td>
+										<th width="56">원천세</td>
+									</tr>
+						<% 
+								RCnt = 1
+								While Not Rs.EOF
+								
+								
+								%>
+								<form name="Eform<%=RCnt%>" action="aa70_ok.kmf" method="post">
+									<input Type="hidden" name = "Process" value="">
+									<input Type="hidden" name = "Reflect_Gubun" value="<%=Rs("Reflect_Gubun")%>">
+									<input Type="hidden" name = "sqnNmb" value="<%=Rs("sqnNmb")%>">
+									<input Type="hidden" name = "Income_Type" value="<%=Rs("Income_Type")%>">
+									<input Type="hidden" name = "Tax_Yymm" value="<%=Rs("Tax_Yymm")%>">
+									<input Type="hidden" name = "prvYymm" value="<%=Rs("prvYymm")%>">
+									<input Type="hidden" name = "empCd" value="<%=Rs("empCd")%>">
+									<tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+										<td height="27"><%=Rs("empCd")%></td>
+										<td height="27"><%=Rs("nmKrn")%></td>
+										<td height="27"><%=Rs("Income_Name")%></td>
+										<td height="27"><input size="11" class="input_s" name="Tax_Amt" maxlength="15" value="<%=Convert_FormatNumber(Rs("Tax_Amt"))%>" onkeyup="return Convert_Num(this);"></td>
+										<td height="27"><input size="9" class="input_s" name="Tax_Tf_Amt" maxlength="15" value="<%=Convert_FormatNumber(Rs("Tax_Tf_Amt"))%>" onkeyup="return Convert_Num(this);"></td>					
+										<td height="27"><input size="9" class="input_s" name="No_Return_Tf_Amt" maxlength="15" value="<%=Convert_FormatNumber(Rs("No_Return_Tf_Amt"))%>" onkeyup="return Convert_Num(this);"></td>										
+										<td height="27"><%=Rs("Reflect_Name")%></td>
+										<td height="27"><%=Rs("Tax_Yymm")%></td>
+										<td height="27"><%=Rs("prvYymm")%></td>
+										<td height="27"><%=Rs("sqnNmb_Name")%></td>
+										<td height="27"> <input size="10" class="input_s" name="Note" maxlength="30" value="<%=Rs("Note")%>"></td>
+										<td height="27"><% If Display_Yn = "Y" Then %><a href="<% If Rw_Type = "Y" Then %>javascript:RowUpdate(Eform<%=RCnt%>);<% Else %>#<% End If %>"><img src=../Image/icon_edit.gif border=0 alt=수정 ></a><a href="<% If Rw_Type = "Y" Then %>javascript:RowDelete(Eform<%=RCnt%>);<% Else %>#<% End If %>"><img src=../Image/icon_delete.gif border=0 alt=삭제></a><% End If %></td>
+									</tr>
+									</form>	
+									
+							<%
+
+
+									Rs.MoveNext 
+									RCnt = RCnt + 1
+								wEnd
+
+								Set Rs = Rs.NextRecordSet
+								
+								TotalPage = Rs("PageCount")				'/* 총페이지수
+										
+								Rs.Close
+								Set Rs = Nothing
+
+							%>
+									<form name="Eform" action="aa70_ok.kmf">
+									<input Type="hidden" name = "Process" value="Insert">
+									<tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+										<td height="27"><input size="8" class="input_s" name="empCd" maxlength="10"></td>
+										<td height="27"> <input size="8" class="input_s" name="nmKrn" maxlength="30"></td>
+										<td height="27">
+											<select size="1" name="Income_Type" class=select_s>
+													<option value="" selected></option>
+												<%
+												sDef = ""
+												sDef = sDef & " Select"
+												sDef = sDef & "			 smlCd "
+												sDef = sDef & "			,smlNm "
+												sDef = sDef & "	From"
+												sDef = sDef & "			tbl_m_hada"
+												sDef = sDef & "	Where"
+												sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+												sDef = sDef & "		and lrgCd = 'Income_Type'"
+								
+												Set Rs1 = dbCon.Execute(sDef)
+								
+												If Rs1.EOF or Rs1.BOF Then
+												%>
+													<option value="" selected>코드 없음</option>
+												<%
+												Else
+													While Not Rs1.EOF 
+												%>        	
+													<option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>	
+												<%
+													Rs1.MoveNext
+													Wend
+												End If
+												Set Rs1 = Nothing
+												%>
+											</select></td>
+										<td height="27"><input size="11" class="input_s" name="Tax_Amt" maxlength="30" onkeyup="return Convert_Num(this);"></td>
+										<td height="27"><input size="9" class="input_s" name="Tax_Tf_Amt" maxlength="30" onkeyup="return Convert_Num(this);"></td>					
+										<td height="27"><input size="9" class="input_s" name="No_Return_Tf_Amt" maxlength="30" onkeyup="return Convert_Num(this);"></td>										
+										<td height="27">
+											<select size="1" name="Reflect_Gubun" class=select_s>
+													<option value="" selected></option>
+											 <%			
+											sDef = ""
+											sDef = sDef & " Select"
+											sDef = sDef & "			 smlCd "
+											sDef = sDef & "			,smlNm "
+											sDef = sDef & "	From"
+											sDef = sDef & "			tbl_m_hada"
+											sDef = sDef & "	Where"
+											sDef = sDef & "			cmpCd = 'Pubc'"
+											sDef = sDef & "		and lrgCd = 'Reflect_Gubun'"
+											
+											Set Rs1 = dbCon.Execute(sDef)
+										
+											If Rs1.EOF or Rs1.BOF Then
+											%>
+													<option value="" selected>코드 없음</option>
+											<%
+											Else
+												While Not Rs1.EOF
+											%>
+												<option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>	
+											<%
+												Rs1.MoveNext
+												Wend
+											End If
+									
+											Set Rs1 = Nothing
+											%>
+											  </select></td>
+										<td height="27"><input size="7" class="input_s" name="Tax_Yymm" maxlength="7" onkeyup="return Convert_Yymm(this);"></td>
+										<td height="27"><input size="7" class="input_s" name="prvYymm" maxlength="7" onkeyup="return Convert_Yymm(this);"></td>
+										<td height="27">
+											  <%
+										  sDef = ""
+										  sDef = sDef & " Select"
+										  sDef = sDef & "			 smlCd "
+										  sDef = sDef & "			,smlNm "
+										  sDef = sDef & "	From"
+										  sDef = sDef & "			tbl_m_hada"
+										  sDef = sDef & "	Where"
+										  sDef = sDef & "			lrgCd = 'sqnNmb'"
+										  sDef = sDef & "		and cmpCd = '"&cmpCd&"'""
+										  sDef = sDef & " Order By "
+										  sDef = sDef & "			smlCd"
+
+											  Set Rs1 = dbCon.Execute (sDef)
+										%>					
+										<select name="sqnNmb" class=select_s>
+													<option value=""></option>
+											<%
+										  While Not Rs1.EOF
+											 If sqnNmb = Trim(Rs1("smlCd")) then
+										%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+										<%
+												Else
+										%>
+												<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+										<%
+												End If
+											Rs1.MoveNext
+										  Wend
+										  Set Rs1 = Nothing
+										%>
+											</select></td>
+									<td height="27"><input size="10" class="input_s" name="Note" maxlength="30"></td>
+									<td height="27">
+									<% If Display_Yn = "Y" Then %>
+										<div class="box-footer" align="center">	   
+											<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:RowSave();<% Else %>#<% End If %>;">저장</button>
+										</div>
+									<% End If %>		
+								</tr>
+								</form>				
+							</table>
+							</div>
+					<!--paging begin --> 
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<% If Cint(Page) > 1 Then %>
+								<span class="m prev" title="이전 페이지"><a href="aa70.kmf?Page=<%=Page-1%>&empCd=<%=empCd%>"><i class="ic">‹</i></a></span>
+							<% End if%>
+						</span>
+
+						<span class="pages">
+							<% If TotalPage > 0 Then %>
+									<span class="m on"><a href="#"><%=Page%></a></span> /
+									<span class="m"><a href="#"><%=TotalPage%></a></span>
+							<% End if%>
+						</span>
+
+						<span class="control">
+							 <% If Cint(Page) < TotalPage Then %>
+								<span class="m next" title="다음 페이지"><a href="aa70.kmf?Page=<%=Page+1%>&empCd=<%=empCd%>"><i class="ic">›</i></a></span>
+							<% End if%>
+						</span>
+					</div>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Tax_Yymm').monthpicker(options);
+
+   $('#btn_Tax_Yymm').bind('click', function () {
+      $('#Tax_Yymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Tax_Yymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

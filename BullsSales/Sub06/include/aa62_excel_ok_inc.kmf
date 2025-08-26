@@ -1,0 +1,359 @@
+<%
+fDate=request("fDate")
+If fDate="" Then
+fDate=Date()
+End if
+tDate=request("tDate")
+If tDate="" Then
+tDate=Date()
+End if
+empCd=request("empCd")
+nmKrn=request("nmKrn")
+sdprCd=request("emp_sdprCd")
+
+sDef=""
+sDef=sDef&" select a.*,b.nmKrn,d.dprNm"
+sDef=sDef&" from tbl_t_fee a "
+sDef=sDef&" inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+sDef=sDef&" inner join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+sDef=sDef&" where a.cmpCd='"&session("cmpCd")&"' "
+If empCd<>"" then
+sDef=sDef&" and a.empCd='"&empCd&"' "
+End if
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+If fDate<>"" And tDate<>"" Then
+	sDef = sDef & " And feeDate between '"&fDate&"' and '"&tDate&"'"
+End If
+If session("idLev")="A003" Then
+sDef = sDef & " and B.dprCd = '"&session("dprCd")&"'"
+Else
+If sdprCd<>"" Then
+sDef = sDef & " and B.dprCd = '"&sdprCd&"'"
+End if
+End if
+
+If session("userId")="C107001" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A007','A013')"
+End if
+'If session("userId")="C107033" Then
+'sDef = sDef & " and B.fctCd in ('A002','A006')"
+'End If
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and B.fctCd in ('A007','A013')"
+End if
+If session("userId")="C107039" Then
+sDef = sDef & " and b.fctCd in ('A004','A006')"
+End if
+If session("userId")="C107002" Then
+sDef = sDef & " and B.fctCd in ('A011')"
+End If
+	If session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and b.fctCd in ('A008','A003')"
+	End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+sDef = sDef & " order by feeDate asc;"
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+
+%>
+<body>
+<table  border=1 cellpadding=0 cellspacing=0 width=2000 style="display:none;" id ="testTbl">
+							<colgroup>
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:6%">
+								<col style="width:3%;">
+								<col style="width:6%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:6%;">
+								<col style="width:3%;">
+								<col style="width:6%;">
+								<col style="width:3%;">
+								<col style="width:6%;">
+								<col style="width:3%;">
+								<col style="width:6%;">
+								<col style="width:3%;">
+								<col style="width:7%;">
+								<col style="width:3%;">
+								<col style="width:3%;">
+								<col style="width:7%;">
+							</colgroup>
+							<thead>
+	<tr height=18 style='height:13.5pt'>
+		<th>부서명</th>
+		<th>일자</th>
+		<th>사번</th>
+		<th>성명</th>
+		<th>교통수단</th>
+		<th>유류대(시작km)</th>
+		<th>유류대(종료km)</th>
+		<th>유류대(금액)</th>
+		<th>첨부</th>
+		<th>통행료</th>
+		<th>첨부</th>
+		<th>유류대+통행료</th>
+		<th>시내교통비</th>
+		<th>첨부</th>
+		<th>소모품비</th>
+		<th>첨부</th>
+		<th>택배비</th>
+		<th>첨부</th>
+		<th>우편료</th>
+		<th>첨부</th>
+		<th>복리후생비</th>
+		<th>첨부</th>
+		<th>기타</th>
+		<th>첨부</th>
+	</tr>
+	</thead>
+	<tbody>
+<%
+Do Until Rs.eof
+
+
+oilAmt1=CLng(Rs("oilAmt"))+CLng(Rs("feeAmt1"))
+dprNm=Rs("dprNm")
+%>
+	<tr height=80 style='height:80pt'>
+		<td><%=dprNm%></td>
+		<td><%=Rs("feeDate")%></td>
+		<td><%=Rs("empCd")%></td>
+		<td><%=Rs("nmKrn")%></td>
+		<td><%=Rs("carMethod")%></td>
+		<td><%=Rs("oilKm")%></td>
+		<td><%=Rs("oilEKm")%></td>
+		<td><%=convert_formatnumber(Rs("oilAmt"))%></td>
+		<td>
+<%
+'유류대
+yFile=""
+
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok like '유류대%'"
+'Response.write sDef & "<br>"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt1"))%></td>
+		<td>
+<%
+'통행료
+yFile=""
+
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '통행료'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>		</td>
+		<td><%=convert_formatnumber(oilAmt1)%></td>
+		<td><%=convert_formatnumber(Rs("feeAmt2"))%></td>
+		<td>
+<%
+'시내교통비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '시내교통비'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt3"))%></td>
+		<td>
+<%
+'소모품비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '소모품비'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt4"))%></td>
+		<td>
+<%
+'택베비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '택배비'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt5"))%></td>
+		<td>
+<%
+'우편료
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '우편료'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt6"))%></td>
+		<td>
+<%
+'복리후생비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '복리후생비'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+		<td><%=convert_formatnumber(Rs("feeAmt7"))%></td>
+		<td>
+<%
+'기타
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&Rs("cmpCd")&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok = '기타'"
+Set fRs = dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+			
+						<img src="http://mbulls.paybell.kr/upload/<%=Rs("empCd")%>/<%=fRs("filename")%>" width="60" height="60" align="center"><br>
+			
+<%
+	fRs.movenext
+
+	Loop
+
+fRs.close
+Set fRs = Nothing
+%>
+		</td>
+
+	</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+</tbody>
+</table>
+</body>

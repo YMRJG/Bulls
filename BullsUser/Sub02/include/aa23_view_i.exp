@@ -1,0 +1,628 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim Mode
+   If Request("Mode") <> "" then
+       Mode = Request("Mode")
+   else
+       Mode = "0"
+   end if    
+   
+   Dim intForumID 
+   if Trim(Request("ForumID")) <> "" then
+       intForumID = Request("ForumID")
+   else
+	   intForumID = "0" '대분류
+   end If
+
+	BoardName =  Request("BoardName")
+
+%>
+<Script Language = "Javascript">
+function imgDel(field,bogodate,idx) {
+	if (!confirm("정말 파일을 삭제 하시겠습니까?"))
+	{
+		return false;
+	} else {
+		location.href="aa23_imgdel_ok.kmf?field="+field+"&bogoDate="+bogodate+"&idx="+idx;
+	}
+}
+function check_val(val) {
+	var form = document.form;
+	if (val=="UPDATE")
+	{
+		var msg = "자료를 수정 하시겠습니까?";
+	} else if (val=='DELETE'){
+		var msg = "정말 자료를 삭제 하시겠습니까?";
+	} else if (val=='list'){
+		var msg = "목록으로 나가시겠습니까?";
+	}
+	form.Process.value=val;
+	if (confirm(msg))
+	{
+		if (val=='list')
+		{
+			form.action="aa23.exp";
+			form.submit();
+		} else if (val=='UPDATE'){
+			form.encoding="multipart/form-data";
+			form.action="aa23_write_ok.exp";
+			form.submit();
+		} else if (val=='DELETE'){
+			form.encoding="multipart/form-data";
+			form.action="aa23_write_ok.exp";
+			form.submit();
+		}
+	} else {
+		return false;
+	}
+}
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+			img {float:left;}
+        </style>
+<style>
+img {float:left;
+margin:2px;
+}
+</style>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+		<%If cmpcd = "C107" then%>
+			<h1><%=BoardName%></h1>
+		<%Else%>	
+			<h1>1:1 고객문의</h1>
+		<%End if%>	
+      
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">커뮤니티</a></li>
+		   <%If cmpcd = "C107" then%>
+				<li class="active"><%=BoardName%></li>
+			<%Else%>	
+				<li class="active">1:1 고객문의</li>
+			<%End if%>		
+        
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+	BoardCd = request("BoardCd")
+
+	vSql = "select a.* from tbl_t_board a "
+	'vSql=vSql& " left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd "
+	vSql=vSql& " where idx = " & cint(request("idx")) & ";"
+
+   Set oRs = Dbcon.execute(vSql)
+'Response.write "aa" & vSql
+If Not(oRs.eof And oRs.eof) then
+   nmKrn = Trim(oRs("nmKrn"))
+   scmpNm = Trim(oRs("scmpNm"))
+   scmpCd = Trim(oRs("scmpCd"))
+  ' scmpNm = Trim(oRs("scmpCd"))
+   bogoDate = oRs("bogoDate")
+  ' Subject = GetCheckWord(oRs("Subject"))
+
+   jasa = trim(oRs("jasa"))
+   tasa = trim(oRs("tasa"))
+   sobija = trim(oRs("sobija"))
+   jean = trim(oRs("jean"))
+   claim = trim(oRs("claim"))
+
+	jFileName = oRs("jFileName")
+	jFileName1 = oRs("jFileName1")
+	jFileName2 = oRs("jFileName2")
+	jFileName3 = oRs("jFileName3")
+	jFileName4 = oRs("jFileName4")
+	jFileName5 = oRs("jFileName5")
+	jFileName6 = oRs("jFileName6")
+	jFileName7 = oRs("jFileName7")
+	jFileName8 = oRs("jFileName8")
+	jFileName9 = oRs("jFileName9")
+	tFileName = oRs("tFileName")
+	tFileName1 = oRs("tFileName1")
+	tFileName2 = oRs("tFileName2")
+	tFileName3 = oRs("tFileName3")
+	tFileName4 = oRs("tFileName4")
+	tFileName5 = oRs("tFileName5")
+	tFileName6 = oRs("tFileName6")
+	tFileName7 = oRs("tFileName7")
+	tFileName8 = oRs("tFileName8")
+	tFileName9 = oRs("tFileName9")
+	sFileName = oRs("sFileName")
+	sFileName1 = oRs("sFileName1")
+	sFileName2 = oRs("sFileName2")
+	sFileName3 = oRs("sFileName3")
+	sFileName4 = oRs("sFileName4")
+	sFileName5 = oRs("sFileName5")
+	sFileName6 = oRs("sFileName6")
+	sFileName7 = oRs("sFileName7")
+	sFileName8 = oRs("sFileName8")
+	sFileName9 = oRs("sFileName9")
+	pFileName = oRs("pFileName")
+	pFileName1 = oRs("pFileName1")
+	pFileName2 = oRs("pFileName2")
+	pFileName3 = oRs("pFileName3")
+	pFileName4 = oRs("pFileName4")
+	pFileName5 = oRs("pFileName5")
+	pFileName6 = oRs("pFileName6")
+	pFileName7 = oRs("pFileName7")
+	pFileName8 = oRs("pFileName8")
+	pFileName9 = oRs("pFileName9")
+	cFilename = oRs("cFilename")
+	cFilename1 = oRs("cFilename1")
+	cFilename2 = oRs("cFilename2")
+	cFilename3 = oRs("cFilename3")
+	cFilename4 = oRs("cFilename4")
+	cFilename5 = oRs("cFilename5")
+	cFilename6 = oRs("cFilename6")
+	cFilename7 = oRs("cFilename7")
+	cFilename8 = oRs("cFilename8")
+	cFilename9 = oRs("cFilename9")
+End if
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form action="aa23.exp" method="post" name="form"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="0">
+			<input type="hidden" name="BoardCd" value="<%=BoardCd%>">
+			<input type="hidden" name="Process" value="save">
+			<input type="hidden" name="idx"  value="<%=request("idx")%>">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항(이미지를 클릭하면 이미지가 삭제 됩니다.)</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="bogoDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="bogoDate" name="bogoDate" class="form-control"  autocomplete="off" value="<%=bogoDate%>">
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fctNm">고객사명</label></th>
+							<td>
+								
+									<input type="text" id="fctNm" name="fctNm" class="form-control" readonly value="<%=session("fctNm")%>">
+									<input type="hidden" id="fctCd" name="fctCd" value="<%=session("fctCd")%>">
+									<input type="hidden"  name="cmpCd" value="<%=session("cmpCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="nmKrn"> 근무자명</label></th>
+							<td>
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=session("nmKrn")%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th>매장명<%'=scmpCd%></th>
+							<td>
+								  <%If scmpCd<>"" then%>
+									<select class="form-control" name='scmpCd'  title="매장">
+										  <%
+											sDef=""
+											sDef = sDef & "	Select "
+											sDef = sDef & "			 a.scmpCd as scmpCd"
+											sDef = sDef & "			,b.scmpNm as scmpNm "
+											sDef = sDef & "	From "
+											sDef = sDef & " 		tbl_t_damdang a "
+											sDef = sDef & " left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+											sDef = sDef & "	Where "
+											sDef = sDef & "			a.cmpCd = 'C107' and	a.empCd = '"&session("empCd")&"' "
+
+											Set sRs = Dbcon.execute(sDef)
+
+										  If Not(sRs.eof And sRs.bof) Then
+										  Do Until sRs.eof
+										  %>
+										  <option <%If scmpCd=sRs("scmpCd") then%>selected<%End if%> value="<%=sRs("scmpCd")%>"><%=sRs("scmpNm")%></option>
+										  <%
+										  sRs.movenext
+										  Loop
+										  End If
+										  sRs.close
+										  Set sRs = nothing		  
+										  %>		
+									</select>
+									<%End if%>
+								  <%If scmpCd="" And scmpNm<>"" then%>
+<input type="text" name="scmpNm" class="form-control" value="<%=scmpNm%>" placeholder="매장명 직접입력 하셔도 됩니다.!!!!(작업중입니다.)">
+								  <%End If%>
+							
+							</td>
+						</tr>
+
+
+						<tr>
+	
+							<th rowspan="2"><label for="jasa"> 자사현황<%'=sDef%></label></th>
+	
+							<td>
+							
+	<textarea name="jasa" class="form-control" style="height:100px; "><%=jasa%></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+							<td>
+			<%If jFilename <> "" Then%>
+							<a href="#" onClick="imgDel('jFilename','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=jFilename%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+							<input type="file"  name="jfilename" id="jfilename">
+			<%End if%> 
+			<%If jFilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('jFilename1','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=jFilename1%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="jfilename1" id="jfilename1">			<%End if%> 
+			<%If jFilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('jFilename2','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=jFilename2%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="jfilename2" id="jfilename2">			<%End if%> 
+			<%If jFilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('jFilename3','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=jFilename3%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="jfilename3" id="jfilename3">			<%End if%> 
+			<%If jFilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('jFilename4','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=jFilename4%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="jfilename4" id="jfilename4">
+			<%End if%> 
+							</td> 	            			
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="tasa"> 타사현황</label></th>
+	
+							<td>
+							
+	<textarea name="tasa" class="form-control" style="height:100px; "><%=tasa%></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+							<td>
+			<%If tFilename <> "" Then%>
+							<a href="#" onClick="imgDel('tFilename','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=tFilename%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+							<input type="file"  name="tFilename" id="tFilename">
+			<%End if%> 
+			<%If tFilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('tFilename1','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=tFilename1%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="tFilename1" id="tFilename1">			<%End if%> 
+			<%If tFilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('tFilename2','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=tFilename2%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="tFilename2" id="tFilename2">			<%End if%> 
+			<%If tFilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('tFilename3','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=tFilename3%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="tFilename3" id="tFilename3">			<%End if%> 
+			<%If tFilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('tFilename4','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=tFilename4%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="tFilename4" id="tFilename4">
+			<%End if%> 
+							</td> 	            			
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="sobija"> 소비자반응</label></th>
+	
+							<td>
+							
+	<textarea name="sobija" class="form-control" style="height:100px; "><%=sobija%></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+							<td>
+			<%If sFilename <> "" Then%>
+							<a href="#" onClick="imgDel('sFilename','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=sFilename%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+							<input type="file"  name="sFilename" id="sFilename">
+			<%End if%> 
+			<%If sFilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('sFilename1','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=sFilename1%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="sFilename1" id="sFilename1">			<%End if%> 
+			<%If sFilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('sFilename2','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=sFilename2%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="sFilename2" id="sFilename2">			<%End if%> 
+			<%If sFilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('sFilename3','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=sFilename3%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="sFilename3" id="sFilename3">			<%End if%> 
+			<%If sFilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('sFilename4','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=sFilename4%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="sFilename4" id="sFilename4">
+			<%End if%> 
+							</td> 	            			
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="jean"> 제안/건의</label></th>
+	
+							<td>
+							
+	<textarea name="jean" class="form-control" style="height:100px; "><%=jean%></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+							<td>
+			<%If pFilename <> "" Then%>
+							<a href="#" onClick="imgDel('pFilename','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=pFilename%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+							<input type="file"  name="pFilename" id="pFilename">
+			<%End if%> 
+			<%If pFilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('pFilename1','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=pFilename1%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="pFilename1" id="pFilename1">			<%End if%> 
+			<%If pFilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('pFilename2','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=pFilename2%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="pFilename2" id="pFilename2">			<%End if%> 
+			<%If pFilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('pFilename3','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=pFilename3%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="pFilename3" id="pFilename3">			<%End if%> 
+			<%If pFilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('pFilename4','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=pFilename4%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="pFilename4" id="pFilename4">
+			<%End if%> 
+
+							</td> 	            			
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="claim"> 클레임</label></th>
+	
+							<td>
+							
+	<textarea name="claim" class="form-control" style="height:100px; "><%=claim%></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+							<td>
+			<%If cFilename <> "" Then%>
+							<a href="#" onClick="imgDel('cFilename','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=cFilename%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+							<input type="file"  name="cFilename" id="cFilename">
+			<%End if%> 
+			<%If cFilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('cFilename1','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=cFilename1%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="cFilename1" id="cFilename1">			<%End if%> 
+			<%If cFilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('cFilename2','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=cFilename2%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="cFilename2" id="cFilename2">			<%End if%> 
+			<%If cFilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('cFilename3','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=cFilename3%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="cFilename3" id="cFilename3">			<%End if%> 
+			<%If cFilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('cFilename4','<%=bogoDate%>','<%=request("idx")%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=cFilename4%>" class="thumbnail" width="50" height="50"></a>
+			<%else%>
+							<input type="file"  name="cFilename4" id="cFilename4">
+			<%End if%> 
+
+							</td> 	            			
+						  </tr>
+
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val('list');">목록</button>
+					<button type="button" class="btn btn-info margin" style="width:120px" OnClick="check_val('UPDATE');">수정</button>
+					<button type="button" class="btn bg-olive margin" style="width:120px" OnClick="check_val('DELETE');">삭제</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+<script type="text/javascript">
+////var oEditors = [];
+
+////// 추가 글꼴 목록
+//////var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+////nhn.husky.EZCreator.createInIFrame({
+////	oAppRef: oEditors,
+////	elPlaceHolder: "content1",
+////	sSkinURI: "/editor/SmartEditor2Skin.html",	
+////	htParams : {
+////		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+////		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+////		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+////		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+////		fOnBeforeUnload : function(){
+////			//alert("완료!");
+////		}
+////	}, //boolean
+////	fOnAppLoad : function(){
+////		//예제 코드
+////		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+////	},
+////	fCreator: "createSEditor2"
+////});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

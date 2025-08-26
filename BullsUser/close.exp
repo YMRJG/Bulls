@@ -1,0 +1,191 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xml:lang="ko" xmlns="www.w3.org/1999/xhtml">
+<head>
+<title>유니크페이 전자근로계약</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width" />
+
+<!--<link rel="apple-touch-icon" href="이미지경로.png" /> 바탕화면 아이콘 추가 꼭 png 여야함-->
+<link href="css/reset.css" type="text/css" rel="stylesheet" />
+<link href="css/common.css" type="text/css" rel="stylesheet" />
+<link href="css/form.css" type="text/css" rel="stylesheet" />
+<link href="css/yong.css" type="text/css" rel="stylesheet" />
+<link href="css/icons.css" type="text/css" rel="stylesheet" />   
+<link rel="stylesheet" type="text/css" href="css/layout.css" />
+<link rel="stylesheet" type="text/css" href="css/form.css" />
+<!--js-->
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript">
+<!--
+//주소창 자동 닫힘
+window.addEventListener("load", function(){
+setTimeout(scrollTo,0,0,1);
+}, false);
+
+function loaded(){
+window.scrollTo(0,1)
+}
+
+function NextFocus(arg,len,nextname) {
+	if (arg.value.length == len) {
+		EnterComCheck();
+		nextname.focus() ;
+	return;
+	}
+}
+
+function SendCheck(type) {
+
+alert("닫기 버튼이 안되시면 상단의 X로 나가시기 바랍니다.");
+           window.open('', '_self', '');
+           window.close();
+        
+
+}
+
+// 쿠키에 로그인 정보 저장
+function saveLogin(id)
+{
+	 if(id != "")
+	 {
+	  // userid 쿠키에 id 값을 7일간 저장
+	  setCookie("userid1", id, 30);
+	 }else{
+	  // userid 쿠키 삭제
+	  setCookie("userid1", id, -1);
+	 }
+}
+
+function confirmSave(checkbox)
+{
+  var isRemember;
+
+  // 로그인 정보 저장한다고 선택할 경우
+  if(checkbox.checked)
+  {
+    isRemember = confirm("회사코드를 저장하시겠습니까? \n\n공공장소에서 이용시 개인정보가 유출될수 있으니 주의해주세요.");
+
+    if(!isRemember)
+      checkbox.checked = false;
+  }
+}
+
+// 쿠키값 가져오기
+function getCookies(key)
+{
+  var cook = document.cookie + ";";
+  var idx =  cook.indexOf(key, 0);
+  var val = "";
+
+  if(idx != -1)
+  {
+	cook = cook.substring(idx, cook.length);
+	begin = cook.indexOf("=", 0) + 1;
+	end = cook.indexOf(";", begin);
+	val = unescape( cook.substring(begin, end) );
+}
+  return val;
+}
+
+// 쿠키값 설정
+function setCookie(name, value, expiredays)
+{
+  var today = new Date();
+  today.setDate( today.getDate() + expiredays );
+  document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + today.toGMTString() + ";"
+}
+
+// 쿠키에서 로그인 정보 가져오기
+function getLogin()
+{
+ var frm = document.form;
+
+ // userid 쿠키에서 id 값을 가져온다.
+ var id = getCookies("userid1");
+
+ if ((document.form.Check.value == "Y") || (document.form.Check.value == "")) {
+
+	 // 가져온 쿠키값이 있으면
+	 if(id != "")
+	 {
+	  frm.cmpCd.value = id;
+	  frm.saveid.checked = true;
+	 }
+ }
+
+}
+
+// 쿠키에 로그인 정보 저장
+function saveLogin(id)
+{
+ if(id != "")
+ {
+  // userid 쿠키에 id 값을 7일간 저장
+  setCookie("userid1", id, 30);
+ }else{
+  // userid 쿠키 삭제
+  setCookie("userid1", id, -1);
+ }
+}
+
+$(window.document).ready(function(){
+  	$(window.document).on("contextmenu", function(event){return false;});	//우클릭방지
+    	$(window.document).on("selectstart", function(event){return false;});	//더블클릭을 통한 선택방지
+    	$(window.document).on("dragstart"	, function(event){return false;});	//드래그
+});
+
+$(document).ready(function(){
+			$(document).bind('keydown',function(e){
+				if ( e.keyCode == 123 /* F12 */) {
+					e.preventDefault();
+					e.returnValue = false;
+				}
+			});
+		});
+
+
+
+//backspace 막기
+//window.onkeydown = function() {
+//	var kcode = event.keyCode;
+//	if(kcode == 8 || kcode == 116) event.returnValue = false;
+//}
+//-->
+</script>
+</head>
+
+<body class="login_bg">
+<div class="login_wrapper">
+	<div class="container">
+		<div class="login_top11">
+            <img src="img/logo_unique.png">
+		</div>
+		<form name = "form" action="PayLog_Proc.asp" method="post">
+		<input type="hidden" name="Login_Type" value="<%=Login_Type%>">
+		<input type="hidden" name="Ok_Flag" value="<%=Ok_Flag%>">
+		<input type="hidden" name="Ok_Flag1" value="">
+		<input type="hidden" name="Check" value="<%=SaveID%>">
+		<input type="hidden" name="cmpCd_Old" value="<%=cmpCd_Old%>">
+		<div class="login_middle" style="text-align:center;">
+				<button type="button" class="btn_blue ml10" onClick="javascript:SendCheck('2');">닫기</button>
+		</div>
+		
+	</div>
+	<div class="p-15 font-12 text-center">
+		<span>©</span>
+		<span>2017</span>
+		<span>-</span>
+		<span>유니크컴퍼니</span>
+		<br>
+		<span>All Rights Reserved</span>
+	 </div>
+</div>
+</body>
+</html>
+<!-- 리포트2.0 로그분석코드 시작 -->
+<script type="text/javascript">
+var sTime = new Date().getTime();
+(function(i,s,o,g,r,a,m){i['webObject']=g;i['webUid']=r;a=s.createElement(o),m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)})
+(window,document,'script','//yyyyjs81.weblog.cafe24.com/weblog.js?v='+sTime,'yyyyjs81_3');
+</script>
+<!-- 리포트2.0  로그분석코드 완료 -->

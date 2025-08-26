@@ -1,0 +1,276 @@
+<%
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_dateS = chkRequest(Request("Retire_dateS"),"Date")
+Retire_dateE = chkRequest(Request("Retire_dateE"),"Date")
+
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 A.empCd "
+sDef = sDef & "			,A.nmKrn "
+sDef = sDef & "			,B.Retire_date "
+sDef = sDef & "			,B.Gpay "
+sDef = sDef & "			,IsNull(B.Retire_Convert_Amt,0) as Retire_Convert_Amt "
+sDef = sDef & "			,IsNull(B.Tax_Yymm,'') As Tax_Yymm"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab A"
+sDef = sDef & "			Left Outer Join tbl_t_faab B"
+sDef = sDef & "		On	A.cmpCd = B.cmpCd "
+sDef = sDef & "		And A.empCd   = B.empCd "
+sDef = sDef & " Where "
+sDef = sDef & "			B.cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		And B.aveg_date <> ''"
+
+If Not (Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & "	And B.empCd = '"& empCd &"'"	
+End IF
+
+If Not (Trim(Retire_dateS) = "" or Trim(Retire_dateE) = "") Then
+	sDef = sDef & "	And B.Retire_date Between '"& Retire_dateS &"' and '"& Retire_dateE &"'"	
+End IF
+
+sDef = sDef & "	Order by B.Retire_date "
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 10
+Rs.Open sDef,Dbcon,1	
+
+%>
+<script language="javascript">
+function RowSave(sform){
+
+	if (Space_Del(document.sform.empCd.value)==""){
+		alert("사번은 필수사항입니다.");
+		document.sform.empCd.focus();
+		return;
+	}
+
+	if (Space_Del(document.sform.Retire_date.value)==""){
+		alert("중간정산일은 필수사항입니다.");
+		document.sform.Retire_date.focus();
+		return;
+	}
+
+	if (Space_Del(document.sform.Gpay.value)==""||Space_Del(document.sform.Gpay.value)=="0"){
+		document.sform.Gpay.value=0;
+	}
+
+	if (confirm("저장하시겠습니까?")) {
+		sform.action = "aa42_ok.kmf"
+		sform.submit();
+	} else {
+		return;
+	}
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+
+    $( "#Retire_dateS" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+});
+
+$( function() {
+
+    $( "#Retire_dateE" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+    });
+    
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>중간정산관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">중간정산관리</li>
+      </ol>
+   </section>
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form name="form" action="aaF42.kmf" method="post">
+					<input type="hidden" name="blank" value="N">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사원번호</span> <input size="8" class=input_s_30 name="empCd" value="<%=empCd%>" ondblclick="javascript:Choice_EmpNo(form,sform);">&nbsp;</li> 
+						<li><span>■ 성명</span> <input size="8" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" Readonly>&nbsp;</li> 
+						<li><span>■ 정산일</span> <input size="10" maxlength="10" class=input_s_25 name="Retire_dateS" id="Retire_dateS" value="<%=Retire_dateS%>" onkeyup="return Convert_Date(this);">
+									~
+									<input size="10" maxlength="10" class=input_s_25 name="Retire_dateE" id="Retire_dateE" value="<%=Retire_dateE%>" onkeyup="return Convert_Date(this);"></li>
+						<li><button type="submit" class="btn btn-info" onclick="javascript:Check_Search(form,'aaF42.kmf');"">조회</button></li> 
+					</ul>
+					</div>
+					</form>
+					<h2 class="page-header">*중간정산 관리</h2>
+									  
+					<div class="left_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+						</colgroup>
+						<tbody>
+					  <tr> 
+						<th class="text-center">사번</td>
+						<th class="text-center">성명</td>
+						<th class="text-center">중간정산일</td>
+						<th class="text-center">중간정산금액</td>
+						<th class="text-center">퇴직전환금</td>
+						<th class="text-center">퇴직소득신고여부</td>
+						<th class="text-center"> </td>
+					  </tr>
+					<%
+					  If (Rs.EOF and Rs.BOF) Then
+					%>
+
+								
+					<%
+					Else
+						TotalPage = Rs.PageCount
+						Rs.absolutepage = Page
+						i = 1
+							
+						While Not Rs.EOF and i <= Rs.PageSize
+
+					%>  
+					  <tr> 
+						<td class="text-center"><%=Rs("empCd")%></td>
+						<td class="text-center"><%=Rs("nmKrn")%></td>
+						<td class="text-center"><%=Rs("Retire_date")%></td>
+						<td class="text-center"><%=Convert_FormatNumber(Rs("Gpay"))%></td>
+						 <td class="text-center"><%=Convert_FormatNumber(Rs("Retire_Convert_Amt"))%></td>
+							<td class="text-center"><%=Rs("Tax_Yymm")%></td>
+							<td class="text-center"> </td>
+					  </tr>
+					<%
+							Rs.MoveNext
+							i = i + 1
+						Wend
+					End If
+							
+					Set Rs = Nothing
+					%>  
+					<form name="sform" action="aa42_ok.kmf" method="post">
+					  <tr> 
+						 <td class="text-center"><input size="12" class=input_s name="empCd" value="" maxlength="10"></td>
+						 <td class="text-center"><input size="12" class=input_s Readonly name="nmKrn" value="" onkeyup="return Convert_Num(this);"></td>
+						 <td class="text-center"><input size="12" class=input_s name="Retire_date" maxlength="10" value="" onkeyup="return Convert_Date(this);"></td>
+						 <td class="text-center"><input size="12" class=input_s name="Gpay" value="" maxlength="15" onkeyup="return Convert_Num(this);"></td>
+						 <td class="text-center"><input size="12" class=input_s name="Retire_Convert_Amt" maxlength="15" value="" onkeyup="return Convert_Num(this);"></td>
+							<td class="text-center"> </td>
+						 <td class="text-center">
+						<% If Display_Yn = "Y" Then %>
+								<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:RowSave(sform);<% Else %>#<% End If %>;">저장</button>
+						<% End If %>
+						</td>
+					  </tr>
+					</form>
+					</table>
+					</div>
+					<br>
+
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<% If Cint(Page) > 1 Then %>
+								<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">‹</i></a></span>
+							<% End if%>
+						</span>
+
+						<span class="pages">
+							<% If TotalPage > 0 Then %>
+									<span class="m on"><a href="#"><%=Page%></a></span> /
+									<span class="m"><a href="#"><%=TotalPage%></a></span>
+							<% End if%>
+						</span>
+
+						<span class="control">
+							 <% If Cint(Page) < TotalPage Then %>
+								<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">›</i></a></span>
+							<% End if%>
+						</span>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

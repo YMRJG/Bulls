@@ -1,0 +1,91 @@
+<%
+'Select Case fieldGu
+'Case "1"
+'fieldName="Health_Amt"
+'Case "2"
+'fieldName="Nhi_Month_Amt"
+'Case "3"
+'fieldName="Nhi_Amt"
+'Case "4"
+'fieldName="Np_Month_Amt"
+'End Select
+
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+ 
+	If ExtOnly = ".xlsx" Then
+		strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Path2 &";Extended Properties=""Excel 12.0 Xml;HDR=Yes;"""
+	Else
+		strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Path2 & ";Extended Properties=""Excel 8.0;HDR=Yes;"""
+	End If
+ 'Response.write strExcCon
+ 'Response.end
+	ExcelCon.Open strExcCon
+	
+'========================================================================데이터가져오기
+	sDef = ""
+	'If fieldGu="3" then
+	sDef = sDef & " SELECT *"
+	'sDef = sDef & " [sheet$].[근로자명], "'0
+	'sDef = sDef & " [sheet$].[생년월일], "'1
+	'sDef = sDef & " [sheet$].[기준년월], "'2
+	'sDef = sDef & " max(근로자실업급여보험료) as a1 "'3
+	'sDef = sDef & " sum(산출보험료) as a2, "
+	'sDef = sDef & " sum(정산금액+연말정산) as a3, "
+	'sDef = sDef & " sum(요양산출보험료) as a4, "
+	'sDef = sDef & " sum(요양정산보험료+요양연말정산보험료) as a5 "
+ 	sDef = sDef & "  FROM [sheet$]  "
+ 	'sDef = sDef & "  group by [sheet$].[기준년월],[sheet$].[근로자명],[sheet$].[생년월일]"
+	'Else
+	'sDef = sDef & " SELECT *  FROM [sheet$A2:AI10000] "
+	'End if
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+
+	vLoop=0
+'Response.write "aa" & sDef
+'Response.end
+'For i=0 To 26
+'Response.write "aa" & rs(i) & "<br>"
+'Next
+rs.movenext
+	Do until rs.BOF Or rs.eof
+'For i=0 To 26
+'Response.write "aa" & rs(i) & "<br>"
+'Next
+
+if Rs(1) <> "합계"  then'주민등록번호
+
+'For i=0 To 26
+'Response.write "aa" & rs(i) & "<br>"
+'Next
+
+'보수월액 업데이트
+	sDef=""
+	sDef=sDef&"select * from tbl_t_baab where cmpCd='"&session("cmpCd")&"' and idNmb1='"&Replace(rs(4),"-","")&"' "'and work_state='A001'"
+'	Response.write sDef
+'Response.end
+	Set iRs=dbcon.execute(sDef)
+	If Not(iRs.eof And iRs.bof) Then
+		empCd=iRs("empCd")
+'		sDef="update a set Nhi_Month_Amt="&rs(3)&" from tbl_t_caab a where cmpCd='"&iRs("cmpCd")&"' and empCd='"&empCd&"'"
+'		dbcon.execute(sDef)
+	Else
+		empCd=""
+	End If
+	iRs.close
+	Set iRs = Nothing
+'cbaf예외처리에 업데이트 하기
+sDef=""
+sDef=sDef&" Exec sp_tbltcbaf_goyong '"&cmpCd&"', '"&rs(0)&"', 'A001', '"&empCd&"', '"&rs(23)&"', '"&session("userId")&"', 'Save'"
+'Response.write sDef
+'Response.end
+dbcon.execute(sDef)
+End if
+
+		vLoop=vLoop+1
+		rs.movenext
+	Loop
+'Response.end
+
+%>

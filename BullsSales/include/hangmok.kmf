@@ -1,0 +1,534 @@
+<!--#include virtual="/payrollInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<!doctype html>
+<html lang="ko">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="Generator" content="EditPlus®">
+  <meta name="Author" content="">
+  <meta name="Keywords" content="">
+  <meta name="Description" content="">
+  <title>상세보기</title>
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <!-- Bootstrap 3.3.7 -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="/AL/bower_components/font-awesome/css/font-awesome.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="/AL/bower_components/Ionicons/css/ionicons.min.css">
+  <!-- jvectormap -->
+  <link rel="stylesheet" href="/AL/bower_components/jvectormap/jquery-jvectormap.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="/AL/dist/css/AdminLTE.min.css">
+  <!-- AdminLTE Skins. Choose a skin from the css/skins
+       folder instead of downloading all of them to reduce the load. -->
+  <link rel="stylesheet" href="/AL/dist/css/skins/_all-skins.min.css">
+
+  <link rel="stylesheet" href="/css/mini.css">
+<link rel="stylesheet" href="/css/slick.css">
+
+</head>
+<body>
+<div id="wrap">
+
+	<section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+<%
+hosCd=request("hosCd")
+pckCd=request("pckCd")
+sDef=""
+sDef=sDef&" select a.*,b.smlNm,isnull(c.kexmCd,'') as kexmCd,c.exmNm,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_packageExam a "
+sDef=sDef&" inner join tbl_m_code b on a.lrgClass=b.smlCd and b.lrgCd='hlrg_class' and b.cmpCd='HHHH' "
+sDef=sDef&" inner join tbl_t_exam c on a.hosCd=c.hosCd and a.exmCd=c.exmCd "
+sDef=sDef&" inner join tbl_m_package d on a.hosCd=d.hosCd and a.pckCd=d.pckCd "
+sDef=sDef&" where a.hosCd='"&hosCd&"'"
+sDef=sDef&" and a.pckCd='"&pckCd&"' "
+'sDef=sDef&" and a.lrgClass in ('A010','A020','A030')"'기본,장비,혈액검사
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+cnt = Rs("cnt")
+End if
+
+%>
+			<!-- Main content -->
+          <div class="box  box-default  collapsed-box">
+            <div class="box-header with-border">
+              <h3 class="box-title">기본검사 (<span class="fc"><%=cnt%></span>개 종목)</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i>
+                </button>
+              </div>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+					<tbody>
+					<%
+					Do Until Rs.eof
+					smlNm=Rs("smlNm")
+					kexmCd=Rs("kexmCd")
+					exmNm=Rs("exmNm")
+					grpAmt=Rs("grpAmt")
+					%>
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+					<%
+					Rs.movenext
+					Loop
+					Rs.close
+					Set Rs = nothing
+					%>
+
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+<%
+sDef=""
+sDef=sDef&" select a.* "
+sDef=sDef&" from tbl_m_package a "
+'sDef=sDef&" inner join tbl_m_code b on a.lrgClass=b.smlCd and b.lrgCd='pck_type' and b.cmpCd='HHHH' "
+'sDef=sDef&" inner join tbl_t_exam c on a.hosCd=c.hosCd and a.exmCd=c.exmCd "
+'sDef=sDef&" inner join tbl_m_package d on a.hosCd=d.hosCd and a.pckCd=d.pckCd "
+sDef=sDef&" where a.hosCd='"&hosCd&"' and a.pckCd='"&pckCd&"'"' and a.lrgClass in ('B010')"'선탣검사A
+'Response.write sDef
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+acnt = Rs("acnt")
+bcnt = Rs("bcnt")
+ccnt = Rs("ccnt")
+dcnt = Rs("dcnt")
+ecnt = Rs("ecnt")
+fcnt = Rs("fcnt")
+acntNm = Rs("acntNm")
+acntCd = Rs("acntCd")
+arrcnta=Split(acntNm,",")
+cnta=UBound(arrcnta)
+
+bcntNm = Rs("bcntNm")
+bcntCd = Rs("bcntCd")
+arrcntb=Split(bcntNm,",")
+cntb=UBound(arrcntb)
+
+ccntNm = Rs("ccntNm")
+ccntCd = Rs("ccntCd")
+arrcntc=Split(ccntNm,",")
+cntc=UBound(arrcntc)
+
+dcntNm = Rs("dcntNm")
+dcntCd = Rs("dcntCd")
+arrcntd=Split(dcntNm,",")
+cntd=UBound(arrcntd)
+
+ecntNm = Rs("ecntNm")
+ecntCd = Rs("ecntCd")
+arrcnte=Split(ecntNm,",")
+cnte=UBound(arrcnte)
+
+
+fcntNm = Rs("fcntNm")
+fcntCd = Rs("fcntCd")
+arrcntd=Split(fcntNm,",")
+cntd=UBound(arrcntd)
+
+Else
+acnt=0
+bcnt=0
+ccnt=0
+dcnt=0
+ecnt=0
+fcnt=0
+End if
+
+%>
+        <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title" data-widget="collapse">선택검사 A <%=cnta%>중 (<span class="fc"><%=acnt%></span>개 필수 선택)</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i>
+                </button>
+              </div>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+
+					<tbody>
+<%
+%>
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+
+			<!-- Main content -->
+          <div class="box box-default collapsed-box">
+          <!--<div class="box box-info">-->
+
+            <div class="box-header with-border">
+              <h3 class="box-title" data-widget="collapse">선택검사 B <%=cntb%>중 (<span class="fc"><%=bcnt%></span>개 필수 선택)</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+              </div>
+            </div>		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+
+					<tbody>
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+
+		</div><!--<div class="box">-->
+
+			<!-- Main content -->
+          <div class="box box-default collapsed-box">
+          <!--<div class="box box-info">-->
+
+            <div class="box-header with-border">
+              <h3 class="box-title" data-widget="collapse">선택검사 C <%=cntc%>중 (<span class="fc"><%=ccnt%></span>개 필수 선택)</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+              </div>
+            </div>		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+
+					<tbody>
+
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+
+		</div><!--<div class="box">-->
+
+			<!-- Main content -->
+          <div class="box box-default collapsed-box">
+          <!--<div class="box box-info">-->
+
+            <div class="box-header with-border">
+              <h3 class="box-title">선택검사 D <%=cntd%>중 (<span class="fc"><%=dcnt%></span>개 필수 선택)</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+              </div>
+            </div>		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+
+					<tbody>
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+
+		</div><!--<div class="box">-->
+
+			<!-- Main content -->
+          <div class="box box-default collapsed-box">
+          <!--<div class="box box-info">-->
+
+            <div class="box-header with-border">
+              <h3 class="box-title">추가검사</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+              </div>
+            </div>		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+               <table id="sub01aa30list" class="table table-bordered table-striped">
+					<thead>
+					<caption>종목선택</caption>
+					<colgroup>
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+						<col style="width:25%;">
+					</colgroup>
+					</thead>
+
+					<tbody>
+
+					<tr>
+						<td><%=smlNm%></td> 
+						<td><%=exmNm%></td>
+						<td><%=FormatNumber(grpAmt,0)%>원</td>
+						<td><%If kexmCd<>"" then%>
+						<button type="button" class="btn btn-danger margin" onclick="javascript:goHangmokdetail('<%=hosCd%>','<%=pckcd%>','<%=exmcd%>','<%=kexmcd%>');">상세보기</button>
+						<%else%>
+						항목매칭X
+						<%End if%></td>
+					</tr>
+					</tbody>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+
+		</div><!--<div class="box">-->
+
+	</div><!--<div class="col-xs-12">-->
+
+	</div><!--<div class="row">-->
+
+			<div class="box-footer">	   
+			   <button type="button" class="btn btn-info pull-right" onclick="window.close();">닫기</button>
+			</div>
+
+
+</section>
+</div>
+  <!-- Modal -->
+
+  <div class="modal fade" id="myModal" role="dialog">
+
+    <div class="modal-dialog" style="width:auto;display:table"> >
+
+    
+
+      <!-- Modal content-->
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+          <h4 class="modal-title" id="title"></h4>
+
+        </div>
+
+        <div class="modal-body">
+
+          <p id="content"></p>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+
+        </div>
+
+      </div>
+
+      
+
+    </div>
+
+  </div>  
+  <!-- Modal -->
+  <!-- Modal -->
+  <!-- Modal -->
+  <!-- Modal -->
+<!-- jQuery 3 -->
+<script src="/AL/bower_components/jquery/dist/jquery.min.js"></script>
+<!-- Bootstrap 3.3.7 -->
+<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- FastClick -->
+<script src="/AL/bower_components/fastclick/lib/fastclick.js"></script>
+<!-- AdminLTE App -->
+<script src="/AL/dist/js/adminlte.min.js"></script>
+<!-- Sparkline -->
+<script src="/AL/bower_components/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
+<!-- SlimScroll -->
+<script src="/AL/bower_components/jquery-slimscroll/jquery.slimscroll.min.js"></script>
+<!-- ChartJS -->
+<script src="/AL/bower_components/chart.js/Chart.js"></script>
+<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
+<script src="/AL/dist/js/pages/dashboard2.js"></script>
+<!-- AdminLTE for demo purposes -->
+<script src="/AL/dist/js/demo.js"></script>
+<script type="text/javascript">
+
+	function goHangmokdetail(hoscd,pckcd,exmcd,kexmcd){
+
+		//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+
+		
+
+		//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+	   //var param = $("form[name=form]").serialize();
+	   param="kexmCd="+kexmcd
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/include/hangmokDetail.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#content").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+/*	   
+			    $.ajax({
+                type: "POST",
+                url: "layer.html",
+                data: "aaaaa",
+                async: false,
+                cache: false,
+                success: function (data) {
+                    $("#content").html(data)
+				}
+				});
+*/		
+
+	   // $("#content").html("ajax를 통해 얻어온 id에 해당하는 값");
+
+
+
+
+	    //modal을 띄워준다.  
+
+	    $("#myModal").modal('show');
+
+  
+
+	  
+
+	}
+
+</script>
+</body>
+</html>

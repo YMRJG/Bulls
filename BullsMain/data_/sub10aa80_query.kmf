@@ -1,0 +1,79 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = " "
+	sDef = ""
+	sDef = sDef & " Select a.docno, a.docid, a.contractYY, a.contractMM, a.contractDD, "
+	sDef = sDef & "        b.empcd, b.nmKrn, b.idNmb1, b.Enter_Date, b.Hand_Phone,c.title, a.ewyy, a.ewmm,  "
+	sDef = sDef & "        count(*) over() as cnt "
+	sDef = sDef & "  	from tbl_t_contract a "
+	sDef = sDef & "        join tbl_t_baab b on a.cmpcd = b.cmpcd and a.empcd = b.empcd "
+	sDef = sDef & "        join tbl_t_doc c on  a.cmpcd = c.cmpcd and a.docno = c.no "
+	sDef = sDef & "  where a.cmpcd = '"& session("cmpCd") &"' "
+'Response.write sDef
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   docno=oRs("docno")
+					   docid=oRs("docid")
+						tempDoc = docno & "<br>" & docid
+
+						contractYY=oRs("contractYY")
+					   contractMM=oRs("contractMM")
+					   contractDD=oRs("contractDD")
+						
+						if contractYY = "" then
+							tempcontractYY = ""
+						else
+							tempcontractYY = contractYY & "-" & contractMM & "-" & contractDD
+						end if
+
+					   ewyy=oRs("ewyy")	
+					   ewMM=oRs("ewMM")	
+
+						if ewyy = "" then
+							tempewyy = ""
+						else
+							tempewyy = ewyy & "-" & ewMM 
+						end if
+						
+					   nmKrn=oRs("nmKrn")	
+					   empcd=oRs("empcd")	
+
+						tempnmKrn = nmKrn & "<br>" & empcd
+
+					   idNmb1=oRs("idNmb1")	
+						Enter_date=oRs("Enter_date")	
+					   Hand_Phone=oRs("Hand_Phone")	
+						Title=oRs("Title")	
+	%>
+
+    [
+
+      "<%=tempDoc%>",
+		"<%=tempcontractYY%>",
+      "<%=tempewyy%>",
+		"<%=tempnmKrn%>",
+      "<%=idNmb1%>",
+      "<%=Enter_date%>",
+      "<%=Hand_Phone%>",
+      "<%=Title%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

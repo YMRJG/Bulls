@@ -1,0 +1,251 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+prvYear = chkRequest(Request("prvYear"),"x")
+SearchYn = chkRequest(Request("SearchYn"),"x")
+Ex_bsYymm = chkRequest(Request("Ex_bsYymm"),"Date")
+
+
+If Ex_bsYymm <> "" Then 
+	prvYear = Left(Ex_bsYymm,4)
+End If
+
+If prvYear = "" and Ex_bsYymm = "" Then
+
+	sDef =  ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		IsNull(Max(Substring(prvYYmm,1,4)),'') as prvYear "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_cbac "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd ='"& cmpCd & "'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		prvYear= Rs("prvYear")
+	End If
+
+	Set Rs = Nothing
+End If
+%>
+<script language = "javascript">
+function excel(no) {
+	
+	var Str = document.sform.SearchYn.value;
+
+	ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub01/Excel/aa13.exp?cmpCd=<%=cmpCd%>&prvYear=<%=prvYear%>&Ex_bsYymm=<%=Ex_bsYymm%>&SearchYn="+ Str; // + "&Ref=" + window.location;
+	open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+}
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#Ex_bsYymm" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,    
+	  changeYear: true   
+    });
+
+});
+
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>월별현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인원통계</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--탭-->
+				  <div class="nav-tabs-custom">
+					<ul class="nav nav-tabs">
+					  <li><a href="aa20.exp">사원명부</a></li>
+					  <li><a href="aa21.exp">인원현황</a></li>
+					  <li class="active"><a href="aa22.exp">월별현황</a></li>
+					</ul>
+				  </div>
+<!--탭-->
+<!--검색-->
+				<div class="well">
+				  <form class="form-inline" name="sform" method="post" action="aa22.exp">
+					<div class="form-group">
+					  <label for="Work_State">근속기준일 :</label>
+<input type="text" class="form-control" value="<%=Ex_bsYymm%>" id="Ex_bsYymm" maxLength="10" name = "Ex_bsYymm" onkeyup="return Convert_Date(this);" onkeypress="javascript:Check_Enter(sform,'aa22.exp');">					
+					</div>
+					<div class="form-group">
+					  <label for="Search_Dept">구분:</label>
+							<select  class="form-control" name="SearchYn" OnChange = "javascript:sform.submit();">
+								<option></option>
+								<option value="Age" <%If SearchYn = "Age" or SearchYn = ""  Then Response.Write "selected" End If%>>연령별</option>
+								<option value="Sch" <%If SearchYn = "Sch" Then Response.Write "selected" End If%>>학력별</option>
+								<option value="LongWork" <%If SearchYn = "LongWork" Then Response.Write "selected" End If%>>근속별</option>
+								<option value="jobGrp" <%If SearchYn = "jobGrp" Then Response.Write "selected" End If%>>직군별</option>
+								<option value="EnterType" <%If SearchYn = "EnterType" Then Response.Write "selected" End If%>>입사구분별</option>
+							</select>
+					<%
+						sDef =  ""
+						sDef = sDef & " Select "
+						sDef = sDef & " 		Substring(prvYYmm,1,4) as prvYear "
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_t_cbac "
+						sDef = sDef & " Where "
+						sDef = sDef & " 		cmpCd ='"& cmpCd & "'"
+						sDef = sDef & " Group by "
+						sDef = sDef & " 		Substring(prvYymm,1,4) "
+						sDef = sDef & " Order by "
+						sDef = sDef & " 		Substring(prvYymm,1,4) Desc "
+						
+						Set Rs = Dbcon.Execute(sDef)
+					%>
+					<select class="form-control" name="prvYear" OnChange = "javascript:sform.submit();">
+						<option>지급년도</option>
+					<%
+						While Not Rs.EOF
+					%>									
+						<option value="<%=Rs("prvYear")%>" <% If prvYear = Rs("prvYear") Then Response.Write "Selected" End If %>><%=Rs("prvYear")%></option>
+					<%
+							Rs.MoveNext
+						wEnd
+						Set Rs = Nothing
+					%></select>
+					</div>
+					<button type="button" class="btn bg-info" onclick="javascript:sform.submit();">검색</button></li>
+					<button type="submit" class="btn bg-navy" onclick="javascript:excel();">엑셀받기</button>
+				  </form>
+				</div>
+<!--검색-->
+<!--내용-->
+					<table id="example22"  class="table table-bordered">
+						<colgroup>
+							<col style="width:16%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+							<col style="width:7%">
+						</colgroup>
+						<thead>
+							<%
+								sDef = ""
+								sDef = sDef & " Exec sp_badd "
+								sDef = sDef & " 					 '"& cmpCd &"'"
+								sDef = sDef & " 					,'"& prvYear &"'"
+								sDef = sDef & " 					,'"& Ex_bsYymm &"'"
+								sDef = sDef & " 					,'"& SearchYn &"'"
+												
+								Set Rs = Dbcon.Execute(sDef)
+
+							%>
+							<tr>
+								<th class="well well-sm no-shadow text-center">분류명</td>
+								<th class="well well-sm no-shadow text-center">1월</th>
+								<th class="well well-sm no-shadow text-center">2월</th>
+								<th class="well well-sm no-shadow text-center">3월</th>
+								<th class="well well-sm no-shadow text-center">4월</th>
+								<th class="well well-sm no-shadow text-center">5월</th>
+								<th class="well well-sm no-shadow text-center">6월</th>
+								<th class="well well-sm no-shadow text-center">7월</th>
+								<th class="well well-sm no-shadow text-center">8월</th>
+								<th class="well well-sm no-shadow text-center">9월</th>
+								<th class="well well-sm no-shadow text-center">10월</th>
+								<th class="well well-sm no-shadow text-center">11월</th>
+								<th class="well well-sm no-shadow text-center">12월</th>
+							</tr>
+						</thead>
+					<tbody> 
+						<% While Not Rs.EOF %>
+						<tr>
+							<td class="text-center"><%=Rs("Name")%></td>
+							<td class="text-center"><%=Rs("Month01")%></td>
+							<td class="text-center"><%=Rs("Month02")%></td>
+							<td class="text-center"><%=Rs("Month03")%></td>
+							<td class="text-center"><%=Rs("Month04")%></td>
+							<td class="text-center"><%=Rs("Month05")%></td>
+							<td class="text-center"><%=Rs("Month06")%></td>
+							<td class="text-center"><%=Rs("Month07")%></td>
+							<td class="text-center"><%=Rs("Month08")%></td>
+							<td class="text-center"><%=Rs("Month09")%></td>
+							<td class="text-center"><%=Rs("Month10")%></td>
+							<td class="text-center"><%=Rs("Month11")%></td>
+							<td class="text-center"><%=Rs("Month12")%></td>			
+						</tr>
+						<% 	Rs.MoveNext 
+								wEnd %>
+					</tbody>
+				</table>
+	<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

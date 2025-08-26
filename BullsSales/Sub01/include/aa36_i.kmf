@@ -1,0 +1,89 @@
+<%
+	'###########################################################################
+	'// 인사 > 인원통계 > 교육관리
+	'// 2020-09-09 이활성
+	'// aa36_i.exp
+	'// 인사정보 사원명부
+	'###########################################################################
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	schName=request("schName")
+	Education_InOutGubun=request("Education_InOutGubun")
+	Education_FromDate=request("Education_FromDate")
+	Education_ToDate=request("Education_ToDate")
+	Education_Etype=request("Education_Etype")	
+
+	schTel=request("schTel")
+	enterYN=request("enterYN")
+
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>교육관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">교육관리</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub01aa36" class="table table-striped">
+						<thead>
+							<tr>
+								<th>법인</th>
+								<th>사업장</th>
+								<th>사내외구분</th>
+								<th>교육수료구분</th>
+								<th>성명/사번</th>
+								<th>교육기간</th>
+								<th>교육시간</th>
+								<th>등급</th>
+								<th>교육기관</th>
+								<th>교육내용</th>
+								<th>전체비용</th>
+								<th>환급비용</th>
+								<th>실비용</th>
+								<th>부대비용</th>				
+							</tr>
+						</thead>
+					</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub01aa36').DataTable({
+       "ajax": "/data/sub01aa36_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

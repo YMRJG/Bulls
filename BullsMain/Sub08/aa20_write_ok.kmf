@@ -1,0 +1,61 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+idx = chkRequest(Request("idx"),"x")
+yymm = chkRequest(Request("yymm"),"x")
+Process = chkRequest(Request("Process"),"x")
+cmpCd = chkRequest(Request("cmpCd"),"x")
+fctCd = chkRequest(Request("fctCd"),"x")
+sortName = chkRequest(Request("sortName"),"x")
+yymm = chkRequest(Request("yymm"),"x")
+psf = chkRequest(Request("psf"),"x")
+person = chkRequest(Request("person"),"x")
+sRef_Key1 = chkRequest(Request("sRef_Key1"),"x")
+sRef_Key2 = chkRequest(Request("sRef_Key2"),"x")
+contract_sml = chkRequest(Request("contract_sml"),"x")
+contractAmt = chkRequest(Request("contractAmt"),"9")
+supplyAmt = chkRequest(Request("supplyAmt"),"9")
+taxAmt = chkRequest(Request("taxAmt"),"9")
+totalAmt = chkRequest(Request("totalAmt"),"9")
+bigo = chkRequest(Request("bigo"),"x")
+
+'/***** 소득공제신고서 상의 인적공제 ******/
+			sDef = ""
+			sDef = sDef & " sp_tbldcharge"
+			sDef = sDef & "			 '"& Process &"' "
+			sDef = sDef & "			,'"& idx &"' "
+			sDef = sDef & "			,'"& cmpCd &"' "
+			sDef = sDef & "			,'"& fctCd &"' "
+			sDef = sDef & "			,'"& sortName &"' "
+			sDef = sDef & "			,'"& yymm &"' "
+			sDef = sDef & "			,'"& psf &"' "
+			sDef = sDef & "			,'"& person &"' "
+			sDef = sDef & "			,'"& sRef_Key1 &"' "
+			sDef = sDef & "			,'"& sRef_Key2 &"' "
+			sDef = sDef & "			,'"& contract_sml &"' "
+			sDef = sDef & "			,'"& contractAmt &"' "
+			sDef = sDef & "			,'"& supplyAmt &"' "
+			sDef = sDef & "			,'"& taxAmt &"' "
+			sDef = sDef & "			,'"& totalAmt &"' "
+			sDef = sDef & "			,'"& bigo &"' "
+			sDef = sDef & "			,'"& Session("User_ID") &"' "
+
+			'If cmpCd = "C200" Then		
+			'	Response.write "sDef = " & sDef & "<br>"
+			'	Response.End 
+			'else
+				Dbcon.Execute(sDef)
+			'End If 
+
+%>
+<form name="form" action="aa20_write.kmf" method="post">
+<input type="hidden" name="fctCd" value="<%=fctCd%>">
+<input type="hidden" name="yymm" value="<%=yymm%>">
+</form>
+<script langauge="javascript">
+		form.submit();
+</script>
+%>
+<!--#include virtual="/include/dbClose.html" -->

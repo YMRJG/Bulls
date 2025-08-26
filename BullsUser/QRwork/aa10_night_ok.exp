@@ -1,0 +1,124 @@
+<!--#include file="head.exp"-->
+
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+<!--header===========================================================================================================================================-->
+<!--#include file="header.exp"-->
+<!--header===========================================================================================================================================-->
+
+<!--leftmenu===========================================================================================================================================-->
+<!--#include file="aside.exp"-->
+<!--leftmenu===========================================================================================================================================-->
+
+<%'#######################내용 시작###########################%>
+<%
+cmpCd = session("cmpCd")
+scmpCd = Trim(request("scmpCd"))
+empCd= Trim(request("empCd"))
+strNm = session("nmKrn")
+gngHour = Trim(request("gnghr"))
+qtngTime = Trim(request("qtngTi"))
+process = Trim(request("process"))
+'위치
+latitude = Trim(request("latitude"))
+'경도
+longitude = Trim(request("longitude"))
+'정확도 
+accuracy = Trim(request("accuracy"))
+idx = Trim(request("idx"))
+'Response.write gngHour
+'Response.end
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from absnAndTrdn_imsi "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and cmpCd = '"& cmpCd &"'"
+sDef = sDef & "	and scmpCd = '"& scmpCd &"'"
+sDef = sDef & "	And empCd = '"& empCd &"'"
+sDef = sDef & "	And wrkToday = '"& date &"'"
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+	If   process = "gngHour"  Then 
+		sDef = ""
+		sDef = sDef & " insert into absnAndTrdn_imsi ("
+		sDef = sDef & "								strNm"
+		sDef = sDef & "								,gngHour"
+		sDef = sDef & "								,empCd"
+		sDef = sDef & "								,cmpCd"
+		sDef = sDef & "								,scmpCd"
+		sDef = sDef & "								,wrkToday"
+		sDef = sDef & "								,latitude"
+		sDef = sDef & "								,longitude"
+		sDef = sDef & "								,accuracy"
+		sDef = sDef & "								,crtMng"
+		sDef = sDef & "								,mdfer"
+		sDef = sDef & "								,mdfDt"
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& strNm &"'"
+		sDef = sDef & " 				    , convert(varchar(5), getdate(), 24)"
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& scmpCd &"'"
+		sDef = sDef & " 				    , convert(varchar(10), getdate(), 120)"
+		sDef = sDef & " 				    ,'"& latitude &"'"
+		sDef = sDef & " 				    ,'"& longitude &"'"
+		sDef = sDef & " 				    ,'"& accuracy &"'"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		DbCon.Execute (sDef)
+	 End If
+else
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn_imsi Set "
+	sDef = sDef & "	 gngHour  =  case when isnull(gngHour,'')  =  '' then  convert(varchar(5), getdate(), 24) else  isnull(gngHour,'') end "
+	sDef = sDef & "	 , crtMng  =  case when isnull(crtMng,'')  =  'Y' then '' else crtMng end "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		and scmpCd = '"& scmpCd &"'"
+	sDef = sDef & "		And empCd = '"& empCd &"'"
+	sDef = sDef & "		And wrkToday = '"& date &"'"
+
+	DbCon.Execute (sDef)
+End If
+
+If process="qtngTime" then
+	sDef = ""
+	sDef = sDef & "Update absnAndTrdn_imsi Set"
+	sDef = sDef & "	 qtngTime  =  convert(varchar(5), getdate(), 24), edate = getdate() "
+	sDef = sDef & "	 ,qtnglatitude  =  '"&latitude&"'"
+	sDef = sDef & "	 ,qtnglongitude  =  '"&longitude&"'"
+	sDef = sDef & "	 ,qtngaccuracy  =  '"&accuracy&"'"
+	sDef = sDef & "	 ,wrkToday2  =  '"&Date()&"'"
+	sDef = sDef & " Where"
+	sDef = sDef & " idx= '" & idx & "' "
+
+	DbCon.Execute (sDef)
+
+End If
+%>
+
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+location.href="aa10_night.exp";
+</script>
+<%
+'#######################내용 끝###########################
+%>
+
+<!--#include file="footer.exp"-->
+
+</div> <!--leftmenu /wrap -->
+
+<!--#include file="tail.exp"-->

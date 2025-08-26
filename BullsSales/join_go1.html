@@ -1,0 +1,368 @@
+<%
+term3=request("term3")
+term2=request("term2")
+%>
+<!DOCTYPE html>
+
+<html>
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" /> <!--ie 최신버전으로 랜더링하기-->
+<title>임직원 회원가입</title>
+<link href="/assets/css/ub/kendo.common.min.css" rel="stylesheet"/>
+
+<link href="/assets/css/ub/hb.kendo.theme.css" rel="stylesheet"/>
+<link href="/assets/css/ub/hb.kendo.custom.css" rel="stylesheet"/>
+<link href="/assets/css/ub/UBScrollView.css" rel="stylesheet"/>
+<link href="/assets/css/ub/kendo.style.css" rel="stylesheet"/>
+<link href="/assets/css/ub/kendo.direct.css" rel="stylesheet"/>
+<link href="/assets/css/kmf.css" rel="stylesheet"/>
+<link href="/assets/css/ub/styleDev.css" rel="stylesheet"/>
+
+
+<script src="/assets/js/ub/jquery.min[1].js"></script>
+
+<script src="/assets/js/ub/knockout-3.0.0.debug[1].js"></script>
+
+<script src="/assets/js/ub/kendo.all.min[1].js"></script>
+<script src="/assets/js/ub.modernizr.custom[1].js"></script>
+<script src="/assets/js/ub/knockout-kendo.min[1].js"></script>
+<script src="/assets/js/ub/kendo-custom-culture[1].js"></script>
+<script src="/assets/js/ub/cultures/kendo.culture.ko-KR.min[1].js"></script>
+
+<script src="/assets/js/ub/ajaxSend[1].js"></script>
+<script src="/assets/js/ub/numeric[1].js"></script>
+<script src="/assets/js/ub/validation[1].js"></script>
+<script src="/assets/js/ub/common[1].js"></script>
+<script src="/assets/js/ub/jquery.commonUtil[1].js"></script>
+<script src="/assets/js/ub/UBScrollView[1].js"></script>
+<script src="/assets/js/ub/slick.min[1].js"></script>
+<script src="/assets/js/ub/covertip[1].js"></script>
+
+<script src="/assets/js/ub/modernizr-2.6.2[1].js"></script>
+</head>
+<body>
+ 
+    <section class="kmf-section">
+        <div class="kmf-body">
+            <section>
+ <script type="text/javascript">
+//아이디 체크여부 확인 (아이디 중복일 경우 = 0 , 중복이 아닐경우 = 1 )
+function fnCheckId() {
+
+		
+	var thing = $('#userId').val();
+	//alert(thing);
+	if (thing=="")
+	{
+		alert("아이디 입력후 중복 체크 바랍니다.");
+		return false;
+	}
+       $.ajax({
+            type: "POST",
+            url: "/idcheck.kmf",
+            data: { 'userId': $('#userId').val() },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+                canSubmit = data.ResultType;
+                tmpRegi = $('#userId').val();
+				alert(data.ResultMessage);
+                if (data.ResultType != "Y") {
+					$("#idck").val('0');//이미 있음
+					$("#userId").focus();
+                } else {
+					$("#idck").val('1');//신규가능
+					$("#userPw").focus();
+				}
+			}
+        });
+
+}
+
+     function fnNext() {
+
+		//idcheck();
+        if ($("#term2").val() == '') {
+            alert("운영자 센터 이용약관애 동의 하지 않으셨습니다.");
+			//$("#userId").focus();
+            return false;
+        }
+        if ($("#term3").val() == '') {
+            alert("개인정보취급방침애 동의 하지 않으셨습니다.");
+			//$("#userId").focus();
+            return false;
+        }
+         if ($("#userId").val() == '') {
+            alert("아이디를 입력하세요.");
+			$("#userId").focus();
+            return false;
+        }
+        if ($("#idck").val() == '') {
+            alert("아이디 중복확인이 필요합니다.");
+            return false;
+        }
+        if ($("#idck").val() == '0') {
+            alert("아이디 사용이 불가 합니다.다른 아이디로 사용 바랍니다.");
+            return false;
+        }
+         if ($("#userPw").val() == '') {
+            alert("비밀번호를 입력하세요.");
+			$("#userPw").focus();
+            return false;
+        }
+         if ($("#userPw1").val() == '') {
+            alert("비밀번호확인을 입력하세요.");
+			$("#userPw1").focus();
+            return false;
+        }
+        if ($("#userPw").val() != $("#userPw1").val()) {
+            alert("비밀번호와 확인비밀번호가 다릅니다.");
+			$("#userPw").focus();
+            return false;
+        }
+         if ($("#nmKrn").val() == '') {
+            alert("성명을 입력하세요.");
+			$("#nmKrn").focus();
+            return false;
+        }
+         if ($("#birthDay").val() == '') {
+            alert("생년월일을 입력하세요.");
+			$("#birthDay").focus();
+            return false;
+        }
+         if ($("#sex").val() == '') {
+            alert("성별을 체크하세요.");
+			$("#sex").focus();
+            return false;
+        }
+         if ($("#email").val() == '') {
+            alert("이메일을 입력하세요.");
+			$("#email").focus();
+            return false;
+        }
+         if ($("#addr1").val() == '') {
+            alert("주소를 입력하세요.");
+			$("#addr1").focus();
+            return false;
+        }
+         if ($("#hp").val() == '') {
+            alert("전화번호를 입력하세요.");
+			$("#hp").focus();
+            return false;
+        }
+
+		$('form').submit();
+       
+    }
+function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#area1").val(siNm);
+			$("#area2").val(sggNm);
+			$("#"+zip).val(zipNo);
+} 
+function jusoCallBack1(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#"+zip).val(zipNo);
+} 
+ 
+function goZipcode(val,val1,val2){
+	var pop = window.open("/include/zipcode.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+function goZipcode1(val,val1,val2){
+	var pop = window.open("/include/zipcode1.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+
+/*주소로 좌표 얻기 */
+function searchAddressToCoordinate(address) {
+  naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],
+      point = new naver.maps.Point(item.x, item.y);
+	  $('#xCoordi').val(item.x);
+	  $('#yCoordi').val(item.y);
+	//alert(item.x+':'+item.y);
+    if (item.roadAddress) {
+      htmlAddresses.push('[도로명 주소] ' + item.roadAddress);
+    }
+
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      '<h4 style="margin-top:5px;">검색 주소 : '+ address +'</h4><br />',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+    map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+
+</script>
+<div class="kmf-body-wrap">
+    <h2>회원 가입하기</h2>
+    <div class="kmf-admin-join">
+        <div class="kmf-progress-arrow">
+            <div class="step">
+                <span>STEP 02.</span>
+                회원가입 완료
+            </div>
+           
+        </div>
+        <p class="text1 mt40">
+            서비스 가입을 위해 고객님의 정보를 입력해 주세요!
+        </p>
+			<form name="jform" action="join_ok.kmf" method="post">
+			<input type="hidden" id="idck" name="idck" value="">
+			<input type="hidden" id="process" name="process" value="Save">
+			<input type="hidden" id="term3" name="term3" value="<%=term3%>">
+			<input type="hidden" id="term2" name="term2" value="<%=term2%>">
+			<table class="kmf-admin-join-form mt30 eyebrow">
+ 
+                <tr>
+                    <th>아이디</th>
+                    <td>
+                        <input type="text" class="k-textbox" style="width:320px;ime-mode:disabled;" name="userId" id="userId" onkeyup="return fnCutString(this, 50)">
+						<a href="javascript:void(0);" class="hb-btn gray" name="CheckId" onclick="return fnCheckId();">중복확인</a>
+                    </td>
+                </tr>
+                <tr>
+                    <th>비밀번호</th>
+                    <td>
+                        
+                            <input type="password" class="k-textbox mr10" style="width: 320px; ime-mode: disabled;" name="userPw" id="userPw">
+                            
+
+                    </td>
+                </tr>
+                <tr>
+                    <th>비밀번호 확인</th>
+                    <td>
+                        
+                            <input type="password" class="k-textbox mr10" style="width: 320px; ime-mode: disabled;" name="userPw1" id="userPw1">
+                            
+
+                    </td>
+                </tr>
+                <tr>
+                    <th>성명</th>
+                    <td>
+                        <input type="text" class="k-textbox" style="width:320px;" name="nmKrn" id="nmKrn" onkeyup="return fnCutString(this, 50)">
+                    </td>
+                </tr>
+                <tr>
+                    <th>생년월일</th>
+                    <td>
+                            <input type="text" class="k-textbox mr10" style="width: 320px; ime-mode: disabled;" name="birthDay" id="birthDay" placeholder="생년월일을 입력해주세요. (940923)">
+                   </td>
+                </tr>
+
+                <tr>
+                    <th>성별</th>
+                    <td>
+                            <input type="radio" name="sex" id="sex" value="1">남 <input type="radio" name="sex" id="sex" value="2">여 
+                    </td>
+                </tr>
+
+
+				<tr>
+                    <th>본인확인 이메일</th>
+                    <td>
+                        
+                            <input type="text" class="k-textbox mr10" style="width: 320px; ime-mode: disabled;" name="email" id="email">
+                            
+
+                    </td>
+                </tr>
+
+				<tr>
+                    <th>주소</th>
+                    <td>
+                        <div class="flex-wrap">
+                            <a href="javascript:void(0);" class="btn" onclick="return goZipcode1('zipCode','addr1','addr2');">우편번호 <span class="k-icon k-i-zoom"></span></a>
+                            <input type="hidden" name="zipCode" id="zipCode" />
+                            <input type="hidden" name="xCoordi" id="xCoordi" />
+                            <input type="hidden" name="yCoordi" id="yCoordi" />
+                            <input type="text" class="k-textbox ml10" name="addr1" id="addr1" readonly placeholder="우편번호 검색을 통해 입력해주세요." style="flex:1;" />
+                            <input type="text" class="k-textbox ml10" name="addr2" id="addr2" placeholder="나머지 주소를 입력해주세요." style="flex:1;" />
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th>휴대폰 번호</th>
+                    <td>
+					<div class="flex-wrap">
+						<select name="hp1" id="hp1" class="k-textbox mr10">
+						<option value="010">010</option>
+						<option value="011">011</option>
+						<option value="016">016</option>
+						<option value="017">017</option>
+						<option value="018">018</option>
+						<option value="019">019</option>
+						</select> <input type="text" name="hp2" id="hp2" class="k-textbox mr10" value="<%=hp2%>">
+					  
+						<input type="text" name="hp3" id="hp3" class="k-textbox mr10" value="<%=hp3%>">
+					  
+					 <a href="javascript:void(0);" class="hb-btn gray" name="sendno" onclick="return fnCheckPartnerCode();">인증번호발송</a>
+					 </div>
+				  </td>
+                </tr>
+                <tr>
+                    <th>인증번호</th>
+                    <td>
+                        <input type="text" class="k-textbox" style="width:320px; ime-mode:disabled;" name="idNo" id="idNo" placeholder="인증번호를 입력해주세요." />
+                        
+                    </td>
+                </tr>
+			</table>
+ 
+            <div class="text-center mt30">
+                <a href="javascript:void(0);" class="hb-btn primary" onclick="return fnNext()">가입하기</a>
+            </div>
+</form>    </div>
+</div>
+
+
+                <footer>
+                    <div class="footer-wrap">
+                        <p class="copyright">
+                            Copyright © 동우CM Corp. All rights reserved.
+                        </p>
+                    </div>
+                </footer>
+            </section>
+        </div>
+    </section>
+</body>
+</html>

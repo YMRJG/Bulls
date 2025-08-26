@@ -1,0 +1,59 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "results": [
+<%
+q=request("q")
+
+sDef = ""
+sDef = sDef & " SELECT *,count(*) over() as cnt "
+sDef=sDef&" FROM tbl_d_haaa A "
+sDef=sDef&" where 1=1 and cmpCd='C007'"
+sDef=sDef&" and (bubCd like '%"&q&"%' Or bubNm like '%"&q&"%')" 'delGu 'I'임시 'N'정성 'Y' 삭제
+If q<>"" then
+sDef=sDef&" and bubNm like '%"&q&"%'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+
+			      tcnt=oRs("cnt")
+
+				  Do until (oRs.EOF)
+
+
+
+					   bubCd=oRs("bubCd")
+					   bubNm=oRs("bubNm")
+
+					%>
+
+	{
+
+      "id": "<%=bubCd%>",
+      "text":"<%=bubNm%>"
+    } <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+
+					   Loop
+		   
+					   oRs.Close
+					   Set oRs = Nothing
+
+
+					 End If
+%>
+ 
+  ],
+"pagination": {
+    "more": true
+  }
+}

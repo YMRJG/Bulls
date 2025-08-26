@@ -1,0 +1,56 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+bsYymm = chkRequest(Request("bsYymm"),"x")
+bsYymm_Copy = chkRequest(Request("bsYymm_Copy"),"x")
+
+Avg_Pay = chkRequest(Request("Avg_Pay"),"9")
+
+Avg_Bonus= chkRequest(Request("Avg_Bonus"),"9")
+
+Avg_YyamPay= chkRequest(Request("Avg_YyamPay"),"9")
+
+Tong_Amt= chkRequest(Request("Tong_Amt"),"9")
+
+SelectEmpNo = chkRequest(Request("SelectEmpNo"),"x")
+
+sDef = ""
+sDef = sDef & "Exec sp_tbltfaai"
+sDef = sDef & " 				    '"& Process 	&"'"
+sDef = sDef & " 				   ,'"& Com_Code 	&"'"
+sDef = sDef & " 				   ,'"& empCd 		&"'"
+sDef = sDef & " 				   ,'"& bsYymm	&"'"
+sDef = sDef & " 				   ,"& Avg_Pay
+sDef = sDef & " 				   ,"& Avg_Bonus
+sDef = sDef & " 				   ,"& Avg_YyamPay
+sDef = sDef & " 				   ,"& Tong_Amt
+sDef = sDef & " 				   ,'"& bsYymm_Copy &"'"
+sDef = sDef & " 				   ,'"& User_ID 	&"'"
+
+Set Rs = Dbcon.Execute (sDef)
+Set Rs = Rs.NextRecordSet
+
+If Not (Rs.EOF and Rs.BOF) Then
+	If Trim(Rs(0)) <> "" Then
+%>
+	<script language="javascript">
+		alert("<%=Rs(0)%>");
+		history.go(-1);
+	</script>
+<%		
+	Else
+%>
+	<script language="javascript">
+		location.href="aa33.kmf?bsYymm=<%=bsYymm%>&empCd=<%=SelectEmpNo%>";
+	</script>
+
+<%	End If
+End If
+
+Set Rs = Nothing
+%>

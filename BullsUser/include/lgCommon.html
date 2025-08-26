@@ -1,0 +1,102 @@
+<%
+'사원번호 Control
+
+If chkRequest(Request("empCd"),"x") <> "" Then
+	empCd = chkRequest(Request("empCd"),"x")
+ElseIf Session("empCd") <> "" Then
+	empCd = Session("empCd")
+End If
+
+Session("empCd") = empCd
+
+If Session("cmpCd") = "" Then
+  	Session("cmpCd") = Request("cmpCd")
+End If 
+If Session("cmpCd") = "" Then
+%>
+	<script language="javascript">
+	alert(" 자동으로 로그아웃 되었습니다.\n다시 로그인 해주십시오1.");
+	//parent.location	= "/index.exp";
+	location.href="/index.exp";
+	</script>
+<%
+	Response.End
+Else
+	cmpCd = Session("cmpCd")
+	userId = Session("userId")
+End If
+
+Ref = MyIf(Request.ServerVariables("HTTP_REFERER"),"",Request("Ref"),Request.ServerVariables("HTTP_REFERER"))
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+'If Instr(Ref,Host) < 8 and Left(Ref,20) <> HelloURLInsaD1 And 1=2 Then '막아둠
+	If Len(Request.ServerVariables("HTTP_REFERER"))=0 Then
+%>
+	<script language="javascript">
+	alert("<%=Ref%>정상적인 경로로 접근하지 않으셨습니다.\n클라이언트 주소 :<%=Client%>\n클라이언트 IP Address : <%=Client_Ip%>\n접속시도 시간 : <%=Now()%>");
+	alert("항상 메뉴를 통해서 접근 부탁 드립니다.");
+	self.close();
+	</script>
+<%
+	sDef = ""
+	sDef = sDef & " Insert Into tbl_m_jdaa ("
+	sDef = sDef & "						Host_Name,"
+	sDef = sDef & "						Client_Ip,"
+	sDef = sDef & "						Connect_Time,"
+	sDef = sDef & "						Connect_Page"
+	sDef = sDef & "						)"
+	sDef = sDef & "					Values"
+	sDef = sDef & "						("
+	sDef = sDef & "					'" & Host & "',"
+	sDef = sDef & "					'" & Client_Ip & "',"
+	sDef = sDef & "					Convert(Varchar(20),GetDate(),120),"
+	sDef = sDef & "					'" & Host & Url & "'"
+	sDef = sDef & "						)"
+
+	Dbcon.Execute (sDef)
+	Response.End
+End If
+
+
+If LEFT(Ucase(userId),7) = "PAYCALL" OR LEFT(Ucase(userId),7) = "PAYTEMP" Then	'Call 센터용 아이디
+	Rw_Type = "N"	
+
+ElseIf Session("Serv_Type") = "A008"  Then	' 연말정산프로그램 임대
+	Rw_Type = "Y"		
+
+ElseIf (Ucase(cmpCd) = "DEMO" Or Session("Serv_Type") = "A004" Or Session("Serv_Type") = "A006") and Ucase(userId) <> "PAY2006" and UCase(Session("USER_GUBUN")) <> "A001" Then
+	Rw_Type = "N"
+Else
+	Rw_Type = "Y"
+End If
+
+If LEFT(Ucase(userId),7) = "PAYCALL" OR LEFT(Ucase(userId),7) = "PAYTEMP" OR LEFT(Ucase(userId),6) = "PAYBIZ" Then	'Call 센터용 아이디
+	Rw_Type_M08 = "N"	
+
+ElseIf Session("Serv_Type") = "A008"  Then	' 연말정산프로그램 임대
+	Rw_Type_M08 = "Y"		
+
+ElseIf UCase(Session("USER_GUBUN")) <> "A001" and Ucase(userId) <> "PAY2006" and (Session("Serv_Type") = "A006") Then
+	Rw_Type_M08 = "N"
+Else
+	Rw_Type_M08= "Y"
+End If
+
+
+If LEFT(Ucase(userId),7) = "PAYCALL" OR LEFT(Ucase(userId),7) = "PAYTEMP" OR LEFT(Ucase(userId),6) = "PAYBIZ" Then	'Call 센터용 아이디
+	Display_Yn = "N"
+ElseIf Session("Serv_Type") = "A008"  Then
+	Display_Yn = "Y"		
+ElseIf (Session("Serv_Type") = "A004" Or Session("Serv_Type") = "A006") and Ucase(userId) <> "PAY2006" and UCase(Session("USER_GUBUN")) <> "A001" Then
+	Display_Yn = "N"
+Else
+	Display_Yn = "Y"
+End If
+
+
+%>
+
+

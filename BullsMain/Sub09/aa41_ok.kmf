@@ -1,0 +1,49 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	lrgCd = "contract_lrg"'request("lrgCd")
+	midCd = request("midCd")
+	smlCd = request("smlCd")
+	smlNm = request("smlNm")
+	Ref_Key1 = request("Ref_Key1")
+	Ref_Key2 = request("Ref_Key2")
+	Ref_Key3 = request("item_sqnNmb")
+	use_yn = request("use_yn")
+
+	sDef = " select "
+	sDef = sDef & "		count(*) as cnt "
+	sDef = sDef & "  from tbl_m_hada "
+	sDef = sDef & "  where cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "  and lrgCd = 'contract_lrg' "
+	sDef = sDef & "  and smlCd = '" & smlCd & "' "
+ 
+	Set Rs = Dbcon.Execute (sDef)
+
+	cnt = rs("cnt")
+ 
+	process = "save"
+	  
+	sDef = ""
+	sDef = sDef & " Exec sp_tbldhada_detail "
+	sDef = sDef & "					 '" & cmpCd & "' "
+	sDef = sDef & "					,'" & lrgCd & "'"
+	sDef = sDef & "					,'" & smlCd & "' "
+	sDef = sDef & "					,'" & smlNm & "' "
+	sDef = sDef & "					,'" & use_yn & "' "
+	sDef = sDef & "					,'" & Ref_Key1 & "' "  
+	sDef = sDef & "					,'" & Ref_Key2 & "' "  
+	sDef = sDef & "					,'" & Ref_Key3 & "' "  
+	sDef = sDef & "					,'" & session("userId") & "' "		
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "' "
+	sDef = sDef & "					,'" & process & "' "
+ 'Response.write sDef
+ 'Response.end
+	Dbcon.Execute (sDef)
+	 
+%>
+<script langauge="javascript">
+	alert("대분류코드가 등록되었습니다.");
+	location.href="aa41.kmf"
+</script>		

@@ -1,0 +1,595 @@
+<!--include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+%>
+
+<script language="javascript">
+// 사원선택
+function Choice_Emp(empCd,nmKrn,v1,v2,v3) {
+	if (document.Nform == null && document.excel == null) {
+
+
+		if (document.form == null && document.S1_empCd == null) {
+			alert("본 화면에서는 사용하실수 없습니다");
+			return;
+//			return false;			
+		}else {
+
+			if (document.S1_empCd == null){		
+
+					if(document.form.empCd != null){
+						document.form.empCd.value = empCd;
+					}
+					if(document.form.nmKrn != null){
+						document.form.nmKrn.value = nmKrn;
+					}
+					if(document.form.S1_TROW1_empCd != null){
+						document.form.S1_TROW1_empCd.value = empCd;
+					}
+					if(document.form.S1_TROW1_nmKrn != null){
+						document.form.S1_TROW1_nmKrn.value = nmKrn;
+					}
+					
+					if(document.form.SEARCH_BTN != null){						
+						document.form.SEARCH_BTN.click();
+					}else{						
+						if (document.form.S1_TROW1_empCd != null){
+							//alert("aa");
+							return;
+						} else {
+//alert('bb');
+
+							//document.form.blank.value = "Y";
+							//alert(document.form.blank.value);
+							var S1_Location = document.location.pathname;
+							
+							//alert('cc');
+							document.form.submit();
+						}
+					}
+					//form.FixempCd.value = empCd;			
+			} else {
+				
+				var jumpUrl = document.location;
+				document.S1_empCd.value = empCd;
+//				document.S1_nmKrn.value = nmKrn;
+				if(document.SEARCH_BTN != null){
+					document.SearchData();
+				}
+			} 
+		}
+	} else if (document.Nform != null && document.excel == null) {
+
+		// Empdd Text 객체는  한페이지에 1명 이상의 사번/성명 입력이 필요할 때 쓰인다. 
+		// 최초에는 Value 는 Only 한명씩 증가시 Value 증가 (연계 스크립트 : sysPubScript.js의 Emp_More  function )
+		// 2명 이상이면 입력이 필요한 갯수
+	
+		if (document.Nform.Empdd.value == "only" ){
+			document.Nform.empCd.value = empCd;
+			document.Nform.nmKrn.value = nmKrn;
+			document.Nform.psf.value = v1;
+			document.Nform.pst.value = v2;
+			document.Nform.ofcRsp.value = v3;
+		}else{
+			if (document.Nform.Empdd.value == "1"){
+				document.Nform.empCd1.value = empCd;
+				document.Nform.nmKrn1.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "2"){
+				document.Nform.empCd2.value = empCd;
+				document.Nform.nmKrn2.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "3"){
+				document.Nform.empCd3.value = empCd;
+				document.Nform.nmKrn3.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "4"){
+				document.Nform.empCd4.value = empCd;
+				document.Nform.nmKrn4.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "5"){
+				document.Nform.empCd5.value = empCd;
+				document.Nform.nmKrn5.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "6"){
+				document.Nform.empCd6.value = empCd;
+				document.Nform.nmKrn6.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "7"){
+				document.Nform.empCd7.value = empCd;
+				document.Nform.nmKrn7.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "8"){
+				document.Nform.empCd8.value = empCd;
+				document.Nform.nmKrn8.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "9"){
+				document.Nform.empCd9.value = empCd;
+				document.Nform.nmKrn9.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "10"){
+				document.Nform.empCd10.value = empCd;
+				document.Nform.nmKrn10.value = nmKrn;
+			}else{
+				 alert ("입력할 곳을 클릭해 주세요");
+			}
+		}
+	} else if (document.Nform == null && document.excel != null) {
+		// Empdd Text 객체는  한페이지에 1명 이상의 사번/성명 입력이 필요할 때 쓰인다. 
+		// 최초에는 Value 는 Only 한명씩 증가시 Value 증가 (연계 스크립트 : sysPubScript.js의 Emp_More  function )
+		// 2명 이상이면 입력이 필요한 갯수
+	
+		if (document.excel.empCd.value == "" ){
+			document.excel.empCd.value = empCd;
+			document.excel.nmKrn.value = nmKrn;
+			
+		}else if(document.excel.empCd.value != ""){
+			document.excel.empCd.value = empCd;
+			document.excel.nmKrn.value = nmKrn;
+
+		}
+	}
+	return;
+}
+
+function emp_Name_Search() {
+	if(event.keyCode == 13) {
+		emp_Init_Page_Submit();
+	}
+	return;
+}
+
+// 이전 페이지
+function emp_Prev_Page(Page){
+	if (Page < 1) {
+		emp_sform.Page.value = 1;
+	} else {
+		emp_sform.Page.value = Page;
+	}
+	emp_sform.submit();
+}
+
+// 다음 페이지
+function emp_Next_Page(Page) {
+	if (parseInt(Page) > parseInt(emp_sform.TotalPage.value)){
+		emp_sform.Page.value = emp_sform.TotalPage.value;
+	} else {
+		emp_sform.Page.value = Page;
+	}
+	emp_sform.submit();
+}
+
+// 선택 페이지
+function emp_Go_Page(Page){
+	emp_sform.Page.value = Page;
+	emp_sform.submit();
+}
+
+// 페이지 초기화 재귀 Submit
+function emp_Init_Page_Submit() {
+	emp_sform.Page.value = "";
+	emp_sform.emp_Work_State.checked = false;
+	//emp_sform.fctCd.value = '';
+	emp_sform.submit();
+}
+
+</script>
+</head>
+
+<body>
+<!-- 사원리스트 시작 -->
+		<%
+
+
+		Page = MyRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+
+		emp_sdprCd = MyRequest(Request("emp_sdprCd"),"x")
+		emp_sfctCd = MyRequest(Request("emp_sfctCd"),"x")
+		'If session("idLev")="A003" Then
+		'emp_sfctCd=session("userId")
+		'End if
+		emp_nmKrn = MyRequest(Request("emp_nmKrn"),"x")
+		emp_Work_State = MyRequest(MyIf(Request("emp_Work_State"),"","Conti",Request("emp_Work_State")),"x")
+
+		empCd_Sort = MyRequest(Request("empCd_Sort"),"x")
+		nmKrn_Sort = MyRequest(Request("nmKrn_Sort"),"x")
+		
+		Serv_Type = MyRequest(Request("Serv_Type"),"x")
+
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		cmpNm"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_m_haab"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+		'Response.write sDef
+		
+'If   (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+'Response.write "=list cmpCd==" + cmpCd
+''Response.end
+'End if
+
+		Set Rs = Dbcon.execute(sdef)
+		
+		If Not (Rs.Eof or Rs.Bof) Then
+			cmpNm = Rs("cmpNm")
+		End If
+		
+		Set Rs = Nothing
+		
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		 A.empCd"
+		sDef = sDef & "			,A.nmKrn"
+		sDef = sDef & "			,A.idNmb1"
+		sDef = sDef & "			,ISNULL(A.Retire_Date,'') AS Retire_Date "
+		sDef = sDef & "			,B.fctNm"
+		sDef = sDef & "			,C.dprNm"
+		sDef = sDef & "			,A.idNmb"
+		sDef = sDef & "			,A.fctCd,A.dprCd,A.psf,A.pst,A.ofcRsp,A.work_state"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_t_baab A"
+		sDef = sDef & "			Left Outer Join tbl_m_haac B"
+		sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+		sDef = sDef & "		and	A.fctCd = B.fctCd"
+		sDef = sDef & "			Left Outer Join tbl_m_haad C"
+		sDef = sDef & "		On	A.cmpCd = C.cmpCd"
+		sDef = sDef & "		and	A.dprCd = C.dprCd"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+
+		If emp_nmKrn <> "" Then
+			sDef = sDef & " and	(A.nmKrn Like '%" & emp_nmKrn & "%'"
+			sDef = sDef & " or	A.empCd Like '%" & emp_nmKrn & "%')" 
+		End If
+		
+		If Serv_Type = "A009" Then
+
+			If emp_Work_State <> "All" Then
+				If emp_Work_State = "Conti" Then
+					sDef = sDef & "	and	A.Work_State <> 'A002'"
+				ElseIf emp_Work_State = "Retire" Then
+					sDef = sDef & "	and	A.Work_State = 'A002'"
+				End If
+			End If
+
+		ElseIf  Serv_Type = "A010" Then
+			If emp_Work_State = "Conti" Then
+				sDef = sDef & "	and	A.Retire_Date = ''"
+			ElseIf emp_Work_State = "Retire" Then
+				sDef = sDef & "	and	A.Retire_Date <> ''"
+			End If
+
+		Else		
+			If emp_Work_State <> "All" Then
+				If emp_Work_State = "Conti" Then
+					sDef = sDef & "	and	A.Work_State <> 'A005'"
+				ElseIf emp_Work_State = "Retire" Then
+					sDef = sDef & "	and	A.Work_State = 'A005'"
+				End If
+			End If
+		End If
+
+If session("dprCd")<>"" then
+			sDef = sDef & " and	A.dprCd = '" & session("dprCd") & "'"
+else
+		If emp_sdprCd <> "" Then
+			sDef = sDef & " and	A.dprCd = '" & emp_sdprCd & "'"
+		End If
+End If
+
+		If emp_sfctCd <> "" Then
+			sDef = sDef & " and	A.fctCd = '" & emp_sfctCd & "'"
+		End If
+
+
+		If session("idLev")="A002" Then
+			sDef = sDef & " and	(A.manager1='"&session("userId")&"' or A.manager2='"&session("userId")&"' or A.vtr='"&session("userId")&"')  and c.dprLevel='1'"
+		End if
+		
+		If empCd_Sort <> "" and nmKrn_Sort = "" Then
+			sDef = sDef & " Order By"
+			sDef = sDef & "			A.empCd " & empCd_Sort
+		ElseIf empCd_Sort = "" and nmKrn_Sort <> "" Then
+			sDef = sDef & " Order By"		
+			sDef = sDef & "		   	A.nmKrn " & nmKrn_Sort
+		Else
+			sDef = sDef & " Order By"		
+			sDef = sDef & "		   	A.empCd "
+		End If
+
+		'Response.write sDef
+
+If   Request.ServerVariables("REMOTE_ADDR") = session("ip")  Then
+'Response.write sDef
+'Response.end
+End if
+
+		
+		Set Rs = dbcon.execute(sDef)'Server.CreateObject("ADODB.RecordSet")
+
+		'Rs.PageSize = 10000
+		'Rs.Open sDef,Dbcon,1
+		%>		
+
+<style>
+
+.left_side::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+</style>
+<div class="left_side">
+
+<!--form 태그 시작 -->
+<form name="emp_sform" action="<%=Request.ServerVariables("script_name")%>" method="post">
+<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+<input type="hidden" name="Page" value="<%=Page%>">
+<input type="hidden" name="empCd_Sort" value="<%=empCd_Sort%>">
+<input type="hidden" name="nmKrn_Sort" value="<%=nmKrn_Sort%>">
+<input type="hidden" name="bsYymm" value="<%=bsYymm%>">
+
+<div style="width:90%; margin:0 auto"> 
+<div class="tb_list mt20">
+<table>
+	<caption>기준년도</caption>
+		<colgroup>
+		<col style="width:30%;">
+		<col style="width:70%;">
+	</colgroup>
+<tbody>
+	<tr>
+		<th>구분</th>
+		<td>   
+			<span class="rdobox">
+			<input type="radio" name="emp_Work_State" id="emp_Work_State1" value="All" <%If emp_Work_State = "All" Then Response.Write "checked" End If%> onclick="javascript:emp_Init_Page_Submit()" value="전체"/>
+			<label for="radio1_1">전체</label>
+			</span>
+			<span class="rdobox mgl35">
+			<input type="radio" name="emp_Work_State" id="emp_Work_State2" value="Conti" <%If emp_Work_State = "Conti" Then Response.Write "checked" End If%> onclick="javascript:emp_Init_Page_Submit()" value="재직"/>
+			<label for="radio1_2">재직</label>
+			</span>
+			<span class="rdobox mgl35">
+			<input type="radio" name="emp_Work_State" id="emp_Work_State3" value="Retire" <%If emp_Work_State = "Retire" Then Response.Write "checked" End If%> onclick="javascript:emp_Init_Page_Submit()" value="퇴직"/>
+			<label for="radio1_3">퇴직</label>
+			</span>
+		</td>
+	</tr>
+	<tr>
+		<th>사업장</th>
+		<td>
+			  <select class="form-control" name='emp_sfctCd' id="stfctCd" onchange="javascript:emp_Init_Page_Submit()" title="사업장">
+			  <option value="">사업장 선택</option>
+			  <%
+			  sDef="select * from tbl_m_haac where cmpCd='C107'"
+			  Set sRs = Dbcon.execute(sDef)
+			  Do Until sRs.eof
+			  
+			  %>
+			  <option <%If emp_sfctCd=sRs("fctCd") then%>selected<%End if%> value="<%=sRs("fctCd")%>"><%=sRs("fctNm")%></option>
+			  <%
+			  sRs.movenext
+			  Loop
+			sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		</td>
+	</tr>
+	<tr>
+		<th>부서<%'=emp_sdprCd%></th>
+		<td>
+		  <%If emp_sdprCd="" then%>
+			<select class="form-control select2" name='emp_sdprCd' id="stdprCd" onchange="javascript:emp_Init_Page_Submit()" title="사업장">
+
+		    </select>      
+		  <%else%>
+		  <%If session("idLev")<>"A003" then%>
+			  <select class="form-control select2" name='emp_sdprCd' id="stdprCd" onchange="javascript:emp_Init_Page_Submit()" title="사업장">
+			  <%
+			  sDef="select * from tbl_m_haad where cmpCd='C107' and  dprCd='"&emp_sdprCd&"'"
+			  Set sRs = Dbcon.execute(sDef)
+			  If Not(sRs.eof And sRs.bof) Then
+			  %>
+			  <option value="<%=sRs("dprCd")%>"><%=sRs("dprNm")%></option>
+			  <%
+			  End If
+			sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		  <%else%>
+			  <select class="form-control select2" name='emp_sdprCd' onchange="javascript:emp_Init_Page_Submit()" title="사업장">
+			  <%
+			  sDef="select * from tbl_m_haac where cmpCd='C107' and dprCd='"&emp_sdprCd&"'"
+			  Set sRs = Dbcon.execute(sDef)
+			  If Not(sRs.eof And sRs.bof) Then
+			  %>
+			  <option value="<%=sRs("dprCd")%>"><%=sRs("dprNm")%></option>
+			  <%
+			  End If
+			sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		  <%End If%>
+		  <%End If%>
+		</td>
+	</tr>
+	<tr>
+		<th>사번/성명</th>
+		<td>
+			<div class="input-group input-group-sm">
+				<input type="text" class="form-control" name="emp_nmKrn" value="<%=emp_nmKrn%>" onkeypress="javascript:emp_Name_Search()">
+				<span class="input-group-btn">
+				<button type="button"  class="btn btn-info btn-flat" Onclick="emp_Init_Page_Submit();">조회</button>
+				</span>
+			</div>
+			
+		</td>
+	</tr>
+</tbody>
+</table>
+</div> 
+</div>
+
+
+    
+<!--list begin -->
+<div class="left_side" style="height:65%;overflow:scroll;width:90%; margin:0 auto;">
+<div class="left_list mt20">
+<table>
+	<caption>사번</caption>
+		<colgroup>
+		<col style="width:28%;">
+		<col style="width:17%;">
+		<col style="width:39%;">
+		<col style="width:16%;">
+	</colgroup>
+<thead>
+	<tr>
+		<th>사번</th>
+		<th>성명</th>
+		<th>부서</th>
+		<th>생년월일</th>
+	</tr>
+</thead>
+<tbody>
+	<%
+	If Not (Rs.EOF or Rs.BOF) Then
+		'TotalPage = Rs.PageCount
+		'Rs.absolutepage = Page
+		i = 1
+
+		While Not Rs.EOF 'and i <= Rs.PageSize
+		fcolor="#000;"
+		If Rs("work_state")="A005" Then
+		fcolor="red"
+		End if
+	%>
+	<tr>
+		<td class="text-center"><a href="javascript:Choice_Emp('<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("psf")%>','<%=Rs("pst")%>','<%=Rs("ofcRsp")%>')" title="<%=Rs("dprNm")%>"><font color="<%=fcolor%>"><%=Rs("empCd")%></font></a></td>
+		<td class="text-center"><font color="<%=fcolor%>"><%=Rs("nmKrn")%></font></td>
+		<td class="text-center"><font color="<%=fcolor%>"><%=Left(Rs("dprNm"),10)%></font></td>
+		<td class="text-center"><font color="<%=fcolor%>"><%=Rs("idNmb1")%></font></td>
+	</tr>
+	<%
+			Rs.MoveNext
+			i = i + 1
+		Wend
+	Else
+	%>
+	<tr>
+		<td colspan="4" class="text-center">해당자료가 없습니다</td>
+	</tr>
+	<%
+	End If
+	%>
+</tbody>
+</table>
+</div> 
+<!--list end --> 
+
+<!--paging begin --> 
+<div class="pagination mt20" title="페이지 수 매기기">
+	<span class="control">
+		<!--<span class="m first" title="맨앞 페이지"><a href="#"><i class="ic">«</i></a></span>-->
+		<span class="m prev" title="이전 페이지">
+			<% If CInt(Page) > 1 Then %>
+				<a href="javascript:emp_Prev_Page('<%=Page-1%>');"><i class="ic">‹</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">‹</i></a>
+			<% End If %>
+		</span>
+	</span>
+
+	<span class="pages">
+		<%
+		If CInt(Page) / 5 < 1 Then
+			i = 1
+			Page_Limit = 5
+		Else
+			i = (CInt(Page) \ 5) * 5
+			Page_Limit = ((CInt(Page) \ 5) + 1) * 5
+		End If	
+
+		While i <= TotalPage and i <= Page_Limit
+			If i = CInt(Page) Then
+		%>
+			<span class="m on"><a href="#"><%Response.write i %></a></span>
+		<%
+			Else
+		%>
+			<span class="m"><%Response.write "<a href=javascript:emp_Go_Page('" & i & "');>"&i&"</a>"%></span>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+		
+		<!--<span class="m on"><a title="현재 1 페이지">1</a></span>
+		<span class="m"><a href="#" title="2 페이지">2</a></span>-->
+		
+	</span>
+
+	<span class="control">
+		<span class="m next" title="다음 페이지">
+			<%If CInt(Page) < CInt(TotalPage) Then %>
+				<a href="javascript:emp_Next_Page('<%=Page+1%>');"><i class="ic">›</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">›</i></a>
+			<% End if%>
+		</span>
+		<!--<span class="m last" title="맨끝 페이지"><a href="#"><i class="ic">»</i></a></span>-->
+	</span>
+</div>
+<!--paging end --> 
+</div>
+
+</form>
+</div>
+<!--include virtual="/include/select2Js.kmf"-->
+</body>
+</html>
+
+<script>
+	$("#stdprCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_dprCd.kmf?fctCd=<%=emp_sfctCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "부서를 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

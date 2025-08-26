@@ -1,0 +1,243 @@
+<%
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_DateS = chkRequest(Request("Retire_DateS"),"Date")
+Retire_DateE = chkRequest(Request("Retire_DateE"),"Date")
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 distinct A.empCd "
+sDef = sDef & "			,A.nmKrn "
+sDef = sDef & "			,C.dprNm "
+sDef = sDef & "			,A.Enter_Date "
+sDef = sDef & "			,A.Retire_Date "
+sDef = sDef & "			,Case When ( Select Count(empCd) From tbl_t_faab D "
+sDef = sDef & "						 Where D.cmpCd = A.cmpCd And D.empCd = A.empCd And D.aveg_date = '') >0 Then '○'"
+sDef = sDef & "				  Else 'X' End As Retire_Calcu "
+sDef = sDef & "			,Case When (Select Count(empCd) From tbl_t_gaac D "
+sDef = sDef & "						Where D.cmpCd = A.cmpCd And D.empCd = A.empCd And Len(Retire_Date) > 7) >0 Then '○'"
+sDef = sDef & "				  Else 'X' End As Year_Calcu"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab A"
+sDef = sDef & "			Left Outer Join tbl_t_faab B "
+sDef = sDef & "		On	A.cmpCd = B.cmpCd "
+sDef = sDef & "		And A.empCd   = B.empCd "
+sDef = sDef & "			Left Outer Join tbl_m_haad C"
+sDef = sDef & "		On A.cmpCd = C.cmpCd "
+sDef = sDef & "		And A.dprCd = C.dprCd "
+sDef = sDef & " Where "
+sDef = sDef & "			A.cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		And A.Retire_Date <> '' "
+
+If Not (Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & "	And A.empCd = '"& empCd &"'"	
+End IF
+
+If Not (Trim(Retire_DateS) = "" or Trim(Retire_DateE) = "") Then
+	sDef = sDef & "	And A.Retire_Date Between '"& Retire_DateS &"' and '"& Retire_DateE &"'"	
+End IF
+
+sDef = sDef & "	Order by A.Retire_Date "
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 10
+Rs.Open sDef,Dbcon,1	
+%>
+<script language="javascript">
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+
+    $( "#Retire_DateS" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true 
+    });
+});
+
+$( function() {
+
+    $( "#Retire_DateE" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true    
+    });
+    
+});
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>퇴직처리 현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">퇴직처리 현황</li>
+      </ol>
+   </section>
+
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa41.kmf">퇴직금계산 현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa42.kmf">중간정산관리</a></span></li>
+					<li class="current"><span><a class="tab" href="aa43.kmf">퇴직처리 현황</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<h2 class="page-header">*퇴직처리현황</h2>	
+
+					<div class="left_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+							<col style="width:14.285%;">
+						</colgroup>
+						<tbody>
+					  <tr> 
+						<th class="text-center">부서명</td>
+						 <th class="text-center">사번</td>
+						 <th class="text-center">성명</td>
+						 <th class="text-center">입사일자</td>
+						 <th class="text-center">퇴직일자</td>
+						 <th class="text-center">퇴직금계산</td>
+						 <th class="text-center">퇴직정산</td>
+					  </tr>
+					<%
+					  If (Rs.EOF and Rs.BOF) Then
+					%>
+					  <tr align="center"> 
+						<td bgcolor=ffffff colspan="7">해당 조건에 대한 퇴직금 데이터가 없습니다.</td>
+					  </tr>
+								
+					<%
+					  Else
+						TotalPage = Rs.PageCount
+						Rs.absolutepage = Page
+						i = 1
+							
+						While Not Rs.EOF and i <= Rs.PageSize
+					%>
+					  <tr align="center"> 
+						 <td class="text-center"><%=Rs("dprNm")%></td>
+						 <td class="text-center"><%=Rs("empCd")%></td>
+						 <td class="text-center"><%=Rs("nmKrn")%></td>
+						 <td class="text-center"><%=Rs("Enter_Date")%></td>
+						 <td class="text-center"><%=Rs("Retire_Date")%></td>
+						 <td class="text-center"><%=Rs("Retire_Calcu")%></td>
+						 <td class="text-center"><%=Rs("Year_Calcu")%></td>
+					  </tr>
+					<%
+							Rs.MoveNext
+							i = i + 1
+						Wend
+					End If
+							
+					Set Rs = Nothing
+					%>  
+					</table>
+					</div>
+
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<% If Cint(Page) > 1 Then %>
+								<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">‹</i></a></span>
+							<% End if%>
+						</span>
+
+						<span class="pages">
+							<% If TotalPage > 0 Then %>
+									<span class="m on"><a href="#"><%=Page%></a></span> /
+									<span class="m"><a href="#"><%=TotalPage%></a></span>
+							<% End if%>
+						</span>
+
+						<span class="control">
+							 <% If Cint(Page) < TotalPage Then %>
+								<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">›</i></a></span>
+							<% End if%>
+						</span>
+					</div>
+
+					</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

@@ -1,0 +1,586 @@
+<%
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+	Num = Request("Num")
+
+	If cmpCd ="" Then
+		cmpCd = Session("cmpCd") 
+	End If 
+'Response.write  empCd 
+
+
+	sDef = ""
+	sDef = sDef & " Select a.empCd, a.nmKrn From tbl_t_baab a "
+	sDef = sDef & " Where a.cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and a.empCd = '" & empCd &"' "	
+'Response.write  sDef 
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Rs.close
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select cmpCd, Num, empCd, Relation, nmKrn, idNmb, Address, Basic, dsbPrsCd, Woman, Baby, Foreigner, NHI_GUBUN, WITH_GUBUN, Job, Note, wrker, wrkTime "
+	sDef = sDef & "	 From tbl_t_babd "
+	sDef = sDef & "	  Where cmpCd = '"& cmpCd & "' and empCd='"&empCd&"' and Num='"&Num&"'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+
+		Relation = Rs("Relation")
+		Basic = Rs("Basic")
+		WITH_GUBUN = Rs("WITH_GUBUN")
+		idNmb = Rs("idNmb")
+		fnmKrn = Rs("nmKrn")
+
+	Else
+
+		Relation = ""
+		Basic = ""
+		WITH_GUBUN = ""
+		idNmb = ""
+		fnmKrn = ""
+
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+	TmpDate = Now()
+
+%>
+
+<script language="javascript">
+
+	function Row_New() {
+
+	if(confirm("가족사항을 등록하시겠습니까?")) {
+	form.Process.value="SAVE";
+		form.action = "aa16_ok.kmf";
+		form.submit();
+	}
+	return;
+
+	}
+	function Row_Del() {
+
+	if(confirm("가족사항을 삭제하시겠습니까?")) {
+	form.Process.value="DELETE";
+		form.action = "aa16_ok.kmf";
+		form.submit();
+	}
+	return;
+
+	}
+
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+
+	function photoup() 
+	{
+		if(form.Process.value == "Insert") {
+			alert("사원 데이터를 신규 저장 후에 이미지를 업로드 하실 수 있습니다");
+		} else {
+			empCd = form.empCd.value;
+			window.open("dprCd_photo.kmf?empCd=" + empCd + "&Ref=" + window.location,"photoup")//,"toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=830,height=350");
+		}
+		return;
+	}
+
+	function CheckOUT() {
+		if (document.form.Work_State.value != "A005") {
+			document.form.Retire_Date.value = "";
+			document.form.Retire_Date.disabled = true;
+		}else if (document.form.Work_State.value == "A005") {
+			document.form.Retire_Date.disabled = false;
+		}
+	}
+
+	function fnchange() {
+		form.action = "aaF16.kmf";
+		form.submit();
+		return;
+	}
+
+	function fnchangeDept(val) {
+
+		form.action = "aaF16.kmf";
+		form.submit();
+		return;
+	}
+
+	function fnchangeRank() {
+
+		form.action = "aaF16.kmf";
+		form.submit();
+		return;
+	}
+
+	function Cng_FacCode() {
+
+		if(form.dprCd.value!="") {
+			var arr_DFcode = form.dprCd.value.split("/");
+
+
+			//alert(arr_DFcode[1]);
+
+			var FClen = form.fctCd.length;
+				for(i=0;i<FClen;i++) {
+				//alert(form.fctCd.options[i].value);
+					if(arr_DFcode[1]==form.fctCd.options[i].value) {
+						form.fctCd.options[i].selected = true;
+						return;
+					}
+			}
+		}
+	}
+
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa16_search.exp?empCd=" + SearchStr;
+		}
+	}
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	function jusoCallBack(roadFullAddr, zipNo){ 
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+	} 
+	function jusoCallBack11111(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(val, val1,val2){ 
+		//var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+	function focusout()
+	{
+		var frm = document.form;
+		 
+		frm.ReEnter_Date.value = frm.Enter_Date.value;
+	}
+	 
+	function chkresno() 
+	{
+		var frm = document.form;
+		var resno1 = "";
+		var resno2 = "";
+ 
+		resno2 = frm.idNmb2.value;
+		fctCd = frm.fctCd.value;
+		
+		if ( resno2.substring(0,1) == "5" ||  resno2.substring(0,1) != "6")
+		{ 
+			resno1 = frm.idNmb1.value;		
+			resno = frm.idNmb1.value +"-"+ frm.idNmb2.value; 
+	 
+			// 주민번호의 형태와 7번째 자리(성별) 유효성 검사
+			fmt = /^\d{6}-[1234]\d{6}$/;
+			if (!fmt.test(resno))
+			{
+				alert("잘못된 주민등록번호입니다.."); 
+				frm.idNmb1.focus();
+				return false;
+			}
+
+			// 날짜 유효성 검사
+			birthYear = (resno.charAt(7) <= "2") ? "19" : "20";
+			birthYear += resno.substr(0, 2);
+			birthMonth = resno.substr(2, 2) - 1;
+			birthDate = resno.substr(4, 2);
+			birth = new Date(birthYear, birthMonth, birthDate);
+
+			if ( birth.getYear() % 100 != resno.substr(0, 2) ||	birth.getMonth() != birthMonth || birth.getDate() != birthDate) 
+			{
+				alert("잘못된 주민등록번호입니다.");
+				frm.idNmb1.focus();
+				return;
+			}
+
+			// Check Sum 코드의 유효성 검사
+			buf = new Array(13);
+
+			for (i = 0; i < 6; i++) buf[i] = parseInt(resno.charAt(i));
+			for (i = 6; i < 13; i++) buf[i] = parseInt(resno.charAt(i + 1));
+
+			multipliers = [2,3,4,5,6,7,8,9,2,3,4,5];
+
+			for (i = 0, sum = 0; i < 12; i++) sum += (buf[i] *= multipliers[i]);
+
+				if ((11 - (sum % 11)) % 10 != buf[12]) 
+				{
+					alert("잘못된 주민등록번호입니다."); 
+					frm.idNmb1.focus();
+					frm.isResChk.value = "1";
+					return false;
+				}
+ 
+			frm.isResChk.value = "0";    
+		 
+			dupCheck(frm.idNmb1.value, frm.idNmb2.value,fctCd);
+		} 
+	}
+function dupCheck(idNmb1, idNmb2,fctCd) {
+		//유효성 체크
+//	if (fnEmptyCheck("idNmb1", "아이디를 정확하게 입력해주세요.")) {
+//		return false;
+//	}
+
+	check = true;
+
+	$.ajax({
+		type: "POST",
+		url: "/include/dupCheck.kmf",
+		data: { 'idNmb1': idNmb1,'idNmb2': idNmb2,'fctCd': fctCd},
+		dataType:"json",
+		async: false,
+		cache: false,
+		success: function (data) {
+			canSubmit = data.ResultType;
+			//tmpId = $('#idNmb1').val();
+
+			if (data.ResultType != "Y") {
+				alert(data.ResultMessage);
+				frm.idNmb1.focus();
+				return false;
+			}
+		}
+	});
+}
+</script>
+
+<script type="text/javascript">	 
+
+  $(function () {
+	 //Date picker
+    $('#career_sDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+    })
+
+	 //Date picker
+    $('#career_eDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+    })
+
+	  //Date picker
+    $('#ReEnter_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+    })
+
+	  //Date picker
+    $('#Transfer_Date').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd",
+	  language: 'ko'
+    })
+  })
+
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+<form name="form" action="aaF16.kmf" method="post">
+<input type="hidden" name="Page" value="<%=Page%>">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="Max_empCd" value="<%=MAX_empCd%>">
+<input type="hidden" name="Group_Code" value="<%=GROUP_CODE%>">
+<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+<input type='hidden' name='snmkrn' value='<%=snmkrn%>'/>
+<input type='hidden' name='sfctCd' value='<%=sfctCd%>'/>
+<input type='hidden' name='strMenu' value='<%=strMenu%>'/>
+<input type="hidden" name="New_Check" value="">
+<input type="hidden" name="Process" value="<%=Process%>">
+<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="dprCdtxt">
+	<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+<input type="hidden" name="Num" value="<%=Num%>">
+
+	<section class="content-header">
+      <h1>인사정보등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사관리</a></li>
+        <li><a href="#">인사정보등록</a></li>
+        <li class="active">가족사항</li>
+      </ol>
+    </section>
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+            <!-- /.box-header -->
+            <div class="box-body table-bordered table-responsive">
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+			
+			<h2 class="page-header">*가족사항</h2>
+			<div class="tb_list">
+			<table>
+			<caption>개인정보</caption>
+			<colgroup>
+				<col style="width:19%;">
+				<col style="width:19%;">
+				<col style="width:19%;">
+				<col style="width:19%;">
+				<col style="width:19%;">
+				<col style="width:*;">
+			</colgroup>
+			<tbody>
+			<tr>
+				<th>사원번호*</th>
+				<td colspan="2">
+					<div class="input-group input-group-sm">
+						<input type="text" class="form-control" name="empCd"   value="<%=empCd%>" onkeypress="Emp_Search();">
+						<span class="input-group-btn">
+						<button type="button"  class="btn btn-info btn-flat"  onclick="form.submit();">조회</button>
+						</span>
+					</div>
+				</td>
+				<th>성명*</th>
+				<td colspan="3"><input type="text" class="form-control" name="nmKrn"  value="<%=nmKrn%>"></td>
+			</tr>
+			 <tr>
+				<th>관계</th>
+				<th>피부양자 여부</th>
+				<th>동거여부</th>
+				<th>주민등록번호</th>
+				<th>성명</th>
+				<th rowspan="2">
+				<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+				<button type="button" class="btn btn-danger" onclick="javascript:Row_Del();">삭제</button><!--onclick="javascript:Row_New();"-->
+				</th>
+			</tr>
+			<tr>
+			<td class="text-center">					
+									<select Name="Relation" class="form-control select2">
+										<option></option>
+										<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			smlCd,smlNm "
+										sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_hada "
+										sDef = sDef & " Where "
+										sDef = sDef & "			lrgCd='Rela_Gubun_YearAcc'"
+										sDef = sDef & "		and cmpCd = 'Pubc'"
+										sDef = sDef & "		and smlCd <> 'A000'"
+									
+										Set Rs = Dbcon.Execute(sDef)
+						
+										While Not Rs.EOF
+										%>
+											<option value="<%=Rs("smlCd")%>" <% If Relation = Trim(Rs("smlCd")) Then Response.Write "Selected" End If %>><%=Rs("smlNm")%></option>
+										<%
+											Rs.MoveNext
+										Wend
+											
+										Set Rs = Nothing %>
+								</select> 
+				</td>
+				<td><input type="checkbox" name="Basic" style="zoom:1.5;" <%If basic="Y" then%>checked<%End if%>  value="Y"></td>
+				<td><input type="checkbox" name="WITH_GUBUN" style="zoom:1.5;" <%If WITH_GUBUN="Y" then%>checked<%End if%>  value="Y"></td>
+				<td><input type="text" class="form-control" name="idNmb" value="<%=idNmb%>" placeholder="'-'없이 입력하세요"></td>
+				<td><input type="text" class="form-control" name="fnmKrn" value="<%=fnmKrn%>"></td>
+			</tr>
+				</tbody>
+			</table>
+		</div><br><br>
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+<%
+
+sDef=""
+sDef=sDef&" select cmpCd, Num, empCd, Relation, nmKrn, idNmb, Address, Basic, dsbPrsCd, Woman, Baby, Foreigner, NHI_GUBUN, WITH_GUBUN, Job, Note, wrker, wrkTime"
+sDef=sDef&" from tbl_t_babd "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&empCd&"' "
+
+Set Rs = dbcon.execute(sDef)
+
+%>
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								</colgroup>
+
+								<tr align="center">
+									<th>관계</th>
+									<th>피부양자 여부</th>
+									<th>동거여부</th>
+									<th>주민등록번호</th>
+									<th>성명</th>
+								</tr>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+Do Until Rs.eof
+sDef = ""
+sDef = sDef & " Select smlCd,smlNm  From  tbl_m_hada Where lrgCd='Rela_Gubun_YearAcc' and cmpCd = 'Pubc' and smlCd = '"&Rs("relation")&"'"
+
+Set eRs = dbcon.execute(sDef)
+If Not(eRs.eof And eRs.bof) Then
+relaNm=eRs("smlNm")
+End If
+eRs.close
+Set eRs = nothing
+%>
+								<tr>
+									<td><a href="aaF16.kmf?empCd=<%=Rs("empCd")%>&Num=<%=Rs("Num")%>"><%=relaNm%></a></td>
+									<td><a href="aaF16.kmf?empCd=<%=Rs("empCd")%>&Num=<%=Rs("Num")%>"><%=Rs("Basic")%></a></td>
+									<td><a href="aaF16.kmf?empCd=<%=Rs("empCd")%>&Num=<%=Rs("Num")%>"><%=Rs("WITH_GUBUN")%></a></td>
+									<td><a href="aaF16.kmf?empCd=<%=Rs("empCd")%>&Num=<%=Rs("Num")%>"><%=Rs("idNmb")%></a></td>
+									<td><a href="aaF16.kmf?empCd=<%=Rs("empCd")%>&Num=<%=Rs("Num")%>"><%=Rs("nmKrn")%></a></td>
+								</tr>
+<%
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+							</table>
+
+				</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+		</div><!--<div class="box-body">-->	
+	<!--	<%If Display_Yn="Y" then%>
+		<div class="box-footer" align="right">	   
+			<button type="button" class="btn btn-info" onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+		</div>
+		<%End if%>-->
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+
+
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+<script language="javascript">
+	function mcheck(){
+		if (document.form.scmpCd.value == "")
+		{
+			document.xxform.scmpCds.value = "";
+		}
+	}
+</script>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf?fctcd=<%=fctCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

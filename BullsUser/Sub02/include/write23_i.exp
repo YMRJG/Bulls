@@ -1,0 +1,206 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+	boardCd = request("boardCd")
+bogoDate=request("bogoDate")
+If bogoDate="" Then
+bogoDate=Date()
+End if
+%>
+
+			<form enctype="multipart/form-data" action="aa23_write_ok.exp" method="post" name="writeinform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="0">
+			<input type="hidden" name="boardCd" value="<%=boardCd%>">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="bogoDate"><i class="icon-play2 font15" style="vertical-align: -2px;"></i>일자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="bogoDate" name="bogoDate" class="form-control" readonly value="<%=bogoDate%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="scmpNm"><i class="icon-play2 font15" style="vertical-align: -2px;"></i>고객사명</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="fctNm" name="fctNm" class="form-control" readonly value="<%=session("fctNm")%>">
+									<input type="hidden" id="fctCd" name="fctCd" value="<%=fctCd%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 근무자명</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=session("nmKrn")%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="scmpCd"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 매장명</label></th>
+							<td class="text-left">
+
+								  <%If scmpCd="" then%>
+									<select class="form-control select2" name='scmpCd' id="scmpCd"  title="매장">
+
+									</select>      
+								  
+								  <%End If%>								
+							</td>
+						</tr>
+
+
+						<tr>
+	
+							<th><label for="jasa"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 자사현황</label></th>
+	
+							<td>
+							
+	<textarea name="jasa" rows="5" cols="100" style="width:100%; height:50px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<th><label for="tasa"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 타사현황</label></th>
+	
+							<td>
+							
+	<textarea name="tasa" rows="5" cols="100" style="width:100%; height:50px; "></textarea>
+
+							</td>
+						  </tr>
+						  </tr>
+							<th><label for="sobija"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 소비자반응</label></th>
+	
+							<td>
+							
+	<textarea name="sobija" rows="5" cols="100" style="width:100%; height:50px; "></textarea>
+
+							</td>
+						  </tr>
+						  <tr>
+							<th><label for="jean"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제안/건의</label></th>
+	
+							<td>
+							
+	<textarea name="jean" rows="5" cols="100" style="width:100%; height:50px; "></textarea>
+
+							</td>
+						  </tr>
+
+						<tr>
+							<th><label for="qfilename"><span class="blank"></span>사진등록</label></th>
+							<td class="text-left">
+									<input type="file"  class="form-control" name="qfilename" id="qfilename">
+									<p class="assist">(<em>3MB</em> 이내의 doc, docx, hwp, ppt, pptx, xls, xlsx, pdf, zip, jpg, gif 가능)</p>
+							</td>
+						</tr>
+						<%If cmpcd = "C107" then%>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록1</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename1" id="qfilename1">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록2</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename2" id="qfilename2">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록3</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename3" id="qfilename3">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록4</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename4" id="qfilename4">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록5</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename5" id="qfilename5">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록6</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename6" id="qfilename6">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록7</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename7" id="qfilename7">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록8</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename8" id="qfilename8">
+										
+								</td>
+							</tr>
+							<tr>
+								<th><label for="qfilename"><span class="blank"></span>사진등록9</label></th>
+								<td class="text-left">
+										<input type="file"  class="form-control" name="qfilename9" id="qfilename9">
+										
+								</td>
+							</tr>
+						<%End if%>			
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val();">등록하기</button>
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="history.go(-1);">취소하기</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+<script>
+function check_val() {
+	var form = document.writeinform;
+
+	form.submit();
+}	
+</script>

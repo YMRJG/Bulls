@@ -1,0 +1,817 @@
+<!--#include virtual="/include/YearAcc_bsYr.exp" -->
+<!--#include virtual="/include/YearAcc_Type.exp" -->
+<%
+
+Dim Year_0002_Xml
+
+
+Rcpt_Gubun = chkRequest(Request("Rcpt_Gubun"),"x")
+Rcpt_Gubun = MyIf(Rcpt_Gubun,"","A001",Rcpt_Gubun)
+bsYr  = chkRequest(Request("bsYr"),"x")
+'Response.write 
+empCd1=request("empCd1")
+nmKrn1=request("nmKrn1")
+
+sDef=""
+sDef=sDef&" select isnull(b.aptscale1,'') as aptscale1 "
+sDef=sDef&" from tbl_t_baab a "
+sDef=sDef&" inner Join tbl_d_haac b On a.cmpCd=b.cmpCd And a.fctCd=b.fctCd "
+sDef=sDef&" Where a.cmpCd='C200' and a.empCd='"&empCd1&"'"
+
+Set Rs1 = dbcon.execute(sDef)
+IF Not Rs1.Bof Or Not Rs1.Eof Then
+aptscale1=Rs1(0)
+Else
+aptscale1  =""
+End If
+Rs1.close
+Set Rs1=nothing
+
+sDef = ""
+sDef = sDef & " Select 	bsYr 										"
+sDef = sDef & " From 	TB6002 													"
+sDef = sDef & " Where 	1=1														"	
+sDef = sDef & " And		cmpCd = '"& cmpCd &"' 							"
+sDef = sDef & " And		empCd = '"& empCd1 &"' 							"								  		
+'sDef = sDef & " And		IsNull(bsYr,'') >= '"& YearAcc_Open_Year &"'		"		  		
+'sDef = sDef & " And 	Mid_Calcu_YN = 'Y'										"
+
+sDef = sDef & "	Order by bsYr desc	"
+'Response.write sDef
+Set Rs1 = Dbcon.Execute(sDef)
+
+IF Not Rs1.Bof Or Not Rs1.Eof Then
+bsYr=Rs1(0)
+Else
+bsYr  =""
+End If
+Rs1.close
+Set Rs1=nothing
+'Response.write "aa" & bsYr
+If bsYr="" Then
+bsyr = YearAcc_bsYr
+noPrint="Y"
+End If
+
+If Len(bsYr)="7" Then
+Year_Len="Y"
+else
+Year_Len="N"
+End if
+
+'bsYr  = MyIf(bsYr ,"",Left(Now(),4)-1,bsYr)
+PrintType = chkRequest(Request("PrintType"),"x")
+PrintType  = MyIf(PrintType,"","1",PrintType)
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 	IsNull(Informality_Pay_Yn,'') as Informality_Pay_Yn "
+sDef = sDef & "		,ISNULL(SERV_TYPE,'')	AS	SERV_TYPE "
+sDef = sDef & " From "
+sDef = sDef & " 	tbl_m_haab "
+sDef = sDef & " Where 	1=1"
+sDef = sDef & " 	and cmpCd = '"&  cmpCd &"'"
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+Year_0002_Xml = "Year_0002.asp"
+
+
+If Not(Rs.EOF and Rs.BOF) Then
+	If Rs("Informality_Pay_Yn") = "Y" Then 
+		Year_0002_Xml = "Year_0002_2103.asp"
+	End If 
+End If
+
+Rs.Close
+
+
+'Response.WRITE(Serv_Type)
+'Response.WRITE(USER_GUBUN)
+
+'If UCase(Session("USER_GUBUN")) <> "A001" THEN 
+'	Year_0002_Xml = "Year_0002.asp"
+'END IF 
+
+%>
+
+<script language="javascript">
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+function fncCommon_eform(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+function fncPrint(){
+					//strUrl = strUrl + "&cmpCd=<%=cmpCd%>";				
+					//strUrl = strUrl + "&fctCd_To=" + Nform.fctCd_To.value;
+					//strUrl = strUrl + "&fctCd_From=" + Nform.fctCd_From.value;
+					//strUrl = strUrl + "&empCd1=" + Nform.empCd1.value;
+					//strUrl = strUrl + "&empCd2=" + Nform.empCd1.value;
+					//strUrl = strUrl + "&bsYmd=" + Nform.bsYmd.value;
+					//strUrl = strUrl + "&Target_All=" + Nform.Target_All.value;
+					//strUrl = strUrl + "&Print_Page=" + Nform.Print_Page.value;					
+					//strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+					//strUrl = strUrl + "&Year_Len=N"	;
+					//strUrl = strUrl + "&Jumin_Hidden=" + Jumin_hidden;
+
+	var _params_enc = {projectName:"TEST",formName:"unique01_N",cmpCd:"<%=cmpCd%>",empCd1:Nform.empCd1.value,empCd2:Nform.empCd1.value,FROM_DATE:"2022-01-01",TO_DATE:"2022-12-31",fctCd_To:"2022-12-31",fctCd_From:"2022-12-31",bsYmd:"2022-12-31",Target_All:"<%=bsYr%>",Print_Page:"100",Rcpt_Gubun:"2022-12-31",TO_DATE:"2022-12-31",TO_DATE:"2022-12-31",TO_DATE:"2022-12-31",TO_DATE:"2022-12-31",TO_DATE:"2022-12-31"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function PayPrint() {
+	
+	var strUrl = "";
+	var Base = document.Nform.bsYr.value;
+//alert(Base);
+	if (document.Nform.Rcpt_Gubun[0].checked == true){
+	  	Rcpt_Gubun= "A001"		//발행자보고용
+	} else if (document.Nform.Rcpt_Gubun[1].checked == true){
+	 	Rcpt_Gubun= "A002"		//소득자보관용
+	} else if (document.Nform.Rcpt_Gubun[2].checked == true){
+	 	Rcpt_Gubun= "A003"		//발행자보관용
+	}
+		
+    if (document.Nform.bsYr.value == "" ) {
+		alert("기준년도를 정확히 입력하십시오.");
+        document.Nform.bsYr.focus();
+		return;
+     }
+
+		if (document.Nform.Jumin_hidden[0].checked == true){
+	  		Jumin_hidden= "N"		//주민번호
+		} else if (document.Nform.Jumin_hidden[1].checked == true){
+	 		Jumin_hidden= "Y"	//주민번호숨김
+		}    
+
+		if (document.Nform.Target_Gubun[0].checked ==true){
+			document.Nform.Target_All.value = "A001"		//사번순
+		} else if (document.Nform.Target_Gubun[1].checked ==true){
+			document.Nform.Target_All.value = "A002"		//성명순
+		}
+		
+//	if (document.Nform.PrintType[0].checked) {
+
+		var conMsg = "근로소득 원천징수영수증을 미리보기 하시겠습니까?"
+					if (confirm(conMsg)) {
+						if (Nform.empCd1.value!="전체")//개별
+						{
+						<%if aptscale1="" then%>
+										var _params_enc = {projectName:"YEAREND",formName:"yearend_rpt01_payroll",CMPCD:"<%=cmpCd%>",EMPCD1:Nform.empCd1.value,EMPCD2:Nform.empCd1.value,FROM_DATE:Base+"-01-01",TO_DATE:Base+"-12-31",PRINT_DATE:"",FCTCD_FROM:"",FCTCD_TO:"",BSYR:Base,YEAR_LEN:"<%=YEAR_LEN%>",JIK_IN:"",BASE_YMD:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden}; 
+
+									var _paramStr= JSON.stringify(_params_enc);
+									//alert(_paramStr);
+									fncCommon_eform(_paramStr);
+									return;	
+						<%else'서울지점%>
+										var _params_enc = {projectName:"YEAREND",formName:"yearend_rpt01_payroll_seoul",CMPCD:"<%=cmpCd%>",EMPCD1:Nform.empCd1.value,EMPCD2:Nform.empCd1.value,FROM_DATE:Base+"-01-01",TO_DATE:Base+"-12-31",PRINT_DATE:"",FCTCD_FROM:"",FCTCD_TO:"",BSYR:"<%=bsYr%>",YEAR_LEN:"<%=YEAR_LEN%>",JIK_IN:"",BASE_YMD:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden}; 
+
+									var _paramStr= JSON.stringify(_params_enc);
+									 alert(_paramStr);
+									fncCommon_eform(_paramStr);
+									return;	
+						<%end if%>
+						} else {//전체
+								var _params_enc = {projectName:"REAL_YEAR",formName:"unique01_TEST",cmpCd:"<%=cmpCd%>",empCd1:Nform.empCd1.value,empCd2:Nform.empCd1.value,empCd:Nform.empCd1.value,FROM_DATE:Base+"-01-01",TO_DATE:Base+"-12-31",PRINT_DATE:"",fctCd_FROM:"",fctCd_TO:"",bsYr:Base,YEAR_LEN:"N",JIK_IN:"",bsYmd:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden,Print_Page:Nform.Print_Page.value}; 
+								var _paramStr= JSON.stringify(_params_enc);
+								fncCommon(_paramStr);
+								return;	
+						}
+	    			}
+
+/*
+				{CALL P_YEAR_CALCU_REPORT_MAIN_2015( cmpCd} ,empCd1},empCd2},FROM_DATE},TO_DATE},PRINT_DATE},fctCd_FROM},fctCd_TO},bsYr},YEAR_LEN},JIK_IN},bsYmd},RCPT_GUBUN},USER_GUBUN},USER_ID},JUMIN_HIDDEN} )}
+
+					var strRpx = "FD08_RECEIPTDATA_PRINT_2015.rpx, FD08_RECEIPTDATA_2015_SUB1.rpx, FD08_RECEIPTDATA_2015_SUB2.rpx, FD08_RECEIPTDATA_2015_SUB3.rpx, FD08_RECEIPTDATA_2015_SUB4.rpx, FD08_RECEIPTDATA_2015_SUB5.rpx";
+					
+					strUrl = ""
+					<% if SERV_TYPE="A010" THEN %>
+					strUrl = strUrl + "FD08_RECEIPTDATA_PRINT_2015_A010.asp?bsYr=" + Base;
+					<% ELSE %>
+					strUrl = strUrl + "FD08_RECEIPTDATA_PRINT_2015.asp?bsYr=" + Base;
+					<% END IF %>
+					strUrl = strUrl + "&cmpCd=<%=cmpCd%>";				
+					strUrl = strUrl + "&fctCd_To=" + Nform.fctCd_To.value;
+					strUrl = strUrl + "&fctCd_From=" + Nform.fctCd_From.value;
+					strUrl = strUrl + "&empCd1=" + Nform.empCd1.value;
+					strUrl = strUrl + "&empCd2=" + Nform.empCd1.value;
+					strUrl = strUrl + "&bsYmd=" + Nform.bsYmd.value;
+					strUrl = strUrl + "&Target_All=" + Nform.Target_All.value;
+					strUrl = strUrl + "&Print_Page=" + Nform.Print_Page.value;					
+					strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+					strUrl = strUrl + "&Year_Len=N"	;
+					strUrl = strUrl + "&Jumin_Hidden=" + Jumin_hidden;
+
+			    	if (confirm(conMsg)) {
+			    		ViewerReport(strRpx ,strUrl);
+			    		return;		    		
+	    			}
+	*/
+		
+//	} else if (document.Nform.PrintType[1].checked) {
+
+//		var conMsg = "근로소득 원천징수부를 미리보기 하시겠습니까?"
+
+//		strRpx = "Year_0002.rpx,Year_0002_Sub1.rpx,Year_0002_Sub2.rpx,Year_0002_Sub3.rpx";
+
+//		strUrl = ""
+//		strUrl = strUrl + "<%=Year_0002_Xml%>?bsYr=" + Nform.bsYr.value;
+//		strUrl = strUrl + "&fctCd_To=" + Nform.fctCd_To.value;
+//		strUrl = strUrl + "&fctCd_From=" + Nform.fctCd_From.value;
+//		strUrl = strUrl + "&empCd1=" + Nform.empCd1.value;
+//		strUrl = strUrl + "&empCd2=" + Nform.empCd1.value;
+//		strUrl = strUrl + "&empCd=" + Nform.empCd1.value;
+///		strUrl = strUrl + "&bsYmd=" + Nform.bsYmd.value;
+//		strUrl = strUrl + "&Target_All=" + Nform.Target_All.value;
+//		strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+//		strUrl = strUrl + "&Ref=" + window.location;
+		
+
+
+
+//	} else if (document.Nform.PrintType[2].checked) {
+//		var conMsg = "기초등록내역를 미리보기 하시겠습니까?"
+		
+//		strRpx = "Year_0006.rpx";
+
+//		strUrl = ""
+//		strUrl = strUrl + "Year_0006.asp?bsYr=" + Nform.bsYr.value;
+//		strUrl = strUrl + "&fctCd_To=" + Nform.fctCd_To.value;
+//		strUrl = strUrl + "&fctCd_From=" + Nform.fctCd_From.value;
+//		strUrl = strUrl + "&empCd1=" + Nform.empCd1.value;
+//		strUrl = strUrl + "&empCd2=" + Nform.empCd1.value;
+//		strUrl = strUrl + "&Target_All=" + Nform.Target_All.value;
+//		strUrl = strUrl + "&Ref=" + window.location;
+	
+/*
+	} else if (document.Nform.PrintType[4].checked) {
+
+		var conMsg = "소득자료제출 집계표를 미리보기 하시겠습니까?"
+		
+		if ((document.Nform.fctCd_To.value == document.Nform.fctCd_From.value)||((document.Nform.fctCd_To.value=="Z")||(document.Nform.fctCd_From.value=="0"))) {
+		} else {
+			 		alert ("전체 또는 하나의 사업장만 출력가능합니다. 다시 선택해주시기 바랍니다.");
+			 		return;
+		}
+
+		if (document.Nform.Income_Kind.value =="1"){
+			strRpx = "Year_0004.rpx";
+			strUrl = "Year_0004.asp";
+		} else {
+			strRpx = "Year_0005.rpx";
+			strUrl = "Year_0005.asp";
+		}		
+		
+		if (document.Nform.fctCd_To.value == document.Nform.fctCd_From.value) {
+			strUrl = strUrl + "?bsYr=" + Nform.bsYr.value;
+			strUrl = strUrl + "&Report_PrintType=" + Nform.Income_Kind.value;
+			strUrl = strUrl + "&fctCd=" + Nform.fctCd_To.value;
+			strUrl = strUrl + "&bsYmd=" + Nform.bsYmd.value;
+			strUrl = strUrl + "&Goout=Y";
+			strUrl = strUrl + "&Ref=" + window.location;
+
+		} else if ((document.Nform.fctCd_To.value=="Z")||(document.Nform.fctCd_From.value=="0")){
+			strUrl = strUrl + "?bsYr=" + Nform.bsYr.value;
+			strUrl = strUrl + "&Report_PrintType=" + Nform.Income_Kind.value;
+			strUrl = strUrl + "&bsYmd=" + Nform.bsYmd.value;
+			strUrl = strUrl + "&Goout=Y";
+			strUrl = strUrl + "&Ref=" + window.location;
+		}		
+*/
+//	} else if (document.Nform.PrintType[3].checked)	{
+//	//alert('aa');
+//		var conMsg = "연금보험 명세서를 미리보기 하시겠습니까?"
+
+//			    	if (confirm(conMsg)) {
+//						var _params_enc = {projectName:"DEMO",formName:"form005_page4",cmpCd:"<%=cmpCd%>",empCd1:Nform.empCd1.value,empCd2:Nform.empCd1.value,empCd:Nform.empCd1.value,FROM_DATE:"2022-01-01",TO_DATE:"2022-12-31",PRINT_DATE:"",fctCd_FROM:"",fctCd_TO:"",bsYr:"<%=bsYr%>",YEAR_LEN:"N",JIK_IN:"",bsYmd:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden}; 
+//						var _paramStr= JSON.stringify(_params_enc);
+//						fncCommon(_paramStr);
+//			    		return;		    		
+//	    			}
+//	} else if (document.Nform.PrintType[4].checked)	{
+//	//alert('aa');
+//		var conMsg = "월세명세서를 미리보기 하시겠습니까?"
+
+//			    	if (confirm(conMsg)) {
+//						var _params_enc = {projectName:"DEMO",formName:"form005_page4",cmpCd:"<%=cmpCd%>",empCd1:"<%=empCd%>",empCd2:"<%=empCd%>",empCd:"<%=empCd%>",FROM_DATE:"2022-01-01",TO_DATE:"2022-12-31",PRINT_DATE:"",fctCd_FROM:"",fctCd_TO:"",bsYr:"<%=bsYr%>",YEAR_LEN:"N",JIK_IN:"",bsYmd:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden}; 
+//						var _paramStr= JSON.stringify(_params_enc);
+//						fncCommon(_paramStr);
+//			    		return;		    		
+//	    			}
+//	} else if (document.Nform.PrintType[5].checked)	{
+//	//alert('aa');
+//		var conMsg = "기부금명세서를 미리보기 하시겠습니까?"
+
+//			    	if (confirm(conMsg)) {
+//						var _params_enc = {projectName:"DEMO",formName:"form005",cmpCd:"<%=cmpCd%>",empCd1:Nform.empCd1.value,empCd2:Nform.empCd1.value,empCd:Nform.empCd1.value,FROM_DATE:"2022-01-01",TO_DATE:"2022-12-31",PRINT_DATE:"",fctCd_FROM:"",fctCd_TO:"",bsYr:"<%=bsYr%>",YEAR_LEN:"N",JIK_IN:"",bsYmd:"",RCPT_GUBUN:Rcpt_Gubun,USER_GUBUN:"",USER_ID:"",JUMIN_HIDDEN:Jumin_hidden}; 
+//						var _paramStr= JSON.stringify(_params_enc);
+//						fncCommon(_paramStr);
+//			    		return;		    		
+//	    			}
+//	}
+
+//	if (confirm(conMsg)) {
+		//ViewerReport(strRpx ,strUrl);
+//		return;		
+//	}
+}
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+function CalcuDel(){
+	if (document.Nform.empCd1.value ==""){
+		alert("사원번호를 선택해주세요");
+		return;
+	}
+	if (document.Nform.bsYr.value ==""){
+		alert("기준년월을 선택해주세요");
+		return;
+	}
+
+	var conMsg = "정산년도 " + document.Nform.bsYr.value + " 년의 연말정산 데이터를 삭제 하시겠습니까?\n기준년도에 주의 해주십시오 [연말정산 데이터 / 연말정산 기초사항 / 인적공제 데이터가 모두 삭제됩니다].";
+
+	if (confirm(conMsg)==true) {
+		location.href = "Year_0142_New_Proc.html?Del_Year=" + document.Nform.bsYr.value + "&empCd=" + document.Nform.empCd1.value ;
+	}
+}
+
+function Emp(Num){
+	document.Nform.Empdd.value=Num;
+}
+
+function CheckSelect() {
+
+	if(document.Nform.PrintType[3].checked == true) {
+		document.Nform.bsYmd.disabled = false;
+		document.Nform.bsYmd.style.background = "#FFFFFF";
+		document.Nform.bsYmd.focus();
+		document.Nform.empCd1.disabled = true;
+		document.Nform.empCd1.style.background = "#EBEBEB";
+//		document.Nform.empCd2.disabled = true;
+//		document.Nform.empCd2.style.background = "#EBEBEB";
+		document.Nform.nmKrn1.disabled = true;
+		document.Nform.nmKrn1.style.background = "#EBEBEB";
+		document.Nform.nmKrn2.disabled = true;
+		document.Nform.nmKrn2.style.background = "#EBEBEB";
+		document.Nform.fctCd_From.style.background = "#ffffff";
+		document.Nform.fctCd_From.disabled = false;
+		document.Nform.fctCd_To.style.background = "#FFFFFF";
+		document.Nform.fctCd_To.disabled = false;
+		return;
+	} else {
+		document.Nform.bsYmd.disabled = true;
+		document.Nform.bsYmd.style.background = "#EBEBEB";
+		document.Nform.empCd1.disabled = false;
+		document.Nform.empCd1.style.background = "#FFFFFF";
+//		document.Nform.empCd2.disabled = false;
+//		document.Nform.empCd2.style.background = "#FFFFFF";
+		document.Nform.nmKrn1.disabled = false;
+		document.Nform.nmKrn1.style.background = "#FFFFFF";
+		document.Nform.nmKrn2.disabled = false;
+		document.Nform.nmKrn2.style.background = "#FFFFFF";
+		document.Nform.Target_All.disabled = false;
+		document.Nform.fctCd_From.style.background = "#FFFFFF";
+		document.Nform.fctCd_From.disabled = false;
+		document.Nform.fctCd_To.style.background = "#FFFFFF";
+		document.Nform.fctCd_To.disabled = false;
+	}
+	
+	if(document.Nform.PrintType[0].checked == true) {
+		document.Nform.Rcpt_Gubun[0].disabled = false;
+		document.Nform.Rcpt_Gubun[1].disabled = false;
+		document.Nform.Rcpt_Gubun[2].disabled = false;
+	} else {
+		document.Nform.Rcpt_Gubun[0].disabled = true;
+		document.Nform.Rcpt_Gubun[1].disabled = true;
+		document.Nform.Rcpt_Gubun[2].disabled = true;
+	}
+
+}
+
+function All_Select() {
+	if (document.Nform.Target_All.checked) {
+		document.Nform.empCd1.value="전체";
+		document.Nform.empCd1.disabled = true;
+//		document.Nform.empCd2.value="전체";
+		document.Nform.nmKrn1.value="";
+		document.Nform.nmKrn1.disabled = true;
+//		document.Nform.nmKrn2.value="";
+		document.Nform.Target_Gubun[0].checked=true;
+//		document.Nform.Target_All.value = "On";
+	} else {
+		document.Nform.empCd1.value="";
+		document.Nform.empCd1.disabled = false;
+//		document.Nform.empCd2.value="";
+		document.Nform.nmKrn1.value="";
+		document.Nform.nmKrn1.disabled = false;
+//		document.Nform.nmKrn2.value="";
+		document.Nform.Target_Gubun[0].checked=false;	
+		document.Nform.Target_Gubun[1].checked=false;	
+//		document.Nform.Target_All.value ="Off";
+	}
+}
+
+function TypeCheck() {
+
+	if(document.Nform.PrintType[0].checked) {
+		document.Nform.Rcpt_Gubun[0].disabled = false;
+		document.Nform.Rcpt_Gubun[1].disabled = false;
+		document.Nform.Rcpt_Gubun[2].disabled = false;
+	} else {
+		document.Nform.Rcpt_Gubun[0].disabled = true;
+		document.Nform.Rcpt_Gubun[1].disabled = true;
+		document.Nform.Rcpt_Gubun[2].disabled = true;
+	}	
+/*
+	if(document.Nform.PrintType[3].checked) {
+	
+		document.Nform.empCd1.disabled = true;
+		document.Nform.empCd1.style.background = "#EBEBEB";
+		document.Nform.nmKrn1.disabled = true;
+		document.Nform.nmKrn1.style.background = "#EBEBEB";
+//		document.Nform.empCd2.disabled = true;
+//		document.Nform.empCd2.style.background = "#EBEBEB";
+//		document.Nform.nmKrn2.disabled = true;
+//		document.Nform.nmKrn2.style.background = "#EBEBEB";
+	} else {
+		document.Nform.empCd1.disabled = false;
+		document.Nform.empCd1.style.background = "#FFFFFF";
+		document.Nform.nmKrn1.disabled = false;
+		document.Nform.nmKrn1.style.background = "#FFFFFF";
+//		document.Nform.empCd2.disabled = false;
+//		document.Nform.empCd2.style.background = "#FFFFFF";
+//		document.Nform.nmKrn2.disabled = false;
+//		document.Nform.nmKrn2.style.background = "#FFFFFF";
+	}
+*/	
+}
+</script>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>연말정산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">일근태카드</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-bordered table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+										
+<form name="Nform" method="post">
+<input type="hidden" name="Empdd" value="1">
+<input type="hidden" name="cmpCd1" value="<%=cmpCd%>">
+<input type="hidden" name="fctCd" value="">
+						<h2 class="page-header">*연말정산</h2>
+					<div class="tb_list">
+
+	<table  class="table table-striped table-bordered">
+		<caption>부서코드</caption>
+		<colgroup>
+			<col style="width:20%;">
+			<col style="width:30%;">
+			<col style="width:20%;">
+			<col style="width:30%;">
+		</colgroup>
+	<tbody>
+		<tr>
+			<th>기준년도</th>
+			<td><input type="text" class="form-control" name="bsYr" value="<%=bsYr%>"></td>
+			<th>제출년월일</th>
+			<td><input type="text" class="form-control" name="bsYmd"  onkeyup="return Convert_Date(this);" Value="<%=bsYmd%>"></td>
+		</tr>
+		<tr>
+			<th>사원번호</th>
+			<td><input type="text" class="form-control" id="empCd" name="empCd1" value="<%=empCd1%>" onfocus="javascript:Emp('1');"> 
+			<input type="text" class="form-control" name="nmKrn1" value="<%=nmKrn1%>">
+</td>
+			<td colspan="2"><input type="checkbox" name="Target_All" onclick="All_Select();" value=""> 전체선택(
+			            <input type="radio" name="Target_Gubun" value="A001" size="50">사번순
+						&nbsp;<input type="radio" name="Target_Gubun" value="A002" size="50">성명순  
+						)
+			</td>
+		</tr>            
+		<tr>
+			<th>사업장구분</th>
+			<td class="pull-left" colspan="3">
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			fctCd, fctNm "
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_d_haac "
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+						
+						'response.write sdef
+
+						Set Rs = Dbcon.Execute(sDef)
+					%>
+						&nbsp;<select name="fctCd_From"  class="select_s" style="width:110px">
+							<option value="0" selected>처음부터</option>
+						<%
+							While Not Rs.EOF OR Rs.BOF
+						%>
+							<option value="<%=Rs("fctCd")%>"><%=Rs("fctCd")%>-<%=Rs("fctNm")%></option>
+						<%
+								Rs.MoveNext
+							Wend
+						%>
+						</select>
+						~ 
+						<select name="fctCd_To"  class="select_s" style="width:110px">
+							<option value="z" selected>마지막까지</option>
+						<%
+							'다시 처음 으로 이동
+							Rs.MoveFirst
+			
+							While Not Rs.EOF OR Rs.BOF
+						%>
+							<option value="<%=Rs("fctCd")%>"><%=Rs("fctCd")%>-<%=Rs("fctNm")%></option>
+						<%
+								Rs.MoveNext
+							Wend		
+				
+							Set Rs = Nothing
+						%>
+						</select> 까지 출력 
+			</td>   			
+		</tr>
+		<tr>
+			<th>출력구분</th>
+			<td class="pull-left" colspan="3">
+				<span class="rdobox">
+						<input type="radio" value="1" name="PrintType" OnClick="TypeCheck(1)" <%If PrintType = "1" Then Response.Write "Checked" End If%>> 근로소득 원천징수영수증 &nbsp;&nbsp;
+				</span>
+				<!--<span class="rdobox">
+						<input type="radio" value="4" name="PrintType" OnClick="TypeCheck(4)" <%'If PrintType = "4" Then Response.Write "Checked" End If%>> 근로소득 원천징수영수증(영문) &nbsp;&nbsp;
+				</span>
+				<span class="rdobox">
+						<input type="radio" value="2" name="PrintType" OnClick="TypeCheck(2)" <%If PrintType = "2" Then Response.Write "Checked" End If%>>	근로소득 원천징수부 &nbsp;&nbsp;
+				</span>
+				<span class="rdobox">
+						<input type="radio" value="3" name="PrintType" OnClick="TypeCheck(3)" <%If PrintType = "3" Then Response.Write "Checked" End If%>> 기초등록내역 
+				</span>
+				<span class="rdobox">
+						<input type="radio" value="4" name="PrintType" OnClick="TypeCheck(4)" <%If PrintType = "4" Then Response.Write "Checked" End If%>> 연금보험 명세서 
+				</span>
+				<span class="rdobox">
+						<input type="radio" value="5" name="PrintType" OnClick="TypeCheck(5)" <%If PrintType = "5" Then Response.Write "Checked" End If%>> 월세 명세서 
+				</span>
+				<span class="rdobox">
+						<input type="radio" value="6" name="PrintType" OnClick="TypeCheck(6)" <%If PrintType = "6" Then Response.Write "Checked" End If%>> 기부금명세서 
+				</span>-->
+			</td>			
+		</tr>
+		<!--<tr>
+			<td colspan="3">
+				<span class="rdobox">
+						<input type="radio" value="3" name="PrintType" OnClick="TypeCheck(3)" <%If PrintType = "4" Then Response.Write "Checked" End If%>>
+				</span>
+						<select class="select_s" style="width:200px" name="Income_Kind" onchange="return CheckSelect();">
+							<option value="1">근로소득제출자료집계표</option>
+				            <option value="2">퇴직소득제출자료집계표</option>
+			              	<option value="3">기타소득제출자료집계표</option>
+            			  	<option value="4">사업소득제출자료집계표</option>
+						</select>
+			</td>			
+		</tr>-->
+		<tr>
+			<th>출력물 분할출력</th>
+			<td class="pull-left" colspan="3">
+						<select name="Print_Page"  class="select_s" style="width:230px">
+							<option value="" selected>전체</option>
+							<option value="100">1 ~ 100건</option>
+							<option value="200">101 ~ 200건</option>
+							<option value="300">201 ~ 300건</option>
+							<option value="400">301 ~ 400건</option>
+							<option value="500">401 ~ 500건</option>
+							<option value="600">501 ~ 600건</option>
+							<option value="700">601 ~ 700건</option>
+							<option value="800">701 ~ 800건</option>
+							<option value="900">801 ~ 900건</option>
+							<option value="1000">901 ~ 1000건</option>
+							<option value="1100">1001 ~ 1100건</option>
+							<option value="1200">1101 ~ 1200건</option>
+							<option value="1300">1201 ~ 1300건</option>
+							<option value="1400">1301 ~ 1400건</option>
+							<option value="1500">1401 ~ 1500건</option>
+							<option value="1600">1501 ~ 1600건</option>
+							<option value="1700">1601 ~ 1700건</option>
+							<option value="1800">1701 ~ 1800건</option>
+							<option value="1900">1801 ~ 1900건</option>
+							<option value="2000">1901 ~ 2000건</option>	
+						</select>							
+			</td>
+		</tr>
+		<tr>
+			<th>영수구분</th>
+			<td class="pull-left" colspan="3">
+				<span class="rdobox">
+						<input type="radio" name="Rcpt_Gubun" value="A001" 
+					<%	If PrintType <> "1" Then Response.Write "disabled" End If
+	  					If PrintType = "1" And Rcpt_Gubun = "A001" Then Response.Write "Checked" End If%>>발행자 보고용 
+				</span>&nbsp;&nbsp;&nbsp;
+				<span class="rdobox">
+					<input type="radio" name="Rcpt_Gubun" value="A002" 
+					<%	If PrintType <> "1" Then Response.Write "disabled" End If
+	  					If PrintType = "1" And Rcpt_Gubun = "A002" Then Response.Write "Checked" End If%>> 소득자 보관용&nbsp; 
+				</span>&nbsp;&nbsp;&nbsp;
+				<span class="rdobox">
+					<input type="radio" name="Rcpt_Gubun" value="A003" 
+					<%	If PrintType <> "1" Then Response.Write "disabled" End If
+	  					If PrintType = "1" And Rcpt_Gubun = "A003" Then Response.Write "Checked" End If%>> 발행자 보관용&nbsp;
+	  					(* 근로소득 원천징수영수증만 해당)
+				</span>&nbsp;&nbsp;&nbsp;
+			</td>   			
+		</tr>
+		<tr>
+			<th>주민번호표시</th>
+			<td class="pull-left" colspan="3">
+				<span class="rdobox">
+					            &nbsp;<input type="radio" name="Jumin_hidden" value="N" size="50" style="" checked>주민번호표시
+				</span>&nbsp;&nbsp;&nbsp;
+				<span class="rdobox">
+								&nbsp;<input type="radio" name="Jumin_hidden" value="Y" size="50" style="" >주민번호 뒷자리 숨기기</td>
+				</span>&nbsp;&nbsp;&nbsp;
+			</td>   			
+		</tr>
+	</tbody>
+	</table>
+	</div>
+					</form>
+					
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+							<%If Display_Yn="Y" then%>
+							<div class="box-footer clearfix">
+<%
+Rw_Type_M08="Y"
+If noPrint="Y" then%>
+                    <button type="button" class="btn btn-info" onclick="alert('정산자료가 없습니다.정산작업후 하십시오!!');">출력</button>
+<%else%>
+                    <button type="button" class="btn btn-info" onclick="PayPrint();">출력</button>
+<%End if%>
+					<%If SERV_TYPE = "A004" Or SERV_TYPE = "A005" Or SERV_TYPE = "A006" THEN%>						
+						<%If session("power")="Y" THEN%>
+							<button type="button" class="btn btn-warning" onclick="<% If Rw_Type_M08 = "Y" Then %>javascript:CalcuDel();<% Else %>alert('no');<% End If %>">계산 및 정산내역 삭제</button>
+						<%End IF%>
+					<%ELSE%>
+                   <button type="button" class="btn btn-warning" onclick="<% If Rw_Type_M08 = "Y" Then %>javascript:CalcuDel();<% Else %>alert('no');<% End If %>">계산 및 정산내역 삭제</button>
+					<%End IF%>							
+						</div>
+							<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+  $(function() {
+    $( "#bsDt" ).datepicker({
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	changeMonth: true,    
+	changeYear: true,    
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+</script>

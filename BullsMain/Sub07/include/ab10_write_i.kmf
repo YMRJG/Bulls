@@ -1,0 +1,275 @@
+<script>
+	function goPage(url) {
+
+			form.action = url;
+			form.submit();
+	}
+
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.Process.value = "New";
+			form.action = "ab10.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save() {
+
+		form.Process.value = "Save";
+
+		if(form.mnuCd.value == "") {
+			alert("메뉴번호는 필수입니다");
+			form.mnuCd.focus();
+			return;
+		}
+
+		if(form.mnuNm.value == "") {
+			alert("메뉴명는 필수입니다");
+			form.mnuNm.focus();
+			return;
+		}
+
+		if(form.depth.value == "") {
+			alert("단계는 필수입니다");
+			form.depth.focus();
+			return;
+		}
+
+		if(form.folder.value == "") {
+			alert("폴더는 필수입니다");
+			form.folder.focus();
+			return;
+		}
+
+		//if(form.pgNm.value == "") {
+		//	alert("소스코드는 필수입니다");
+		//	form.pgNm.focus();
+		//	return;
+		//}
+
+		if( $('input[name=tabYn]:radio:checked').length < 1 ) {
+		  alert("탭유무를 선택하세요");
+		  return false;
+		  }
+		if( $('input[name=useYn]:radio:checked').length < 1 ) {
+		  alert("사용여부를 선택하세요");
+		  return false;
+		  }
+
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "ab10_write_ok.kmf";
+			form.submit();
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete() {
+		if(confirm("메뉴정보를 삭제 하시겠습니까?\n주의]해당의 모든 데이터가 삭제됩니다")) {
+			if(confirm("삭제 하시겠습니까?")) {
+				form.Process.value = "Delete";
+				form.action = "ab10_write_ok.kmf";
+				form.submit();
+				return;
+			}
+		}
+		return;
+	}
+
+function chgLrg(val) {
+		
+	   param="lrgCd="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/midCd.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midCdInc").html(data) ;
+				//document.Nform.action="aa31.kmf";
+				//document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+
+</script>
+<style>
+.text-center : text-align:center;
+</style>
+<div class="right_side">
+<%
+
+	idx=request("idx")
+
+	sDef=""
+	sDef=sDef&" select * from tbl_m_menu where idx='"&idx&"'"
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.bof And Rs.eof) Then
+		lrgCd=Rs("lrgCd")
+		midCd=Rs("midCd")
+		mnuNm=Rs("mnuNm")
+		mnuCd=Rs("mnuCd")
+		depth=Rs("depth")
+		folder=Rs("folder")
+		pgNm=Rs("pgNm")
+		tabYn=Rs("tabYn")
+		useYn=Rs("useYn")
+	else
+		lrgCd=""
+		midCd=""
+		mnuNm=""
+		mnuCd=""
+		depth=""
+		folder=""
+		pgNm=""
+		tabYn=""
+		useYn=""
+	End If
+	Rs.close
+	Set Rs = Nothing
+
+	If mnuCd="" then
+		sDef=""
+		sDef=sDef&" select isnull(max(convert(int,mnuCd)),0) as maxmnuCd from tbl_m_menu where cmpCd='"&cmpCd&"'"
+		Set Rs = dbcon.execute(sDef)
+
+		If Not(Rs.bof And Rs.eof) Then
+		mnuCd=Rs("maxmnuCd")+1
+		End If
+		Rs.close
+		Set Rs = Nothing
+	End If
+
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기본설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">메뉴관리</a></li>
+        <li class="active">메뉴등록</li>
+      </ol>
+    </section>
+   <section class="content">
+
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa10.kmf">메뉴등록</a></span></li>
+				</ul>  
+				</div>	
+				<div class="box-body table-responsive">
+					   <div class="tb_list">
+					   <form name="form" method="POST">
+					   <input type="hidden" name="Process" value="">
+							<table>
+								<tr>
+									<th>대분류</th>
+									<td>
+									<select name="lrgCd" class="form-control" onChange="chgLrg(this.value);">
+									<option value=""></option>
+									<%
+									sDef=""
+									sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='menu'"
+
+									Set Rs = dbcon.execute(sDef)
+									Do Until Rs.eof
+									%>
+									<option value="<%=Rs("smlCd")%>" <%If lrgCd=Rs("smlCd") then%>selected<%End if%>><%=Rs("smlNm")%></option>
+									<%
+									Rs.movenext
+									Loop
+									Rs.close
+									Set Rs = nothing
+									%>
+									</td>
+									<th>중분류</th>
+									<td>
+									<%
+									'Response.write "aa" & midCd
+									If midCd="" then%>
+													  <select class="form-control" name="midCd" id="midCdInc">
+													  </select>
+									<%else%>
+
+									<select name="midCd" id="midCdInc" class="form-control">
+									<option value=""></option>
+									<%
+									sDef=""
+									sDef=sDef&" select mnuCd , mnuNm  from tbl_m_menu where cmpCd='"&cmpCd&"' and lrgCd='"&lrgCd&"' and depth='1' group by mnuCd , mnuNm"
+
+									Set Rs = dbcon.execute(sDef)
+									Do Until Rs.eof
+									%>
+									<option value="<%=Rs("mnuCd")%>" <%If midCd=Rs("mnuCd") then%>selected<%End if%>><%=Rs("mnuNm")%></option>
+									<%
+									Rs.movenext
+									Loop
+									Rs.close
+									Set Rs = nothing
+									%>
+									<%End if%>
+									</td>
+								</tr>
+								<tr>
+									<th>메뉴코드</th>
+									<td><input class="form-control" type="text" name="mnuCd" readonly value="<%=mnuCd%>"></td>
+									<th>메뉴명</th>
+									<td><input class="form-control" type="text" name="mnuNm" value="<%=mnuNm%>"></td>
+								</tr>
+								<tr>
+									<th>단계</th>
+									<td>
+									<select name="depth" class="form-control">
+									<option value="" <%If depth="" then%>selected<%End if%>>단계선택</option>
+									<option value="1" <%If depth="1" then%>selected<%End if%>>1단계</option>
+									<option value="2" <%If depth="2" then%>selected<%End if%>>2단계</option>
+									<option value="3" <%If depth="3" then%>selected<%End if%>>3단계</option>
+									</select>
+									</td>
+									<th>경로</th>
+									<td><input class="form-control" type="text" name="route" readonly value="F:/Dong_App/dwDongwoo"></td>
+								</tr>
+								<tr>
+									<th>폴더</th>
+									<td><input class="form-control" type="text" name="folder" value="<%=folder%>"></td>
+									<th>소스코드</th>
+									<td><input class="form-control" type="text" name="pgNm" value="<%=pgNm%>"></td>
+								</tr>
+								<tr>
+									<th>탭메뉴</th>
+									<td><input  type="radio" name="tabYn" <%If tabYn="Y" then%>checked<%End if%> value='Y'>예 <input  type="radio" name="tabYn"<%If tabYn="N" then%>checked<%End if%> value='N'>아니오</td>
+									<th>사용유무</th>
+									<td><input  type="radio" name="useYn" <%If useYn="Y" then%>checked<%End if%> value='Y'>예 <input  type="radio" name="useYn" <%If useYn="N" then%>checked<%End if%> value='N'>아니오</td>
+								</tr>
+							</table>
+							</form>
+						  </div>
+
+				</div>
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-default pull-left" onclick="javascript:goPage('ab10.kmf');">이전목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-info pull-right" onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger pull-right" onclick="javascript:Row_Delete();">삭제</button>
+				</div>
+			</div><!--//box-->
+		</div><!--//col-xs-12-->
+	</div><!--//row-->
+  </section>
+ </div><!--//content-wrapper-->
+</div><!--//right_side-->

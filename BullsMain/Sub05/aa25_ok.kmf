@@ -1,0 +1,77 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Search_nmKrn	= chkRequest(Request("Search_nmKrn"),"x")
+Search_idNmb1 = chkRequest(Request("Search_idNmb1"),"x")
+Search_idNmb2 = chkRequest(Request("Search_idNmb2"),"x")
+Search_bsYymm= chkRequest(Request("Search_bsYymm"),"x")
+Search_fctCd	= chkRequest(Request("Search_fctCd"),"x")
+
+idx = chkRequest(Request("idx"),"x")
+Process = chkRequest(Request("Process"),"x")
+cmpNm = chkRequest(Request("cmpNm"),"x")
+Regi_No = chkRequest(Request("Regi_No"),"x")
+cmpAddr = chkRequest(Request("cmpAddr"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+idNmb1 = chkRequest(Request("idNmb1"),"x")
+idNmb2 = chkRequest(Request("idNmb2"),"x")
+inoutYn1 = chkRequest(Request("inoutYn1"),"x")
+inoutYn2 = chkRequest(Request("inoutYn2"),"x")
+inoutYn3 = chkRequest(Request("inoutYn3"),"x")
+
+bsYymm_Y	 = chkRequest(Request("bsYymm_Y"),"x")
+bsYymm_M	 = chkRequest(Cstr(String(2-Len(Request("bsYymm_M")),"0")) & Request("bsYymm_M"),"x")
+bsYymm 	 = bsYymm_Y & "-" & bsYymm_M
+bsYymm 	 = chkRequest(bsYymm ,"x")
+
+prvDt_Y = chkRequest(Request("prvDt_Y"),"x")
+prvDt_M = chkRequest(Cstr(String(2-Len(Request("prvDt_M")),"0")) & Request("prvDt_M"),"x")
+prvDt_D = chkRequest(Cstr(String(2-Len(Request("prvDt_D")),"0")) & Request("prvDt_D"),"x")
+prvDt	 = prvDt_Y & "-" & prvDt_M & "-" & prvDt_D
+prvDt 	 = chkRequest(prvDt,"Date")
+
+prvTotal = chkRequest(Request("prvTotal"),"9")
+Deci_Income = chkRequest(Request("Deci_Income"),"9")
+Deci_Jumin = chkRequest(Request("Deci_Jumin"),"9")
+Tax_Rate = chkRequest(Request("Tax_Rate"),"9")
+sctCd = chkRequest(Request("sctCd"),"x")
+Address = chkRequest(Request("Address"),"x")
+fctCd = chkRequest(Request("fctCd"),"x")
+
+
+'/*********************** 메인쿼리 시작 ***********************/
+sDef = ""
+sDef = sDef & "	Exec sp_tbltccbc "                                                     
+sDef = sDef & "					 '"& Process 		&"'"                                     
+sDef = sDef & "					,'"& idx 			&"'"                                         
+sDef = sDef & "					,'"& cmpCd	 	&"'"                                    
+sDef = sDef & "					,'"& fctCd 		&"'"                                    
+sDef = sDef & "					,'"& cmpNm 		&"'"                                    
+sDef = sDef & "					,'"& inoutYn1 	&"'"                                
+sDef = sDef & "					,'"& inoutYn2	&"'"                                
+sDef = sDef & "					,'"& inoutYn3 	&"'"                                
+sDef = sDef & "					,'"& Regi_No 		&"'"                                     
+sDef = sDef & "					,'"& cmpAddr 		&"'"                                    
+sDef = sDef & "					,'"& nmKrn 		&"'"                                      
+sDef = sDef & "					,'"& idNmb1 		&"'"                                   
+sDef = sDef & "					,'"& idNmb2 		&"'"                                   
+sDef = sDef & "					,'"& Address 		&"'"                                     
+sDef = sDef & "					,'"& sctCd 	&"'"                                 
+sDef = sDef & "					,'"& bsYymm 		&"'"                                   
+sDef = sDef & "					,'"& prvDt 	&"'"                                  
+sDef = sDef & "					, "& prvTotal 	                                 
+sDef = sDef & "					, "& Tax_Rate 		
+sDef = sDef & "					, "& Deci_Income 	
+sDef = sDef & "					, "& Deci_jumin 	
+sDef = sDef & "					,'"& User_ID		&"'"                                      
+
+Dbcon.Execute(sDef)
+
+'/************************ 메인쿼리 끝 ************************/
+%>
+<script language = "javascript">
+location.href="aa25.kmf?Search_idNmb1=<%=Search_idNmb1%>&Search_idNmb2=<%=Search_idNmb2%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=Search_fctCd%>&Search_nmKrn=<%=Search_nmKrn%>"
+</script>
+<br><br><br><br><br><br><br><br><br>

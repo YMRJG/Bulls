@@ -1,0 +1,241 @@
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	schName=request("schName")
+	schidNmb1=request("schidNmb1")
+	schTel=request("schTel")
+	enterYN=request("enterYN")
+%>
+<script language="javascript">
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa31.kmf";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.form;
+		frm.action="aa31_excelDown.kmf";
+		frm.submit();
+	}
+
+	function fnchangeDept(val) {
+
+		form.action = "aa31.kmf";
+		form.submit();
+		return;
+	}
+ 
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사원명부 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">사원명부</li>
+      </ol>
+   </section>
+   <section class="content">
+	<div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+			<!-- Main content -->
+          <div class="box box-info">
+<!--#include file="tab.kmf"-->
+            <!--<div class="box-header with-border">
+              <h3 class="box-title">상세 검색</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+            </div>-->
+            <div class="box-body">
+				<div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="sform" id="sform" action="" method="post" accept-charset="utf-8">
+					<input type="hidden" name="Process" id="Process" value="Save">
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+
+								<tr align="center">
+								  <th>업체</th>
+								  <td>
+										<div class="row">
+											<div class="col-xs-6">
+<%If session("userId")="C107001" Then%>
+													<select name="fctCd" id="fctCd" class="form-control">
+													  <option value="A002" <%If fctCd="A002" Then %>selected <%End If %>>휘슬러</option>
+													  <option value="A003" <%If fctCd="A003" Then %>selected <%End If %>>제스프리</option>
+													  <option value="A007" <%If fctCd="A007" Then %>selected <%End If %>>헤리터</option>
+													  <option value="A013" <%If fctCd="A013" Then %>selected <%End If %>>로뎀상사</option>
+												</select>
+<%elseif session("userId")="C107061" Then%>
+													<select name="fctCd" id="fctCd" class="form-control">
+													  <option value="A007" <%If fctCd="A007" Then %>selected <%End If %>>헤리트</option>
+													  <option value="A061" <%If fctCd="A061" Then %>selected <%End If %>>로뎀상사</option>
+													</select>
+<%elseif session("userId")="C107002" Then%>
+													<select name="fctCd" id="fctCd" class="form-control">
+													  <option value="A011"<%If fctCd="A011" then%>selected<%End if%> >불스원SP</option>
+													</select>
+<%elseif session("userId")="C107003" Then%>
+													<select name="fctCd" id="fctCd" class="form-control">
+													  <option value="A008" <%If fctCd="A008" Then %>selected <%End If %>>레드불</option>
+													  <option value="A003" <%If fctCd="A003" Then %>selected <%End If %>>제스프리</option>
+													</select>
+<%else%>
+													<select name="fctCd" id="fctCd" class="form-control">
+													  <option value="A011"<%If fctCd="A011" then%>selected<%End if%> >불스원SP</option>
+													  <option value="A002" <%If fctCd="A002" Then %>selected <%End If %>>휘슬러</option>
+													  <option value="A003" <%If fctCd="A003" Then %>selected <%End If %>>제스프리</option>
+													  <option value="A004" <%If fctCd="A004" Then %>selected <%End If %>>크린랩</option>
+													  <option value="A005" <%If fctCd="A005" Then %>selected <%End If %>>뉴트리원</option>
+													  <option value="A006" <%If fctCd="A006" Then %>selected <%End If %>>SGC솔루션</option>
+													  <option value="A007" <%If fctCd="A007" Then %>selected <%End If %>>헤리트</option>
+													  <option value="A008" <%If fctCd="A008" Then %>selected <%End If %>>레드불</option>
+													</select>
+<%End if%>
+											</div>
+										</div>
+								  </td>
+								  <th>성명</th>
+								  <td><input type="text" class="form-control" id="snmKrn" name="snmKrn" value="<%=snmKrn%>"></td>
+								</tr>
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div><!--//content-->
+				</div><!--//table-responsive-->
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage();">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+		      <!-- /.box-header -->
+            <div class="box-body">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+			   <table id="sub01aa31" class="table table-striped">
+			   <thead>
+					<tr>
+						<th>사번</th>
+						<th>성명</th>
+						<th>업체</th>
+						<th>부서명</th>					
+						<th>생년월일</th>					
+						<th>전화번호</th>					
+						<th>1차승인자</th>					
+						<th>2차승인자</th>					
+						<th>3차승인자</th>					
+					</tr>
+				</thead>
+				</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub01aa31').DataTable({
+        "ajax": "/data/sub01aa31_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

@@ -1,0 +1,97 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 A.empCd			,A.nmKrn			,isnull(A.idNmb1,'') as idNmb1 "
+	sDef = sDef & " 		,A.Enter_Date "
+	sDef = sDef & " 		,A.Retire_Date		,A.hand_phone "
+	'sDef = sDef & " 		,65-datediff(year,'19'+left(idNmb1,2),'"&Left(Date(),4)&"') as dday "
+'	sDef = sDef & " 		,Case When Substring(A.idNmb,8,1) in ('1','3','5') Then '남'"
+'	sDef = sDef & " 		 	  When Substring(A.idNmb,8,1) in ('2','4','6') Then '여'"
+'	sDef = sDef & " 		 	  Else '' End as Gender "
+	sDef = sDef & " 		, c.fctNm, d.dprNm,  count(*) over() as cnt,a.work_state"
+	sDef = sDef & " 		,a1.nmKrn as ok1,a2.nmKrn as ok2,a3.nmKrn as ok3"
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " 		left outer join tbl_m_haac c on a.cmpCd = c.cmpCd and a.fctCd = c.fctCd "
+	sDef = sDef & " 		left outer join tbl_m_haad d on a.cmpCd = d.cmpCd and a.dprCd = d.dprCd "
+	sDef = sDef & " 		left outer join tbl_t_baab a1 on a.cmpCd = a1.cmpCd and a.manager1 = a1.empCd "
+	sDef = sDef & " 		left outer join tbl_t_baab a2 on a.cmpCd = a2.cmpCd and a.manager2 = a2.empCd "
+	sDef = sDef & " 		left outer join tbl_t_baab a3 on a.cmpCd = a3.cmpCd and a.vtr = a3.empCd "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		A.cmpCd = '"&session("cmpCd")&"'"
+If session("userId")="C107001" Then
+sDef = sDef & " and A.fctCd in ('A002','A003','A007','A013')"
+End If
+'If session("userId")="C107033" Then
+'sDef = sDef & " and A.fctCd in ('A002','A006')"
+'End If
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and A.fctCd in ('A007','A013')"
+End if
+If session("userId")="C107039" Then
+sDef = sDef & " and A.fctCd in ('A006','A004')"
+End if
+If session("userId")="C107002" Then
+sDef = sDef & " and A.fctCd in ('A011')"
+End If
+If session("userId")="C107003" Then
+sDef = sDef & " and A.fctCd in ('A008','A003')"
+End if
+If session("userId")="C107000" Then
+sDef = sDef & " and A.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+If session("dprCd")<>"" Then
+	sDef = sDef & " 	and	A.dprCd = '"&session("dprCd")&"'"
+End if
+'Response.write sDef
+Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+											empCd=Rs("empCd")
+											nmKrn=Rs("nmKrn")
+											idNmb1=Rs("idNmb1")
+											work_state=Rs("work_state")
+											fctNm=Rs("fctNm")
+											dprNm=Rs("dprNm")
+											hand_phone=Rs("hand_phone")
+											ok1=Rs("ok1")
+											ok2=Rs("ok2")
+											ok3=Rs("ok3")
+											
+										
+					%>
+
+
+    [
+
+      "<%=empCd%>",
+      "<%=nmKrn%>",
+      "<%=fctNm%>",
+      "<%=dprNm%>",
+      "<%=idNmb1%>",
+      "<%=hand_phone%>",
+      "<%=ok1%>",
+      "<%=ok2%>",
+      "<%=ok3%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

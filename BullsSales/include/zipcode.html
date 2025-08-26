@@ -1,0 +1,58 @@
+<%@ codepage="65001"  language= "VBScript" %> 
+<%Response.Charset="utf-8"%> 
+<!-- 해당시스템의 인코딩타입이 UTF-8 일경우에만 사용 END--> 
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> 
+<html> 
+<head> 
+<meta http-equiv= "Content - Type" content = "text/html; charset=UTF - 8" > 
+<title>우편번호 검색</title> 
+<% 
+	inputYn = Request.Form("inputYn") 
+	roadFullAddr = Request.Form("roadFullAddr") 	
+	zipNo = Request.Form("zipNo") 
+
+	zip_name = Request("zip_name")
+	address_name = Request("address_name")
+	addrDetail = Request("addrDetail")
+	siNm = Request("siNm")
+	sggNm = Request("sggNm")
+	zip = request("zip")
+	addr1 = request("addr1")
+	addr2 = request("addr2")
+	sn = request.servervariables("script_name")
+	'Response.write "id============================" & sn
+%> 
+</head>
+<script language= "javascript"> 
+	function init(id,pw,sn){ 
+		var url = location.href;//"http://hospital.medicallection.com/" & sn; 
+		//alert(url);
+		var confmKey = "U01TX0FVVEgyMDE2MTEzMDE2NTgyMjE2OTcw"; // 연계신청시 부여받은 승인키입력(테스트용 승인키 : TESTJUSOGOKR) 
+		var resultType = "4"; // 도로명주소 검색결과 화면 출력유형, 1 : 도로명, 2 : 도로명+지번, 3 : 도로명+상세건물명, 4 : 도로명+지번+상세건물명 
+		var inputYn= "<%=inputYn%>"; 
+		
+		if (inputYn != "Y"){ 
+			document.zform.confmKey.value = "U01TX0FVVEgyMDE2MTEzMDE2NTgyMjE2OTcw"; 
+			document.zform.returnUrl.value = url; 
+			document.zform.resultType.value = resultType; 
+			document.zform.action="https://www.juso.go.kr/addrlink/addrLinkUrl.do"; //인터넷망(행정망의 경우 별도 문의) 
+			document.zform.submit(); 
+			}else{ 
+				//alert(id+pw);
+				opener.jusoCallBack("<%=roadFullAddr%>","<%=zipNo%>","<%=addrDetail%>","<%=siNm%>","<%=sggNm%>","<%=zip%>","<%=addr1%>","<%=addr2%>"); 
+				
+				window.close(); 
+			}  
+		} 
+</script> 
+<body onload="init('<%=session("userId")%>','<%=session("userPw")%>','<%=sn%>');">
+<form id= "zform" name = "zform" method = "post" > 
+<input type= "hidden" id = "confmKey" name = "confmKey" value = "" /> 
+<input type= "hidden" id = "returnUrl" name = "returnUrl" value = "" /> 
+<input type= "hidden" id = "resultType" name = "resultType" value = "" /> 
+<input type= "hidden" id = "zip" name = "zip" value = "<%=zip%>" /> 
+<input type= "hidden" id = "addr1" name = "addr1" value = "<%=addr1%>" /> 
+<input type= "hidden" id = "addr2" name = "addr2" value = "<%=addr2%>" /> 
+</form> 
+</body>  
+</html> 

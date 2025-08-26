@@ -1,0 +1,30 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<option>부서선택</option>
+<%
+q=request("fctCd")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 a.dprCd as smlCd,a.dprNm as smlNm "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_m_haad a"
+sDef = sDef & "	Where "
+sDef = sDef & "			a.cmpCd = 'C107' and a.fctCd = '"&q&"'"
+sDef = sDef & "	order by dprCd asc;"
+
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" <%If smlCd = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+	

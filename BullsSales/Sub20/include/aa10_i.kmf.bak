@@ -1,0 +1,197 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+cmpCd=session("cmpCd")
+empCd=session("empCd")
+
+sDef=""
+sDef=sDef&" select * from tbl_t_baab where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+dprCd=Rs("dprCd")
+fctCd=Rs("fctCd")
+fctCd=Rs("fctCd")
+Else
+fctCd=""
+dprCd=""
+End If
+Rs.close
+Set Rs = Nothing
+dprCd=session("dprCd")
+fctCd="A001"
+%>
+<script>
+	function partKakao() {
+		var frm = document.form;
+
+		if (frm.fctCd.value=="")
+		{
+		alert("업체 정보를 선택하세요!!");
+		frm.fctCd.focus();
+		return false;
+		}
+		if (frm.dprCd.value=="")
+		{
+		alert("부서 정보를 선택하세요!!");
+		frm.dprCd.focus();
+		return false;
+		}
+		if (frm.nmKrn.value=="")
+		{
+		alert("성명은 반드시 입력하셔야 됩니다!!");
+		frm.nmKrn.focus();
+		return false;
+		}
+
+		 if (confirm("면접제의 알림톡을 보내시겠습니까?")){
+			frm.action="aa10_sendKakao.kmf";
+			frm.submit();
+		}
+	}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>면접제의<%'=sDef%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">환경설정</a></li>
+        <li class="active">면접제의</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-info">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa10.kmf">신규</a></span></li>
+					<li class=""><span><a class="tab" href="aa11.kmf">목록</a></span></li>
+				</ul>  
+				</div>
+
+			<div class="box-header">
+                <h5 class="box-title">기초정보</h5>
+            </div>
+            <div class="box-body table-responsive">
+			<form name="form" method="POST">
+                <table class="table  table-bordered table-striped">
+                    <tr>
+                      <th style="width: 20%">업체명</th>
+					  <td>
+					  <select class="form-control" name="fctCd">
+					  <option value="">업체선택</option>
+					  <%
+					  sDef=""
+					  sDef=sDef&" select * from tbl_m_haac where cmpCd='"&cmpCd&"' and fctCd='"&fctCd&"'"
+					  Set sRs = dbcon.execute(sDef)
+					  If Not(sRs.eof And sRs.bof) Then
+					  'Do Until sRs.eof
+					  %>
+						<option <%If fctCd=sRs("fctCd") then%>selected<%End if%> value="<%=sRs("fctCd")%>"><%=sRs("fctNm")%></option>
+					  <%
+					  'sRs.movenext
+					  'Loop
+					  End If
+					  sRs.close
+					  Set sRs = nothing
+					  %>
+					  </select>
+					  </td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">부서명</th>
+					  <td>
+					  <select class="form-control" name="dprCd">
+					  <option value="">부서선택</option>
+					  <%
+					  sDef=""
+					  sDef=sDef&" select * from tbl_m_haad where cmpCd='"&cmpCd&"' and dprCd='"&dprCd&"'"
+					  Set sRs = dbcon.execute(sDef)
+					  If Not(sRs.eof And sRs.bof) Then
+					  'Do Until sRs.eof
+					  %>
+						<option <%If dprCd=sRs("dprCd") then%>selected<%End if%> value="<%=sRs("dprCd")%>"><%=sRs("dprNm")%></option>
+					  <%
+					  'sRs.movenext
+					  'Loop
+					  End If
+					  sRs.close
+					  Set sRs = nothing
+					  %>
+					  </select>
+					  </td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">성명</th>
+					  <td><input type="text" name="nmKrn" class="form-control" value=""></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">연락처</th>
+					  <td><input type="text" name="hand_phone" class="form-control" value="" placeholder="'-' 상관없이 입력 하세요"></td>
+                    </tr>
+                </table>
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+          <div class="box box-success">
+			<div class="box-header">
+                <h5 class="box-title">요청자료</h5>
+            </div>
+            <div class="box-body table-responsive">
+                <table class="table  table-bordered table-striped">
+                    <tr>
+                      <th style="width: 20%">입사지원서</th>
+					  <td><input type="checkbox" name="demandFile" checked value="입사지원서"></td>
+                      <th style="width: 20%">이력서</th>
+					  <td><input type="checkbox" name="demandFile" checked value="이력서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">신분증사본</th>
+					  <td><input type="checkbox" name="demandFile" value="신분증사본"></td>
+                      <th style="width: 20%">통장사본</th>
+					  <td><input type="checkbox" name="demandFile" value="통장사본"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">주민등록등본</th>
+					  <td><input type="checkbox" name="demandFile" value="주민등록등본"></td>
+                      <th style="width: 20%">가족관계증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="가족관계증명서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">졸업증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="졸업증명서"></td>
+                      <th style="width: 20%">성적증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="성적증명서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">경력증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="경력증명서"></td>
+                      <th style="width: 20%">자격득실확인서</th>
+					  <td><input type="checkbox" name="demandFile" value="자격득실확인서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 20%">자격증사본</th>
+					  <td><input type="checkbox" name="demandFile" value="자격증사본"></td>
+                      <th style="width: 20%">자기소개서</th>
+					  <td><input type="checkbox" name="demandFile" checked value="자기소개서"></td>
+                    </tr>
+					<tr>
+						<td colspan="4"><button type="button" class="btn btn-block btn-warning btn-lg" onclick="partKakao();">카톡 발송</button></td>
+					</tr>
+                </table>
+			</form>
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

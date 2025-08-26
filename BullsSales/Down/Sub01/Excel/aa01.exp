@@ -1,0 +1,333 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 %>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author></o:Author>
+  <o:LastAuthor></o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2001-10-29T04:27:28Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:VeRsion>10.2625</o:VeRsion>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>인사기록자료</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<%
+cmpCd = Session("cmpCd")
+empCd1 = Request("empCd1")
+empCd2 = Request("empCd2")
+Target_All = Request("Target_All")
+fctCd = Trim(Request("fctCd"))
+'Response.write empCd2 
+'Response.end
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDEf = sDef & "			 A.empCd				,A.nmKrn				,A.First_Name			,A.Last_Name			,A.C_Name"
+sDef = sDef & "			,A.idNmb				,A.Work_State_Name		,A.Enter_Type_Name		,A.Enter_Date			,A.ReEnter_Date"
+sDef = sDef & "			,A.Level_Up_Date		,A.Grade_Date 			,A.Birth_Date "
+sDef = sDef & "			,Case When IsNull(A.Birth_Date_U,'') = 'Y' Then '양력' When IsNull(A.Birth_Date_U,'') = 'N' Then '음력' Else '' End As Birth_Date_U ,A.Retire_Date			,A.Transfer_Date"
+sDef = sDef & "			,A.fctCd 			,A.fctNm				,A.dprCd			,A.dprNm 			,A.rank"
+sDef = sDef & "			,A.rank_name			,A.payStp				,A.pst				,A.pst_Name			,A.ofcRsp"
+sDef = sDef & "			,A.ofcRsp_name			,A.jobGrp				,A.jobGrp_Name			,A.psf 			,A.psf_Name"
+sDef = sDef & "			,A.job				,A.job_Name			,A.Last_Educ_Name		,A.Zip_Code				,A.Address"
+sDef = sDef & "			,A.Hand_Phone			,A.Tel					,A.Office_Tel			,A.Email				,A.Height			,A.Weight"
+sDef = sDef & "			,A.See_Left				,A.See_Right			,A.Blood_Name			,A.Color_Blind_Name		,A.Military_Type_Name"
+sDef = sDef & "			,A.Military_Grade		,A.Exemption_Cause 		,A.vtr 				,A.HandiCap_Type"
+sDef = sDef & "			,A.Marry_Type			,A.Marry_Date			,A.Religion_Name		,A.Foreign_Language		,A.Hobby"
+sDef = sDef & "			,A.Spec_Skill"
+sDef = sDef & " From "
+sDef = sDef & " 		viewbaab A "
+sDef = sDef & " Where "
+sDef = sDef & "			A.cmpCd ='" & cmpCd & "'" 
+
+If fctCd <>"" Then
+	sDef = sDef & "		and A.fctCd = '"& fctCd &"'"
+End If
+
+If Target_All <> "On" Then
+	sDef= sDef & "		And	A.empCd between '" & empCd1 &"' and '" & empCd2 &"'" 
+End If
+
+
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<body link=blue vlink=purple class=xl24>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' >사번 </td>
+		<td class=xl25 width=80 style='width:60pt' >성명 </td>
+		<td class=xl25 width=80 style='width:60pt' >영문성 </td>
+		<td class=xl25 width=80 style='width:60pt' >영문이름 </td>
+		<td class=xl25 width=80 style='width:60pt' >한자성명 </td>
+		<td class=xl25 width=80 style='width:60pt' >주민번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >근무상태명  </td>
+		<td class=xl25 width=80 style='width:60pt' >입사구분명  </td>
+		<td class=xl25 width=80 style='width:60pt' >입사일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >재입사일 </td>
+		<td class=xl25 width=80 style='width:60pt' >승급일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >승격일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >생년월일 </td>
+		<td class=xl25 width=80 style='width:60pt' >음력/양력 </td>
+		<td class=xl25 width=80 style='width:60pt' >퇴직일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >그룹전입일 </td>
+		<td class=xl25 width=80 style='width:60pt' >사업장코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >사업장 </td>
+		<td class=xl25 width=80 style='width:60pt' >부서코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >부서명 </td>
+		<td class=xl25 width=80 style='width:60pt' >직급코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직급명 </td>
+		<td class=xl25 width=80 style='width:60pt' >호봉 </td>
+		<td class=xl25 width=80 style='width:60pt' >직위코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직위명 </td>
+		<td class=xl25 width=80 style='width:60pt' >직책코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직책명 </td>
+		<td class=xl25 width=80 style='width:60pt' >직군코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직군명 </td>
+		<td class=xl25 width=80 style='width:60pt' >직종코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직종명 </td>
+		<td class=xl25 width=80 style='width:60pt' >직무코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >직무명 </td>
+		<td class=xl25 width=80 style='width:60pt' >최종학력 </td>
+		<td class=xl25 width=80 style='width:60pt' >우편번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >주소 </td>
+		<td class=xl25 width=80 style='width:60pt' >핸드폰 </td>
+		<td class=xl25 width=80 style='width:60pt' >집전화 </td>
+		<td class=xl25 width=80 style='width:60pt' >사내번호 </td>		
+		<td class=xl25 width=80 style='width:60pt' >이메일 </td>
+		<td class=xl25 width=80 style='width:60pt' >신장 </td>
+		<td class=xl25 width=80 style='width:60pt' >체중 </td>
+		<td class=xl25 width=80 style='width:60pt' >좌시력 </td>
+		<td class=xl25 width=80 style='width:60pt' >우시력 </td>
+		<td class=xl25 width=80 style='width:60pt' >혈액형 </td>
+		<td class=xl25 width=80 style='width:60pt' >색맹구분 </td>
+		<td class=xl25 width=80 style='width:60pt' >병역구분 </td>
+		<td class=xl25 width=80 style='width:60pt' >계급 </td>
+		<td class=xl25 width=80 style='width:60pt' >면제사유 </td>
+		<td class=xl25 width=80 style='width:60pt' >보훈여부 </td>
+		<td class=xl25 width=80 style='width:60pt' >장애인여부 </td>
+		<td class=xl25 width=80 style='width:60pt' >결혼여부 </td>
+		<td class=xl25 width=80 style='width:60pt' >결혼기념일</td>	
+		<td class=xl25 width=80 style='width:60pt' >종교 </td>
+		<td class=xl25 width=80 style='width:60pt' >어학점수 </td>
+		<td class=xl25 width=80 style='width:60pt' >취미 </td>
+		<td class=xl25 width=80 style='width:60pt' >특기 </td>
+	</tr>
+	<%
+	While Not Rs.EOF
+	%>
+	<tr height=18 style='height:13.5pt;'>        
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(0)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(1)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(2)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(3)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(4)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(5)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(6)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(7)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(8)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(9)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(10)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(11)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(12)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(13)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(14)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(15)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(16)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(17)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(18)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(19)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(20)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(21)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(22)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(23)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(24)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(25)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(26)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(27)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(28)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(29)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(30)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(31)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(32)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(33)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(34)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(35)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(36)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(37)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(38)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(39)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(40)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(41)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(42)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(43)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(44)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(45)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(46)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(47)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(48)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(49)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(50)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(51)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(52)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(53)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(54)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(55)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(56)%></td>
+	</tr>
+	<%
+	Rs.MoveNext
+	Wend
+
+Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=down_" & session.sessionId & ".xls"
+
+Response.End
+%>
+</table>
+</body>

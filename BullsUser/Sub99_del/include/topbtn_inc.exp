@@ -1,0 +1,93 @@
+<div class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
+	<!-- 연말정산 본판 내용 시작 -->
+<form name="form" method="post" action="02Tax.html">
+<input type="hidden" name = "Etc_Info" value= ""  ONPROPERTYCHANGE = "javascript:Fmilyinfo();">	
+<table class="table table-hover"  width="100%"><%'=Submit_Term%><%'=Agreement_MT%>
+<%
+	If (Left(Now(),10) <= Submit_Term and Submit_Term <> "") AND ( Agreement_MT <> "Y" ) Then
+		If (Print_YN <> "Y")  Then					
+
+%>
+<%
+If ((HOUSE_DEDU_YN = "") OR (HOUSE_DEDU_YN = "Y" AND HOUSE_DEDU_COUNT = 0)) Then
+	If FRGN_YN="NNN" then
+%>
+<div  class="box-body table-responsive no-padding">
+<form name="hform" method="post">
+<table class="table table-hover">
+							<tr>
+								<td width ="127"></td>
+								<td>
+									<b>주택자금(<font size="1">임차차입금,월세액,저당차입금이자상환</font>)또는<br>
+									주택마련저축(<font size="1">청약저축,근로자주택마련저축,주택종합청약저축</font>)
+									공제가 있습니까?</b>
+								</td>
+							</tr>
+							<br>
+							<tr>
+								<td width ="127"></td>
+								<td height="19" align="center">
+									<a href="javascript:Year_House_Yn('Y');"><img border="0" src="../img/Btn_Yes_House.gif"></a>
+									<a href="javascript:Year_House_Yn('N');"><img border="0" src="../img/Btn_No_House.gif"></a>
+									<input type="hidden" name="YesOrNo" value="">
+								</td>
+							</tr>
+</table>
+</form>
+</div>
+<%
+		Response.End
+	End If
+End If
+%>
+	<tr>
+		<td>
+		<div class="col-md-12">
+		<div class="box box-solid">
+			<div class="box-body">
+				<div class="btn-group pull-right">
+					<button type="button"   class="btn bg-navy" onclick="javascript:PreviewIt();">가정산 처리작업</button>
+		<%If cLng(a015_amt) = cLng(a015_amt1) And cLng(a020_amt) = cLng(a020_amt1) then%>
+					<button type="button"   class="btn bg-purple" onclick="javascript:SendIt();">저장</button>
+		<%else%>
+					<a href="javascript:alert('월세/주택임차차입금(개인대출) 세부입력을\n\n입력하지 않았거나,\n\n주택자금소득공제 화면과 세부입력 화면의 \n\n금액이 다르오니 확인하시기 바랍니다.');"><img border="0" src="../img/Btn_Save_Year.gIf" ></a>
+		<%End if%>
+					<button type="button"   class="btn bg-maroon" onclick="javascript:DelIt();">삭제</button>
+				</div>
+
+			</div>
+            <div class="box-body">
+              <p class="text-red"><i class="fa fa-bullhorn"></i> 팝업으로 띄워 입력하는 시스템입니다. 팝업은 항상 허용으로 해주시기 바랍니다.</p>
+              <p class="text-aqua"><i class="fa fa-bullhorn"></i> 본 시스템은 익스플로러에 최적화되었습니다. 크롬에서는 오류가 발생 할 수 있습니다.</p>
+              <p class="text-light-blue"><i class="fa fa-bullhorn"></i> 연말정산 전산입력 마감일 : <%=Submit_Term%></p>
+              <p class="text-red"><i class="fa fa-bullhorn"></i> 부양가족의 경우 국세청 PDF에 포함된 가족은 모두 입력 하시기 바랍니다.</p>
+              <p class="text-aqua"><i class="fa fa-bullhorn"></i> 처음부터 다시 하기를 원하시면 <button type="button"   class="btn bg-maroon btn-flat margin" style="width:100px">삭제</button>버튼을 누르시면 됩니다.</p>
+              <p class="text-yellow"><i class="fa fa-bullhorn"></i> 전산입력 마감일 이후에는 수정, 삭제를 하실 수 없습니다!</p>
+              <p class="text-muted"><i class="fa fa-bullhorn"></i> 급여에서 공제한 국민연금, 건강보험, 장기요양보험, 고용보험료는 자동반영 됩니다.</p>
+              <p class="text-muted"><i class="fa fa-bullhorn"></i> 국세청 PDF==>DB변환후 <button type="button"   class="btn bg-orange btn-flat margin" style="width:150px">오렌지색 버튼 항목</button>은 공제자료가 있으므로 반드시 확인후 저장 해주시기 바랍니다.</p>
+              <p class="text-muted"><i class="fa fa-bullhorn"></i> 국세청 PDF==>DB변환후 <button type="button"  class="btn bg-olive btn-flat margin" style="width:150px">녹색 버튼 항목</button>은 공제자료 처리가 완료된 항목 입니다.</p>
+            </div>
+            </div>
+            </div>
+		</td>
+	</tr>
+	</table>
+	</div>
+<%			
+		End If
+	Else
+
+%>
+
+<div class="box">
+<i class="fa fa-bullhorn"></i> 연말정산 전산입력이 마감되었습니다. 수정사항은 담당자에게 문의해 주십시오! 
+</div>
+<%End if%>
+
+<input type="hidden" name = "mode" value="">
+<input type="hidden" name = "Process" value="<%=Process%>">
+<input type="hidden" name = "Base_Year" value="<%=Base_Year%>">
+<input type="hidden" name = "Emp_No" value="<%=Emp_No%>">
+<input type="hidden" name="Long_Stocks_Fund01" value="<%=Long_Stocks_Fund01%>">
+<input type="hidden" name="Long_Stocks_Fund02" value="<%=Long_Stocks_Fund02%>">
+<input type="hidden" name="Handi_Code" value="<%=Handi_Code%>">

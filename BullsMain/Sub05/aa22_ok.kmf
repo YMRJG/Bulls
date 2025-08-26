@@ -1,0 +1,193 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process		= chkRequest(Request("Process"),"x")		      
+bsYymm	= chkRequest(Request("bsYymm"),"x")         
+prvYymm	= chkRequest(Request("prvYymm"),"x")        
+taxYn	= chkRequest(Request("taxYn"),"x")       
+idTaxType  = chkRequest(Request("idTaxType"),"x")
+A01_Mem		= chkRequest(Request("A01_Mem"),"9")           
+A01_Dedu1	= chkRequest(Request("A01_Dedu1"),"9")         
+A01_Dedu2	= chkRequest(Request("A01_Dedu2"),"9")	      
+A01_Note	= chkRequest(Request("A01_Note"),"x")	      
+A02_Mem		= chkRequest(Request("A02_Mem"),"9")		      
+A02_Dedu1	= chkRequest(Request("A02_Dedu1"),"9")	      
+A02_Dedu2	= chkRequest(Request("A02_Dedu2"),"9")	      
+A02_Note	= chkRequest(Request("A02_Note"),"x")	      
+A03_Mem		= chkRequest(Request("A03_Mem"),"9")		      
+A03_Dedu1	= chkRequest(Request("A03_Dedu1"),"9")	      
+A03_Dedu2	= chkRequest(Request("A03_Dedu2"),"9")	      
+A03_Note	= chkRequest(Request("A03_Note"),"x")	      
+A04_Mem		= chkRequest(Request("A04_Mem"),"9")		      
+A04_Dedu1	= chkRequest(Request("A04_Dedu1"),"9")	      
+A04_Dedu2	= chkRequest(Request("A04_Dedu2"),"9")	      
+A04_Note	= chkRequest(Request("A04_Note"),"x")	      
+A05_Mem		= chkRequest(Request("A05_Mem"),"9")		      
+A05_Dedu1	= chkRequest(Request("A05_Dedu1"),"9")	      
+A05_Dedu2	= chkRequest(Request("A05_Dedu2"),"9")	      
+A05_Note	= chkRequest(Request("A05_Note"),"x")	      
+A06_Mem		= chkRequest(Request("A06_Mem"),"9")		      
+A06_Dedu1	= chkRequest(Request("A06_Dedu1"),"9")	      
+A06_Dedu2	= chkRequest(Request("A06_Dedu2"),"9")	      
+A06_Note	= chkRequest(Request("A06_Note"),"x")	      
+A07_Mem		= chkRequest(Request("A07_Mem"),"9")		      
+A07_Dedu1	= chkRequest(Request("A07_Dedu1"),"9")	      
+A07_Dedu2	= chkRequest(Request("A07_Dedu2"),"9")	      
+A07_Note	= chkRequest(Request("A07_Note"),"x")	      
+A08_Mem		= chkRequest(Request("A08_Mem"),"9")		      
+A08_Dedu1	= chkRequest(Request("A08_Dedu1"),"9")	      
+A08_Dedu2	= chkRequest(Request("A08_Dedu2"),"9")	      
+A08_Note	= chkRequest(Request("A08_Note"),"x")	      
+A09_Mem		= chkRequest(Request("A09_Mem"),"9")		      
+A09_Dedu1	= chkRequest(Request("A09_Dedu1"),"9")	      
+A09_Dedu2	= chkRequest(Request("A09_Dedu2"),"9")	      
+A09_Note	= chkRequest(Request("A09_Note"),"x")	      
+A10_Mem		= chkRequest(Request("A10_Mem"),"9")		      
+A10_Dedu1	= chkRequest(Request("A10_Dedu1"),"9")	      
+A10_Dedu2	= chkRequest(Request("A10_Dedu2"),"9")	      
+A10_Note	= chkRequest(Request("A10_Note"),"x")	      
+A11_Mem		= chkRequest(Request("A11_Mem"),"9")		      
+A11_Dedu1	= chkRequest(Request("A11_Dedu1"),"9")         
+A11_Dedu2	= chkRequest(Request("A11_Dedu2"),"9")	      
+A11_Note	= chkRequest(Request("A11_Note"),"x")	      
+
+A12_Mem		= chkRequest(Request("A12_Mem"),"9")		      
+A12_Dedu1	= chkRequest(Request("A12_Dedu1"),"9")         
+A12_Dedu2	= chkRequest(Request("A12_Dedu2"),"9")	      
+A12_Note	= chkRequest(Request("A12_Note"),"x")	      
+
+A13_Mem		= chkRequest(Request("A13_Mem"),"9")		      
+A13_Dedu1	= chkRequest(Request("A13_Dedu1"),"9")         
+A13_Dedu2	= chkRequest(Request("A13_Dedu2"),"9")	      
+A13_Note	= chkRequest(Request("A13_Note"),"x")	      
+
+A14_Mem		= chkRequest(Request("A14_Mem"),"9")		      
+A14_Dedu1	= chkRequest(Request("A14_Dedu1"),"9")         
+A14_Dedu2	= chkRequest(Request("A14_Dedu2"),"9")	      
+A14_Note	= chkRequest(Request("A14_Note"),"x")	      
+
+Tot_Mem		= chkRequest(Request("Tot_Mem"),"9")		      
+Tot_Dedu1	= chkRequest(Request("Tot_Dedu1"),"9")         
+Tot_Dedu2	= chkRequest(Request("Tot_Dedu2"),"9")	      
+printDt	= chkRequest(Request("printDt"),"x")	      
+                                                          
+'/*** 회사별 지방세 신고구분 (사업장/주민세코드별 가져오기) ***/
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF And Rs.BOF) Then
+	taxYn = Rs(0)
+Else
+	taxYn = "A001"
+End If
+
+'/************************ 메인쿼리 시작 ************************/
+If Process = "init" or Process = "Insert" Then
+	sDef = ""
+	sDef = sDef & " Delete From tbl_t_cbed "
+	sDef = sDef & " Where "	
+	sDef = sDef & " 		cmpCd ='"& cmpCd &"'"
+	sDef = sDef & " 	And	bsYymm ='"& bsYymm &"'"
+	sDef = sDef & " 	And	prvYymm ='"& prvYymm &"'"
+	sDef = sDef & " 	And	idTaxType='"& idTaxType &"'"
+	
+	Dbcon.Execute(sDef)
+End If	
+
+sDef = ""
+If taxYn = "A001" Then
+	sDef = sDef & " Exec sp_gacb "
+ElseIf taxYn = "A002" Then
+	sDef = sDef & " Exec sp_gacc "
+End If
+sDef = sDef & "			 '"& Process		&"'"
+sDef = sDef & "			,'"& cmpCd		&"'"
+sDef = sDef & "			,'"& bsYymm		&"'"
+sDef = sDef & "			,'"& prvYymm	    &"'"
+sDef = sDef & "			,'"& idTaxType &"'"
+sDef = sDef & "			, "& A01_Mem	
+sDef = sDef & "			, "& A01_Dedu1
+sDef = sDef & "			, "& A01_Dedu2
+sDef = sDef & "			,'"& A01_Note		&"'"	
+sDef = sDef & "			, "& A02_Mem	
+sDef = sDef & "			, "& A02_Dedu1
+sDef = sDef & "			, "& A02_Dedu2
+sDef = sDef & "			,'"& A02_Note		&"'"	
+sDef = sDef & "			, "& A03_Mem	
+sDef = sDef & "			, "& A03_Dedu1
+sDef = sDef & "			, "& A03_Dedu2
+sDef = sDef & "			,'"& A03_Note		&"'"	
+sDef = sDef & "			, "& A04_Mem	
+sDef = sDef & "			, "& A04_Dedu1
+sDef = sDef & "			, "& A04_Dedu2
+sDef = sDef & "			,'"& A04_Note		&"'"	
+sDef = sDef & "			, "& A05_Mem	
+sDef = sDef & "			, "& A05_Dedu1
+sDef = sDef & "			, "& A05_Dedu2
+sDef = sDef & "			,'"& A05_Note		&"'"	
+sDef = sDef & "			, "& A06_Mem	
+sDef = sDef & "			, "& A06_Dedu1
+sDef = sDef & "			, "& A06_Dedu2
+sDef = sDef & "			,'"& A06_Note		&"'"	
+sDef = sDef & "			, "& A07_Mem	
+sDef = sDef & "			, "& A07_Dedu1
+sDef = sDef & "			, "& A07_Dedu2
+sDef = sDef & "			,'"& A07_Note		&"'"	
+sDef = sDef & "			, "& A08_Mem	
+sDef = sDef & "			, "& A08_Dedu1
+sDef = sDef & "			, "& A08_Dedu2
+sDef = sDef & "			,'"& A08_Note		&"'"	
+sDef = sDef & "			, "& A09_Mem	
+sDef = sDef & "			, "& A09_Dedu1
+sDef = sDef & "			, "& A09_Dedu2
+sDef = sDef & "			,'"& A09_Note		&"'"	
+sDef = sDef & "			, "& A10_Mem	
+sDef = sDef & "			, "& A10_Dedu1
+sDef = sDef & "			, "& A10_Dedu2
+sDef = sDef & "			,'"& A10_Note		&"'"	
+sDef = sDef & "			, "& A11_Mem	
+sDef = sDef & "			, "& A11_Dedu1
+sDef = sDef & "			, "& A11_Dedu2
+sDef = sDef & "			,'"& A11_Note		&"'"	
+
+sDef = sDef & "			, "& A12_Mem	
+sDef = sDef & "			, "& A12_Dedu1
+sDef = sDef & "			, "& A12_Dedu2
+sDef = sDef & "			,'"& A12_Note		&"'"	
+
+sDef = sDef & "			, "& A13_Mem	
+sDef = sDef & "			, "& A13_Dedu1
+sDef = sDef & "			, "& A13_Dedu2
+sDef = sDef & "			,'"& A13_Note		&"'"	
+
+sDef = sDef & "			, "& A14_Mem	
+sDef = sDef & "			, "& A14_Dedu1
+sDef = sDef & "			, "& A14_Dedu2
+sDef = sDef & "			,'"& A14_Note		&"'"	
+
+sDef = sDef & "			, "& Tot_Mem	
+sDef = sDef & "			, "& Tot_Dedu1	
+sDef = sDef & "			, "& Tot_Dedu2	
+sDef = sDef & "			,'"& printDt		&"'"	
+sDef = sDef & "			,'"& User_ID		&"'"          
+
+'Response.Write(sDef)
+'Response.End
+
+Dbcon.Execute sDef
+
+'/************************ 메인쿼리 끝 ************************/
+%>
+<script language = "javascript">
+location.href="aa22.kmf?bsYymm=<%=bsYymm%>&prvYymm=<%=prvYymm%>&idTaxType=<%=idTaxType%>"
+</script>

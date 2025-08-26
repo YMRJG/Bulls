@@ -1,0 +1,173 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+   mode = request("mode")
+   'Response.write "aa" & mode
+
+  ' vSql = "select a.*,b.Hand_Phone as Hand_Phone from tbl_t_board a inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd where idx = " & cint(request("idx")) & ";"
+   vSql = "select a.* from tbl_t_board a  where idx = " & cint(request("idx")) & ";"
+
+   Set oRs = Dbcon.execute(vSql)
+'Response.write "aa" & vSql
+If Not(oRs.eof And oRs.eof) then
+   'Hphone = Trim(oRs("Hphone"))
+   step = Trim(oRs("step"))
+   nmKrn = Trim(oRs("nmKrn"))
+   email = Trim(oRs("email"))
+   empCd = Trim(oRs("empCd"))
+   'Hand_Phone = Trim(oRs("Hand_Phone"))
+   'pwd = Trim(oRs("qEmail"))
+   regDate = oRs("Submit_Date")
+   Subject = GetCheckWord(oRs("Subject"))
+   content = GetCheckWord(trim(oRs("content")))
+End if
+
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form enctype="multipart/form-data" action="aa10_write_ok.kmf" method="post" name="writeinform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="1">
+			<input type="hidden" name="idx"  value="<%=request("idx")%>">
+			<input type="hidden" name="gidx"  value="<%=request("idx")%>">
+			<input type="hidden" name="email"  value="<%=email%>">
+			<input type="hidden" name="empCd"  value="<%=empCd%>">
+			<input type="hidden" name="Hand_Phone"  value="<%=Hand_Phone%>">
+
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 작성자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="운영자">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제목</label></th>
+							<td class="text-left">
+										
+									<input type="text" id="Subject" name="Subject" maxlength="100"  class="form-control" value="<%=subject%>">
+								
+							</td>
+						</tr>
+
+
+						<tr height=22>
+	
+							<th><label for="content1"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 내용</label></th>
+	
+							<td>
+							
+	<textarea name="content1" id="content1" rows="10" cols="100" style="width:100%; height:312px; display:none;"><%If step="0" then%>===================<br><%=content%><br>[답변입니다]=====================<br><%else%><%=content%><%End if%></textarea>
+
+							</td>
+						  </tr>
+
+						<tr>
+							<th><label for="qfilename"><span class="blank"></span>파일첨부</label></th>
+							<td class="text-left">
+									<input type="file"  class="form-control" name="qfilename" id="qfilename">
+									<p class="assist">(<em>3MB</em> 이내의 doc, docx, hwp, ppt, pptx, xls, xlsx, pdf, zip, jpg, gif 가능)</p>
+							</td>
+						</tr>
+					</table>
+
+				<p align="center">
+					<%If step="0" then%><button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val();">답변달기</button><%End if%>
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="check_val1();">목록</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.writeinform;
+
+
+	if (form.Subject.value == "") {
+		alert("제목을 반드시 입력해야 합니다.");
+		form.Subject.focus();
+		return;
+	}
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+
+
+	form.submit();
+}	
+function check_val1() {
+	var form = document.writeinform;
+	form.action="su10.kmf";
+
+	form.submit();
+}	
+//-->
+</script>

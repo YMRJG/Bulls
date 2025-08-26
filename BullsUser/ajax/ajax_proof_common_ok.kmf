@@ -1,0 +1,78 @@
+<!--#include virtual="/Payrollinc/dbcon.asp"-->
+<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+
+
+
+	cmpCd=session("cmpCd")
+	empCd=request("empCd")
+	dprCd=request("dprCd")
+	docNo=request("docNo")
+	giveDate=request("giveDate")
+	noRule=request("noRule")
+	balDate=request("balDate")
+
+	sDef=""
+	sDef=sDef&" select top 1*,convert(int,seq) as maxseq from tbl_t_proof_common where balDate='"&Replace(balDate,"-","")&"' order by seq desc;"
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+	maxseq=CInt(Rs("maxseq"))+1
+	balDate=Replace(Rs("balDate"),"-","")
+	Else
+	maxseq="0001"'처음일때
+	balDate=Replace(balDate,"-","")
+	End If
+	Rs.close
+	Set Rs = nothing
+
+	Select Case Len(maxseq)
+	Case 1
+	maxseq="000" & maxseq
+	Case 2
+	maxseq="00" & maxseq
+	Case 3
+	maxseq="0" & maxseq
+	Case 4
+	maxseq=maxseq
+	End Select
+	Print_No=balDate&"-"&maxseq'-0은 경력증명서 -1은 재직증명서 -2는 퇴직증명서
+
+	seq=maxseq
+	submit_place=request("submit_place")
+	use=request("use")
+	task=request("task")
+	gYn=request("gYn")
+	jYn=request("jYn")
+	jikwi=request("jikwi")
+
+'************************************  각 프로세스별 작업  ******************************************
+	   sDef = "INSERT INTO  tbl_t_proof_common (cmpCd, empCd, dprCd, docNo, giveDate, noRule, balDate, seq,Submit_Place, [use], task, gYn, jYn, regId,jikwi) VALUES "
+		sDef = sDef & "('" & cmpCd & "'"
+		sDef = sDef & ",'" & empCd & "'"
+		sDef = sDef & ",'" & dprCd & "'"
+		sDef = sDef & ",'" & docNo & "'"
+		sDef = sDef & ",'" & giveDate & "'"
+		sDef = sDef & ",'" & noRule & "'"
+		sDef = sDef & ",'" & balDate & "'"
+		sDef = sDef & ",'" & seq & "'"
+		sDef = sDef & ",'" & Submit_Place & "'"
+		sDef = sDef & ",'" & use & "'"
+		sDef = sDef & ",'" & task & "'"
+		sDef = sDef & ",'" & gYn & "'"
+		sDef = sDef & ",'" & jYn & "'"
+		sDef = sDef & ",'" & session("userId") & "'"
+		sDef = sDef & ",'" & jikwi & "')"
+
+'Response.write sDef
+'Response.end
+
+   Dbcon.Execute sDef
+ 
+%>{"ResultType":"Y","ResultMessage":"정상"}
+

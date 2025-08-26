@@ -1,0 +1,101 @@
+<%
+Function GetLastDayOfMonth(year, month)
+    GetLastDayOfMonth = DatePart("d", DateAdd("d", -1, DateSerial(year, month + 1, 1)))
+End Function
+
+Function GetRandomWeekdays(year, month)
+    Dim weekdaysArray(), randomDays(), totalDays, i, randomIndex
+    Dim currentDay, excludeDate1, excludeDate2
+
+    ' 제외할 특정 일자 (예: 2024년 10월 3일과 9일)
+    excludeDate0 = DateSerial(2024, 10, 1)
+    excludeDate1 = DateSerial(2024, 10, 3)
+    excludeDate2 = DateSerial(2024, 10, 9)
+
+    ' 평일 저장할 배열 및 랜덤으로 선택할 배열 초기화
+    ReDim weekdaysArray(-1)
+    ReDim randomDays(-1)
+
+    ' 주어진 월의 마지막 날 구하기
+    totalDays = GetLastDayOfMonth(year, month)
+
+    ' 평일만 배열에 추가 (토요일, 일요일, 특정 일자 제외)
+    For i = 1 To totalDays
+        currentDay = DateSerial(year, month, i)
+        
+        ' 주말(토요일: 7, 일요일: 1) 및 특정 제외 일자를 제외한 평일만 배열에 저장
+        If Weekday(currentDay, vbSunday) <> 1 And Weekday(currentDay, vbSunday) <> 7 Then
+            If currentDay <> excludeDate1 And currentDay <> excludeDate2  And currentDay <> excludeDate0 Then
+                If UBound(weekdaysArray) = -1 Then
+                    ReDim weekdaysArray(0)
+                Else
+                    ReDim Preserve weekdaysArray(UBound(weekdaysArray) + 1)
+                End If
+                weekdaysArray(UBound(weekdaysArray)) = currentDay
+            End If
+        End If
+    Next
+
+    ' 랜덤으로 3일 선택 (중복 방지 처리)
+    Randomize
+    Dim selectedIndexes()
+    ReDim selectedIndexes(-1)
+    
+    For i = 1 To 3
+        Do
+            randomIndex = Int((UBound(weekdaysArray) + 1) * Rnd)
+        Loop Until Not IsInArray(randomIndex, selectedIndexes)
+
+        ' 선택한 날짜를 랜덤 배열에 추가
+        If UBound(randomDays) = -1 Then
+            ReDim randomDays(0)
+        Else
+            ReDim Preserve randomDays(UBound(randomDays) + 1)
+        End If
+        randomDays(UBound(randomDays)) = weekdaysArray(randomIndex)
+
+        ' 중복 선택 방지: 선택한 인덱스 저장
+        If UBound(selectedIndexes) = -1 Then
+            ReDim selectedIndexes(0)
+        Else
+            ReDim Preserve selectedIndexes(UBound(selectedIndexes) + 1)
+        End If
+        selectedIndexes(UBound(selectedIndexes)) = randomIndex
+    Next
+
+    ' 날짜 배열 정렬 (삽입 정렬 사용)
+    Dim j, temp
+	j=0
+    For i = 1 To UBound(randomDays)
+        temp = randomDays(i)
+        j = i - 1
+        Do While j >= 0 And randomDays(j) > temp
+            randomDays(j + 1) = randomDays(j)
+            j = j - 1
+        Loop
+        randomDays(j + 1) = temp
+    Next
+
+    ' 결과 반환
+    GetRandomWeekdays = randomDays
+End Function
+
+Function IsInArray(value, arr)
+    Dim i
+    IsInArray = False
+    For i = 0 To UBound(arr)
+        If arr(i) = value Then
+            IsInArray = True
+            Exit Function
+        End If
+    Next
+End Function
+
+' 예시: 2024년 10월에서 랜덤 평일 3일 추출
+Dim result, day
+result = GetRandomWeekdays(2024, 10)
+
+For Each day In result
+    Response.Write Right(day, 2) & "<br>" ' 날짜 출력
+Next
+%>

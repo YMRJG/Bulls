@@ -1,0 +1,134 @@
+<script language="javascript">
+function goPage(val){
+	sform.action=val;
+	sform.submit();
+}
+function Row_New(f) {
+	if(confirm("고객사을 신규 입력하시겠습니까?")) {
+		//sform.cusCd.value = "";
+		//sform.fctCd.value = "";
+		//sform.divCd.value = f;
+		sform.action = "aa20_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(cusCd) {
+	sform.cusCd.value = cusCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.kmf";
+	sform.submit();
+}
+</script>
+<%
+cusCd=request("cusCd")
+schcusNm=request("schcusNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>고객사관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">고객사관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa20.kmf" method="post">
+   <input type="hidden" name="cusCd" id="cusCd" value="">
+   <section class="content">
+ 
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub07aa20" class="table table-bordered">
+							<caption>고객사관리</caption>
+							<colgroup>
+								<col style="width:10%">
+								<col style="*">
+								<col style="width:17%">
+								<col style="width:17%">
+								<col style="width:17%">
+								<col style="width:17%">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>고객사코드</th>
+									<th>고객사명</th>
+									<th>사업자등록번호</th>
+									<th>대표자</th>
+									<th>담당자</th>
+									<th>담당부서</th>
+								</tr>
+							</thead>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#cusCd11").select2({
+		
+			ajax: {
+			  url: '/data/select2_cusCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "법인을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+  $(function () {
+    $('#sub07aa20').DataTable({
+        "ajax": "/data/sub07aa20_query.kmf?cusCd=<%=cusCd%>&schcusNm=<%=schcusNm%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

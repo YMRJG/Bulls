@@ -1,0 +1,493 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--상단 인클루드 -->
+<script language="javascript">
+function SendIt(Jiguk,empCd) {
+
+	document.location="01payslip_detail.html?lmenu=1&Jiguk_Yymm="+Jiguk+"&empCd="+empCd
+	
+}
+</script>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim intForumID 
+
+
+%>
+<Script Language = "Javascript">
+function GoSend()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "OK1";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll()
+{
+	document.qnaform1.All.value = "OK";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+function GoSend1()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "NOOK1";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll1()
+{
+	document.qnaform1.All.value = "NOOK";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+function GoSend2()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "NOOK3";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll2()
+{
+	document.qnaform1.All.value = "NOOK2";
+	document.qnaform1.action = "up.asp?ForumID=<%=intForumID%>";
+	document.qnaform1.submit();
+}
+
+function srefresh(cnt){
+	document.frm.action = "formmail.asp"
+	document.frm.submit();
+}
+//모두체크하기... 체크하지 않기...
+function SetChecked(val)
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			dml.elements[i].checked=val;
+          }
+	}document.qnaform1.elements
+}
+</script>
+<script LANGUAGE="javascript">
+<!--
+function check_val() {
+	var form = document.form2;
+
+	if (form.SearchKey.value == "") {
+		alert("검색어를 반드시 입력해야 합니다.");
+		form.SearchKey.focus();
+		return;
+	}
+   form.submit();
+}
+//-->
+function ExcelDown() {
+/*
+	if(document.qnaform1.FromDate.value == "") {
+		alert("기준일자 입력은 필수입니다");
+		document.qnaform1.FromDate.focus();
+		return;
+	}	
+
+	if(document.qnaform1.ToDate.value == "") {
+		alert("기준일자 입력은 필수입니다");
+		document.qnaform1.ToDate.focus();
+		return;
+	}	
+*/
+	//alert(12341);
+	document.qnaform1.action="board_excelDown.exp";
+	document.qnaform1.submit();
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+function ChgToday(){
+		form.submit();
+		return;
+	}
+	
+	$( function() {
+
+    $( "#FromDate" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	$( "#ToDate" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+});
+
+</script>
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+ <% 
+SearchType = request("SearchType")
+SearchKey = request("SearchKey")
+BoardCd=request("BoardCd")
+pcity=request("pcity")
+
+If cmpcd = "C107" then
+	SDEF = ""
+	SDEF = SDEF & " Select boardname from payroll.dbo.tbl_t_boardAdmin_C107 where cmpCd='"&session("cmpCd")&"' and BoardCd = '"& BoardCd &"' "
+'Response.write "--------------------------------------------------------------------------------------------->" & SDEF &"<br>"
+	Set Rs = Dbcon.Execute (SDEF)
+
+	If Rs.eof then
+		boardName = ""
+	Else
+		boardName = Rs("boardName")
+	End if
+	Rs.close
+end if
+
+'Response.write "--------------------------------------------------------------------------------------------->" & boardName & "<--"
+'Response.End 
+SDEF = ""
+SDEF = SDEF & " SELECT "
+SDEF = SDEF & " ASP_COMMON.DBO.F_COMNAME(A.cmpCd) AS COM_NAME	"
+SDEF = SDEF & " ,B.SUBMIT_DATE										"
+
+If cmpcd = "C107" then
+	SDEF = SDEF & " ,(Select BoardName  from payroll.dbo.tbl_t_boardAdmin_C107 where boardCd = A.boardCd) as BoardName "
+End if
+
+SDEF = SDEF & " 			,A.*													"
+SDEF = SDEF & " FROM	"
+If cmpcd = "C107" then
+	SDEF = SDEF & " payroll.dbo.tbl_t_iabd A											"
+	SDEF = SDEF & " LEFT OUTER JOIN payroll.dbo.tbl_t_iabd B ON ( A.cmpCd = B.cmpCd AND B.IDX = A.REF )"
+Else
+	SDEF = SDEF & " tbl_t_iabd A											"
+	SDEF = SDEF & " LEFT OUTER JOIN tbl_t_iabd B ON ( A.cmpCd = B.cmpCd AND B.IDX = A.REF )"
+End if
+
+SDEF = SDEF & " where A.cmpCd='"&session("cmpCd")&"' "
+
+'그린피플이라면
+If cmpcd = "C107" Then
+	'관리자사번이면 전체가 보이도록
+	If session("empCd") = "20110030" Then
+	Else	
+		SDEF = SDEF & " and A.empCd='"&session("empCd")&"' "		
+	End if
+Else
+	SDEF = SDEF & "  and A.email='"&session("email")&"' "
+End if
+
+If cmpcd = "C107" then
+	If BoardCd <> "" Then
+		sDef = sDef & "	and	a.BoardCd = '"& BoardCd &"' "
+	End If
+End if
+
+if SearchKey <>"" then
+	sDef = sDef & " and (Subject like '%" & SearchKey & "%'"
+	sDef = sDef & " or nmKrn like '%" & SearchKey & "%'"
+	sDef = sDef & " or Content like '%" & SearchKey & "%'"
+	sDef = sDef & " or Subject like '%" & SearchKey & "%')"
+end if
+
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by gidx desc,step asc"
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.141.233.249" Then
+'response.write sDef
+'response.end
+End If
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 20
+   oRs.cursorlocation = 3
+   oRs.Open sDef, dbcon, 1
+
+'response.write oRs.BOF
+%> 
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+<%
+if Not oRs.BOF and Not oRs.EOF then	
+%>
+	<section class="content-header">
+	<%If cmpcd = "C107" then%>
+      <h1><%=BoardName%></h1>
+	<%Else%>	
+		<h1>1:1 고객문의</h1>
+	<%End if%>	
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+		   <%If cmpcd = "C107" then%>
+				<li><a href="#">게시판</a></li>
+			<%Else%>	
+				<li><a href="#">커뮤니티</a></li>
+			<%End if%>	
+        
+		  <%If cmpcd = "C107" then%>	
+	        <li class="active"><%=oRs("BoardName")%></li>
+		  <%Else%>	
+ 	 		  <li class="active">1:1 고객문의</li>
+		  <%End if%>		
+      </ol>
+    </section>
+    <section class="content">
+<%
+Else	
+%>	
+	<section class="content-header">
+		<%If cmpcd = "C107" then%>
+      <h1><%=BoardName%></h1>
+		<%Else%>	
+			<h1>1:1 고객문의</h1>
+		<%End if%>	
+	   <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <%If cmpcd = "C107" then%>
+				<li><a href="#">게시판</a></li>
+				<li class="active"><%=BoardName%></li>
+			<%Else%>	
+				<li><a href="#">커뮤니티</a></li>
+				<li class="active">1:1 고객문의</li>
+			<%End if%>	
+	   </ol>
+    </section>
+    <section class="content">
+<%
+End if
+%>	
+<%'===================================================================================================================%>
+
+			<form class="form-horizontal" action="aa10.exp" Method="POST" id="qnaform1" name="qnaform1">
+			<input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+			<input type="hidden" name="ForumID" value="<%=intForumID%>">
+			<input type="hidden" name="All">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   	<div class="searchbox">
+					<ul>	
+							<span>■ 기준일자</span>
+							<input class='input_s_10' id="FromDate" name='FromDate' onchange="javascript:ChgToday()" value="<%=FromDate%>"/> ~ <input class='input_s_10' id="ToDate" name='ToDate' onchange="javascript:ChgToday()" value="<%=ToDate%>"/>
+							<span>■ 사번/성명</span>
+							<input type='text' name='empCd' id='empCd' class='input_s_15' value="<%=empCd%>"/>&nbsp;&nbsp;<input type='text' name='nmKrn' id='nmKrn' value="<%=nmKrn%>" class='input_s_10' />
+							<button type="submit" class="btn btn-info"  onclick='javascript:ChgToday();'>조회</button>
+						 
+					</ul>
+				</div>
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+                            <table id="example1" class="table table-bordered table-striped">
+			   <thead>
+					<tr>
+						<th>번호</th> 
+						<th>제목</th>
+						<th>첨부</th>
+						<th>글쓴이</th>
+						<th>날짜</th>
+					</tr>
+					</thead>
+					<tbody>
+					<!--<tr>
+					  <td>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=PAYSHOW 사용요령.pptx">페이쇼 매뉴얼 입니다.</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=PAYSHOW 사용요령.pptx">[다운로드]</a></td>
+					  <td>운영자</td>  
+					</tr>
+					<tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=2018년 연말정산에 개정세법(20171227).hwp">2018년 귀속 연말정산 개정세법</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=2018년 연말정산에 개정세법(20171227).hwp">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>        <tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=2018년 연말정산 안내문(20171222).pptx">2018년 연말정산 안내문</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=2018년 연말정산 안내문(20171222).pptx">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>
+					<tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=NTS_CAUTION.pptx">국세청간소화자료 다운로드시 주의사항 안내(20180115)</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=NTS_CAUTION.pptx">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>-->
+					<%         
+				  if Not oRs.BOF and Not oRs.EOF then
+				  oRs.absolutepage = intGoToPage
+				  session("pagecount") = oRs.pagecount
+
+					   vLoop = 1
+			   
+					   Do until (oRs.EOF Or (vLoop > oRs.PageSize))
+						  vName = (oRs("nmKrn"))
+						  regDate = (oRs("submit_date"))
+						  vDate = Left(oRs("Submit_Date"), 10)
+						  vSubj = Replace(oRs("Subject"), "&quot;", "'")
+						  vDate = Left(Replace(oRs("submit_date"),"-",""),6)
+						  If Len(vSubj) > 30 Then
+							 vSubj = Mid(vSubj, 1, 30) & "..."
+						  End If
+						  qFilename = (oRs("qFilename"))
+					%> 
+					<tr>
+					  <td><% if oRs("step") > 0 then %><%else%><%=oRs("idx")%><%End if%></td>
+					  <td>
+					  <% if oRs("step") > 0 then %>
+						<% vWid = 4 * oRs("step") %>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/img/reply.png">[답변]
+						<a href="aa10_view.exp?mode=1&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>&BoardCd=<%=Trim(oRs("BoardCd"))%>&BoardName=<%=oRs("BoardName")%>"><%=vSubj%></a>
+					  <% else %> 
+						<a href="aa10_view.exp?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>&BoardCd=<%=Trim(oRs("BoardCd"))%> &BoardName=<%=oRs("BoardName")%>"><%=vSubj%></a>
+					  <% end if %> 
+					  </td>
+					  <td><%if qFilename <> "" then%><a href="/down/down.asp?cmpcd=<%=cmpcd%>&file=<%=qfilename%>&vDate=<%=vDate%>"><%=qFilename%></a><%end if%></td>
+					  <td><%=vName%></td>  
+					  <td><%=regDate%></td>  
+					</tr>
+					<%
+						 ' BoardName = Trim(oRs("BoardName"))
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+						  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End if
+					%>
+				</tbody>
+				</table>
+<!--- 처음,이전,다음,끝,글쓰기 --->
+					
+				<%If cmpcd = "C107" And boardcd = "" Then %> <!-- 공지게시판 -->
+						<%If empcd = "20110030" Then %> 
+							<table class="table table-bordered">
+							  <tr>
+								<td align="right">  
+								  <button type="button"  class="btn btn-block bg-navy btn-sm" style="width:100px" onclick="javascript:window.location.href='aa10_write.exp?boardCd=<%=boardCd%>&pcity=<%=pcity%>&BoardName=<%=BoardName%>'">글쓰기</button>
+									<button type="button" class="btn btn-block bg-navy btn-sm"  style="width:100px"  onclick="javascript:ExcelDown();"><i class="icon-quill2" style="vertical-align:-2px; color:#fff"></i> 엑셀다운로드</button>
+								</td>
+							  </tr>
+							</table>
+						<%End if%>
+				<%Else%>	
+						<table class="table table-bordered">
+						  <tr>
+							<td>  
+							  <button type="button"  class="btn btn-block bg-navy btn-sm" style="width:100px;" onclick="javascript:window.location.href='aa10_write.exp?boardCd=<%=boardCd%>&pcity=<%=pcity%>&BoardName=<%=BoardName%>'">글쓰기</button>
+							</td>
+							<td><button type="button" class="btn btn-block bg-navy btn-sm"  style="width:100px; float:right;"  onclick="javascript:ExcelDown();"><i class="icon-quill2" style="vertical-align:-2px; color:#fff"></i> 엑셀다운로드</button></td>
+						  </tr>
+						</table>
+				<%End if%>	
+				</div><!--box-body-->
+				</form>
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->

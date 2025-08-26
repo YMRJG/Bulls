@@ -1,0 +1,234 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+userId = Session("userId")
+FixcmpCd = Request("FixcmpCd")
+Search_Name = Request("Search_Name")
+Search_Name = Replace(Search_Name,"'","")
+Serv_State = Request("Serv_State")
+Sale_State = Request("Sale_State")
+Emp_State = Request("Emp_State")
+Dis_Type = Request("Dis_Type")
+SchAdmin_ID = Request("Admin_ID")
+
+Serv_Gubun = Request("Serv_Gubun")
+
+Sort = Request("Sort")
+
+If Trim("Sort") = "" Then
+	Sort = "asc"
+End If
+
+If Request("Page")="" Then
+   	Page = 1
+Else 
+	Page = Request("Page")
+End If
+
+If Serv_State = "" Then
+	Serv_State = "Continue"
+End IF
+
+If Serv_Gubun = "" Then
+	Serv_Gubun = "Payroll"
+End IF
+
+sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			 A.cmpCd		"
+						sDef = sDef & "			,A.Type_DB		"
+						sDef = sDef & "			,A.cmpNm		"
+						sDef = sDef & " 		,ISNULL(B.userNm,'')		AS userNm	"
+						sDef = sDef & " 		,ISNULL(B.userEmail,'')	AS userEmail	"
+						sDef = sDef & " 		,ISNULL(A.Serv_State,'')	AS Serv_State	"
+						sDef = sDef & " From "
+						sDef = sDef & "						tbl_m_haab A			"
+						sDef = sDef & " LEFT OUTER JOIN		tbl_m_jaab B			"
+						sDef = sDef & "			ON	A.cmpCd = B.cmpCd			"
+						sDef = sDef & " Where 1=1"
+						sDef = sDef & "	AND	B.userId = '" & userId & "'	"		
+						sDef = sDef & "	AND	(A.Group_Main='Y' "
+						sDef = sDef & "	or	(ISNULL(A.Group_Main,'')='' and ISNULL(A.Group_Code,'')='')) "
+						sDef = sDef & " And (Left(A.cmpCd,2)='U5' or Left(A.cmpCd,1) in ('B','C','D','X') or A.cmpCd='U001' or A.cmpCd='A999' or LEFT(A.cmpCd,2) = 'PO' or a.cmpCd = 'A998' Or a.cmpCd='test')"
+'						If UCase(userId)="CU5" then
+'						sDef = sDef & " And (Left(A.cmpCd,1)='B' or A.cmpCd='U001')"
+'						else
+'						sDef = sDef & " And (Left(A.cmpCd,2)='U5' or Left(A.cmpCd,1)='B' or A.cmpCd='U001' or A.cmpCd='A999')"
+'						End if
+						sDef = sDef & " Order By"
+						sDef = sDef & "			A.Serv_State,A.cmpCd"
+
+		'Response.write sDef
+		'Response.end
+                                                                                                                  	
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 15
+Rs.Open sDef,Dbcon,1
+
+%>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>싸인띵동 | 전자계약 v1.10</title>
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <!-- Bootstrap 3.3.7 -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="/AL/bower_components/font-awesome/css/font-awesome.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="/AL/bower_components/Ionicons/css/ionicons.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="/AL/dist/css/AdminLTE.min.css">
+  <!-- AdminLTE Skins. Choose a skin from the css/skins
+       folder instead of downloading all of them to reduce the load. -->
+  <link rel="stylesheet" href="/AL/dist/css/skins/_all-skins.min.css">
+
+  <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+  <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+  <!--[if lt IE 9]>
+  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+  <![endif]-->
+
+  <!-- Google Font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+<script language="javascript">
+function goList(cmp) {
+form.cmpCd.value=cmp;
+form.submit();
+}
+function ComSearch(){
+	window.open ("/setup/schedule_manage/COM_SEL.asp","CSearch","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=650,height=550");
+}
+</script>
+</head>
+<!-- ADD THE CLASS layout-top-nav TO REMOVE THE SIDEBAR. -->
+<body class="hold-transition skin-blue layout-top-nav">
+<div class="wrapper">
+<form name="logout_form" action="logout2.kmf" method="post">
+	<input type="hidden" name="userLev" value="<%=userLev%>">
+	<input type="hidden" name="userId" value="<%=userId%>">
+	<input type="hidden" name="userYn" value="<%=userYn%>">
+</form>
+<form name="intranet_form" action="https://1.234.63.226:778/admin/adm_proc.asp" method="post">
+	<input type="hidden" name="id" value="<%=Session("userId")%>">
+	<input type="hidden" name="password" value="<%=Session("userPass")%>">
+	<input type="hidden" name="bsite" value="999">
+</form>
+<form name="form" action="Company_Ok.kmf" Method="post">
+<input type="hidden" name="userLev" value="<%=userLev%>">
+<input type="hidden" name="userId" value="<%=userId%>">
+<input type="hidden" name="userYn" value="<%=userYn%>">
+<input type="hidden" name="cmpCd" value="">
+<input type="hidden" name="TargetURL">
+  <!-- Full Width Column -->
+  <div class="content-wrapper">
+    <div class="container">
+      <!-- Main content -->
+    <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header">
+              <h3 class="box-title">고객사 리스트</h3>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+              <table id="example2" class="table table-bordered table-hover">
+				<caption>인사정보</caption>
+				<colgroup>
+					<col style="width:20%;">
+					<col style="width:80%;">
+				</colgroup>
+                <thead>
+                <tr>
+                  <th>회사코드</th>
+                  <th>회사명</th>
+                </tr>
+                </thead>
+                <tbody>
+
+<%
+	If Rs.EOF and Rs.BOF Then
+%>
+	  <tr>
+		<td colspan="2"></td>
+	  </tr>
+<% 
+	Else
+
+		Totalpage = Rs.Pagecount
+		Rs.absolutepage = Page
+
+		While Not Rs.EOF and i < Rs.Pagesize	
+%>
+		<tr>
+	      <th OnClick="javascript:goList('<%=Trim(Rs("cmpCd"))%>');" style="cursor:hand;">
+			<%=Trim(Rs("cmpCd"))%>
+		  </td>
+		  <td>
+			<font color="<%If Rs("Serv_State") = "A002" Then Response.Write "red" Else Response.Write "black" End If %>"><%=Rs("cmpNm")%></font>
+		  </td>
+		</tr>
+<%			i = i + 1
+			Rs.MoveNext
+		wEnd 
+	End If		%>  
+  <tr>
+    <td colspan="2"  style="text-align:center">
+<%	If Cint(Page) > 1 Then %>    
+		<a href="company.kmf?Page=<%=Page-1%>&Search_Name=<%=Search_Name%>&Serv_State=<%=Serv_State%>&FixcmpCd=<%=FixcmpCd%>&Sort=<%=Sort%>&Dis_Type=<%=Dis_Type%>&Sale_State=<%=Sale_State%>&Emp_State=<%=Emp_State%>">[이전<b>30</b>개]</a>
+<% 	Else %>
+	    [이전<b>30</b>개]
+<% 	End If 
+	
+	If Cint(Page) < Cint(TotalPage) Then %>
+		<a href="company.kmf?Page=<%=Page+1%>&Search_Name=<%=Search_Name%>&Serv_State=<%=Serv_State%>&FixcmpCd=<%=FixcmpCd%>&Sort=<%=Sort%>&Dis_Type=<%=Dis_Type%>&Sale_State=<%=Sale_State%>&Emp_State=<%=Emp_State%>">[다음<b>30</b>개]</a>
+<%	Else	%>
+	    [다음<b>30</b>개]
+<%	End If	%> &nbsp;&nbsp;<%=Page%>/<%=Cint(TotalPage)%>페이지
+	</td>
+  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- /.box-body -->
+          </div>
+          <!-- /.box -->
+      </section>
+      <!-- /.content -->
+    </div>
+    <!-- /.container -->
+  </div>
+  <!-- /.content-wrapper -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="pull-right hidden-xs">
+        <b>Version</b> 2.4.0
+      </div>
+      <strong>Copyright &copy; 2014-2016 <a href="https://adminlte.io">Almsaeed Studio</a>.</strong> All rights
+      reserved.
+    </div>
+    <!-- /.container -->
+  </footer>
+</div>
+<!-- ./wrapper -->
+
+<!-- jQuery 3 -->
+<script src="/AL/bower_components/jquery/dist/jquery.min.js"></script>
+<!-- Bootstrap 3.3.7 -->
+<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- SlimScroll -->
+<script src="/AL/bower_components/jquery-slimscroll/jquery.slimscroll.min.js"></script>
+<!-- FastClick -->
+<script src="/AL/bower_components/fastclick/lib/fastclick.js"></script>
+<!-- AdminLTE App -->
+<script src="/AL/dist/js/adminlte.min.js"></script>
+<!-- AdminLTE for demo purposes -->
+<script src="/AL/dist/js/demo.js"></script>
+</body>
+</html>

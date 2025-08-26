@@ -1,0 +1,90 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "results": [
+<%
+q=request("q")
+
+fctCd=request("fctCd")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 fctCd"
+sDef = sDef & "			,fctNm,count(*) over() as cnt "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_m_haac "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = 'C107'"
+'sDef = sDef & "		and Expire_Date = ''"
+'sDef = sDef & "		and	fctCd Not Like '% %'"
+If q<>"" then
+sDef=sDef&" and fctNm like '%"&q&"%'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+If fctCd<>"" then
+sDef=sDef&" and fctCd = '"&fctCd&"'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+If session("userId")="C107001" Then
+sDef = sDef & " and fctCd in ('A002','A003','A007','A013')"
+End if
+'If session("userId")="C107033" Then
+'sDef = sDef & " and fctCd in ('A002','A006')"
+'End If
+
+If session("userId")="C107061" Then
+sDef = sDef & " and fctCd in ('A007','A013')"
+End if
+
+If session("userId")="C107002" Then
+sDef = sDef & " and fctCd in ('A011')"
+End If		
+If session("userId")="C107003" Then
+sDef = sDef & " and fctCd in ('A008','A003')"
+End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+
+			      tcnt=oRs("cnt")
+
+				  Do until (oRs.EOF)
+
+
+
+					   fctCd=oRs("fctCd")
+					   fctNm=oRs("fctNm")
+
+					%>
+
+	{
+
+      "id": "<%=fctCd%>",
+      "text":"<%=fctNm%>"
+    } <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+
+					   Loop
+		   
+					   oRs.Close
+					   Set oRs = Nothing
+
+
+					 End If
+%>
+ 
+  ],
+"pagination": {
+    "more": true
+  }
+}

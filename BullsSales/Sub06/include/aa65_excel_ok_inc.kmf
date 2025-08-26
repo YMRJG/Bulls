@@ -1,0 +1,129 @@
+<%
+sempCd=request("empCd")
+sscmpCd=request("sscmpCd")
+snmKrn=request("nmKrn")
+FromDate=request("FromDate")
+ToDate=request("ToDate")
+scmpCd=request("scmpCd")
+gubun=request("gubun")
+onlypic=request("onlypic")
+channel=request("channel")
+'Response.write "aa" & onlypic
+'Response.end
+sDef = ""
+sDef = sDef & " SELECT b.nmKrn,c.dprNm,d.title,A.*,ROW_NUMBER() OVER(ORDER BY a.idx asc) AS rownum "
+sDef = sDef & " FROM	tbl_t_survey A											"
+sDef = sDef & " left outer join tbl_t_baab B ON ( A.cmpCd = B.cmpCd AND a.empCd=b.empCd )"
+sDef = sDef & " left outer join tbl_m_haad c ON ( A.cmpCd = c.cmpCd AND a.dprCd=c.dprCd )"
+sDef = sDef & " left outer join tbl_m_survey d ON ( A.cmpCd = d.cmpCd AND a.docNo=d.docNo )"
+
+sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' "
+sDef = sDef & " and A.dprCd='"&session("dprCd")&"' "
+
+
+If sempCd<>"" Then
+sDef = sDef & " and (A.empCd='"&sempCd&"' or B.nmKrn='"&snmKrn&"' ) "
+End if
+If channel<>"" Then
+sDef = sDef & " and c.channel='"&channel&"' "
+End if
+If FromDate<>"" And ToDate="" Then
+sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+End if
+If FromDate<>"" And ToDate<>"" Then
+sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+End If
+If sscmpCd<>"" Then
+sDef = sDef & " and (A.scmpCd='"&sscmpCd&"' or A.scmpNm like '%"&sscmpCd&"%' ) "
+End if
+
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by bogoDate desc"
+'Response.write sDef
+Set Rs = Dbcon.Execute(sDef)
+
+%>
+<body>
+<table  border=1 cellpadding=0 cellspacing=0 width=320 style="display:none;"id ="testTbl">
+	<tr height=18 style='height:13.5pt'>
+
+						<th>부서명</th>
+						<th>근무자</th>
+						<th>제목</th>
+						<th>보고날짜</th>
+						<th>팀명</th>
+						<th>샘플링구분</th>
+						<th>리테일명</th>
+						<th>지점명</th>
+						<th>전단게제유무</th>
+						<th>행사매대위치</th>
+						<th>시식여부</th>
+						<th>시식 키위 종류</th>
+						<th>골드 키위 시식 사용 양</th>
+						<th>그린 키위 시식 사용 양</th>
+						<th>골드키위 판매 금액</th>
+						<th>골드키위 1 일 판매 총 금액</th>
+						<th>그린키위 판매 금액</th>
+						<th>그린키위 1 일 판매 총 금액</th>
+						<th>전주 골드키위 판매 단가</th>
+						<th>전주 골드키위 1 일 판매 금액</th>
+						<th>전주 그린키위 판매 단가</th>
+						<th>전주 그린키위 1 일 판매 금액</th>
+						<th>타사제품 판매여부 *</th>
+						<th>타사제품 판매 시</th>
+						<th>행사자 복장</th>
+						<th>핸드피켓을 손에 쥐고 샘플링을 하고 있나요</th>
+						<th>시식대는 청결히 관리되고 있나요</th>
+						<th>POSM 설치 여부</th>
+						<th>매장 현황</th>
+
+
+	</tr>
+<%
+Do Until Rs.eof
+
+empCd=Rs("empCd")
+achk = Rs("achk1") & "," & Rs("achk2")
+bchk = Rs("bchk1")
+%>
+	<tr height=18 style='height:80pt'>
+		<td><%=Rs("dprNm")%></td>
+		<td><%=Rs("nmKrn")%></td>
+		<td><%=Rs("title")%></td>
+		<td><%=Rs("bogoDate")%></td>
+		<td><%=Rs("txt1")%></td>
+		<td><%=Rs("rd2")%></td>
+		<td><%=Rs("txt2")%></td>
+		<td><%=Rs("txt3")%></td>
+		<td><%=Rs("rd4")%></td>
+		<td><%=achk%></td>
+		<td><%=Rs("rd5")%></td>
+		<td><%=bchk%></td>
+		<td><%=Rs("txt1_9")%></td>
+		<td><%=Rs("txt2_9")%></td>
+		<td><%=Rs("txt3_9")%></td>
+		<td><%=Rs("txt4_9")%></td>
+		<td><%=Rs("txt5_9")%></td>
+		<td><%=Rs("txt6_9")%></td>
+		<td><%=Rs("txt7_9")%></td>
+		<td><%=Rs("txt8_9")%></td>
+		<td><%=Rs("txt9_9")%></td>
+		<td><%=Rs("txt10_9")%></td>
+		<td><%=Rs("rd6")%></td>
+		<td><%=Rs("txt4")%></td>
+		<td><%=Rs("rd7")%></td>
+		<td><%=Rs("rd8")%></td>
+		<td><%=Rs("rd9")%></td>
+		<td><%=Rs("rd10")%></td>
+		<td><%=Rs("txtarea")%></td>
+
+	</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+</table>
+</body>

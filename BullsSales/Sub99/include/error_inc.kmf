@@ -1,0 +1,47 @@
+<%
+'Response.write "aa" & APPLY_YN
+
+'===============================================================================================================================================================================================
+	'대상자 관리 프로그램 사용여부에 따라 서류제출기한 예외처리 및 대상여부를 체크한다.
+	'Type_D는 대상자 사용하지 않음
+	If Target_Use_Yn = "Y" Then
+		 '연말정산 대상여부 체크
+		 '연말정산 대상자 TABLE에 해당사원의 연말정산 대상 여부를 체크한다.
+		 '대상자가 아니면 대상자가 아니라는 화면과 함께 해당회사 담당자 연락처를 보여준다.
+		 If APPLY_YN <> "Y" Then
+ %>
+					<div  class="box-body box-info">
+						<table class="table table-bordered">
+								<tr>
+									<td width ="130"></td>
+									<td><B>귀하는 <%=base_year%>년도 연말정산 대상자가 아닙니다.</b></td>
+								</tr>
+						</table>
+					</div>
+<%
+			Response.End
+		End If
+	End If%>
+<%
+	' 세류제출 기한이 비어 있으면 현재 연말정산 기간이 아닙니다 라는 이미지를 보여준다.
+	'If Submit_Term = "" Then
+
+	'개발의뢰서 No.5612 ASP 연말정산대행 프로그램 수정
+	'화면 오픈여부 변경
+	'기존 : 서류제출일이 비어있으면 화면오픈 X
+	'변경 : 환경설정 > 회원사정보 > 기타정보 > iPayview Open 일로 구분
+	'Response.WRITE Year_Ipayview_Open_Date & "<br>"
+	'Response.write Submit_Term &"***"& IMSI_DATE
+	If Year_Ipayview_Open_Date  = "NO" And (Submit_Term = "" Or Submit_Term >= IMSI_DATE )Then
+%>
+					<div  class="box-body box-info">
+
+					<table class="table table-bordered">
+						<tr>
+							<td height="450" align="center" width="100%"><img src="../img/img_Error6.gif"></td>
+						</tr>
+					</table>
+					</div>
+<%
+		Response.End
+	End If%>

@@ -1,0 +1,179 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<%
+	cmpCd = Request("cmpCd")
+	empCd = request("empCd1")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	wrkToday2 = request("wrkToday2")
+
+
+swrkToday=request("wrkToday")
+swrkToday1=request("wrkToday1")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+sfctCd=request("sfctCd")
+sdprCd=request("sdprCd")
+
+
+
+'Response.write "aa" & cmpCd
+'Response.end
+	finishYn = request("finishYn")
+	cmpCd = Split(cmpCd,", ")
+	empCd = Split(empCd,", ")
+	wrkToday2 = Split(wrkToday2,", ")
+	workPatten = Split(workPatten,", ")
+	'ddd=datediff("d",wrkToday,wrkToday1)
+
+	gngHour = request("gngHour")
+	If gngHour ="" Then
+	gngHour=" "
+	End if
+	qtngHour = request("qtngTime")
+	If qtngHour ="" Then
+	qtngHour=" "
+	End if
+	workPatten = request("workPatten")
+	pinchHitter = request("pinchHitter")
+	
+	pinchHitterNm = request("pinchHitterNm")
+	If pinchHitter ="" Then
+	pinchHitter=" "
+	pinchHitterNm=" "
+	End if
+
+	idx = request("idx")
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+	gngHour = Split(gngHour,", ")
+	qtngHour = Split(qtngHour,", ")
+	arworkPatten = Split(workPatten,", ")
+	arpinchHitter = Split(pinchHitter,", ")
+	arpinchHitterNm = Split(pinchHitterNm,", ")
+	idx = Split(idx,", ")
+
+'
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+
+
+	cnt = UBound(empCd)
+'Response.write "aa" & cnt
+'Response.end
+	For i = 0 To cnt 
+
+		sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set finishYn = '" & finishYn & "'"
+		sDef = sDef & " ,gngHour = '" & gngHour(i) & "'"
+		sDef = sDef & " ,qtngTime = '" & qtngHour(i) & "'"
+		sDef = sDef & " ,workPatten = '" & arworkPatten(i) & "'"
+		sDef = sDef & " ,pinchHitter = '" & arpinchHitter(i) & "'"
+		sDef = sDef & " ,pinchHitterNm = '" & arpinchHitterNm(i) & "'"
+		sDef = sDef & " , bigo1='sub06/aa60_finish/1수정',mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & Date() & "'"
+		sDef = sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+		sDef = sDef & " And empCd = '" & empCd(i) & "'"
+		sDef = sDef & " And wrkToday = '" & wrkToday2(i) & "'"
+		'Response.write sDef
+		'Response.end
+		dbcon.execute(sDef)
+'월근태생성 연동 부분==================================================================================================
+		sDef=""
+		sDef=sDef&" select * from tbl_t_eaba "
+		sDef=sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+		sDef=sDef & " And empCd = '" & empCd(i) & "'"
+		sDef=sDef & " And bsYymm = '" & Left(wrkToday2(i),7) & "'"
+
+		Set Rs = dbcon.execute(sDef)
+
+		If Not(Rs.eof And Rs.bof) Then
+
+			If finishYn="Y" then
+					
+						sDef=""
+						sDef=sDef&" Update tbl_t_eaba Set "
+						sDef=sDef&" Normal_work = case when '"&arworkPatten(i)&"' in ('만근','연차','비번','휴무','출장','24','주간','야간','A','B','C','반차') then Normal_work+1 "
+						sDef=sDef&" when '"&arworkPatten(i)&"' in ('조퇴','지각') then Normal_work+0.5 else Normal_work end, "
+						sDef=sDef&" Year_Holi = case when '"&arworkPatten(i)&"'='연차' then Year_Holi+1 else Year_Holi end, "
+						sDef=sDef&" Absence = case when '"&arworkPatten(i)&"' in ('결근') then Absence+1 else Absence end, "
+						sDef=sDef&" Unpaid_Holiday = case when '"&arworkPatten(i)&"' in ('무급') then Unpaid_Holiday+1 else Unpaid_Holiday end, "
+						sDef=sDef&" Leave_Early = case when '"&arworkPatten(i)&"' in ('조퇴') then Leave_Early+1 else Leave_Early end, "
+						sDef=sDef&" Late = case when '"&arworkPatten(i)&"' in ('지각') then Late+1 else Late end, "
+						sDef=sDef&" Paid_Holiday = case when '"&arworkPatten(i)&"' in ('휴무','비번') then Paid_Holiday+1 else Paid_Holiday end, "
+						sDef=sDef&" wrker = '"&session("userId")&"', "
+						sDef=sDef&" wrkTime = Convert(Varchar(20),GetDate(),120) "
+						sDef=sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+						sDef=sDef & " And empCd = '" & empCd(i) & "'"
+						sDef=sDef & " And bsYymm = '" & Left(wrkToday2(i),7) & "'"
+			Else
+						sDef=""
+						sDef=sDef&" Update tbl_t_eaba Set "
+						sDef=sDef&" Normal_work = case when '"&arworkPatten(i)&"' in ('만근','연차','비번','휴무','출장','24','주간','야간','A','B','C','반차') and Normal_work > 0 then Normal_work-1 "
+						sDef=sDef&" when '"&arworkPatten(i)&"' in ('조퇴','지각') and Normal_work > 0 then Normal_work-0.5 else Normal_work end, "
+						sDef=sDef&" Year_Holi = case when '"&arworkPatten(i)&"'='연차' and Year_Holi > 0 then Year_Holi-1 else Year_Holi end, "
+						sDef=sDef&" Absence = case when '"&arworkPatten(i)&"' in ('결근') and Absence > 0 then Absence-1 else Absence end, "
+						sDef=sDef&" Unpaid_Holiday = case when '"&arworkPatten(i)&"' in ('무급') and Unpaid_Holiday > 0 then Unpaid_Holiday-1 else Unpaid_Holiday end, "
+						sDef=sDef&" Leave_Early = case when '"&arworkPatten(i)&"' in ('조퇴') and Leave_Early > 0 then Leave_Early-1 else Leave_Early end, "
+						sDef=sDef&" Late = case when '"&arworkPatten(i)&"' in ('지각') and Late > 0 then Late-1 else Late end, "
+						sDef=sDef&" Paid_Holiday = case when '"&arworkPatten(i)&"' in ('휴무','비번') and Paid_Holiday > 0 then Paid_Holiday-1 else Paid_Holiday end, "
+						sDef=sDef&" wrker = '"&session("userId")&"', "
+						sDef=sDef&" wrkTime = Convert(Varchar(20),GetDate(),120) "
+						sDef=sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+						sDef=sDef & " And empCd = '" & empCd(i) & "'"
+						sDef=sDef & " And bsYymm = '" & Left(wrkToday2(i),7) & "'"
+			End if
+'Response.write sDef & "<br>"
+'Response.end
+			dbcon.execute(sDef)
+		Else
+
+			Response.write "<script language = 'javascript'>"
+			Response.write "alert ('"&empCd(i)&"의 생성된 근태자료가 없습니다.\n월근태생성작업을 먼저 하시기 바랍니다.');"
+			Response.write "</script>"
+			Response.redirect "aa60_list.kmf"
+			Response.End
+		
+		End If
+		Rs.close
+		Set Rs = nothing
+
+'월근태생성 연동 부분==================================================================================================
+
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+	'wk=wrkToday 
+'최종마감 한번더 하기
+If session("fctCd")<>"" then
+sDef=""
+sDef=sDef&" Exec sp_absnToeaba_update 'C107','"&session("fctCd")&"','"&Left(wrkToday,7)&"'"
+else
+sDef=""
+sDef=sDef&" Exec sp_absnToeaba_update 'C107','','"&Left(wrkToday,7)&"'"
+End if
+
+dbcon.execute(sDef)
+'Response.write "aa" & sDef
+'Response.end
+
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=swrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=swrkToday1%>"/>
+<input type='hidden' name='empCd' value="<%=sempCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=snmKrn%>"/>
+<input type='hidden' name='fctCd' value="<%=sfctCd%>"/>
+<input type='hidden' name='dprCd' value="<%=sdprCd%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		If finishYn="Y" then
+		Response.write "alert ('마감 하였습니다.');"
+		else
+		Response.write "alert ('마감 취소 하였습니다.');"
+		End if
+		Response.write "form.action='aa60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

@@ -1,0 +1,298 @@
+<%
+Page = chkRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+bsYymm_From = chkRequest(MyIf(Request("bsYymm_From"),"",Left(Now(),7),Request("bsYymm_From")),"x")
+bsYymm_To = chkRequest(MyIf(Request("bsYymm_To"),"",Left(Now(),7),Request("bsYymm_To")),"x")
+dprCd = chkRequest(Request("dprCd"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,"
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="javascript">
+function Holi_Detail(bsDt,Holi_Type,dprCd){
+	window.open("aa25.kmf?bsDt=" + bsDt + "&Holi_Type=" + Holi_Type + "&dprCd=" + dprCd + "&Ref=" + window.location,"Holi_Detail","width=400,height=400,status=no,resizable=no,help=no,scrollbars=yes");
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>휴가내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">휴가내역</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa05.kmf">휴일정보</a></span></li>
+					<li class=""><span><a class="tab" href="aa10.kmf">휴가정산</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">휴가등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa24.kmf">휴가내역</a></span></li>
+				</ul> 
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aa24.kmf" method="post">
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<input type="hidden" name="Page" value="<%=Page%>">
+					<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 조회년월</span>  <input size="12" class=input_s_25 name="bsYymm_From" id="bsYymm_From" value="<%=bsYymm_From%>" maxlength="7" onkeyup="return Convert_Yymm(this);" onkeypress="javascript:Check_Enter(this.form,'aa24.kmf')">&nbsp;<input type="button" id="btn_bsYymm_From" value="" />&nbsp;~&nbsp;<input size="12" class=input_s_25 name="bsYymm_To" id="bsYymm_To" value="<%=bsYymm_To%>" maxlength="7" onkeyup="return Convert_Yymm(this);" onkeypress="javascript:Check_Enter(this.form,'aa24.kmf')">&nbsp;<input type="button" id="btn_bsYymm_To" value="" /></li> 
+						<li><span>■ 부서코드</span>  <select name="dprCd" style="width:204; height:204" onchange="javascript:form.submit();" class=select_s_50>
+							<option value=""></option>
+							<% 
+							sDef = "" 
+							sDef = sDef & " Select "
+							sDef = sDef & "			dprCd,"
+							sDef = sDef & "			dprNm"
+							sDef = sDef & "	From"
+							sDef = sDef & "			tbl_m_haad"
+							sDef = sDef & " Where"
+							sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+							sDef = sDef & "		and Expire_Date = ''"
+								
+							Set Rs1 = Dbcon.Execute(sDef)
+								
+							If Not (Rs1.EOF or Rs1.BOF) Then
+								While Not Rs1.EOF 
+							%>
+								<option value="<%=Rs1("dprCd")%>" <%If dprCd = Rs1("dprCd") Then Response.Write "selected" End If%>><%=Rs1("dprNm")%></option>	
+							<%
+								Rs1.MoveNext
+								Wend
+							End If
+						
+							Set Rs1 = Nothing
+							%>
+							</select>&nbsp;</li> 
+					</ul>
+					</div>
+					<h2 class="page-header">*휴가내역</h2>
+						 <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		A.Holi_Code,"
+						sDef = sDef & " 		A.Holi_Name"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hadb A"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+						sDef = sDef & " 	and	A.Holi_Code > 'D'"	'유급휴가 부터 Select
+
+						Set Rs1 = Server.CreateObject("ADODB.RecordSet")
+
+						Rs1.Open sDef,Dbcon,1
+
+						Dim Holi_Array
+						
+						Rs_Count = Rs1.RecordCount
+
+						ReDim Holi_Array(1,Rs_Count-1)
+
+						For i = 0 to Rs_Count - 1
+							Holi_Array(0,i) = Rs1("Holi_Code")
+							Holi_Array(1,i) = Rs1("Holi_Name")
+
+							Rs1.MoveNext
+						Next
+						
+						Set Rs1 = Nothing
+						%>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+						  <%
+						  For i = 0 to Ubound(Holi_Array,2)
+						  %>
+								<col style="width:10%">
+						  <%
+						  Next
+						  %>
+								<col style="width:*">
+							</colgroup>
+							<thead>
+						<tr> 
+							<th>기준일자</td>
+							<th>월차</td>
+							<th>연차</td>
+							<th>생리휴가</td>
+						  <%
+						  For i = 0 to Ubound(Holi_Array,2)
+						  %>
+							<th><%=Holi_Array(1,i)%></td>
+						  <%
+						  Next
+						  %>
+						 </tr>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		 bsDt"
+						sDef = sDef & " 		,IsNull(Sum(Month_Holi),0)	as Month_Holi"
+						sDef = sDef & " 		,IsNull(Sum(Year_Holi),0)	as Year_Holi"
+						sDef = sDef & " 		,IsNull(Sum(Mense),0)		as Mense"
+
+
+
+						For i = 0 to Ubound(Holi_Array,2)
+							Select Case Left(Holi_Array(0,i),1)
+								Case "D" 
+									sDef = sDef & " ,IsNull(Sum(Case When Paid_Holiday_Code like '" & Left(Holi_Array(0,i),4) & "%' Then Paid_Holiday Else 0 End),0) as Holi_Code" & i + 1
+
+								Case "E" 			
+									sDef = sDef & " ,IsNull(Sum(Case When UnPaid_Holiday_Code like '" & Left(Holi_Array(0,i),4) & "%' Then UnPaid_Holiday Else 0 End),0) as Holi_Code" & i + 1
+
+								Case "F" 			
+									sDef = sDef & " ,IsNull(Sum(Case When Paid_Layoff_Code like '" & Left(Holi_Array(0,i),4) & "%' Then Paid_Layoff Else 0 End),0) as Holi_Code" & i + 1
+
+								Case "G" 			
+									sDef = sDef & " ,IsNull(Sum(Case When UnPaid_Layoff_Code like '" & Left(Holi_Array(0,i),4) & "%' Then UnPaid_Layoff Else 0 End),0) as Holi_Code" & i + 1
+
+							End Select
+						Next
+						
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_t_eaad"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and	Left(bsDt,7) Between '" & bsYymm_From & "' and '" & bsYymm_To & "'"
+						If dprCd <> "" Then
+							sDef = sDef & "		and empCd In"
+							sDef = sDef & "			(Select empCd From tbl_t_baab Where cmpCd = '" & cmpCd & "' and dprCd = '" & dprCd & "')"
+						End If
+
+						sDef = sDef & " Group By"
+						sDef = sDef & " 		bsDt"
+
+
+
+						Set Rs = Dbcon.Execute (sDef)
+
+						i = 0
+
+						While Not Rs.EOF
+						 %>
+						 <tr> 
+							<td height="19" class="text-center"><%=Rs("bsDt")%></td>
+							<td height="19" class="text-center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" onclick="javascript:Holi_Detail('<%=Rs("bsDt")%>','A','<%=dprCd%>')" style="cursor:hand"><%=Rs("Month_Holi")%></td>
+							<td height="19" class="text-center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" onclick="javascript:Holi_Detail('<%=Rs("bsDt")%>','B','<%=dprCd%>')" style="cursor:hand"><%=Rs("Year_Holi")%></td>
+							<td height="19" class="text-center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" onclick="javascript:Holi_Detail('<%=Rs("bsDt")%>','C','<%=dprCd%>')" style="cursor:hand"><%=Rs("Mense")%></td>
+						  <%
+						  For i = 0 to Ubound(Holi_Array,2)
+						  %>
+							<td height="19" class="text-center" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" onclick="javascript:Holi_Detail('<%=Rs("bsDt")%>','<%=Left(Holi_Array(0,i),1)%>','<%=dprCd%>')" style="cursor:hand"><%=Rs(i+4)%></td>
+						  <%
+						  Next
+						  %>
+						 </tr>
+						 <%
+							Rs.MoveNext
+							i = i + 1
+						Wend
+							
+						 Set Rs = Nothing
+						 %>
+					  </table>
+					  </div>
+									 <br>
+
+					</form>
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm_From').monthpicker(options);
+
+   $('#btn_bsYymm_From').bind('click', function () {
+      $('#bsYymm_From').monthpicker('show');
+   });
+
+    $('#bsYymm_To').monthpicker(options);
+
+   $('#btn_bsYymm_To').bind('click', function () {
+      $('#bsYymm_To').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm_From {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+
+#btn_bsYymm_To {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

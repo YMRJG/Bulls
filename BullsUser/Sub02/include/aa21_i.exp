@@ -1,0 +1,204 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+prvYymm = chkRequest(Request("prvYymm"),"x")
+SearchYn = chkRequest(Request("SearchYn"),"x")
+
+
+If prvYymm = "" Then
+
+	sDef =  ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		IsNull(Max(prvYymm),'') as prvYymm "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_cbac "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd ='"& cmpCd & "'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		prvYymm = Rs("prvYymm")
+	End If
+
+	Set Rs = Nothing
+
+End If
+%>
+<script language = "javascript">
+function excel(no) {
+	var Str = document.sform.SearchYn.value;
+	ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub01/Excel/aa12.exp?cmpCd=<%=cmpCd%>&prvYymm=<%=prvYymm%>&SearchYn="+ Str + "&Ref=" + window.location;
+	open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+}
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>인원현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인원통계</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--탭-->
+				  <div class="nav-tabs-custom">
+					<ul class="nav nav-tabs">
+					  <li><a href="aa20.exp">사원명부</a></li>
+					  <li class="active"><a href="aa21.exp">인원현황</a></li>
+					  <li><a href="aa22.exp">월별현황</a></li>
+					</ul>
+				  </div>
+<!--탭-->
+<!--검색-->
+				<div class="well">
+				  <form class="form-inline" name="sform" method="post" action="aa21.exp">
+					<div class="form-group">
+					  <label for="Work_State">구분:</label>
+						<select name="SearchYn" class="form-control" onchange="javascript:form.submit();">
+							<option></option>
+							<option value="dpr" <% If SearchYn = "" Or SearchYn = "dpr" Then Response.Write "Selected" End If %>>부서별 인원현황</option>
+							<option value="rank" <% If SearchYn = "rank" Then Response.Write "Selected" End If %>>직급별 인원현황</option>
+							<option value="pst"<% If SearchYn = "pst" Then Response.Write "Selected" End If %>>직위별 인원현황</option>
+							<option value="fct"<% If SearchYn = "fct" Then Response.Write "Selected" End If %>>사업장별 인원현황</option>
+						</select>
+					</div>
+					<div class="form-group">
+					  <label for="Search_Dept">지급년월:</label>
+						<%
+						sDef =  ""
+						sDef = sDef & " Select "
+						sDef = sDef & " 		prvYymm "
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_t_cbac "
+						sDef = sDef & " Where "
+						sDef = sDef & " 		cmpCd ='"& cmpCd & "'"
+						sDef = sDef & " Group by "
+						sDef = sDef & " 		prvYymm "
+						sDef = sDef & " Order by "
+						sDef = sDef & " 		prvYymm Desc "
+						
+						Set Rs = Dbcon.Execute(sDef)
+						%>
+						<select name="prvYymm" class="form-control" OnChange = "javascript:sform.submit();"> 
+						<option selected>지급년월</option> 
+						<%
+						While Not Rs.EOF
+						%>									
+							<option value="<%=Rs("prvYymm")%>" <% If prvYymm = Rs("prvYymm") Then Response.Write "Selected" End If %>><%=Rs("prvYymm")%></option>
+						<%
+							Rs.MoveNext
+						wEnd
+						Set Rs = Nothing
+						%>
+						</select>
+					</div>
+					<button type="submit" class="btn bg-navy" onclick="javascript:excel();">엑셀받기</button>
+				  </form>
+				</div>
+<!--검색-->
+<!--내용-->
+					<table id="example22"  class="table table-bordered">
+					<colgroup>
+						<col style="width:23%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						
+					</colgroup>
+					<thead>
+						<tr>
+							<th class="well well-sm no-shadow text-center">분류명</td>
+							<th class="well well-sm no-shadow text-center">전월</th>
+							<th class="well well-sm no-shadow text-center">신규</th>
+							<th class="well well-sm no-shadow text-center">퇴직자</th>
+							<th class="well well-sm no-shadow text-center">당월</th>
+							<th class="well well-sm no-shadow text-center">증감</th>
+							<th class="well well-sm no-shadow text-center">이직률</th>
+							<th class="well well-sm no-shadow text-center">전년</th>
+							<th class="well well-sm no-shadow text-center">신규</th>
+							<th class="well well-sm no-shadow text-center">퇴직자</th>
+							<th class="well well-sm no-shadow text-center">증감</th>
+							<th class="well well-sm no-shadow text-center">이직률</th>
+						</tr>
+					</thead>
+				<tbody>  
+					<%
+
+						sDef = ""
+						sDef = sDef & " Exec sp_badc "
+						sDef = sDef & " 					 '"& cmpCd &"'"
+						sDef = sDef & " 					,'"& prvYymm &"'"
+						sDef = sDef & " 					,'"& SearchYn &"'"
+							
+						Set Rs = Dbcon.Execute(sDef)
+					%>
+					<% 
+						While Not Rs.EOF
+					%>
+					<tr>
+						<td class="text-center"><%=Rs("Name")%></td>
+						<td class="text-center"><%=Rs("Prev_Count")%></td>
+						<td class="text-center"><%=Rs("This_Enter")%></td>
+						<td class="text-center"><%=Rs("This_Retire")%></td>
+						<td class="text-center"><%=Rs("This_Month")%></td>
+						<td class="text-center"><%=Rs("Remain")%></td>
+						<td class="text-center"><%=Rs("iJik_Rate")%> %</td>
+						<td class="text-center"><%=Rs("Sum_Prev_Count")%></td>
+						<td class="text-center"><%=Rs("Sum_This_Enter")%></td>
+						<td class="text-center"><%=Rs("Sum_This_Retire")%></td>
+						<td class="text-center"><%=Rs("Sum_Remain")%></td>
+						<td class="text-center"><%=Rs("Sum_iJik_Rate")%> %</td>
+					</tr>
+					<%
+						Rs.MoveNext
+						wEnd
+					%>
+				</tbody>
+				</table>
+	<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

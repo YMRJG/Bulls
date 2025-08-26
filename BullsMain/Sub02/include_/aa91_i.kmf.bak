@@ -1,0 +1,337 @@
+<%
+Del_Type = chkRequest(Request("Del_Type"),"x")
+
+If Del_Type = "" Then
+	Del_Type = 12
+End If
+%>
+<script language="JavaScript">
+
+function Pay_BackUp(GetForm,Title) {
+
+	var Str1 = document.sform.Del_Type.value;
+	var Base_Yymm = GetForm.prvYymm.value;
+	
+	if (confirm(Base_Yymm + " 월 " + Title + " 를 마감처리를 하시겠습니까?")) {
+	
+		GetForm.action = "aa91_ok.kmf?Process=BackUp"+"&Del_Type="+ Str1
+		GetForm.submit();
+		
+	}
+
+}
+
+function Pay_Delete(GetForm,Title) {
+
+	var Str1 = document.sform.Del_Type.value;
+	var Base_Yymm = GetForm.prvYymm.value;
+
+	if (confirm(Base_Yymm + " 월 " + Title + " History를 삭제 하시겠습니까?")) {
+	
+		GetForm.action = "aa91_ok.kmf?Process=Delete"+"&Del_Type="+ Str1
+		GetForm.submit();
+		
+	}
+
+}
+
+function DeletePayData(GetForm,Title,DateName) {
+	
+	var Str1 = document.sform.Del_Type.value;
+	var Base_Yymm = GetForm.prvYymm.value;
+
+	if (confirm(Base_Yymm + " 월 " + Title +"("+ DateName + "일자" +")" + " 급여데이타를 삭제 하시겠습니까?")) {
+	
+		GetForm.action = "aa91_ok.kmf?Process=PayData"+"&Del_Type="+ Str1
+		GetForm.submit();
+		
+	}
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여마감 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여마감</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">급여계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">급여명세서</a></span></li>
+					<li class=""><span><a class="tab" href="aa82.kmf">전월이전급여명세</a></span></li>
+					<li class="current"><span><a class="tab" href="aa91.kmf">급여마감</a></span></li>
+					<li class=""><span><a class="tab" href="aa84.kmf">급여명세서메일발송</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<h2 class="page-header">*급여마감작업</h2>	
+					<form name="sform" action="aa91.kmf" method="post">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 대상월수 </span> <input class=input_s_30 name="Del_Type" value="<%=Del_Type%>" size="3" maxlength="2">&nbsp;</li> 
+					</ul>
+					</div>
+					</form>
+					<br>
+					<div>
+						<table>
+							<caption>사업장</caption>
+							<colgroup>
+								<col style="width:43%;">
+								<col style="width:4%;">
+								<col style="width:43%;">
+							</colgroup>
+							<tbody>
+							<tr>
+							<td style="vertical-align:top;">
+							<div class="left_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:20%;">
+									<col style="width:20%;">
+									<col style="width:20%;">
+									<col style="width:20%;">
+								</colgroup>
+								<tbody>
+									  <tr> 
+										 <th>급여지급년월</td>
+										 <th>급상여구분</td>
+										 <th>급여계산그룹</span></td>
+										 <th>작업</td>
+										 <th>데이타삭제</td>
+									  </tr>
+									  <%
+
+									sDef = ""
+									sDef = sDef & " Select"
+									sDef = sDef & "          A.prvYymm   "
+									sDef = sDef & "         ,IsNull(A.sqnNmb,'') as sqnNmb"
+									sDef = sDef & "         ,IsNull(A.prvDtType,'') as prvDtType"
+									sDef = sDef & "         ,IsNull(B.smlNm,'') as sqnNmb_Name"
+									sDef = sDef & "         ,IsNull(C.smlNm,'') as prvDtType_Name"
+									sDef = sDef & " From"
+									sDef = sDef & "         (   Select "
+									sDef = sDef & "                     *"
+									sDef = sDef & "             From"
+									sDef = sDef & "                     (   Select"
+									sDef = sDef & "                                  prvYymm ,sqnNmb ,IsNull(prvDtType,'') as prvDtType "
+									sDef = sDef & "                         From"
+									sDef = sDef & "                                 tbl_t_cbab"
+									sDef = sDef & "                         Where"
+									sDef = sDef & "                                 cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "                         Group by    "
+									sDef = sDef & "                                 prvYymm  ,sqnNmb ,IsNull(prvDtType,'') ) A"
+									sDef = sDef & "             Where"
+									sDef = sDef & "                     Not Exists (Select "
+									sDef = sDef & "                                         prvYymm ,sqnNmb ,prvDtType "
+									sDef = sDef & "                                 From "
+									sDef = sDef & "                                         (Select"
+									sDef = sDef & "                                                 prvYymm ,sqnNmb ,IsNull(prvDtType,'') as prvDtType"
+									sDef = sDef & "                                         From"
+									sDef = sDef & "                                                 tbl_t_cbac"
+									sDef = sDef & "                                         Where"
+									sDef = sDef & "                                                 cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "                                         Group by    "
+									sDef = sDef & "                                                 prvYymm ,sqnNmb ,IsNull(prvDtType,'') ) B"
+									sDef = sDef & "                                 Where "
+									sDef = sDef & "                                         A.prvYymm = B.prvYymm"
+									sDef = sDef & "                                     And A.sqnNmb = B.sqnNmb"
+									sDef = sDef & "                                     And A.prvDtType = B.prvDtType)) A"
+									sDef = sDef & "         Left Outer Join tbl_m_hada B"
+									sDef = sDef & "         On  B.cmpCd = '"&cmpCd&"'""
+									sDef = sDef & "         And B.lrgCd = 'sqnNmb'"
+									sDef = sDef & "         And A.sqnNmb = B.smlCd"
+
+									sDef = sDef & "         Left Outer Join tbl_m_hada C"
+									sDef = sDef & "         On  C.cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "         And C.lrgCd = 'prvDtType'"
+									sDef = sDef & "         And A.prvDtType = C.smlCd"
+									sDef = sDef & " Order By"
+									sDef = sDef & " 		A.prvYymm Desc,	A.sqnNmb	,prvDtType"
+									
+									Set Rs = Dbcon.Execute(sDef)
+					'Response.write sdef
+
+									Cnt = 1
+									 While Not Rs.EOF 
+									 
+								  %>
+								  <form name="SaveForm<%=Cnt%>" action="aa91.kmf" method="post">
+									  <tr> 
+										 <td><%=Rs("prvYymm")%>　</td>
+										 <td><%=Rs("sqnNmb_Name")%>　</td>
+										 <td><%=Rs("prvDtType_Name") & "&nbsp;일자"%>　</td>
+										 <td>
+
+									<% 
+										If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+											Display_Yn = "Y"
+										End if
+									%>
+
+										 <% If Display_Yn = "Y" Then %>
+											<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Pay_BackUp(document.SaveForm<%=Cnt%>,'<%=Rs("sqnNmb_Name")%>');<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+										 <% End If %>
+										 
+									</td>
+										 <td>
+										 <% If Display_Yn = "Y" Then %>
+											<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:DeletePayData(document.SaveForm<%=Cnt%>,'<%=Rs("sqnNmb_Name")%>','<%=Rs("prvDtType_Name")%>');<% Else %>#<% End If %>;">삭제</button>
+									  <% End If %>
+									  </td>
+									  </tr>
+
+								  <input type="hidden" name="sqnNmb" value="<%=Rs("sqnNmb")%>">
+								  <input type="hidden" name="prvYymm" value="<%=Rs("prvYymm")%>">
+								  <input type="hidden" name="prvDtType" value="<%=Rs("prvDtType")%>">
+
+								  </form>
+								  <%
+									  Cnt = Cnt + 1
+									
+									  Rs.MoveNext
+									Wend
+									
+									Set Rs = Nothing
+								  %>
+									</table>
+							</div>
+							</td>
+							<td> </td>
+							<td style="vertical-align:top;">
+							<div class="left_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>
+									<col style="width:25%;">
+									<col style="width:25%;">
+									<col style="width:25%;">
+									<col style="width:25%;">
+								</colgroup>
+								<tbody>
+									  <tr> 
+										 <td colspan="4" height="2"></td>
+									  </tr>
+									  <tr> 
+										 <th>급여지급년월</td>
+										 <th>급상여구분</td>
+										 <th>급여계산그룹</td>
+										 <th>작업</td>
+									  </tr>
+									  <%
+									sDef = ""
+									sDef = sDef & " Select"
+									sDef = sDef & "          A.prvYymm   "
+									sDef = sDef & "         ,IsNull(A.sqnNmb,'') as sqnNmb"
+									sDef = sDef & "         ,IsNull(A.prvDtType,'') as prvDtType"
+									sDef = sDef & "         ,IsNull(B.smlNm,'') as sqnNmb_Name"
+									sDef = sDef & "         ,IsNull(C.smlNm,'') as prvDtType_Name"
+									sDef = sDef & " From"
+									sDef = sDef & "         (   Select "
+									sDef = sDef & "                     *"
+									sDef = sDef & "             From"
+									sDef = sDef & "                     (   Select"
+									sDef = sDef & "                                  prvYymm ,sqnNmb ,IsNull(prvDtType,'') AS prvDtType"
+									sDef = sDef & "                         From"
+									sDef = sDef & "                                 tbl_t_cbac"
+									sDef = sDef & "                         Where"
+									sDef = sDef & "                                 cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "                         Group by    "
+									sDef = sDef & "                                 prvYymm  ,sqnNmb ,IsNull(prvDtType,'') )A ) A"
+									sDef = sDef & "         Left Outer Join tbl_m_hada B"
+									sDef = sDef & "         On  B.cmpCd = '"&cmpCd&"'""
+									sDef = sDef & "         And B.lrgCd = 'sqnNmb'"
+									sDef = sDef & "         And A.sqnNmb = B.smlCd"
+
+									sDef = sDef & "         Left Outer Join tbl_m_hada C"
+									sDef = sDef & "         On  C.cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "         And C.lrgCd = 'prvDtType'"
+									sDef = sDef & "         And A.prvDtType= C.smlCd"
+									sDef = sDef & " Where"
+									sDef = sDef & "         A.prvYymm >= (Select"
+									sDef = sDef & "                                 Convert(varchar(7),DateAdd(month,-"& Del_Type &",IsNull(Max(prvYymm),'" & Left(Now(), 7) & "') + '-01'),120)"
+									sDef = sDef & "                         From"
+									sDef = sDef & "                                 tbl_t_cbac"
+									sDef = sDef & "                         Where"
+									sDef = sDef & "                                 cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "                         )"
+													
+									sDef = sDef & " Order By "
+									sDef = sDef & " 	A.prvYymm Desc,A.sqnNmb,prvDtType"
+									
+
+									Set Rs = Dbcon.Execute(sDef)
+									
+									Del = 1
+									
+									While Not Rs.EOF
+								%>
+								<form name="DelForm<%=Del%>" method="post">
+									  <tr> 
+										 <td><%=Rs("prvYymm")%>　</td>
+										 <td><%=Rs("sqnNmb_Name")%>　</td>
+										 <td><%=Rs("prvDtType_Name") & "&nbsp;일자"%>　</td>
+										 <td>
+									
+									<% 
+										If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+											Display_Yn = "Y"
+										End if
+									%>
+										 <% If Display_Yn = "Y" Then %>
+											<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Pay_Delete(document.DelForm<%=Del%>,'<%=Rs("sqnNmb_Name")%>');<% Else %>#<% End If %>;">삭제</button>
+										 <% End If %>
+										 </td>
+
+									<input type="hidden" name="sqnNmb" value="<%=Rs("sqnNmb")%>">
+									<input type="hidden" name="prvYymm" value="<%=Rs("prvYymm")%>">
+									<input type="hidden" name="prvDtType" value="<%=Rs("prvDtType")%>">
+
+								  </tr>
+								</form>
+								<%
+									  Del = Del + 1
+									
+									  Rs.MoveNext
+									Wend
+									
+									Set Rs = Nothing
+								%>
+									</table>
+								</div>
+							</td>
+						</tr>
+						</table>
+					</div>
+					</div>
+					</div>
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

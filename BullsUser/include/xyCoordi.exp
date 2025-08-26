@@ -1,0 +1,40 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+
+scmpCd=request("scmpCd")
+
+
+
+sDef=""
+sDef=sDef&" select *,isnull(xCoordi,'') as xCoordi from tbl_m_haah "
+sDef=sDef&" where  1=1 "
+sDef=sDef&" and cmpCd='"&session("cmpCd")&"' "
+sDef=sDef&" and scmpCd='"&scmpCd&"' "
+
+'Response.write sDef
+
+Set Rs = Dbcon.execute(sDef)
+
+if Not(Rs.eof And Rs.bof) Then
+	ResultType="Y"
+	ResultMessage="정상입니다."
+	xCoordi=Rs("xCoordi")
+	yCoordi=Rs("yCoordi")
+	If xCoordi="" Then
+	ResultType="N"
+	ResultMessage="좌표가 없습니다."
+	End if
+else
+	ResultType="N"
+	ResultMessage="사업장 코드가 없습니다."
+	xCoordi="37.529196"
+	yCoordi="126.921923"
+
+End If
+
+Rs.close
+Set Rs = nothing
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>","xCoordi":"<%=yCoordi%>","yCoordi":"<%=xCoordi%>"}

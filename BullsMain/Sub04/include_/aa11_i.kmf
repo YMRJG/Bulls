@@ -1,0 +1,672 @@
+<%
+'empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+End_Date = chkRequest(Request("End_Date"),"x")
+bsYymm = Left(chkRequest(Request("bsYymm"),"x"), 7)
+Retire_Date = chkRequest(Request("bsYymm"),"x")
+wrkState_S = Request("wrkState_S")
+
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 IsNull(Aveg_Pay,'A001') "
+sDef = sDef & "			,IsNull(Calcu_Type,'A001') "
+sDef = sDef & "			,Case When IsNull(Dedu_Title1,'') = '' Then '공제금1' Else Dedu_Title1 End "
+sDef = sDef & "			,Case When IsNull(Dedu_Title2,'') = '' Then '공제금2' Else Dedu_Title2 End "
+sDef = sDef & "			,Case When IsNull(Dedu_Title3,'') = '' Then '공제금3' Else Dedu_Title3 End "
+sDef = sDef & "			,Case When IsNull(Dedu_Title4,'') = '' Then '공제금4' Else Dedu_Title4 End "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_hagd "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then
+	Aveg_Pay = Rs(0)
+	Calcu_Type = Rs(1)
+	deduNm1 = Rs(2)
+	deduNm2 = Rs(3)
+	deduNm3 = Rs(4)
+	deduNm4 = Rs(5)
+End If
+
+Set Rs = Nothing
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			*"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		and empCd = '"& empCd &"'"
+sDef = sDef & "		and bsYymm = '"& bsYymm &"'"
+sDef = sDef & "		and Retire_date = '"& Retire_date &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF and Rs.EOF) Then
+
+	Retire_date = Rs("Retire_date")
+	Enter_date = Rs("Enter_date")
+	Type_date = Rs("Type_date")
+	End_date = Rs("End_date")
+	bsYr = Rs("bsYr")
+	Dupli_Month = Rs("Dupli_Month")
+
+
+	Gugan1_From = Rs("Gugan1_From")
+	Gugan1_To 	= Rs("Gugan1_To")
+	Gugan2_From = Rs("Gugan2_From")
+	Gugan2_To 	= Rs("Gugan2_To")
+	Gugan3_From = Rs("Gugan3_From")
+	Gugan3_To 	= Rs("Gugan3_To")
+	Gugan4_From = Rs("Gugan4_From")
+	Gugan4_To	= Rs("Gugan4_To")
+
+	Gugan1 = Rs("Gugan1")
+	Gugan2 = Rs("Gugan2")
+	Gugan3 = Rs("Gugan3")
+
+
+	Gugan1_Day = Rs("Gugan1_Day")
+	Gugan2_Day = Rs("Gugan2_Day")
+	Gugan3_Day = Rs("Gugan3_Day")
+	Gugan4_Day = Rs("Gugan4_Day")
+
+
+	Gugan1_Pay = Convert_FormatNumber(Rs("Gugan1_Pay"))
+	Gugan2_Pay = Convert_FormatNumber(Rs("Gugan2_Pay"))
+	Gugan3_Pay = Convert_FormatNumber(Rs("Gugan3_Pay"))
+	Gugan4_Pay = Convert_FormatNumber(Rs("Gugan4_Pay"))
+
+
+	Pay_Total = Convert_FormatNumber(Rs("Pay_Total"))
+
+
+	Bonus_Total = Convert_FormatNumber(Rs("Bonus_Total"))
+
+	Yyam_Total = Convert_FormatNumber(Rs("Yyam_Total"))
+
+
+	Total_Amt = Convert_FormatNumber(Rs("Total_Amt"))
+
+	Avg_Amt = Convert_FormatNumber(Rs("Avg_Amt"))
+
+
+	Tong_Amt = Convert_FormatNumber(Rs("Tong_Amt"))
+
+
+	Retire_Insur = Convert_FormatNumber(Rs("Retire_Insur"))
+
+
+	Gpay = Convert_FormatNumber(Rs("Gpay"))
+
+
+	Retire_Earn = Convert_FormatNumber(Rs("Retire_Earn"))
+
+	Work_Year = Rs("Work_Year")
+	Work_Month = Rs("Work_Month")
+	Work_Day = Rs("Work_Day")
+
+	Cur_Month = Rs("Cur_Month")
+	Prev_Month = Rs("Prev_Month")
+	Work_Month_LE = Rs("Work_Month_LE")
+	Work_Year_LE = Rs("Work_Year_LE")
+	Total_Year = Rs("Total_Year")
+
+
+	Calcu_Tax = Convert_FormatNumber(Rs("Calcu_Tax"))
+
+	Tax_Dedu = Convert_FormatNumber(Rs("Tax_Dedu"))
+
+	Cur_Gpay = Convert_FormatNumber(Rs("Cur_Gpay"))
+
+	Cur_Honr_Gpay = Convert_FormatNumber(Rs("Cur_Honr_Gpay"))
+
+	Ad_Notice_Allow = Convert_FormatNumber(Rs("Ad_Notice_Allow"))
+
+	Real_Gpay = Cdbl(Cur_Gpay) - Cdbl(Cur_Honr_Gpay) - Cdbl(Ad_Notice_Allow)
+	Real_Gpay = Convert_FormatNumber(Real_Gpay)
+
+	Dedu_Name1 = Rs("Dedu_Name1")
+	Dedu_Name2 = Rs("Dedu_Name2")
+	Dedu_Name3 = Rs("Dedu_Name3")
+	Dedu_Name4 = Rs("Dedu_Name4")
+
+	If Trim(Dedu_Name1) = "" Then Dedu_Name1 = "공제금1" End If
+	If Trim(Dedu_Name2) = "" Then Dedu_Name2 = "공제금2" End If
+	If Trim(Dedu_Name3) = "" Then Dedu_Name3 = "공제금3" End If
+	If Trim(Dedu_Name4) = "" Then Dedu_Name4 = "공제금4" End If
+
+	Dedu_Amt1 = Convert_FormatNumber(Rs("Dedu_Amt1"))
+	Dedu_Amt2 = Convert_FormatNumber(Rs("Dedu_Amt2"))
+	Dedu_Amt3 = Convert_FormatNumber(Rs("Dedu_Amt3"))
+	Dedu_Amt4 = Convert_FormatNumber(Rs("Dedu_Amt4"))
+
+	Deci_Income = Convert_FormatNumber(Rs("Deci_Income"))
+	Deci_Jumin = Convert_FormatNumber(Rs("Deci_Jumin"))
+
+	Paid_Income = Convert_FormatNumber(Rs("Paid_Income"))
+	Paid_Jumin = Convert_FormatNumber(Rs("Paid_Jumin"))
+	If bsYr < "2013" then
+
+		Real_Income = Convert_FormatNumber(CDbl(Rs("Bal_Income")))
+		Real_Jumin = Convert_FormatNumber(CDbl(Rs("Bal_Jumin")))
+
+		Actual_Amt = Convert_FormatNumber(Rs("Actual_Amt"))
+	Else
+		If IsNull(Rs("Bal_Income2013")) Then
+			Real_Income = 0
+			Real_Jumin = 0
+			Actual_Amt = 0
+		else
+			Real_Income = Convert_FormatNumber(CDbl(Rs("Bal_Income2013")))
+			Real_Jumin = Convert_FormatNumber(CDbl(Rs("Bal_Jumin2013")))
+			Actual_Amt = Convert_FormatNumber(Rs("Actual_Amt2013"))
+		End if
+
+	End if
+
+
+
+	Retire_Convert_Amt = Convert_FormatNumber(Rs("Retire_Convert_Amt"))
+
+
+
+	Calcu_Day = Rs("Calcu_Day")
+
+
+	Old_cmpNm_1 = Rs("Old_cmpNm_1")
+	Old_Regi_Num_1 = Rs("Old_Regi_Num_1")
+	Old_Gpay_1 = Convert_FormatNumber(Rs("Old_Gpay_1"))
+	Old_Honr_Gpay_1 = Convert_FormatNumber(Rs("Old_Honr_Gpay_1"))
+	Old_Income_1 = Convert_FormatNumber(Rs("Old_Income_1"))
+	Old_Jumin_1 = Convert_FormatNumber(Rs("Old_Jumin_1"))
+	Old_Afdc_1 = Convert_FormatNumber(Rs("Old_Afdc_1"))
+	Old_Enter_date_1 = Rs("Old_Enter_date_1")
+	Old_Retire_date_1 = Rs("Old_Retire_date_1")
+
+	Old_cmpNm_2 = Rs("Old_cmpNm_2")
+	Old_Regi_Num_2 = Rs("Old_Regi_Num_2")
+	Old_Gpay_2 = Convert_FormatNumber(Rs("Old_Gpay_2"))
+	Old_Honr_Gpay_2 = Convert_FormatNumber(Rs("Old_Honr_Gpay_2"))
+	Old_Income_2 = Convert_FormatNumber(Rs("Old_Income_2"))
+	Old_Jumin_2 = Convert_FormatNumber(Rs("Old_Jumin_2"))
+	Old_Afdc_2 = Convert_FormatNumber(Rs("Old_Afdc_2"))
+	Old_Enter_date_2 = Rs("Old_Enter_date_2")
+	Old_Retire_date_2 = Rs("Old_Retire_date_2")
+
+	Adj_Gpay = Convert_FormatNumber(Rs("Adj_Gpay"))
+
+
+	Adj_Bonus = Convert_FormatNumber(Rs("Adj_Bonus"))
+
+
+	Adj_Yyam = Convert_FormatNumber(Rs("Adj_Yyam"))
+
+
+	Adj_Tong_Amt = Convert_FormatNumber(Rs("Adj_Tong_Amt"))
+
+
+	Adj_Year = Rs("Adj_Year")
+	Adj_Month = Rs("Adj_Month")
+	Adj_Day= Rs("Adj_Day")
+
+
+	TAX_DEDU_APP_YN = Rs("TAX_DEDU_APP_YN")
+
+	mc_YN = Rs("mc_YN")
+
+	Dsp_End_date = Mid(End_date,1,7)
+
+	RETIRE_CAUSE = Rs("RETIRE_CAUSE")
+	
+	RP_TAXDELAY_AMT = Convert_FormatNumber(RS("RP_TAXDELAY_AMT"))
+	RP_cmpNm = RS("RP_cmpNm")
+	RP_REGI_NO = RS("RP_REGI_NO")
+	RP_BANK_NO = RS("RP_BANK_NO")
+	RP_OLD_GPAY_YN = RS("RP_OLD_GPAY_YN")
+	RP_TRANSFER_DATE = RS("RP_TRANSFER_DATE")
+	RP_EXPIRY_DATE = RS("RP_EXPIRY_DATE")
+	
+	If mc_YN = "Y" Then
+		Mid_Retire_date = Retire_date
+	End If
+	
+	Aveg_Date = Rs("Aveg_Date")
+	
+	RETIRE_BANK_NO	= Rs("RETIRE_BANK_NO")
+	RP_OT_TOT_AMT	 = Convert_FormatNumber(Rs("RP_OT_TOT_AMT"))
+	RP_OT_MON_AMT	 = Convert_FormatNumber(Rs("RP_OT_MON_AMT"))
+	RP_OT_PAYIN_AMT	 = Convert_FormatNumber(Rs("RP_OT_PAYIN_AMT"))
+	RP_OT_Dedu_Amt	 = Convert_FormatNumber(Rs("RP_OT_Dedu_Amt"))
+	RP_OT_RECEIVE_AMT = Convert_FormatNumber(Rs("RP_OT_RECEIVE_AMT"))
+
+End If
+
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+function CheckYymm() {
+	bsYymm = document.form.bsYymm.value;
+	document.location = "aa11.kmf?empCd=<%=empCd%>&bsYymm="+ bsYymm
+}
+function SendIt(){
+
+	if (document.form.empCd.value == "") {
+		alert("사번은 필수 입력사항입니다.확인해 주십시요.");
+		document.form.empCd.focus();
+		return;
+	}
+
+	if (document.form.Goout_Type.value == "") {
+		alert("퇴직금 지급을 선택해주세요");
+		document.form.Goout_Type.focus();
+		return;
+	}
+
+
+	if (document.form.End_date.value == "" && document.form.Goout_Type.value == "A002"){
+		alert("퇴직금 중도정산은 지급년월일 필수사항입니다.")
+		document.form.End_date.focus();
+		return;
+	}
+
+
+	if (document.form.End_date.value.length < 10 ){
+		alert("퇴직금 지급년월일 까지 입력 하십시오.");
+		document.form.End_date.focus();
+		return;
+	}
+
+	if ((document.form.Goout_Type.value != "A003")&&(document.form.Retire_Cause.value == "")){
+		alert("퇴직사유는 필수사항입니다.");
+		document.form.Retire_Cause.focus();
+		return;
+	}	
+	
+	if ((document.form.Goout_Type.value != "A002") && (document.form.Retire_Cause.value == "A050")){
+		alert("퇴직사유의 [중간정산]은 퇴직금지급이 [퇴직금중간정산계산]일때만 선택하실 있습니다.");
+		document.form.Retire_Cause.focus();				
+		return;
+	}
+
+
+	if ((document.form.Goout_Type.value == "A002") && (document.form.Mid_Retire_date.value == "")) {
+		alert("퇴직 금중도정산에서 중도정산일은 필수사항입니다. 확인해주십시요.");
+		document.form.Mid_Retire_date.focus();
+		return;
+	}
+
+	if (confirm("처리하시겠습니까?")) {
+		form.action = "aa11_ok.kmf"
+		form.submit();
+	} else {
+		return;
+	}
+}
+function goUrl(){
+
+	if (document.form.empCd.value == "") {
+		alert("사번은 필수 입력사항입니다.확인해 주십시요.");
+		document.form.empCd.focus();
+		return;
+	}
+
+
+		form.action = "aa11_result.kmf"
+		form.submit();
+}
+
+function ExInput() {
+
+	if(document.form.bsYymm.value == "") {
+		alert("퇴직금 대상월이 없습니다.");
+		document.form.bsYymm.focus();
+		return;
+	}
+
+	if (document.form.Ex_Bonus_Yymm.value == "") {
+		alert("지급년월을 입력하십시오.");
+		document.form.Ex_Bonus_Yymm.focus();
+		return;
+	}
+	if (document.form.Ex_Bonus_Name.value == "") {
+		alert("지급명칭을 입력하십시오.");
+		document.form.Ex_Bonus_Name.focus();
+		return;
+	}
+	if (document.form.Ex_Bonus_Amt.value == "") {
+		alert("금액을 입력하십시오.");
+		document.form.Ex_Bonus_Amt.focus();
+		return;
+	}
+
+	document.form.action="aa11_bonusok.kmf"
+	document.form.submit();
+}
+
+function Refresh() {
+
+	var empCd = document.form.empCd.value;
+	var	bsYymm = document.form.bsYymm.value;
+	var	End_date = document.form.End_date.value;
+	var Aveg_Date = document.form. Aveg_Date.value;
+	var Mid_Retire_date = document.form.Mid_Retire_date.value;
+	var Process = document.form.Process.value;
+
+	if (document.form.empCd.value == "") {
+		alert("초기화할 대상(사번)이 없습니다.");
+		document.form.empCd.focus();
+		return;
+	}
+	if (document.form.bsYymm.value == "") {
+		alert("초기화할 퇴직금 대상월이 없습니다.");
+		document.form.bsYymm.focus();
+		return;
+	}
+
+	if (confirm(document.form.nmKrn.value + "의 " + bsYymm + "월 퇴직금을 초기화 하시겠습니까?")){
+		document.location = "aa11_refresh.kmf?empCd=<%=empCd%>&nmKrn=<%=nmKrn%>&Process=Refresh&End_date="+ End_date +"&bsYymm="+ bsYymm +"&Aveg_Date="+ Aveg_Date +"&Mid_Retire_date="+ Mid_Retire_date ;
+	}
+
+}
+
+function change_Type(){
+	document.form.End_date.disabled = false;
+	document.form.End_date.style.borderColor ="#64598E"
+	document.form.End_date.style.background ="#FFFFFF"
+
+	if (document.form.Goout_Type.value == "A001"){	
+		document.form.End_date.value=document.form.Base_Date_Long.value
+	}else{
+		document.form.End_date.value=""
+	}
+
+}
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#End_date").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true
+    });
+
+    $( "#Mid_Retire_date").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true
+    });
+
+    $( "#Aveg_Date").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true
+    });
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>퇴직금계산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">퇴직금계산</li>
+      </ol>
+    </section>
+
+    <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa11.kmf">퇴직금계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa11_result.kmf">퇴직금결과</a></span></li>
+					<li class=""><span><a class="tab" href="aa20.kmf">퇴직종전근무</a></span></li>
+				</ul>  
+				</div>	
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+					<h2 class="page-header">*퇴직금계산</h2>
+					<form name="form" method="post" action = "aa11.kmf">
+					<input type='hidden' name='page' value='<%=page%>'/>
+					<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+					<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+					<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name = "Calcu_Type" value="<%=Calcu_Type%>">
+					<input type="hidden" name = "Process" Value="">
+					<input type="hidden" name = "Retire_date" Value="<%=Retire_date%>">
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:14%;">
+									<col style="width:19%;">
+									<col style="width:14%;">
+									<col style="width:19%;">
+									<col style="width:14%;">
+									<col style="width:20%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th>사원번호 </td>
+									<td class="text-left"><input class=input_s name="empCd" value=<%=empCd%>></td>
+									<th>성명	</th>
+									<td><input class=input_s name="nmKrn" value="<%=nmKrn%>" ReadOnly></td>
+									<th>퇴직대상월</td>
+									<td class="text-left">
+										<select name="bsYymm" class="select_s_50" OnChange="javascript:CheckYymm();">
+											<option value="">선택하세요</option>
+											<%
+											sDef = ""
+											sDef = sDef & " Select "
+											sDef = sDef & "			Retire_date "
+											sDef = sDef & " From "
+											sDef = sDef & "			tbl_t_faab "
+											sDef = sDef & "	Where "
+											sDef = sDef & "			cmpCd = '" & cmpCd & "' "
+											sDef = sDef & "		and empCd = '" & empCd & "'"
+
+											Set Rs = Dbcon.Execute(sDef)
+
+											If Not Rs.BOF or Not Rs.EOF Then
+
+												While Not Rs.EOF
+											%>
+												<option value="<%=Rs("Retire_date")%>" <% If Retire_date = Rs("Retire_date") Then Response.Write "Selected" End If%>><%=Rs("Retire_date")%></option>
+											<%
+												Rs.MoveNext
+												Wend
+
+											End If
+
+											Set Rs1 = Nothing
+											%>
+										</select>&nbsp;
+
+									</td>
+								</tr>
+
+							</table>
+							</div>
+							<br>
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+											<col style="width:20%;">
+											<col style="width:30%;">
+											<col style="width:20%;">
+											<col style="width:30%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th>퇴직금 구분</td>
+									<td>
+										<select name="Goout_Type" class="select_s" onchange="javascript:change_Type();">
+											<option value="A001" <% If mc_YN = "N" Then %> selected <%End If%>>퇴직금 계산</option>
+											<option value="A002"<% If mc_YN = "Y" Then %> selected <%End If%>>퇴직금 중간정산</option>
+										</select>
+									</td>
+									<th>지급년월일</td>
+									<td>
+											<input type="text" id="End_date" name="End_date" class="input_s_80" maxlength="10"  value = "<%=End_date%>" onKeyUp="return Convert_Date(this)">
+									</td>
+								</tr>
+								 <tr>
+									<th>세액공제 대상여부</td>
+									<td ><input  maxlength="7" class=input_s name="Tax_Dedu_App_Yn" ReadOnly value="<%=Tax_Dedu_App_Yn%>">
+										&nbsp;&nbsp;&nbsp;
+									  </td>
+									<th>퇴직사유</td>
+									<td>
+										<select name="Retire_Cause" class="select_s">
+										<option value="">
+										 <%
+											 sDef = ""
+											 sDef = sDef & " Select "
+											 sDef = sDef & "			smlCd,smlNm "
+											 sDef = sDef & " From "
+											 sDef = sDef & "			tbl_m_hada "
+											 sDef = sDef & " Where "
+											 sDef = sDef & "			lrgCd='retireRegion'"
+											 sDef = sDef & "		and cmpCd = 'Pubc'"
+											 
+											 Set Rs1 = Dbcon.Execute(sDef)
+											 
+											 While Not Rs1.EOF
+											 %>
+											 <option value="<%=Trim(Rs1("smlCd"))%>" <% If RETIRE_CAUSE = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+											 <%
+											 Rs1.MoveNext
+											 Wend
+											 
+											 Set Rs1 = Nothing
+										 %>
+										 </Select>
+									</td>
+								</tr>
+
+							</table>
+							</div><br>
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:30%;">
+									<col style="width:20%;">
+									<col style="width:30%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th colspan="6">퇴직금 중간 정산</td>
+								</tr>
+								<tr>
+									<th>중간정산일</td>
+									<td class="text-left">
+										 <input class=input_s_80 id="Mid_Retire_date" name="Mid_Retire_date" onkeyup="return Convert_Date(this);" value="<%=Mid_Retire_date%>" maxlength="10">
+									</td>
+									<th>
+										 평균임금 산정기준일</th>
+									<td><input class=input_s_80 id="Aveg_Date" name="Aveg_Date" onkeyup="return Convert_Date(this);" value="<%=Aveg_Date%>" maxlength="10">&nbsp;&nbsp;</td>
+								</tr>
+							</table>
+							</div><br>
+
+					<div class="box-footer" align="right">	   
+						<% If Display_Yn = "Y" Then %>
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>">계산하기</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:goUrl();<% Else %>#<% End If %>">결과보기</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<% End If %>
+					</div>
+					</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

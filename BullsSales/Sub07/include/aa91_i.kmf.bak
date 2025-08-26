@@ -1,0 +1,329 @@
+<%
+'###########################################################################
+'// 화면명 : 기본설정 > 4대보험요율및최저시급관리
+'// 최초작성일자 : 2020-11-24
+'// 화면번호 : aa91_i.kmf
+'// 설명 : 4대보험요율및최저시급관리
+'// 작성자 : 박태준
+'###########################################################################
+%>
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	Handicap_div  = chkRequest(Request("Handicap_div"),"x")
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+
+'	'권한관리
+'	If Session("userId") <> "" and Session("userId") = "C200" then
+'		sDef = ""
+'		sDef = sDef & " Select b.auth "
+'		sDef = sDef & " from tbl_t_menu a join tbl_t_empauth b on a.cmpCd = b.cmpCd and a.upcode = b.upcode and a.code = b.code "
+'		sDef = sDef & " where a.cmpcd = '"& cmpCd & "' and b.empcd = '" & Session("userId") & "' and b.upcode = '"& Left(strMenu,2) &"' and b.code = '"& Right(strMenu,2) &"' "
+'	Else
+'		sDef = ""
+'		sDef = sDef & " Select b.auth "
+'		sDef = sDef & " from tbl_t_menu a join tbl_t_empauth b on a.cmpCd = b.cmpCd and a.upcode = b.upcode and a.code = b.code "
+'		sDef = sDef & " where a.cmpcd = '"& cmpCd & "' and b.empcd = '" & empCd & "' and b.upcode = '"& Left(strMenu,2) &"' and b.code = '"& Right(strMenu,2) &"' "
+'	End if
+'
+'	Set Rs = Dbcon.Execute (sDef)
+'	
+'	If Not (Rs.EOF or Rs.BOF) Then
+'		auth = Rs("auth")
+'	Else
+'		auth = 0
+'	End if
+'
+'	Rs.Close
+'	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+	If cmnCdYn="자체" Then
+		cmpCd1 = cmpCd
+	Else
+		'cmpCd1 = "Pubc"
+		If cmpCd <> "C200" Then 
+			cmpCd1 = "Pubc"
+		Else
+			cmpCd1 = "C200"
+		End If 
+	End If
+%>
+
+<script language="javascript">
+	function Row_New(val) {
+
+		if(document.sform.Search_Dept.value==""){
+			alert('법인명 입력은 필수입니다');
+			sform.Search_Dept.focus();
+			return;
+		}
+
+		if(document.sform.fctCd.value==""){
+			alert('사업장 입력은 필수입니다');
+			sform.fctCd.focus();
+			return;
+		}
+
+		if(document.sform.Handicap_div.value==""){
+			alert('법인명 입력은 필수입니다');
+			sform.Handicap_div.focus();
+			return;
+		}
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form2.tmpType.value = val;
+			form2.Process.value = "Save";
+			form2.action = "aa79_ok.kmf";
+			form2.submit();
+		}
+		return;
+	}
+
+	function Row_Save(Getform){
+
+		if(Getform.cleanType.value==""){
+			alert('청소구분 입력은 필수입니다');
+			Getform.cleanType.focus();
+			return;
+		}
+		
+		Getform.Process.value = "Save"; 
+		Getform.submit();
+		return;
+	} 	
+
+		
+	function Row_Delete(Getform){
+			
+		ans=confirm("삭제하시겠습니까?");	
+		if(ans==true){
+			Getform.Process.value = "Delete"; 	
+			Getform.submit();
+			return;
+		 } 
+	 }
+	 
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+ 
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa10_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	function fnchange() {
+		sform.action = "aa91.kmf";
+		sform.submit();
+		return;
+  }
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1> 4대보험요율및최저시급관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active"> 4대보험요율및최저시급관리</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aa91.kmf" method="post">
+						<input type="hidden" name="Page" value="<%=Page%>">
+						<input type="hidden" name="blank" value="N">
+						<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+						<input type='hidden' name='nmkrn_s' value='<%=nmkrn_s%>'/>
+						<input type='hidden' name='dprCd_S' value='<%=dprCd_s%>'/>
+						<input type='hidden' name='strMenu' value='<%=strMenu%>'/>
+					</form>
+						<ul class="tab">		
+							<li class="current"><span><a class="tab" href="aa91.kmf?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>&contract_No="<%=contract_No%>>사용자부담율</a></span></li>	
+						</ul> 
+						<h2 class="page-header">*사용자부담율</h2>
+						<div class="left_list mt20">
+							<table>
+								<caption>사번</caption>
+								<colgroup>
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+								</colgroup>
+								<thead>
+									<tr>
+										<th >기준년월</th>
+										<th >건강보험</th>
+										<th >건강보험</br>(상한액)</th>
+										<th >건강보험</br>(하한액)</th>
+										<th >장기요양</th>
+										<th >고용보험</th>
+										<th >국민연금</th>
+										<th >국민연금</br>(상한액)</th>
+										<th >국민연금</br>(하한액)</th>
+										<th >최저시급</th>
+										<th >&nbsp;</th>
+									</tr>
+								</thead> 
+						<tbody> 
+						<form name="Row<%=RowCnt%>" action="aa91_Ok.kmf" method="post">
+						<input type="hidden" name="Process" value="">
+						<input type="hidden" name="idx" value="<%=idx%>">
+						<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+						<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+						<input type="hidden" name="fctCd" value="<%=fctCd%>">
+						<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+						<input type="hidden" name="tmpType" value="">
+						<input type="hidden" name="Gubun" value="T">
+							<tr> 
+								<td class="text-center"><input type="text" class="input_s_80" name="yymm" value="<%=ton%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="health_per" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="health_high" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="health_low" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="recuperation" value="<%=ton%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="ei" value="<%=amt1%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps" value="<%=amt2%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps_high" value="<%=memo%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps_low" value="<%=memo%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="time_money" value="<%=memo%>"></td>
+								<td class="text-center">
+								<%If Display_Yn="Y" then%>
+									<div class="box-footer" align="right">	   
+										<button type="button" class="btn btn-success" onclick="javascript:Row_Save(Row<%=RowCnt%>);">수정</button>
+										<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete(Row<%=RowCnt%>);">삭제</button>
+									</div>
+								<%End if%>
+								</td>
+							</tr>
+							</form>
+							 
+
+							<form name = "form2" action="aa91_Ok.kmf" method="post">
+							<input type="hidden" name="Process" value="">
+							<input type="hidden" name="idx" value="">
+							<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+							<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+							<input type="hidden" name="fctCd" value="<%=fctCd%>">
+							<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+							<input type="hidden" name="tmpType" value="">
+							<input type="hidden" name="Gubun" value="T">
+							<tr> 
+								<td class="text-center"><input type="text" class="input_s_80" name="yymm" value="<%=ton%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="health_per" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="health_high" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="health_low" value="<%=ton%>"></td>	
+								<td class="text-center"><input type="text" class="input_s_80" name="recuperation" value="<%=ton%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="ei" value="<%=amt1%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps" value="<%=amt2%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps_high" value="<%=memo%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="eps_low" value="<%=memo%>"></td>
+								<td class="text-center"><input type="text" class="input_s_80" name="time_money" value="<%=memo%>"></td>
+								<td class="text-center">
+									<%If Display_Yn="Y" then%>
+									<div class="box-footer" align="right">	   
+										<button type="button" class="btn btn-success" onclick="javascript:Row_Save(Row<%=RowCnt%>);">수정</button>
+										<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete(Row<%=RowCnt%>);">삭제</button>
+									</div>
+									<%End if%>
+								</td>
+							</tr>
+						</tbody>
+						</form>
+						</table>
+					</div> 
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

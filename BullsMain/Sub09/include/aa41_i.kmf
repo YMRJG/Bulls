@@ -1,0 +1,215 @@
+
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	lrgCd = request("lrgCd")
+	smlCd = request("smlCd")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where lrgCd='"&lrgCd&"' and smlCd='"&smlCd&"'"
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+smlNm=Rs("smlNm")
+Ref_Key1=Rs("Ref_Key1")
+Ref_Key2=Rs("Ref_Key2")
+use_yn=Rs("use_yn")
+item_sqnNmb=Rs("Ref_Key3")
+End If
+Rs.close
+Set Rs = nothing
+%> 
+<script language="javascript">
+
+	function Row_Search(){ 
+		sform.action = "aa41.kmf";
+		sform.submit(); 
+	}
+
+	function Row_Save(){
+		
+		if(sform.smlCd.value == "") {
+			alert("코드는 필수입력 항목입니다.");
+			sform.smlCd.focus();
+			return;
+		}
+
+		if(sform.smlNm.value == "") {
+			alert("코드명은 필수입력 항목입니다.");
+			sform.smlNm.focus();
+			return;
+		}
+
+
+		if(confirm("코드를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa41_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa41_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa41.kmf";
+		sform.submit();
+	}
+
+	function lrgCd_OnClick(f){ 
+		var frm = document.sform;
+		frm.lrgCd_div.value = f;			 		
+	}
+
+	function chglrg(val) {
+//ajax
+//alert(val);
+	   param="lrgClass="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/midclass_ajax.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+		//form.action = "aa10.exp";
+		//form.submit();
+		return;
+	}
+ 
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>세부코드등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">세부코드등록</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa41.kmf">대분류</a></span></li>
+					<li class=""><span><a class="tab" href="aa42.kmf">중분류</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">세부분류</a></span></li>
+				</ul>  
+			</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			<form name="sform" method="POST">
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<h2 class="page-header">분류코드관리</h2>	
+					<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+
+							</colgroup>
+							<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400">대분류코드</span></th>
+								<td class="text-left">
+									<input class="form-control" name="smlCd" value="<%=smlCd%>" maxlength="4" >
+								</td>		
+								<th><span style="font-weight: 400">대분류코드명</span></th>
+								<td class="text-left">
+									<input class="form-control" name="smlNm" value="<%=smlNm%>" maxlength="12" >
+								</td> 
+								<th><span style="font-weight: 400">사용여부</span></th>
+								<td class="text-left">
+									<select name="use_yn" class="form-control">
+										<option value=""></option>
+										<option value="Y" <%If use_yn = "Y" Then Response.Write "selected" End If%>>예</option>
+										<option value="N" <%If use_yn = "N" Then Response.Write "selected" End If%>>아니오</option>
+									</select>           
+								</td> 
+							</tr>				 
+	
+						</table>
+					</div> 
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<%If Display_Yn="Y" then%>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<%End if%>
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Search()<% Else %>#<% End If %>;">조회</button>
+					</div>
+			
+					<br>
+					<div class="tb_list">
+						<table id="sub09aa41" class="table table-striped">
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:33%;">
+								<col style="width:33%;">
+								<col style="width:34%;">
+							</colgroup>
+							<thead>
+								<tr align="center">
+									<th><span style="font-weight: 400">대분류코드</span></th>						
+									<th><span style="font-weight: 400">대분류코드명</span></th>						
+									<th><span style="font-weight: 400">사용여부</span></th>						
+								</tr>
+							</thead>
+						</table>
+					</div> 
+					
+				</form>	
+			</div>
+		</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub09aa41').DataTable({
+        "ajax": "/data/sub09aa41_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

@@ -1,0 +1,150 @@
+<!--#include virtual="/payrollInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<!doctype html>
+<html lang="ko">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="Generator" content="EditPlus®">
+  <meta name="Author" content="">
+  <meta name="Keywords" content="">
+  <meta name="Description" content="">
+  <title>상세보기</title>
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <!-- Bootstrap 3.3.7 -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="/AL/bower_components/font-awesome/css/font-awesome.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="/AL/bower_components/Ionicons/css/ionicons.min.css">
+  <!-- jvectormap -->
+  <link rel="stylesheet" href="/AL/bower_components/jvectormap/jquery-jvectormap.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="/AL/dist/css/AdminLTE.min.css">
+  <!-- AdminLTE Skins. Choose a skin from the css/skins
+       folder instead of downloading all of them to reduce the load. -->
+  <link rel="stylesheet" href="/AL/dist/css/skins/_all-skins.min.css">
+
+  <link rel="stylesheet" href="/css/mini.css">
+
+</head>
+<body>
+<div id="wrap">
+
+	<section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+<%
+hosCd=request("hosCd")
+pckCd=request("pckCd")
+exmCd=request("exmCd")
+kexmCd=request("kexmCd")
+
+sDef=""
+sDef=sDef&" select a.* "
+sDef=sDef&" from tbl_m_exam a "
+'sDef=sDef&" inner join tbl_m_code b on a.lrgClass=b.smlCd and b.lrgCd='lrg_class' and b.cmpCd='HHHH' "
+'sDef=sDef&" inner join tbl_m_package d on a.hosCd=d.hosCd and a.pckCd=d.pckCd "
+sDef=sDef&" where a.hosCd='HHHHHH' and a.exmCd='"&kexmCd&"'"
+'Response.write sDef
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+exmNm = Rs("exmNm")
+description = GetCheckWord(Rs("description"))
+purpose = GetCheckWord(Rs("purpose"))
+method = GetCheckWord(Rs("method"))
+meaning = GetCheckWord(Rs("meaning"))
+becareful = GetCheckWord(Rs("becareful"))
+End if
+Rs.close
+Set Rs = nothing
+%>
+<h1><%=exmNm%></h1><br><br>
+			<!-- Main content -->
+          <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">기본검사</h3>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+				<%=description%>
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+          <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">검사목적</h3>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+				<%=purpose%>
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+          <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">검사방법</h3>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+				<%=method%>
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+          <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">결과값의 의미</h3>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+				<%=meaning%>
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+          <div class="box  box-default">
+            <div class="box-header with-border">
+              <h3 class="box-title">주의사항</h3>
+              <!-- /.box-tools -->
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+
+				<%=becareful%>
+
+			</div><!--<div class="box-body">-->	
+ 
+		</div><!--<div class="box">-->
+
+
+	</div><!--<div class="col-xs-12">-->
+
+	</div><!--<div class="row">-->
+
+			<div class="box-footer">	   
+			   <button type="button" class="btn btn-info pull-right" onclick="window.close();">닫기</button>
+			</div>
+
+
+</section>
+</div>
+
+</body>
+</html>

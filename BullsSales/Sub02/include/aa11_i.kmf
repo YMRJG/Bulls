@@ -1,0 +1,414 @@
+<script language="javascript">
+function goPage(val){
+	form.action=val;
+	form.submit();
+}
+function goSearch(){
+	document.form.submit();
+}
+function goClear(){
+	location.href="aa11.kmf";
+}
+function Row_New(f) {
+	if(confirm("매장을 신규 입력하시겠습니까?")) {
+		//form.cusCd.value = "";
+		//form.scmpCd.value = "";
+		form.cusCd.value = f;
+		form.action = "aa11_detail.kmf";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(cusCd,scmpCd) {
+	form.cusCd.value = cusCd;
+	form.scmpCd.value = scmpCd;
+	//form.divCd.value = divCd;
+	form.action = "aa11_detail.kmf";
+	form.submit();
+}
+function Row_upload() {
+var fileCheck = $('#file').val();
+if(!fileCheck){
+        alert("파일을 첨부해 주세요");
+        return false;
+}
+
+	var msg="파일을 업로드 하시겠습니까?";
+
+	if (!confirm(msg))
+	{
+		return false;
+	} else {
+		//alert($("#file"+vloop).val());
+		document.form.encoding = "multipart/form-data";
+		document.form.action="up_ok.kmf";
+		document.form.submit();
+		showLoadingBar();
+	}
+}
+function coordi_update() {
+//alert('aa');
+	if (confirm("좌표업데이트 작업 진행 하시겠습니까?"))
+	{
+		document.form.action="coordi_update.kmf";
+		document.form.submit();
+		showLoadingBar();
+	}
+}
+function showLoadingBar() {
+    var maskHeight = $(document).height();
+    var maskWidth = window.document.body.clientWidth;
+
+    var mask = "<div id='mask' style='position:absolute; z-index:9000; background-color:#000000; display:none; left:0; top:0;'></div>";
+    var loadingImg = '';
+
+    loadingImg += "<div id='loadingImg' style='position:absolute; left:50%; top:40%; display:none; z-index:10000;'>";
+    loadingImg += "    <img src='/img/loading.gif'/>";
+    loadingImg += "</div>";
+
+    $('body').append(mask).append(loadingImg);
+
+    $('#mask').css({
+        'width' : maskWidth
+        , 'height': maskHeight
+        , 'opacity' : '0.3'
+    });
+
+    $('#mask').show();
+    $('#loadingImg').show();
+}
+function hideLoadingBar() {
+    $('#mask, #loadingImg').hide();
+    $('#mask, #loadingImg').remove();
+}
+</script>
+<%
+sch_team=request("sch_team")
+sch_area=request("sch_area")
+sch_channel=request("sch_channel")
+sch_storeGu=request("sch_storeGu")
+sch_chongpanGu=request("sch_chongpanGu")
+sch_zesagent=request("sch_zesagent")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>제스프리 매장관리<%'=cusCd%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">제스프리 매장관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+				<!--<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li <%If cusCd="A001" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A001">불스원</a></span></li>
+					<li <%If cusCd="A002" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A002">휘슬러</a></span></li>
+					<li <%If cusCd="A003" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A003">제스프리</a></span></li>
+					<li <%If cusCd="A004" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A004">크린랩</a></span></li>
+				</ul>  
+				</div>-->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form id="form" name="form" action="aa11.kmf" method="post">
+					<input type="hidden" name="scmpCd" id="scmpCd" value="">
+					<input type="hidden" name="cusCd" id="cusCd" value="">
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+								<tr>
+									<th>채널</th>
+									<td>
+									  <%If sch_channel="" then%>
+										<select class="form-control select2" name='sch_channel' id="sch_channel" title="sch_channel" >
+
+										</select>      
+									  <%else%>
+										  <select class="form-control select2" name='sch_channel' id="sch_channel" title="sch_channel" >
+										  <%
+										  sDef="select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='channel'"' and fctCd in ('A184','A185','A190','A191','A192','A193','A194')"
+										  Set sRs = Dbcon.execute(sDef)
+										  If Not(sRs.eof And sRs.bof) Then
+										  Do Until sRs.eof
+										  %>
+										  <option <%If sch_channel=sRs("smlCd") then%>selected<%End if%> value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+										  <%
+										  sRs.movenext
+										  Loop
+										  End If
+										  sRs.close
+										  Set sRs = nothing		  
+										  %>				
+										  </select>
+									  <%End If%>									
+									</td>
+									<th>팀</th>
+									<td>
+									<select class="form-control" name="sch_team" title="팀">
+										<option value = "" <% If sch_team = "" Then Response.Write "selected" End If %>>팀 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 distinct team "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_haah "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and left(scmpCd,1)='Z' and isnull(team,'')<>''"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("team")%>" <% If sch_team = Rs1("team") Then Response.Write "selected" End If %>><%=Rs1("team")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>									
+									</select>
+									</td>
+									<th>구분</th>
+									<td>
+									<select class="form-control" name="sch_storegu" title="구분">
+										<option value = "" <% If sch_storegu = "" Then Response.Write "selected" End If %>>구분 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 distinct storeGu "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_haah "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and left(scmpCd,1)='Z' and isnull(storeGu,'')<>''"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("storeGu")%>" <% If sch_storegu = Rs1("storeGu") Then Response.Write "selected" End If %>><%=Rs1("storeGu")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>									
+									</select>
+									</td>
+								</tr>
+								<tr>
+									<th>총판구분</th>
+									<td>
+									<select class="form-control" name="sch_chongpanGu" title="대분류">
+										<option value = "" <% If sch_chongpanGu = "" Then Response.Write "selected" End If %>>총판구분 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 distinct chongpanGu "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_haah "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and left(scmpCd,1)='Z' and isnull(chongpanGu,'')<>''"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("chongpanGu")%>" <% If sch_chongpanGu = Rs1("chongpanGu") Then Response.Write "selected" End If %>><%=Rs1("chongpanGu")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>									
+									</select>
+									</td>
+									<th>거래처</th>
+									<td><input type="text" class="form-control" name="sch_zesagent" value="<%=sch_zesagent%>">
+									</td>
+									<th>지역</th>
+									<td>
+									<select class="form-control" name="sch_area" title="지역">
+										<option value = "">지역 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 smlCd,smlNm "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_hada "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and lrgCd='area'"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("smlCd")%>" <% If sch_area = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>
+									</select>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						</div>
+						</form>
+					</div>
+				</div>
+			</div>
+				<div class="box-footer">	   
+				    <button type="button" class="btn btn-default" onclick="javascript:goClear();">초기화</button>
+					<button type="button" class="btn btn-info pull-right" onclick="javascript:goSearch();">조회</button>
+				</div>
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub02aa11" class="table table-bordered">
+							<thead>
+								<tr>
+									<th>매장코드</th>
+									<th>채널</th>
+									<th>매장명</th>
+									<th>형태</th>
+									<th>팀번호</th>
+									<th>팀</th>
+									<th>구분</th>
+									<th>규모</th>
+									<th>POS</th>
+									<th>이력</th>
+									<th>총판구분</th>
+									<th>시장구분1</th>
+									<th>시장구분2</th>
+									<th>거래처</th>
+									<th>발주대상</th>
+									<th>지역</th>
+									<th>시구군</th>
+								</tr>
+							</thead>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+				   <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info"  onclick="javascript:coordi_update();"> 좌표업데이트</button>
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_New('<%=cusCd%>');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">매장 대량 업로드</h4>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+				 <div class="top-txt">
+					  <h3>매장업로드 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+				 </div>
+				 <div class="reg-excel-wrap">
+					  <div class="reg-box">
+							<p class="txt1">1. 매장 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 매장 정보를 입력 후 파일을 저장하세요.</p>
+							<div class="download-btn">
+								 <a href="/Down/down.asp?file=store_sample.xlsx"><img src="/Images/excel2.png">매장 등록 양식 다운로드</a>
+							</div>
+					  </div>
+					  <div class="reg-box mt40" style="padding-bottom:50px;">
+						 <p class="txt1">2. 작성하신 매장 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+						 <input type="hidden" name="IsPublic" value="True" />
+						 <div class="upload-file mt20">
+							<input id="file" name="file" type="file" />
+						 </div>
+					  </div>
+				 </div>
+			</div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+		<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+<!--#########################################################################################################-->
+</div>
+
+<script>
+  $(function () {
+	//showLoadingBar();
+    $('#sub02aa11').DataTable({
+"ajax": "/data/sub02aa11_query.kmf?sch_channel=<%=sch_channel%>&sch_area=<%=sch_area%>&sch_team=<%=sch_team%>&sch_storeGu=<%=sch_storeGu%>&sch_chongpanGu=<%=sch_chongpanGu%>&sch_zesagent=<%=sch_zesagent%>",
+//		"ajax": {
+//				url: '/data/sub02aa11_query.kmf',
+//				dataSrc : 'sch_channel'
+//			},
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+	//hideLoadingBar();
+
+	$("#sch_channel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "channel을 선택하세요",
+
+		allowClear: true
+
+
+	});
+
+  })
+</script>

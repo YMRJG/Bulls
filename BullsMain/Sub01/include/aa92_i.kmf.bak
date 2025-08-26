@@ -1,0 +1,305 @@
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write "Display_Yn = " & Display_Yn & "<br>"
+	End if  
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	'cmpCd = Request("cmpCd")
+	'empCd = Request("empCd")
+	idx = Request("idx")
+
+	If idx = "" Then
+		idx = 0
+	End if
+
+	if page = "" then
+		page = 1
+	end if
+
+	sDef = ""
+	sDef = sDef & " Select a.empCd, a.nmKrn From tbl_t_baab a "
+	sDef = sDef & " Where a.cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and a.empCd = '" & empCd &"' "	
+'Response.write  sDef 
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Rs.close
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "		a.idx as idx,  a.cmpCd as cmpCd,  a.empCd as empCd,  a.fctCd as fctCd,  a.dprCd as dprCd "
+	sDef = sDef & "		,  a.license as license "
+	sDef = sDef & "		,  a.licensenum as licensenum,  a.getPlace as getPlace,  a.getDate as getDate "
+	sDef = sDef & "		,  a.expireDate as expireDate,   a.UseYn as UseYn,  a.regDate as regDate,orderby "
+	sDef = sDef & "	 From tbl_t_license as a "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "	 and a.idx = " & idx & " "
+ 
+'Response.write  sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		cmpCd = Rs("cmpCd")	
+		empCd = Rs("empCd")
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		license = Rs("license")
+		getPlace = Rs("getPlace")
+		getDate = Rs("getDate")
+		expireDate = Rs("expireDate")
+		orderby = Rs("orderby")
+		'UseYn = Rs("UseYn")
+		'regDate = Rs("regDate")
+	Else
+		fctCd = ""
+		dprCd = ""
+		license = ""
+		getPlace = ""
+		getDate = ""
+		expireDate = ""
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+
+	%>
+<script language="javascript">
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.Process.value = "SAVE";
+			form.action = "aa92_ok.kmf";
+			form.submit();
+		}
+		return;
+	}
+	function Row_Del() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.Process.value = "DELETE";
+			form.action = "aa92_ok.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+
+	$(function () {
+	 //Date picker
+    $('#expireDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+	 //Date picker
+    $('#getDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+  })
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>자격사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">자격사항</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aaF92.kmf" method="post">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+					<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+					<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+					<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+					<input type="hidden" name="iidx" value="<%=idx%>">
+					<ul class="btn_area">
+						<li class="right" style="width:100%">
+						<div class="tb_list">
+							<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:18%;">
+								<col style="width:26%;">
+								<col style="width:18%;">
+								<col style="width:18%;">
+								<col style="width:15%;">
+								<col style="width:*;">
+							</colgroup>
+							<tbody>
+								
+								<tr>
+									<th class="text_blue1 text_bold" height="30">사번*</th>
+									<td>
+										<%=empCd%>
+										<input type="hidden" class="input_s_60" name="empCd" value="<%=empCd%>">
+									</td>
+									<th class="text_blue1 text_bold">성명</th>
+									<td colspan="3">
+										<%=nmKrn%>
+										<input type="hidden" class="input_s" name="nmKrn" value="<%=nmKrn%>">
+									</td>
+								</tr>
+								 <tr>
+									<th colspan="2">자격증명</th>
+									<th>취득일자</th>
+									<th>만료일자</th>
+									<th>정렬순서</th>
+									<th rowspan="2">
+									<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									<button type="button" class="btn btn-danger" onclick="javascript:Row_Del();">삭제</button>
+									</th>
+								</tr>
+								<tr>
+									<td colspan="2"><input type="text" class="form-control" name="license" value="<%=license%>"></td>
+									<td>
+										<!-- Date -->
+										  <div class="form-group" style="margin:0 auto;">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="getDate" id="getDate" maxlength="10" value="<%=getDate%>">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+									<td>
+										<!-- Date -->
+										  <div class="form-group" style="margin:0 auto;">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="expireDate" id="expireDate" maxlength="10" value="<%=expireDate%>">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+									<td><input type="text" class="form-control" name="orderby" value="<%=orderby%>"></td>
+								</tr>
+							
+							</tbody>
+							</table>
+						</li>
+					</ul>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			a.idx as idx,  a.cmpCd as cmpCd,  a.empCd as empCd,  a.fctCd as fctCd,  a.dprCd as dprCd "
+						sDef = sDef & "			,  a.license as license "
+						sDef = sDef & "		,  a.getPlace as getPlace,  a.getDate as getDate "
+						sDef = sDef & "		,  a.expireDate as expireDate,  a.UseYn as UseYn,  a.regDate as regDate,orderby "
+						sDef = sDef & "	 From tbl_t_license a  where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+						
+						Set Rs = Dbcon.Execute (sDef)
+					%>
+					<br>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:25%">
+								<col style="width:25%">
+								<col style="width:25%">
+								<col style="width:25%">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>자격증 명</th>
+									<th>취득일자</th>
+									<th>만료일자</th>
+									<th>정렬순서</th>
+								</tr>
+							</thead>
+						<tbody>
+							<%
+							If Rs.EOF and Rs.BOF Then
+							%>
+							<tr>
+								<td class="text-center" colspan="4">자료가 없습니다.</td>
+							</tr>
+							<% 
+							Else
+
+						
+
+								While Not Rs.EOF
+							%>
+									<tr>
+										<td><a href="aaF92.kmf?idx=<%=Rs("idx")%>"><%=Rs("license")%></a></td>
+										<td><a href="aaF92.kmf?idx=<%=Rs("idx")%>"><%=Rs("getDate")%></a></td>
+										<td><a href="aaF92.kmf?idx=<%=Rs("idx")%>"><%=Rs("expireDate")%></a></td>
+										<td><a href="aaF92.kmf?idx=<%=Rs("idx")%>"><%=Rs("orderby")%></a></td>
+									</tr>
+							<%
+									Rs.MoveNext
+									i = i + 1
+
+								Wend
+							End If
+						
+							Rs.Close
+							Set Rs = Nothing
+
+							%>
+						</tbody>
+						</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

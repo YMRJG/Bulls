@@ -1,0 +1,201 @@
+<%
+empCd = Request("empCd")
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	nmKrn = ""	
+Else
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="javascript">
+function WorkPrint() {
+	
+	var strTitle = "";	
+	
+
+		if (document.form.bsDt_From.value == "") {
+			alert("대상기간 시작일은 필수 입력항목입니다.");
+			document.form.bsDt_From.focus();
+			return;
+		}
+		
+		if (document.form.bsDt_To.value == "") {
+			alert("대상기간 종료일은 필수 입력항목입니다.");
+			document.form.bsDt_To.focus();
+			return;
+		}
+
+		if(confirm(document.form.bsDt_From.value + " 에서 " + document.form.bsDt_To.value + " 까지의 부서별 데이터를 excel 받기 하시겠습니까?")) {
+
+			strTitle = "bsDt_From=" + document.form.bsDt_From.value;
+			strTitle = strTitle + "&bsDt_To=" + document.form.bsDt_To.value;
+			strTitle = strTitle + "&Ref=" + window.location;
+		
+			if(document.form.DeptWork_Type.value == "Holiday") {
+				ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub06/excel/aa03.kmf?" + strTitle;
+			}
+			else {
+				ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub06/excel/aa04.kmf?" + strTitle;
+			}
+
+			window.open (ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		}
+		
+	}
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>부서별 일근태내역서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">부서별 일근태내역서</li>
+      </ol>
+   </section>
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aa40_2.kmf" method="post">
+						<h2 class="page-header">*부서별 일근태 내역서</h2>
+						<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:80%;">
+								</colgroup>
+								<tbody>
+						  <tr> 
+							 <th>기준일자</td>
+							 <td> 
+							 	<div align="left">
+								<input size="11" class=input_s_30 id="bsDt_From" name="bsDt_From" maxlength="10" onKeyUp="return Convert_Date(this)">
+								~ 
+								<input size="11" class=input_s_30 id="bsDt_To" name="bsDt_To" maxlength="10" onKeyUp="return Convert_Date(this)">
+								</div>	
+							 </td>
+						  </tr>
+						  <tr> 
+							 <th>구&nbsp;&nbsp;&nbsp; 분</td>
+							 <td bgcolor="ffffff" align="left" width="90%"> 
+							 	<div align="left">
+								<select name="DeptWork_Type" class=select_s_40>
+								  <option value="Work">근태</option>
+								  <option value="Holiday">휴가</option>
+								</select>
+								</div>	
+							 </td>
+						  </tr>
+						</table>
+					  </div>
+						<%If Display_Yn="Y" then%>
+						<div class="list_header mt20">
+							<span class="pull-right">
+								<button type="submit" class="btn btn-primary" onclick="javascript:WorkPrint();">엑셀받기</button>
+							</span>   
+						</div>
+						<%End if%>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#Probation_From" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,   
+	  changeYear: true    
+    });
+
+	<%if Enter_Date ="" then%>
+    setDatepickerToday($( "#Enter_Date" ));
+	<%end if%>
+});
+$( function() {
+
+    $( "#bsDt_From" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,    
+	  changeYear: true ,  
+    });
+
+});
+
+  $(function() {
+    $( "#bsDt_To" ).datepicker({
+	changeMonth: true,   
+	changeYear: true,  
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+</script>

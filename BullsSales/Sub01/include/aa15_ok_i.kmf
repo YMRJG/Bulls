@@ -1,0 +1,63 @@
+<%
+bsYr = chkRequest(Request("bsYr"),"x")
+Process = chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+Relation = chkRequest(Request("Relation"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+idNmb = chkRequest(Request("idNmb1"),"x") & "-" & chkRequest(Request("idNmb2"),"x")
+Job = chkRequest(Request("Job"),"x")
+Num = chkRequest(Request("Num"),"9")
+Basic = chkRequest(Request("Basic"),"x")
+Basic = MyIf(Basic,"","N",Basic)
+Foreigner = chkRequest(Request("Foreigner"),"x")
+Foreigner = MyIf(Foreigner,"","N",Foreigner)
+dsbPrsCd = chkRequest(Request("dsbPrsCd"),"x")
+dsbPrsCd = MyIf(dsbPrsCd,"","N",dsbPrsCd)
+Note = chkRequest(Request("Note"),"x")
+
+'/***** 소득공제신고서 상의 인적공제 ******/
+			sDef = ""
+			sDef = sDef & " sp_tbltbabd"
+			sDef = sDef & "			 '"& cmpCd &"' "
+			sDef = sDef & "			,'"& Num &"' "
+			sDef = sDef & "			,'"& empCd &"' "
+			sDef = sDef & "			,'"& Relation &"' "
+			sDef = sDef & "			,'"& nmKrn &"' "
+			sDef = sDef & "			,'"& idNmb &"' "
+			sDef = sDef & "			,''"
+			sDef = sDef & "			,'"& Basic &"' "
+			sDef = sDef & "			,'"& dsbPrsCd &"' "
+			sDef = sDef & "			,'N'"
+			sDef = sDef & "			,'N'"
+			sDef = sDef & "			,'"& Foreigner &"' "
+			sDef = sDef & "			,''"
+			sDef = sDef & "			,''"
+			sDef = sDef & "			,'"& Job &"' "
+			sDef = sDef & "			,'"& Note &"' "
+			sDef = sDef & "			,'"& Session("User_ID") &"' "
+			sDef = sDef & "			,'"& Process &"' "
+
+			'If cmpCd = "C007" Then		
+			'	Response.write "sDef = " & sDef & "<br>"
+			'	Response.End 
+			'else
+				Dbcon.Execute(sDef)
+			'End If 
+
+%>
+<form name="form" action="aaF15.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+</form>
+<script langauge="javascript">
+<% 	If Return_Value = 1 Then %>
+		alert("주민번호 중복불가");
+		history.back();
+<% 	ElseIf Return_Value = 2 Then %>
+		alert("본인/배우자/직계존속 중복불가");
+		history.back();
+<% 	ElseIf  Return_Value = 0 Then %>
+		form.submit();
+<%	End If %>
+</script>
+%>
+<!--#include virtual="/include/dbClose.html" -->

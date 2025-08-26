@@ -1,0 +1,188 @@
+<script language="javascript">
+function Print() {
+
+			if(sform.bsDt.value == "") {
+				alert("기준일자는 필수 입력사항입니다.");
+				return;
+			}
+
+			if (confirm("일근태현황을 미리보기 하시겠습니까?")) {
+				ViewerReport("Work_0001.rpx","Work_0001.asp?bsDt=" + sform.bsDt.value + "&Dept_S1=" + sform.Dept_S1.value + "&Dept_E1=" + sform.Dept_E1.value + "&Ref=" + window.location);
+			}
+			
+}
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>일근태카드 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">일근태카드</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa50_1.kmf">일근태카드</a></span></li>
+					<li class=""><span><a class="tab" href="aa50_2.kmf">월근태카드</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+										
+					<form name="sform" method="post">
+					<h2 class="page-header">*일 근 태 카 드</h2>
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:24%;">
+									<col style="width:76%;">
+								</colgroup>
+								<tbody>
+							  <tr> 
+									<th>기준일자</td>
+									<td> 
+									  <div align="left">
+									  &nbsp;<input size="11" class=input_s_30 id="bsDt" name="bsDt" maxlength="10" onKeyUp="return Convert_Date(this)">
+									  </div>
+									 </td>
+								 </tr>
+								 <tr> 
+									<th>소&nbsp;&nbsp; 속</td>
+									<td> 
+										<div align="left">	
+									  &nbsp;<select name="Dept_S1" class=select_s_30>
+									<%
+								  sDef = "" 
+								  sDef = sDef & " Select "
+								  sDef = sDef & "			dprCd,dprNm"
+								  sDef = sDef & "	From"
+								  sDef = sDef & "			tbl_m_haad"
+								  sDef = sDef & " Where"
+								  sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+
+								
+								  Set Rs1 = Dbcon.Execute(sDef)
+								
+								  If Rs1.EOF or Rs1.BOF Then
+								%>
+								  <option value="" selected>부서 없음</option>
+								<%
+								  Else
+								%>
+								  <option value="">전체</option>
+								<%
+									While Not Rs1.EOF 
+								%>        	
+								  <option value="<%=Rs1("dprCd")%>"><%=Rs1("dprNm")%></option>	
+								<%
+									  Rs1.MoveNext
+									Wend
+								  End If
+										
+								  Set Rs1 = Nothing
+								%>
+									</select>
+									  ~ 
+									<select name="Dept_E1" class=select_s_30>
+									<%
+								  sDef = "" 
+								  sDef = sDef & " Select "
+								  sDef = sDef & "			dprCd,dprNm"
+								  sDef = sDef & "	From"
+								  sDef = sDef & "			tbl_m_haad"
+								  sDef = sDef & " Where"
+								  sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+
+								
+								  Set Rs1 = Dbcon.Execute(sDef)
+								
+								  If Rs1.EOF or Rs1.BOF Then
+								%>
+								  <option value="" selected>부서 없음</option>
+								<%
+								  Else
+								%>
+								  <option value="">전체</option>
+								<%
+									While Not Rs1.EOF 
+								%>        	
+								  <option value="<%=Rs1("dprCd")%>"><%=Rs1("dprNm")%></option>	
+								<%
+									  Rs1.MoveNext
+									Wend
+								  End If
+									
+								  Set Rs1 = Nothing
+								%>
+									</select>
+									</div>
+									</td>
+								 </tr>
+							  </table>
+							</div>
+							<div class="list_header mt20">
+								<span class="pull-right">
+									<button type="submit" class="btn btn-default" onclick="javascript:Print();">출력</button>
+								</span>   
+							</div>
+					</form>
+					</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+  $(function() {
+    $( "#bsDt" ).datepicker({
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	changeMonth: true,    
+	changeYear: true,    
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+</script>

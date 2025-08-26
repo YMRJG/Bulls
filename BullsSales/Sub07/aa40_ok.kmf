@@ -1,0 +1,41 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	
+	Process = chkRequest(Request("Process"),"x")
+	lrgCd = chkRequest(Request("lrgCd"),"x")
+	smlCd = chkRequest(Request("smlCd"),"x")
+	smlNm = chkRequest(Request("smlNm"),"x")
+	ref_key1 = chkRequest(Request("ref_key1"),"x")
+	ref_key2 = chkRequest(Request("ref_key2"),"x")
+	ref_key3 = chkRequest(Request("ref_key3"),"x")
+	
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmhada "
+	sDef = sDef & "					'" & cmpCd & "' "
+	sDef = sDef & "					, '" & lrgCd & "' "
+	sDef = sDef & "					, '" & smlCd & "' "
+	sDef = sDef & "					, '" & smlNm & "' "
+	sDef = sDef & "					, '" & ref_key1 & "' "
+	sDef = sDef & "					, '" & ref_key2 & "' "
+	sDef = sDef & "					, '" & ref_key3 & "' "
+	sDef = sDef & "					, '" & session("User_id") & "' "
+	sDef = sDef & "					,'" & Process & "' "
+	
+	'If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+		'Response.write sDef
+		'Response.end
+	'End if 
+
+	Dbcon.Execute (sDef)
+
+%>
+
+<!--#include virtual="/include/dbclose.html" -->
+  
+<script langauge="javascript">
+alert("정상적으로 등록 되었습니다.");
+location.href = "aa40.kmf";
+</script>

@@ -1,0 +1,139 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
+<title>사진 업로드</title>
+<link href="http://main.uniquepay.co.kr/css/reset.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="http://main.uniquepay.co.kr/js/prefixfree.min.js"></script>
+<link href="http://main.uniquepay.co.kr/css/common.css" type="text/css" rel="stylesheet" />
+<link href="http://main.uniquepay.co.kr/css/form.css" type="text/css" rel="stylesheet" />
+<link href="http://main.uniquepay.co.kr/css/icons.css" type="text/css" rel="stylesheet" />
+<!--<link href="http://main.uniquepay.co.kr/css/yong.css" type="text/css" rel="stylesheet" />-->
+<script type="text/javascript" src="http://main.uniquepay.co.kr/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="http://main.uniquepay.co.kr/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="http://main.uniquepay.co.kr/js/common.js"></script>
+<script language="javascript" src="http://main.uniquepay.co.kr/js/pubCommon.js"></script>
+<script src="http://main.uniquepay.co.kr/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="http://main.uniquepay.co.kr/js/pbkdf2.js" ></script>
+<link href="http://main.uniquepay.co.kr/css/xls.css" type="text/css" rel="stylesheet" />
+<!--사번검색으로 추가함-->
+<link rel="stylesheet" href="http://main.uniquepay.co.kr/css/jquery-ui.css">
+<!--<link rel="stylesheet" href="http://main.uniquepay.co.kr/css/style.css">-->
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="https://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<%
+empCd = Request("empCd")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		Emp_img "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_t_baab "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd ='"& cmpCd &"'"
+sDef = sDef & " 	and	empCd ='"& empCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then
+	Emp_img = Rs("Emp_img")
+End If
+%>
+<script language="javascript">
+function Photo_Change(){
+	if (document.sform.Photoup.value != "") {
+		if (document.sform.Emp_img != null){
+			document.sform.Emp_img.src = document.sform.Photoup.value ;
+		}
+	}
+}
+
+function SendIt(Process){
+	if (Process == "Insert" && document.sform.Photoup.value == ""){
+		alert("등록할 사진을 선택해주세요");
+		return;
+	}
+		
+	if (Process == "Delete"){
+		<% If Trim(Emp_img) = "" Then %>
+			alert("삭제할 사진이 없습니다.");
+			return;
+		<% End If %>
+	}
+	document.sform.Process.value = Process
+	sform.submit();	
+}
+</script>
+<form name = "sform" method = "post" action = "dprCd_photo_ok.kmf" Enctype = "multipart/form-data">
+<input Type="hidden" name="empCd" value="<%=empCd%>">
+<input Type="hidden" name="Process" value="">
+<div class="zip_contents" style="width:760px">
+<div class="content">
+	<h3><i class="icon-users2 text_blue f20"></i> 사진등록</h3>
+</div>
+
+
+<!--사진시작-->
+<ul class="btn_area" style="margin-top:-10px">
+<li class="left" style="width:188px">
+	<div style="border:1px solid #ccc; background:#f8fafc; height:161px; text-align:center; margin-right:10px;">
+		<span class="text-center f13" onclick="javascript:photoup();">
+			<img src="<% If Trim(Emp_img) <> "" Then %>/Photo/<%=cmpCd%>/<%=Emp_img%> <%Else%>/image/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000; margin-top:5px">
+		</span>
+	</div>
+</li>
+<!--사진끝-->
+
+<!--table1 기초정보-->
+<li class="right">
+	<div class="tbox" style="width:500px">
+		<span class="text_blue">
+			※100K 미만의 파일만 등록할 수 있습니다.<br />
+			※gif 또는 jpeg, jpg 만 등록 가능하며, 최적사이즈는 120 x 150 입니다.<br />
+			<% If Trim(Emp_img) <> "" Then %> 
+		   		 현재 등록된 파일 : <%=Emp_img%>
+	  		<% Else %>
+				현재 등록된 파일이 없습니다.  	
+	  		<% End If %>
+		</span>
+	</div><br>
+	<div class="tb_list" style="width:560px">
+		<table>
+			<caption>사진등록</caption>
+			<colgroup>
+				<col style="width:20%;">
+				<col style="width:80%;">
+
+			</colgroup>
+			<tbody>
+				<tr>
+					<th>사진등록</th>
+					<td>
+						<input style="width:300px" type="file" id="Photoup" name="Photoup" class="file" onChange="javascript:Photo_Change(this);">
+						<!--<button type="button" class="btn_blue_s" onclick="form.submit();">조회</button>-->
+					</td>
+					
+				</tr>		 
+			</tbody>
+		</table>
+	</div>
+</li>
+</ul>
+<ul class="btn_area" style="margin-top:20px">
+		<li style="text-align:center">
+			<button type="button" class="btn_blue ml10" onclick="javascript:SendIt('Insert');">저장</button>
+			<% If Trim(Emp_img) <> "" Then %> 
+				<button type="button" class="btn_orange ml10" onclick="javascript:SendIt('Delete')();">삭제</button>
+			<% End If %>
+			<button type="button" class="btn_green ml10" onclick="javascript:window.close();">닫기</button>
+		</li>	
+</ul>
+</div>
+</form>

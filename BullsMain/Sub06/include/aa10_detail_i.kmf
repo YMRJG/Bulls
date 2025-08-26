@@ -1,0 +1,295 @@
+<%
+bsYr = chkRequest(Request("bsYr"),"x")
+Holi_Type = chkRequest(Request("Holi_Type"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,"
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.Holi_Type,"
+sDef = sDef & "			B.Holi_Name,"
+sDef = sDef & "			A.Prev_Save,"
+sDef = sDef & "			A.Generate,"
+sDef = sDef & "			A.Prev_Save + A.Generate	as Poss_Value,"
+sDef = sDef & "			A.prf_date_From,"
+sDef = sDef & "			A.prf_date_To,"
+sDef = sDef & "			A.Use_Value,"
+sDef = sDef & "			A.Prev_Save + A.Generate - A.Use_Value as Left_Value,"
+sDef = sDef & "			A.Acc_Value,"
+sDef = sDef & "			A.Prev_Save + A.Generate - A.Use_Value - A.Acc_Value as Next_Save,"
+sDef = sDef & "			A.Acc_Yymm"
+sDef = sDef & " From"
+sDef = sDef & "			tbl_t_eabf A"
+sDef = sDef & "			Left Outer Join tbl_m_hadb B"
+sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+sDef = sDef & "		and	A.Holi_Type = B.Holi_Code"
+sDef = sDef & " Where"
+sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and	A.bsYr = '" & bsYr & "'"
+sDef = sDef & "		and	A.empCd = '" & empCd & "'"
+sDef = sDef & "		and	A.Holi_Type = '" & Holi_Type & "'"
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not(Rs.EOF or Rs.BOF) Then
+	Holi_Type = Rs("Holi_Type")
+	Holi_Name = Rs("Holi_Name")
+	Prev_Save = Rs("Prev_Save")
+	Generate = Rs("Generate")
+	Poss_Value = Rs("Poss_Value")
+	prf_date_From = Rs("prf_date_From")
+	prf_date_To = Rs("prf_date_To")
+	Use_Value = Rs("Use_Value")
+	Left_Value = Rs("Left_Value")
+	Acc_Value = Rs("Acc_Value")
+	Next_Save = Rs("Next_Save")
+	Acc_Yymm = Rs("Acc_Yymm")
+	Process = "Save"
+Else
+	bsYr = ""
+	Holi_Type = ""
+	Holi_Name = ""
+	Prev_Save = "0"
+	Generate = "0"
+	Poss_Value = "0"
+	prf_date_From = ""
+	prf_date_To = ""
+	Use_Value = "0"
+	Left_Value = "0"
+	Acc_Value = "0"
+	Next_Save = "0"
+	Acc_Yymm = ""
+	Process = "Save"
+End If
+Set Rs = Nothing
+%>
+
+<script language="javascript">
+function Go_List(){
+	sform.action = "aa10.exp";
+	sform.submit();
+}
+
+function Row_Save(){
+	if(sform.bsYr.value == "") {
+		alert("기준년도는 필수입력 항목입니다.");
+		sform.bsYr.focus();
+		return;
+	}
+	
+	if(sform.prf_date_From.value == "") {
+		alert("사용기간 시작은 필수입력 항목입니다.");
+		sform.prf_date_From.focus();
+		return;
+	}
+
+	if(sform.prf_date_To.value == "") {
+		alert("사용기간 끝일은 필수입력 항목입니다.");
+		sform.prf_date_From.focus();
+		return;
+	}
+	
+	if(confirm("저장 하시겠습니까?")) {
+		sform.Holi_Type.disabled = false;
+		sform.Process.value = "Save";
+		sform.action = "aa10_ok.exp";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Next_Save(){
+	if(confirm("이월 하시겠습니까?\n주의 : 차기년도에 설정된 데이터는 삭제되고 신규 생성됩니다.")){
+		sform.Holi_Type.disabled = false;
+		sform.Process.value = "Next_Save";
+		sform.action = "aa10_ok.exp";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Check_Select(){
+	if(sform.All_Update.checked) {
+		alert("주의 : 가용일수를 전체 적용하시면 기존의 동일한 기준년도/휴가구분의 사용가능일수 데이터는 삭제됩니다");
+		return;
+	}
+}
+
+function Row_Delete(){
+	if(confirm("삭제 하시겠습니까?")){
+		sform.Holi_Type.disabled = false;
+		sform.Process.value = "Delete";
+		sform.action = "aa10_ok.exp";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+
+function Caculation(Getform,Gubun){
+
+	var Prev_Save = new Number(StrToNum(Getform.Prev_Save.value));
+	var Generate = new Number(StrToNum(Getform.Generate.value));
+
+	Poss_Value = Math.floor(Prev_Save + Generate);
+
+	var Poss_Value_str = new String(Poss_Value);
+
+	Getform.Poss_Value.value = Convert_float(Poss_Value_str);
+}
+</script>
+
+
+<div class="right_content"> 
+<ul class="tab_j">
+	<li class=""><span><a class="tab" href="aa05.exp">휴일정보</a></span></li>
+	<li class="current"><span><a class="tab" href="aa10.exp">휴가정산</a></span></li>
+	<li class=""><span><a class="tab" href="aa21.exp">휴가등록</a></span></li>
+	<li class=""><span><a class="tab" href="aa24.exp">휴가내역</a></span></li>
+</ul>
+<form name="sform" action="aa10_detail.exp" method="post">
+<div class="searchbox">
+<ul>	
+	<li><span>■ 사번</span> <input size="12" class=input_s name="empCd" value="<%=empCd%>" readonly>&nbsp;</li> 
+	<li><span>■ 성명</span> <input size="12" class=input_s name="nmKrn" value="<%=nmKrn%>" readonly>&nbsp;</li> 
+</ul>
+</div>
+  
+ 
+<div class="list_header mt20">
+	<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+	<span class="s2 text_bold text_blue f15" style="margin-top:5px">휴가정산</span>   
+</div>
+
+<div class="left_list mt20">
+	<table>
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:16.6666666%">
+			<col style="width:16.6666666%">
+			<col style="width:16.6666666%">
+			<col style="width:16.6666666%">
+			<col style="width:16.6666666%">
+			<col style="width:16.6666666%">
+		</colgroup>
+		<thead>
+    <tr> 
+      <th>기준년도</td>
+      <th>휴가구분</td>
+      <th>전기적치</td>
+      <th>발생분</td>
+      <th>사용가능 일수</td>
+      <th>사용기간 시작</td>
+    </tr>
+    <tr> 
+      <td>
+      <input size="11" class=input_s name="bsYr" value="<%=bsYr%>" maxlength="4" <%If bsYr <> "" Then Response.Write "readonly" End If%>></td>
+      <td>
+      <select size="1" name="Holi_Type" style="wIdth: 112; height:112" <%If Holi_Type <> "" Then Response.Write "disabled" End If%> class=select_s>
+	<%
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			Holi_Code,"
+	sDef = sDef & "			Holi_Name"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_hadb"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	Right(Holi_Code,1) <> '2'"
+	sDef = sDef & "		and	Use_Check = 'Y'"
+			
+	Set Rs1 = Dbcon.Execute (sDef)
+	While Not Rs1.EOF
+	%>
+	<option value="<%=Rs1("Holi_Code")%>" <% If Rs1("Holi_Code") = Holi_Type Then Response.Write "selected" End If%>><%=Rs1("Holi_Name")%></option>
+	<%
+	Rs1.MoveNext
+	Wend
+	
+	Rs1.Close
+	Set Rs1 = Nothing
+	%>
+    </select></td>
+      <td>
+      <input size="14" class=input_s name="Prev_Save" value="<%=Prev_Save%>"></td>
+      <td>
+      <input size="14" class=input_s name="Generate" value="<%=Generate%>" onBlur="javascript:Caculation(this.form,'1');"></td>
+      <td>
+      </b>
+      <input size="15" class=input_s name="Poss_Value" value="<%=Poss_Value%>" readonly></td>
+      <td>
+      <input size="15" class=input_s name="prf_date_From" value="<%=prf_date_From%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_Date(this);"></td>
+    </tr>
+
+
+
+
+    <tr> 
+      <th>사용기간 끝</td>
+      <th>사용누계</td>
+      <th>잔여일수</td>
+      <th>정산일수</td>
+      <th>적치분</td>
+      <th>정산 반영월　</td>
+    </tr>
+    <tr> 
+      <td>
+      <input size="15" class=input_s name="prf_date_To" value="<%=prf_date_To%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_Date(this);"></td>
+      <td>
+      <input size="15" class=input_s name="Use_Value" value="<%=Use_Value%>"></td>
+      <td>
+      <input size="14" class=input_s name="Left_Value" value="<%=Left_Value%>" readonly></td>
+      <td>
+      <input size="14" class=input_s name="Acc_Value" value="<%=Acc_Value%>"></td>
+      <td>
+      </b>
+      <input size="15" class=input_s name="Next_Save" value="<%=Next_Save%>" readonly></td>
+      <td>
+      <input size="15" class=input_s name="Acc_Yymm" value="<%=Acc_Yymm%>" maxlength="7" onClick="return CheckSelect(this);" onKeyUp="return Convert_Yymm(this);"></td>
+    </tr>
+    </table>
+</div>
+ 
+<input type="hidden" name="Process" value="<%=Process%>">
+			<div class="list_header mt20">
+				<span class="pull-right"><input type="checkbox" name="All_Update" value="Y" onClick="javascript:Check_Select()">전체변경 
+	<% If Display_Yn = "Y" Then %>
+				<button type="button" class="btn_sky_s ml10" onclick="<% If Rw_Type = "Y" Then %>javascript:Next_Save()<% Else %>#<% End If %>">이월</button>
+				<button type="button" class="btn_sky_s ml10" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>">저장</button>
+				<button type="button" class="btn_sky_s ml10" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>">삭제</button>
+				</span>   
+	<% End If %>		
+			</div>
+
+</form>
+</div>
+
+</div>

@@ -1,0 +1,158 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim Mode'답변
+   If Request("Mode") <> "" then
+       Mode = Request("Mode")
+   else
+       Mode = "0"
+   end if    
+   
+	cmpCd = session("cmpCd")'U001 고정
+	ForumID = Trim(request("ForumID"))
+	If ForumID = "" Then
+		ForumID = "A010"
+	End If
+	Select Case ForumID
+		Case "A010"
+			qnaName="본사공지사항"
+			'mode="0"
+		Case "A020"
+			qnaName="사업장공지사항"
+			'mode="1"
+		Case "A030"
+			qnaName="공지사항"
+			'mode="0"
+	End Select
+idx=request("idx")
+sDef=""
+sDef=sDef&" select * from tbl_t_notice where idx='"&idx&"'"
+
+Set Rs = dbcon.execute(sDef)
+If Not (Rs.eof And Rs.bof) Then
+nmKrn=Rs("nmKrn")
+empCd=Rs("empCd")
+Subject=Rs("Subject")
+content=Rs("content")
+qFilename=Rs("qFilename")
+End If
+Rs.close
+Set Rs = nothing
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1><%=qnaName%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active"><%=qnaName%></li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<% 
+'########################################################################################################################
+If sfctCd<>"" Then
+	session("fctCd")=sfctCd
+End if
+'If session("idLev")="A003" Then
+sfctCd=session("fctCd")
+If sfctCd="C007" Then
+sfctCd=""
+End if
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form enctype="multipart/form-data" action="aa20_write_ok.kmf" method="post" name="sform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="<%=ForumID%>">
+			<input type="hidden" name="idx" value="<%=idx%>">
+			<input type="hidden" name="fctCd" value="<%=fctCd%>">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+<!--내용-->
+<!--#include file="write_new_i.kmf"-->
+<!--내용-->
+
+			</form>
+
+<%
+'###############################################################################################################################
+%>
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+
+
+</script>

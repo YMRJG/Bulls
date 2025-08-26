@@ -1,0 +1,96 @@
+<script language="javascript">
+function SaveExcel() {
+
+	bsYymm = document.sform.bsYymm.value;
+	
+	ur = "http://<%=Request.ServerVariables("HTTP_HOST")%>/down/sub04/Excel/aa01.kmf?bsYymm=" + bsYymm + "&Ref=" + window.location;
+	open(ur,"popup","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>큰제목 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">메뉴명</a></li>
+        <li class="active">큰제목</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa50_1.kmf">퇴직금집계표 엑셀받기</a></span></li>
+					<li class="current"><span><a class="tab" href="aa50_2.kmf">퇴직금추계액 엑셀받기</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form name="sform" method="post" action="aa50_2.kmf">
+					<h2 class="page-header">*퇴직금추계액 엑셀받기</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<tbody>
+						<tr> 
+							<th colspan="2">
+								<%
+								sDef = ""	
+								sDef = sDef & " Select "
+								sDef = sDef & " 		Distinct bsYymm "
+								sDef = sDef & " From "
+								sDef = sDef & " 		tbl_t_faag "
+								sDef = sDef & " Where "
+								sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+								sDef = sDef & " Order By bsYymm Desc "
+									
+								Set Rs = Dbcon.Execute(sDef)
+								%>
+								기준년월
+								<select name="bsYymm" class=select_s_10>
+								<%
+									While Not Rs.EOF 
+								%>
+									<option value="<%=Rs("bsYymm")%>"><%=Rs("bsYymm")%></option>
+								<%
+										Rs.MoveNext
+									wEnd
+									
+								Set Rs = Nothing
+								%>
+								</select>
+							</td>
+						</tr>
+						<tr> 
+							<td class="text-center" colspan="2" height="30">
+							<%If Display_Yn="Y" then%>
+							<button type="button" class="btn btn-success" onclick="javascript:SaveExcel();">엑셀다운로드</button>
+							<%End if%>
+							</td>
+						</tr>
+					</table>
+					</div>
+
+					</form>
+
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

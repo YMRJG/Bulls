@@ -1,0 +1,140 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	cmpCd = Request("cmpCd")
+	empCd = request("empCd")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	finishYn = request("finishYn")
+
+swrkToday=request("wrkToday")
+swrkToday1=request("wrkToday1")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+sfctCd=request("sfctCd")
+sdprCd=request("sdprCd")
+
+	gngHour = request("gngHour")
+	If gngHour ="" Then
+	gngHour=" "
+	End if
+	qtngTime = request("qtngTime")
+	If qtngTime ="" Then
+	qtngTime=" "
+	End if
+	workPatten = request("workPatten")
+	pinchHitter = request("pinchHitter")
+	
+	pinchHitterNm = request("pinchHitterNm")
+	If pinchHitter ="" Then
+	pinchHitter=" "
+	pinchHitterNm=" "
+	End If
+	
+	gngHour = Split(gngHour,", ")
+	qtngTime = Split(qtngTime,", ")
+	arworkPatten = Split(workPatten,", ")
+	arpinchHitter = Split(pinchHitter,", ")
+	arpinchHitterNm = Split(pinchHitterNm,", ")
+
+	chk=Replace(request("chk")," ","")
+	chk1=Split(chk,",")
+
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+    cnt1=UBound(chk1)
+	'Response.write "aa" & chk
+	'Response.end
+	For j = 0 To cnt1
+	'Response.write chk1(j) & "<br>"
+			'chk2=split(chk1(j),"#")
+			'cnt = ubound(chk2)
+			'For i = 0 To cnt 
+			'empCd=chk2(0)
+			'wrkToday=chk2(1)
+			'vLoop=chk2(2)-1
+			idx=chk1(j)
+If finishYn="D" Then
+			sDef = ""
+			sDef = sDef & " select * from absnAndTrdn "
+			sDef = sDef & " Where idx = '" &idx & "'"
+			'sDef = sDef & " And empCd = '" & empCd & "'"
+			'sDef = sDef & " And wrkToday = '" & wrkToday & "'"
+			'Response.write sDef & "<br>"
+			Set eRs = dbcon.execute(sDef)
+			If Not(eRs.eof And eRs.bof) Then
+			www=eRs("wrkToday")
+			eee=eRs("empCd")
+			ccc=eRs("cmpCd")
+			sDef="delete from absnAndTrdn where cmpCd='"&ccc&"' and empCd='"&eee&"' and wrkToday='"&www&"'"
+			dbcon.execute(sDef)
+			Else
+			www=""
+			eee=""
+			ccc=""
+			End if
+
+else
+			sDef = ""
+			sDef = sDef & " Update absnAndTrdn "
+			sDef = sDef & " Set finishYn = '" & finishYn & "'"
+			'sDef = sDef & " ,gngHour = '" & gngHour(vLoop) & "'"
+			'sDef = sDef & " ,qtngTime = '" & qtngTime(vLoop) & "'"
+			'sDef = sDef & " ,workPatten = '" & arworkPatten(vLoop) & "'"
+			'sDef = sDef & " ,pinchHitter = '" & arpinchHitter(vLoop) & "'"
+			'sDef = sDef & " ,pinchHitterNm = '" & arpinchHitterNm(vLoop) & "'"
+			sDef = sDef & " ,mdfer = '" & mdfer & "'"
+			sDef = sDef & " ,mdfDt = '" & Date() & "'"
+			sDef = sDef & " Where idx = '" &idx & "'"
+			'sDef = sDef & " And empCd = '" & empCd & "'"
+			'sDef = sDef & " And wrkToday = '" & wrkToday & "'"
+			'Response.write sDef & "<br>"
+			dbcon.execute(sDef)
+			'sDef=""
+			'sDef=sDef&" select * from absnAndTrdn a " 
+			'sDef=sDef&" left outer join tbl_t_eaba b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and  b.bsYymm = left('"&wrkToday(0)&"',7)" 
+			'sDef = sDef & " Where a.cmpCd = '" & cmpCd(0) & "'"
+			'sDef = sDef & " And a.empCd = '" & empCd(i) & "'"
+			'sDef = sDef & " And a.wrkToday = '" & wrkToday(0) & "'"
+		'Next
+
+
+End if'finishYn="D"
+
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+	'wk=wrkToday(0)
+'최종마감 한번더 하기
+'If session("fctCd")<>"" then
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update 'C107','"&session("fctCd")&"','"&Left(wrkToday,7)&"'"
+'else
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update 'C107','','"&Left(wrkToday,7)&"'"
+'End if
+
+'dbcon.execute(sDef)
+
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=swrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=swrkToday1%>"/>
+<input type='hidden' name='empCd' value="<%=sempCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=snmKrn%>"/>
+<input type='hidden' name='fctCd' value="<%=sfctCd%>"/>
+<input type='hidden' name='dprCd' value="<%=sdprCd%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		If finishYn="Y" then
+		Response.write "alert ('마감 하였습니다.');"
+		elseIf finishYn="D" then
+		Response.write "alert ('삭제 되었습니다.');"
+		else
+		Response.write "alert ('마감 취소 하였습니다.');"
+		End if
+		Response.write "form.action='aa60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

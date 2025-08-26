@@ -1,0 +1,111 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	bsYymm = Request("bsYymm")
+	Item_SqnNmb = Request("Item_SqnNmb")
+	Compare_Amt = Request("Compare_Amt")
+	Item_Seq_Num = Request("Item_Seq_Num")
+	
+	If Item_SqnNmb = 0 Then
+		Item_Seq_Num = 1
+	Else
+		Item_Seq_Num = Item_SqnNmb
+	End If
+
+	If bsYymm = "" Then
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			Max(prvYymm)"
+		sDef = sDef & " From"
+		sDef = sDef & "			tbl_t_cbab"
+		sDef = sDef & "	Where"
+		sDef = sDef & "			cmpCd = '" & session("cmpCd") & "'"
+		
+		Set Rs1 = Dbcon.Execute(sDef)
+		
+		If Not Rs1.BOF or Not Rs1.EOF Then
+			bsYymm = Rs1(0)
+		End If
+			
+		Set Rs1 = Nothing
+	End If
+
+	If IsDate(bsYymm) Then
+		bsYymm = bsYymm
+	Else
+		bsYymm = Left(Now(),7)
+	End If
+
+	sDef = ""
+	sDef = sDef & " Select" 
+	sDef = sDef & " 		A.empCd,"
+	sDef = sDef & " 		A.nmkrn,"
+	sDef = sDef & " 		A.Pay_Diff,"
+	sDef = sDef & " 		A.Select_Pay - A.Prev_Select_Pay as Select_Pay,"
+	sDef = sDef & " 		B.Enter_Date,"
+	sDef = sDef & " 		B.Retire_Date, count(*) over() as cnt "
+	sDef = sDef & " From"
+	sDef = sDef & " 		("
+	sDef = sDef & " 		Select"
+	sDef = sDef & " 				A.cmpCd,"
+	sDef = sDef & " 				A.empCd,"
+	sDef = sDef & " 				A.nmkrn,"
+	sDef = sDef & " 				Sum(Case When prvYymm = '" & bsYymm & "' Then A.prvTotal Else 0 End) - Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month,-1,'" & bsYymm & "' + '-01'),120) Then A.prvTotal Else 0 End) as Pay_Diff,"
+	sDef = sDef & " 				Sum(Case When prvYymm = '" & bsYymm & "' Then A.prvAmt" & Item_Seq_Num & " Else 0 End) as Select_Pay,"
+	sDef = sDef & " 				Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month,-1,'" & bsYymm & "' + '-01'),120) Then A.prvAmt" & Item_Seq_Num & " Else 0 End) as Prev_Select_Pay"
+	sDef = sDef & " 		From"
+	sDef = sDef & " 				tbl_t_cbab A"
+	sDef = sDef & " 		Where"
+	sDef = sDef & " 				A.cmpCd = '" & session("cmpCd") & "' and sqnNmb = 'A001' and A.prvYymm Between Convert(Varchar(7),DateAdd(Month,-1,'" & bsYymm & "' + '-01'),120) and '" & bsYymm & "'"
+	sDef = sDef & " 		Group By"
+	sDef = sDef & " 				A.cmpCd,"
+	sDef = sDef & "					A.empCd,"
+	sDef = sDef & "					A.nmkrn"
+	sDef = sDef & " 		) A"
+	sDef = sDef & " 		Left Outer Join tbl_t_baab B"
+	sDef = sDef & " 	On	A.cmpCd = B.cmpCd"
+	sDef = sDef & " 	and	A.empCd = B.empCd"
+	sDef = sDef & " Where A.empCd <> '' "
+
+	If Item_SqnNmb <> "" Then
+		sDef = sDef & " 	and	ABS(A.Select_Pay - A.Prev_Select_Pay) >= '" & Compare_Amt & "'"
+	Else
+		sDef = sDef & " 	and	ABS(A.Pay_Diff) >= '" & Compare_Amt & "'"
+	End If
+
+'response.end 
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			Pay_Diff=Rs("Pay_Diff")
+			Select_Pay=Rs("Select_Pay")
+			enter_date=Rs("enter_date")
+			retire_date=Rs("retire_date")
+%>
+		 [
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=Pay_Diff%>",
+			"<%=Select_Pay%>",
+			"<%=enter_date%>",
+			"<%=retire_date%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

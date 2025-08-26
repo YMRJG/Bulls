@@ -1,0 +1,773 @@
+<%
+'Option Explicit
+%>
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+Dim	Base_Year,	Num		,User_ID		,User_Gubun	
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=ks_c_5601-1987">
+<meta name=ProgId content=FrontPage.Editor.Document>
+<meta name=Generator content="Microsoft FrontPage 6.0">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>full2000</o:Author>
+  <o:LastAuthor>cyber04</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>"& Base_Year &"-04-07T06:58:23Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>연말정산Excel</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>225</x:DefaultRowHeight>
+     <x:Print>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<%
+Num = Request("Num")
+Base_Year = Request("Base_Year")
+%>
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+<%
+Select Case Num
+
+	Case "1"
+	'대상자
+	'[연말정산>대상자정보>대상자]의 내역을 엑셀 내려받기 한다.
+'		sDef = ""
+'		sDef = sDef & " 	SELECT	A.COM_CODE,		C.COM_NAME,			A.BASE_YEAR,	A.EMP_NO,		ISNULL(B.K_NAME,'') AS K_NAME,	ISNULL(B.JUMIN_NO,'') AS JUMIN_NO, "
+'		sDef = sDef & " 		B.ADDRESS,			B.HAND_PHONE,		A.ENTER_DATE,	A.RETIRE_DATE,	D.FAC_NAME,	"
+'		sDef = sDef & " 		CASE WHEN E.INOUT_GUBUN1 = 'A001' THEN  '거주' WHEN E.INOUT_GUBUN1 = 'A002' THEN '비거주' ELSE '' END AS INOUT_GUBUN1, "
+'		sDef = sDef & " 		E.INOUT_GUBUN2, "
+'		sDef = sDef & " 		CASE WHEN E.INOUT_GUBUN3 = 'A001' THEN  '내국인' WHEN E.INOUT_GUBUN3 = 'A002' THEN '외국인' ELSE '' END AS INOUT_GUBUN3, "
+'		sDef = sDef & " 		COMMON.DBO.F_FINDCODE('AAAA','148',E.YEAR_CALCU_TYPE) AS YEAR_CALCU_TYPE"
+'		sDef = sDef & " FROM	TB6033 A "
+'		sDef = sDef & " 		LEFT OUTER JOIN TB1001 B "
+'		sDef = sDef & " 			ON A.COM_CODE = B.COM_CODE AND A.EMP_NO = B.EMP_NO "
+'		sDef = sDef & " 		INNER JOIN ASP_COMMON.DBO.TB7001 C "
+'		sDef = sDef & " 			ON A.COM_CODE = C.COM_CODE "
+'		sDef = sDef & " 		LEFT OUTER JOIN ASP_COMMON.DBO.TB7002 D "
+'		sDef = sDef & " 			ON B.COM_CODE = D.COM_CODE AND B.FAC_CODE = D.FAC_CODE "
+'		sDef = sDef & " 		LEFT OUTER JOIN TB2001 E "
+'		sDef = sDef & " 			ON A.COM_CODE = E.COM_CODE AND A.EMP_NO = E.EMP_NO "
+'		sDef = sDef & " WHERE 1=1 "
+'		sDef = sDef & " AND A.COM_CODE = '" & COM_CODE & "' "
+'		sDef = sDef & " AND A.BASE_YEAR = '" & BASE_YEAR & "' "
+
+		sDef = ""
+		sDef = sDef & " SELECT	A.COM_CODE "
+		sDef = sDef & " 		,B.COM_NAME "
+		sDef = sDef & " 		,'" & BASE_YEAR & "'  AS BASE_YEAR "
+		sDef = sDef & " 		,A.EMP_NO "
+		sDef = sDef & " 		,ISNULL(A.K_NAME,'') AS K_NAME "
+		sDef = sDef & " 		,ISNULL(A.JUMIN_NO,'') AS JUMIN_NO "
+		sDef = sDef & " 		,A.ADDRESS "
+		sDef = sDef & " 		,A.HAND_PHONE "
+		sDef = sDef & " 		,A.ENTER_DATE "
+		sDef = sDef & " 		,A.RETIRE_DATE "
+		sDef = sDef & " 		,C.FAC_NAME "
+		sDef = sDef & " 		,CASE WHEN D.INOUT_GUBUN1 = 'A001' THEN '거주' WHEN D.INOUT_GUBUN1 = 'A002' THEN '비거주' ELSE '' END AS INOUT_GUBUN1 "
+		sDef = sDef & " 		,COMMON.DBO.F_FINDCODE('AAAA','123',D.INOUT_GUBUN2) AS INOUT_GUBUN2 "
+		sDef = sDef & " 		,CASE WHEN D.INOUT_GUBUN3 = 'A001' THEN '내국인' WHEN D.INOUT_GUBUN3 = 'A002' THEN '외국인' ELSE '' END AS INOUT_GUBUN3 "
+		sDef = sDef & " 		,COMMON.DBO.F_FINDCODE('AAAA','123',D.NATIONALITY) AS NATIONALITY "
+		sDef = sDef & " 		, COMMON.DBO.F_FINDCODE('AAAA','148',D.YEAR_CALCU_TYPE) AS YEAR_CALCU_TYPE "
+
+		sDef = sDef & " FROM	TB1001 A "
+		sDef = sDef & " 		INNER JOIN ASP_COMMON.DBO.TB7001 B ON A.COM_CODE = B.COM_CODE "
+		sDef = sDef & " 		LEFT OUTER JOIN ASP_COMMON.DBO.TB7002 C ON A.COM_CODE = C.COM_CODE AND A.FAC_CODE = C.FAC_CODE "
+		sDef = sDef & " 		LEFT OUTER JOIN TB2001 D ON A.COM_CODE = D.COM_CODE AND A.EMP_NO = D.EMP_NO "
+
+		sDef = sDef & " WHERE	1=1 "
+		sDef = sDef & " 		AND A.COM_CODE = '" & COM_CODE & "' "
+
+'		Response.write sDef
+'		Response.End
+
+		Set Rs = Dbcon.Execute(sDef)
+
+	%>
+		<TR>
+			<TD>회사코드</TD>
+			<TD>회사명</TD>
+			<TD>기준년도</TD>
+			<TD>사원번호</TD>
+			<TD>성명</TD>
+			<TD>주민등록번호</TD>
+			<TD>주소</TD>
+			<TD>휴대폰</TD>
+			<TD>입사일</TD>
+			<TD>퇴사일</TD>
+			<TD>사업장명</TD>
+			<TD>거주자 구분</TD>
+			<TD>거주지국 코드</TD>
+			<TD>내외국인 구분</TD>
+			<TD>국적</TD>
+			<TD>연말정산 타입</TD>
+		</tr>
+	<%
+		While Not Rs.EOF
+	%>
+		<tr>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_CODE")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("BASE_YEAR")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("EMP_NO")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("K_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("JUMIN_NO")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("ADDRESS")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("HAND_PHONE")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("ENTER_DATE")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("RETIRE_DATE")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("FAC_NAME")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("INOUT_GUBUN1")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("INOUT_GUBUN2")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("INOUT_GUBUN3")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("NATIONALITY")%></td>			
+			<td x:str width=44 style='width:33pt'><%=Rs("YEAR_CALCU_TYPE")%></td>		
+		</tr>
+	<%
+		Rs.MoveNext
+		Wend
+		
+		Set Rs = Nothing
+	
+	Case "2"
+	'소득내역
+	'[연말정산>대상자정보>대상자]의 내역을 엑셀 내려받기 하다.
+		sDef = ""
+		sDef = sDef & " SELECT "
+		sDef = sDef & " A.COM_CODE "
+		sDef = sDef & " ,C.COM_NAME "
+		sDef = sDef & " ,A.EMP_NO "
+		sDef = sDef & " ,A.K_NAME "
+		sDef = sDef & " ,A.JIGUK_YYMM "
+		sDef = sDef & " ,ISNULL(A.PAY_AMT,0) AS PAY_AMT "
+		sDef = sDef & " ,ISNULL(A.BONUS_AMT,0) AS BONUS_AMT "
+		sDef = sDef & " ,ISNULL(A.ALLOW_BONUS_AMT,0) AS ALLOW_BONUS_AMT "
+		sDef = sDef & " ,ISNULL(A.STOCK_OPTION_AMT,0) AS STOCK_OPTION_AMT "
+		sDef = sDef & " ,ISNULL(A.ESOA_INCOME_AMT,0) AS ESOA_INCOME_AMT "
+		sDef = sDef & " ,ISNULL(A.OFFICER_EXCEED_AMT,0) AS OFFICER_EXCEED_AMT "
+		sDef = sDef & " ,ISNULL(A.NO_RETURN_TF_AMT,0) AS NO_RETURN_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.NGT_WRK_TF_AMT,0) AS NGT_WRK_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.UPBRING_TF_AMT,0) AS UPBRING_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.FRGN_TF_AMT_M01,0) AS FRGN_TF_AMT_M01 "
+		sDef = sDef & " ,ISNULL(A.FRGN_TF_AMT_M02,0) AS FRGN_TF_AMT_M02 "
+		sDef = sDef & " ,ISNULL(A.RD_TF_AMT_H07,0) AS RD_TF_AMT_H07 "
+		sDef = sDef & " ,ISNULL(A.RD_TF_AMT_H10,0) AS RD_TF_AMT_H10 "
+		sDef = sDef & " ,ISNULL(A.SCHOOL_TF_AMT,0) AS SCHOOL_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.COVER_TF_AMT,0) AS COVER_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.STOCK_OPTION_TF_AMT,0) AS STOCK_OPTION_TF_AMT "
+		sDef = sDef & " ,ISNULL(A.ESOA_INCOME_TF_AMT_50,0) AS ESOA_INCOME_TF_AMT_50 "
+		sDef = sDef & " ,ISNULL(A.ESOA_INCOME_TF_AMT_75,0) AS ESOA_INCOME_TF_AMT_75 "
+		sDef = sDef & " ,ISNULL(A.Dedu_Amt1,0) AS DEDU_AMT1 "
+		sDef = sDef & " ,ISNULL(A.Dedu_Amt2,0) AS DEDU_AMT2 "
+		sDef = sDef & " ,ISNULL(A.Dedu_Amt3,0) AS DEDU_AMT3 "
+		sDef = sDef & " ,ISNULL(A.Dedu_Amt4,0) AS DEDU_AMT4 "
+		sDef = sDef & " ,ISNULL(A.MEDI_INSUR,0) AS MEDI_INSUR "
+		sDef = sDef & " ,ISNULL(A.Dedu_Amt5,0) AS DEDU_AMT5 "
+		sDef = sDef & "	,ISNULL(ISNULL(A.PAY_AMT,0) + ISNULL(A.BONUS_AMT,0) + ISNULL(A.ALLOW_BONUS_AMT,0) + ISNULL(A.STOCK_OPTION_AMT,0) + ISNULL(A.ESOA_INCOME_AMT,0) + ISNULL(A.OFFICER_EXCEED_AMT,0),0) AS JIGUK_TOTAL "
+
+		sDef = sDef & "	,ISNULL(ISNULL(A.NO_RETURN_TF_AMT,0) + ISNULL(A.NGT_WRK_TF_AMT,0) + ISNULL(A.UPBRING_TF_AMT,0) + ISNULL(A.FRGN_TF_AMT_M01,0) + ISNULL(A.FRGN_TF_AMT_M02,0) "
+		sDef = sDef & "	+ ISNULL(A.RD_TF_AMT_H07,0) + ISNULL(A.RD_TF_AMT_H10,0) + ISNULL(A.SCHOOL_TF_AMT,0) + ISNULL(A.COVER_TF_AMT,0) + ISNULL(A.STOCK_OPTION_TF_AMT,0) "
+		sDef = sDef & "	+ ISNULL(A.ESOA_INCOME_TF_AMT_50,0) + ISNULL(A.ESOA_INCOME_TF_AMT_75,0),0) AS TF_TOTAL "
+
+		sDef = sDef & "	,(ISNULL(ISNULL(A.PAY_AMT,0) + ISNULL(A.BONUS_AMT,0) + ISNULL(A.ALLOW_BONUS_AMT,0) + ISNULL(A.STOCK_OPTION_AMT,0) + ISNULL(A.ESOA_INCOME_AMT,0) + ISNULL(A.OFFICER_EXCEED_AMT,0),0)) - "
+		sDef = sDef & "	(ISNULL(ISNULL(A.NO_RETURN_TF_AMT,0) + ISNULL(A.NGT_WRK_TF_AMT,0) + ISNULL(A.UPBRING_TF_AMT,0) + ISNULL(A.FRGN_TF_AMT_M01,0) + ISNULL(A.FRGN_TF_AMT_M02,0) "
+		sDef = sDef & "	+ ISNULL(A.RD_TF_AMT_H07,0) + ISNULL(A.RD_TF_AMT_H10,0) + ISNULL(A.SCHOOL_TF_AMT,0) + ISNULL(A.COVER_TF_AMT,0) + ISNULL(A.STOCK_OPTION_TF_AMT,0) "
+		sDef = sDef & "	+ ISNULL(A.ESOA_INCOME_TF_AMT_50,0) + ISNULL(A.ESOA_INCOME_TF_AMT_75,0),0)) AS DEDU_TOTAL "
+
+		sDef = sDef & " From"
+		sDef = sDef & " 		TB2104 A"
+		sDef = sDef & " 		Inner Join TB1001 B"
+		sDef = sDef & " 	On	A.Com_Code = B.Com_Code"
+		sDef = sDef & "		and	A.Emp_No = B.Emp_No"
+		
+		sDef = sDef & " 		Inner Join Asp_Common.dbo.TB7001 C"
+		sDef = sDef & " 	On	A.Com_Code = C.Com_Code"
+		
+		sDef = sDef & " Where "
+		sDef = sDef & "			A.Com_Code = '" & Com_Code & "'"
+		sDef = sDef & "   	and LEFT(A.JIGUK_YYMM,4) = '" & BASE_YEAR & "'"
+
+		sDef = sDef & " Order By Emp_No, Jiguk_Yymm"
+		
+		'Response.WRITE SDEF
+		'Response.End 
+		Set Rs = Dbcon.Execute(sDef)
+%>
+		<TR>
+			<TD>회사코드</TD>
+			<TD>회사명</TD>
+			<TD>사원번호</TD>
+			<TD>성명</TD>
+			<TD>지급년월</TD>
+			<TD>급여</TD>
+			<TD>상여</TD>
+			<TD>인정상여</TD>
+			<TD>주식매수선택권행사이익</TD>
+			<TD>우리사주조합인출금</TD>
+			<TD>인원퇴직소득금액 한도초과액</TD>
+			<TD>지급총액</TD>
+			<TD>미신고(식대,차량유지비)</TD>
+			<TD>야간근로</TD>
+			<TD>출산보육</TD>
+			<TD>국외근로(100만원)</TD>
+			<TD>국외근로(300만원)</TD>
+			<TD>연구보조(대학)</TD>
+			<TD>연구보조(기업)</TD>
+			<TD>학자금</TD>
+			<TD>취재수당</TD>
+			<TD>주식매수선택권</TD>
+			<TD>우리사주조합인출금(50%)</TD>
+			<TD>우리사주조합인출금(70%)</TD>
+			<TD>비과세총액</TD>
+			<TD>소득세</TD>
+			<TD>지방소득세</TD>
+			<TD>국민연금료</TD>
+			<TD>건강보험료</TD>
+			<TD>장기요양보험료</TD>
+			<TD>고용보험료</TD>
+			<TD>과세총액</TD>
+		</TR>
+<%
+While Not Rs.EOF
+%>
+		<tr>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_CODE")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("EMP_NO")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("K_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("JIGUK_YYMM")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("PAY_AMT")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("BONUS_AMT")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("ALLOW_BONUS_AMT")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("STOCK_OPTION_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("ESOA_INCOME_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("JIGUK_TOTAL")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("OFFICER_EXCEED_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("NO_RETURN_TF_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("NGT_WRK_TF_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("UPBRING_TF_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("FRGN_TF_AMT_M01")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("FRGN_TF_AMT_M02")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("RD_TF_AMT_H07")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("RD_TF_AMT_H10")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("SCHOOL_TF_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("COVER_TF_AMT")%></td>		
+			<td x:str width=44 style='width:33pt'><%=Rs("STOCK_OPTION_TF_AMT")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("ESOA_INCOME_TF_AMT_50")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("ESOA_INCOME_TF_AMT_75")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("TF_TOTAL")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("Dedu_Amt1")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("Dedu_Amt2")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("Dedu_Amt3")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("Dedu_Amt4")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("MEDI_INSUR")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("Dedu_Amt5")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("DEDU_TOTAL")%></td>
+		</tr>
+<%
+Rs.MoveNext
+Wend
+
+Set Rs = Nothing
+
+Case "5"
+		sDef = ""
+		sDef = sDef & " Select "		
+		sDef = sDef & "			A.COM_CODE, " 
+		sDef = sDef & "			ASP_COMMON.DBO.F_COMNAME(A.COM_CODE) AS COM_NAME, "
+		sDef = sDef & "			A.EMP_NO, "
+		sDef = sDef & "			B.K_NAME, "
+		sDef = sDef & "			A.BASE_YEAR, "
+		sDef = sDef & "			A.MEMO "
+		sDef = sDef & " FROM TB6001 A "
+		sDef = sDef & "			INNER JOIN TB1001 B ON A.COM_CODE = B.COM_CODE AND A.EMP_NO = B.EMP_NO "
+		sDef = sDef & " WHERE 1=1 "
+		sDef = sDef & "		AND A.COM_CODE = '" & COM_CODE & "'"
+		sDef = sDef & "		AND A.BASE_YEAR = '" & BASE_YEAR & "'"
+		sDef = sDef & "		AND ISNULL(A.MEMO,'') <> '' "
+'Response.WRITE SDEF
+'Response.End 
+		Set Rs = Dbcon.Execute(sDef)
+%>
+		<TR>
+			<TD>회사코드</TD>
+			<TD>회사명</TD>
+			<TD>사원번호</TD>
+			<TD>성명</TD>
+			<TD>귀속년도</TD>
+			<TD>특이사항</TD>
+		</TR>		
+<%
+While Not Rs.EOF
+%>
+		<tr>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_CODE")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("COM_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("EMP_NO")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("K_NAME")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("BASE_YEAR")%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs("MEMO")%></td>
+		</tr>
+<%
+Rs.MoveNext
+Wend
+
+Set Rs = Nothing
+
+Case "8"
+' 중도연말정산 입력내역 
+'[연말정산>전산자료제출>중도연말정산]의 내역을 엑셀 내려받기 한다.
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			A.Com_Name, "
+		sDef = sDef & "			B.K_Name,			'사번없음',			B.Base_Year,		B.SDate,			B.EDate,"
+		sDef = sDef & "			B.Etc_Income, "
+		sDef = sDef & "			B.Old_All_Pay1 + B.Old_All_Pay2 AS Bef_All_Pay, "
+		sDef = sDef & "			B.Old_All_Bonus1 + B.Old_All_Bonus2 AS Bef_All_Bonus, "
+		sDef = sDef & "			B.Old_Allow_Bonus1 + B.Old_Allow_Bonus2 AS Bef_Allow_Bonus, "
+		sDef = sDef & "			B.Old_All_Amt1 + B.Old_All_Amt2 AS Bef_All_Amt, "
+		sDef = sDef & "			B.OLD_ALL_TF_AMT1 + B.OLD_ALL_TF_AMT2 AS Bef_Tax_Free, "
+		sDef = sDef & "			B.Now_All_pay, "
+		sDef = sDef & "			B.Now_All_Bonus, 	B.Now_Allow_Bonus,	B.Now_All_Amt,		B.All_Pay,			B.All_Bonus, "
+		sDef = sDef & "			B.Allow_Bonus, 		B.Tot_Amt, "
+		
+		sDef = sDef & "			B.Now_Ngt_Wrk_TF_Amt,	B.Now_Etc_TF_Amt,		B.Now_Frgn_TF_Amt_M01 + B.Now_Frgn_TF_Amt_M02 AS Frgn_TF_Amt, "
+		sDef = sDef & "			B.Now_UPBRING_TF_AMT,	B.Now_FRGN_WRK_TF_AMT,	B.Now_RD_TF_AMT_H07 + B.Now_RD_TF_AMT_H10, "
+		sDef = sDef & "			B.Now_Ngt_Wrk_TF_Amt + B.Now_Etc_TF_Amt + B.Now_Frgn_TF_Amt_M01 + B.Now_Frgn_TF_Amt_M02 + B.Now_UPBRING_TF_AMT + B.Now_FRGN_WRK_TF_AMT + B.Now_RD_TF_AMT_H07 + B.Now_RD_TF_AMT_H10 AS All_TF_Amt, "
+					
+		sDef = sDef & "			B.Taxa_Pay,			B.Work_Dedu,		B.Taxa_Work_Amt,	B.Me_Dedu, "
+		sDef = sDef & "			B.Wife_Dedu, 		B.Family_Cnt,		B.Family_Dedu,		B.Basic_Dedu,		B.Old_Cnt,	"
+		sDef = sDef & "			B.Old_Dedu, "
+		sDef = sDef & "			B.Handicap_Cnt,		B.Handicap_Dedu,	B.woman_Dedu,		B.Bringup_Cnt,		B.Bringup_Dedu, "
+		sDef = sDef & "			B.Minor_Dedu,		0,					0,					0,					B.Insu_Tot, "
+		sDef = sDef & "			B.Medi_Cost,		B.Educ_Cost,		B.House_Dedu,		B.Donation,			B.Stan_Dedu, "
+		sDef = sDef & "			B.Spec_Dedu,		B.K_Annuity,		0,					B.Chagam_Amt,		B.P_Annuity, "
+		sDef = sDef & "			B.Annuity,			B.Invest_Amt,		B.Credit_Card,		B.Tax_Standard,		B.Calcu_Tax, "
+		sDef = sDef & "			B.Work_Tax_Dedu,	B.Tax_Johap_Dedu,	B.House_Interest,	B.Foreign_Paid,		B.Poli_Dedu,	0, "
+		sDef = sDef & "			B.Long_Stock_Save,	B.Tot_Tax_Dedu,		B.Income_Law,		B.Jo_Spec_Law,		B.Tot_Law_Dedu, "
+		sDef = sDef & "			B.Deci_Income,		B.Deci_Afdc,		B.Deci_Jumin,		B.Tot_Deci_Tax, "
+		sDef = sDef & "			ISNULL(B.OLD_INCOME_TAX1,0) + ISNULL(B.OLD_INCOME_TAX2,0) + ISNULL(B.OLD_INCOME_TAX5,0), "
+		sDef = sDef & "			ISNULL(B.OLD_AFDC1,0) + ISNULL(B.OLD_AFDC2,0) + ISNULL(B.OLD_AFDC5,0), "
+		sDef = sDef & "			ISNULL(B.OLD_JUMIN_TAX1,0) + ISNULL(B.OLD_JUMIN_TAX2,0) + ISNULL(B.OLD_JUMIN_TAX5,0), "
+		sDef = sDef & "			ISNULL(B.OLD_INCOME_TAX1,0) + ISNULL(B.OLD_INCOME_TAX2,0) + ISNULL(B.OLD_INCOME_TAX5,0) + "
+		sDef = sDef & "			ISNULL(B.OLD_AFDC1,0) + ISNULL(B.OLD_AFDC2,0) + ISNULL(B.OLD_AFDC5,0) + "
+		sDef = sDef & "			ISNULL(B.OLD_JUMIN_TAX1,0) + ISNULL(B.OLD_JUMIN_TAX2,0) + ISNULL(B.OLD_JUMIN_TAX5,0), "
+		sDef = sDef & "			B.Paid_Income,		B.Paid_Afdc, "
+		sDef = sDef & "			B.Paid_Jumin,		B.Tot_Paid_Tax,		B.Bal_Income,		B.Bal_Afdc,			B.Bal_Jumin, "
+		sDef = sDef & "			B.Tot_Bal_Tax,		'',					B.Cust_Code1,		B.Cust_Name1,		B.Old_All_Pay1, "
+		sDef = sDef & "			B.Old_All_Bonus1,	B.Old_Allow_Bonus1,	B.Old_All_Amt1,		0,					0, "
+		sDef = sDef & "			0,					0,					0,					0,					B.Cust_Code2, "
+		sDef = sDef & "			B.Cust_Name2,		B.Old_All_Pay2,		B.Old_All_Bonus2,	B.Old_Allow_Bonus2,	B.Old_All_Amt2, "
+		sDef = sDef & "			0,					0,					0,					0,					0, "
+		sDef = sDef & "			0						"
+		sDef = sDef & " From "
+		sDef = sDef & "			ASP_Common.dbo.TB7001 A "
+		sDef = sDef & "				Inner Join "
+		sDef = sDef & "			TB6020 B "
+		sDef = sDef & "				On 	A.Com_Code = B.Com_Code "
+		sDef = sDef & "				and B.Base_Year Like '"& Base_Year &"%'"
+		sDef = sDef & "	Where "
+		sDef = sDef & "			A.Com_Code = '"& Com_Code &"'"
+		
+		'Response.write sDef
+		'Response.End
+
+		Set Rs = Dbcon.Execute(sDef)
+
+	%>
+		<TR>
+			<TD>회사명</TD>
+			<TD>성명</TD>
+			<TD>사번</TD>
+			<TD>기준년도</TD>
+			<TD>입사일</TD>
+			<TD>퇴사일</TD>
+			<TD>기타소득</TD>
+			<TD>종전 총급여</TD>
+			<TD>종전 총 상여</TD>
+			<TD>종전 인정상여</TD>
+			<TD>종전 총액</TD>
+			<TD>종전 비과세</TD>
+			<TD>현 총급여</TD>
+			<TD>현 총상여</TD>
+			<TD>현 총인정상여</TD>
+			<TD>현 총액</TD>
+			<TD>총급여</TD>
+			<TD>총상여</TD>
+			<TD>인정상여</TD>
+			<TD>총액</TD>
+			<TD>생산비과세</TD>
+			<TD>기타비과세</TD>
+			<TD>국외근로비과세</TD>
+			<TD>출산보육수당</TD>
+			<TD>외국인근로자</TD>
+			<TD>연구비과세</TD>			
+			<TD>비과세합계</TD>
+			<TD>총급여</TD>
+			<TD>근로소득공제</TD>
+			<TD>과세대상근로소득금액</TD>
+			<TD>본인공제</TD>
+			<TD>배우자공제</TD>
+			<TD>부양가족수</TD>
+			<TD>부양가족공제</TD>
+			<TD>기본공제</TD>
+			<TD>경로우대수</TD>
+			<TD>경로우대</TD>
+			<TD>장애우수</TD>
+			<TD>장애우공제</TD>
+			<TD>부녀자공제</TD>
+			<TD>6세이하자수</TD>
+			<TD>6세이하자공제</TD>
+			<TD>소수공제자추가공제</TD>
+			<TD>의료보험료공제</TD>
+			<TD>고용보험료공제</TD>
+			<TD>보험료</TD>
+			<TD>보험료합계</TD>
+			<TD>의료비</TD>
+			<TD>교육비</TD>
+			<TD>주택자금</TD>
+			<TD>기부금</TD>
+			<TD>표준공제</TD>
+			<TD>특별공제계</TD>
+			<TD>국민연금</TD>
+			<TD>공제합계</TD>
+			<TD>차감소득금액</TD>
+			<TD>개인연금저축공제</TD>
+			<TD>연금저축공제</TD>
+			<TD>투자조합출자</TD>
+			<TD>신용카드</TD>
+			<TD>과세표준</TD>
+			<TD>산출세액</TD>
+			<TD>근로소득세액공제</TD>
+			<TD>납세조합세액공제</TD>
+			<TD>주택자금이자납부</TD>
+			<TD>외국납부</TD>
+			<TD>정치기부금</TD>
+			<TD>근로자주식저축</TD>
+			<TD>장기증권저축</TD>
+			<TD>세액공제계</TD>
+			<TD>세액감면</TD>
+			<TD>조특법</TD>
+			<TD>총 세액감면</TD>
+			<TD>결정소득세</TD>
+			<TD>결정농특세</TD>
+			<TD>결정지방소득세</TD>
+			<TD>결정세액계</TD>
+			<TD>종근무지 소득세</TD>
+			<TD>종근무지 농특세</TD>
+			<TD>종근무지 지방소득세</TD>
+			<TD>종근무지 총 세액</TD>
+			<TD>기납부소득세</TD>
+			<TD>기납부농특세</TD>
+			<TD>기납부지방소득세</TD>
+			<TD>기납부세액계</TD>
+			<TD>차감소득세</TD>
+			<TD>차감농특세</TD>
+			<TD>차감지방소득세</TD>
+			<TD>차감계</TD>
+			<TD>사용안함</TD>
+			<TD>종전사업자번호1</TD>
+			<TD>종전회사명1</TD>
+			<TD>급여총액1</TD>
+			<TD>상여총액1</TD>
+			<TD>인정상여1</TD>
+			<TD>총액1</TD>
+			<TD>국민연금1</TD>
+			<TD>비과세1</TD>
+			<TD>보험료1</TD>
+			<TD>소득세1</TD>
+			<TD>지방소득세1</TD>
+			<TD>농특세1</TD>
+			<TD>사업자번호2</TD>
+			<TD>회사명2</TD>
+			<TD>총급여2</TD>
+			<TD>총상여2</TD>
+			<TD>인정상여2</TD>
+			<TD>총액2</TD>
+			<TD>국민연금2</TD>
+			<TD>비과세2</TD>
+			<TD>보혐료2</TD>
+			<TD>소득세2</TD>
+			<TD>지방소득세2</TD>
+			<TD>농특세2</TD>
+		</tr>
+	<%
+		While Not Rs.EOF
+	%>
+		<tr>
+			<td x:str width=44 style='width:33pt'><%=Rs(0)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(1)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(2)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(3)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(4)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(5)%></td>
+			<td><%=Rs(6)%></td>
+			<td><%=Rs(7)%></td>
+			<td><%=Rs(8)%></td>
+			<td><%=Rs(9)%></td>
+			<td><%=Rs(10)%></td>
+			<td><%=Rs(11)%></td>
+			<td><%=Rs(12)%></td>
+			<td><%=Rs(13)%></td>
+			<td><%=Rs(14)%></td>
+			<td><%=Rs(15)%></td>
+			<td><%=Rs(16)%></td>
+			<td><%=Rs(17)%></td>
+			<td><%=Rs(18)%></td>
+			<td><%=Rs(19)%></td>
+			<td><%=Rs(20)%></td>
+			<td><%=Rs(21)%></td>
+			<td><%=Rs(22)%></td>
+			<td><%=Rs(23)%></td>
+			<td><%=Rs(24)%></td>
+			<td><%=Rs(25)%></td>
+			<td><%=Rs(26)%></td>
+			<td><%=Rs(27)%></td>
+			<td><%=Rs(28)%></td>
+			<td><%=Rs(29)%></td>
+			<td><%=Rs(30)%></td>
+			<td><%=Rs(31)%></td>
+			<td><%=Rs(32)%></td>
+			<td><%=Rs(33)%></td>
+			<td><%=Rs(34)%></td>
+			<td><%=Rs(35)%></td>
+			<td><%=Rs(36)%></td>
+			<td><%=Rs(37)%></td>
+			<td><%=Rs(38)%></td>
+			<td><%=Rs(39)%></td>
+			<td><%=Rs(40)%></td>
+			<td><%=Rs(41)%></td>
+			<td><%=Rs(42)%></td>
+			<td><%=Rs(43)%></td>
+			<td><%=Rs(44)%></td>
+			<td><%=Rs(45)%></td>
+			<td><%=Rs(46)%></td>
+			<td><%=Rs(47)%></td>
+			<td><%=Rs(48)%></td>
+			<td><%=Rs(49)%></td>
+			<td><%=Rs(50)%></td>
+			<td><%=Rs(51)%></td>
+			<td><%=Rs(52)%></td>
+			<td><%=Rs(53)%></td>
+			<td><%=Rs(54)%></td>
+			<td><%=Rs(55)%></td>
+			<td><%=Rs(56)%></td>
+			<td><%=Rs(57)%></td>
+			<td><%=Rs(58)%></td>
+			<td><%=Rs(59)%></td>
+			<td><%=Rs(60)%></td>
+			<td><%=Rs(61)%></td>
+			<td><%=Rs(62)%></td>
+			<td><%=Rs(63)%></td>
+			<td><%=Rs(64)%></td>
+			<td><%=Rs(65)%></td>
+			<td><%=Rs(66)%></td>
+			<td><%=Rs(67)%></td>
+			<td><%=Rs(68)%></td>
+			<td><%=Rs(69)%></td>
+			<td><%=Rs(70)%></td>
+			<td><%=Rs(71)%></td>
+			<td><%=Rs(72)%></td>
+			<td><%=Rs(73)%></td>
+			<td><%=Rs(74)%></td>
+			<td><%=Rs(75)%></td>
+			<td><%=Rs(76)%></td>
+			<td><%=Rs(77)%></td>
+			<td><%=Rs(78)%></td>
+			<td><%=Rs(79)%></td>
+			<td><%=Rs(80)%></td>
+			<td><%=Rs(81)%></td>
+			<td><%=Rs(82)%></td>
+			<td><%=Rs(83)%></td>
+			<td><%=Rs(84)%></td>
+			<td><%=Rs(85)%></td>
+			<td><%=Rs(86)%></td>
+			<td><%=Rs(87)%></td>
+			<td><%=Rs(88)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(89)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(90)%></td>
+			<td><%=Rs(91)%></td>
+			<td><%=Rs(92)%></td>
+			<td><%=Rs(93)%></td>
+			<td><%=Rs(94)%></td>
+			<td><%=Rs(95)%></td>
+			<td><%=Rs(96)%></td>
+			<td><%=Rs(97)%></td>
+			<td><%=Rs(98)%></td>
+			<td><%=Rs(99)%></td>
+			<td><%=Rs(100)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(101)%></td>
+			<td x:str width=44 style='width:33pt'><%=Rs(102)%></td>
+			<td><%=Rs(100)%></td>
+			<td><%=Rs(101)%></td>
+			<td><%=Rs(102)%></td>
+			<td><%=Rs(103)%></td>
+			<td><%=Rs(104)%></td>
+			<td><%=Rs(105)%></td>
+			<td><%=Rs(106)%></td>
+			<td><%=Rs(107)%></td>
+			<td><%=Rs(108)%></td>
+			<td><%=Rs(109)%></td>
+			<td><%=Rs(110)%></td>
+			<td><%=Rs(111)%></td>
+			<td><%=Rs(112)%></td>
+			<td><%=Rs(113)%></td>
+			
+		</tr>
+	<%
+		Rs.MoveNext
+		Wend
+		
+End Select
+Set Rs = Nothing
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Year.xls"
+
+Response.End
+
+%>
+</table>
+</body>

@@ -1,0 +1,273 @@
+<%
+'회사별 신고구분 (사업장/주민세코드별 가져오기)
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+	
+Set Rs = Dbcon.Execute(sDef)
+	
+	GubunStr = Rs(0)
+	
+Rs.Close
+Set Rs = Nothing
+
+
+ComTax_Yn = chkRequest(Request("ComTax_Yn"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			ComTax_Nm,"
+sDef = sDef & "			ComTax_Boss,"
+sDef = sDef & "			ComTax_BossId,"
+sDef = sDef & "			ComTax_Addr,"
+sDef = sDef & "			ComTax_Regi,"
+sDef = sDef & "			ComTax_Tel,"
+sDef = sDef & "			ComTax_Jang"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haaf"
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		and ComTax_Yn = '"& ComTax_Yn &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not Rs.Bof And Not Rs.Eof Then
+
+	ComTax_Nm = Rs("ComTax_Nm")
+	ComTax_Boss = Rs("ComTax_Boss")
+	idNmb1 = Left(Rs("ComTax_BossId"),6)
+	idNmb2 = Right(Rs("ComTax_BossId"),7)
+	ComTax_Addr = Rs("ComTax_Addr")
+	ComTax_Regi = Rs("ComTax_Regi")
+	ComTax_Tel = Rs("ComTax_Tel")
+	ComTax_Jang = Rs("ComTax_Jang")
+
+End If
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+
+function Row_Save() {
+	if (document.sform.ComTax_Yn.value == "") {
+		alert("납부처구분은 필수입력 사항입니다.");
+		document.sform.ComTax_Yn.focus();
+		return;
+	}
+	if (document.sform.ComTax_Nm.value == "") {
+		alert("납부처구분은 필수입력 사항입니다.");
+		document.sform.ComTax_Nm.focus();
+		return;
+	}
+	if (Check_RegiNo(document.sform.ComTax_Regi.value) == false && document.sform.ComTax_Regi.value != ""){
+		alert("올바른 사업자등록번호를 입력해주세요");
+		document.sform.ComTax_Regi.focus();
+		return; 
+	}	
+
+	if(confirm("저장 하시겠습니까?")) {
+		sform.Process.value = "Save";
+		sform.action = "aa30_ok.kmf";
+		sform.submit();
+	}
+
+}
+
+function Row_Delete() {
+	if (document.sform.ComTax_Yn.value == "") {
+		alert("납부처구분은 필수입력 사항입니다.");
+		document.sform.ComTax_Yn.focus();
+		return;
+	}
+	if (document.sform.ComTax_Nm.value == "") {
+		alert("납부처구분은 필수입력 사항입니다.");
+		document.sform.ComTax_Nm.focus();
+		return;
+	}
+	
+	if(confirm("삭제 하시겠습니까?")) {
+		sform.Process.value = "Delete";
+		sform.action = "aa30_ok.kmf"
+		sform.submit();
+	}
+}
+function goRefresh() {
+		sform.action = "aa30.kmf"
+		sform.submit();
+
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>세금납부처설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">세금납부처설정</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="sform" action="aa30.kmf" method="post">
+					<input type="hidden" name="Process" value="">
+					<h2 class="page-header">*지방세 납부처</h2>
+						<!-- 내용시작 -->
+						<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:24%;">
+								<col style="width:76%;">
+							</colgroup>
+							<tbody>
+							  <tr> 
+								 <th>납부처구분</td>
+								 <td>
+								 <% If GubunStr <> "A001" Then %>
+									<select name="ComTax_Yn" class=select_s_30>
+									 <option value=""></option>
+									<%
+									  sDef = ""
+									  sDef = sDef & " Select "
+									  sDef = sDef & "			smlCd,smlNm "
+									  sDef = sDef & " From "
+									  sDef = sDef & "			tbl_m_hada "
+									  sDef = sDef & " Where "
+									  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+									  sDef = sDef & "		and lrgCd = 'Jumin_Tax_Type'"
+
+									  Set Rs1 = Dbcon.Execute(sDef)
+
+									  While Not Rs1.Eof
+									%>
+										 <option value="<%=Rs1("smlCd")%>" <% If Rs1("smlCd") = ComTax_Yn Then Response.Write "Selected" End If %>><%=Rs1("smlCd")%>-<%=Rs1("smlNm")%></option>
+									<%
+										 Rs1.MoveNext
+									  Wend
+						
+									  Set Rs1 = Nothing
+									%>
+									</select>
+								 <% Else %>
+									 <select name="ComTax_Yn" class="form-control" onchange="javascript:goRefresh();">
+									  <option value=""></option>
+									<%
+									  sDef = ""
+								  sDef = sDef & " Select "
+								  sDef = sDef & " 			 fctCd "
+								  sDef = sDef & " 			,fctNm "
+								  sDef = sDef & " From "
+								  sDef = sDef & " 			 tbl_m_haac"
+								  sDef = sDef & " Where "
+								  sDef = sDef & " 			cmpCd = '"& cmpCd &"'"
+
+									  Set Rs1 = Dbcon.Execute(sDef)
+
+									  While Not Rs1.Eof
+									%>
+									<option value="<%=Rs1("fctCd")%>" <% If Rs1("fctCd") = ComTax_Yn Then Response.Write "Selected" End If %>><%=Rs1("fctCd")%>-<%=Rs1("fctNm")%></option>
+									<%
+									Rs1.MoveNext
+									  Wend
+						
+									  Set Rs1 = Nothing
+									%>
+									</select>
+								 <% End If %>
+								 </td>
+							  </tr>
+							</table>
+						</div>
+						  <br>
+						<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:30%;">
+								<col style="width:20%;">
+								<col style="width:30%;">
+							</colgroup>
+							<tbody>
+							  <tr> 
+								 <th>사업장명</td>
+								 <td colspan="3"> 
+									<input size="20" class="form-control" name="ComTax_Nm" VALUE="<%=ComTax_Nm%>" maxlength="25">
+								 </td>
+							  </tr>
+							  <tr> 
+								 <th>사업장소재지</td>
+								 <td colspan="3"> 
+									<input size="50" class="form-control" name="ComTax_Addr" VALUE="<%=ComTax_Addr%>" maxlength="50">
+								 </td>
+							  </tr>
+							  <tr> 
+								 <th>사업자등록번호</td>
+								 <td> 
+									<input size="20" class="form-control" name="ComTax_Regi" VALUE="<%=ComTax_Regi%>" maxlength="12" value="<%=Regi_No%>" onkeyup="return Check_Regi(this);" onkeypress="IsNumber();">
+								 </td>
+								 <th>담당자전화번호</td>
+								 <td> 
+									<input size="20" class="form-control" name="ComTax_Tel" VALUE="<%=ComTax_Tel%>" maxlength="25">
+								 </td>
+							  </tr>
+							  <tr> 
+								 <th>대표자</td>
+								 <td> 
+									<input size="20" class="form-control" name="ComTax_Boss" VALUE="<%=ComTax_Boss%>" maxlength="10">
+								 </td>
+								 <th>대표자주민번호</td>
+								 <td> 
+									<input size="8" class=input_s_40 name="idNmb1" maxlength="6" value="<%=idNmb1%>" onKeyUp="javascript:checkidNmb(form);">
+								-
+								<input size="8" class=input_s_40 name="idNmb2" maxlength="7" value="<%=idNmb2%>">
+								 </td>
+							  </tr>
+							  <tr> 
+								 <th>납부처장</td>
+								 <td> 
+									<input size="20" class="form-control" name="ComTax_Jang" VALUE="<%=ComTax_Jang%>" maxlength="25">
+								 </td>
+								 <th>　</td>
+								 <td>&nbsp; </td>
+							  </tr>
+							</table>
+						 </div>
+					<br>
+						<div class="box-footer" align="right">	   
+							<span class="pull-right">
+								 <% If Display_Yn = "Y" Then %>
+							<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save();<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+										 <% If ComTax_Nm <> "" Then %>
+							<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete();<% Else %>#<% End If %>;">삭제</button>
+										 <% End If %>
+							  <% End If %>        
+							</span>   
+						</div>
+							<!-- 내용 끝 -->
+					  </form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

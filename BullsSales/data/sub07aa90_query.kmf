@@ -1,0 +1,41 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+sDef = ""
+sDef = sDef & " select *,count(*) over() as cnt "
+sDef = sDef & "	 from"
+sDef = sDef & "			tbl_d_haaa "
+sDef = sDef & " Where cmpCd = '" & session("cmpCd") & "' "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+					bubCd="<a href='#' onclick=javascript:Item_Select('"&Rs("bubCd")&"','"&Rs("bubRegi_No")&"');>"&Rs("bubCd")&"</a>"
+					bubNm="<a href='#' onclick=javascript:Item_Select('"&Rs("bubCd")&"','"&Rs("bubRegi_No")&"');>"&Rs("bubNm")&"</a>"
+					bubRegi_No=Rs("bubRegi_No")
+					bubBoss_Name=Rs("bubBoss_Name")
+%>
+    [
+      "<%=bubCd%>",
+      "<%=bubNm%>",
+      "<%=bubRegi_No%>",
+      "<%=bubBoss_Name%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

@@ -1,0 +1,854 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+'###########################################################################
+'// 화면명 : 계약관리 > 관리직산출내역
+'// 최초작성일자 : 2020-11-10
+'// 화면번호 : aa81_ok_i.kmf
+'// 설명 : 관리직산출내역 저장
+'// 작성자 : 이활성
+'###########################################################################
+
+	cmpCd = chkRequest(Request("cmpCd"),"x")									' 회사코드
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")					' 법인명
+	fctCd = chkRequest(Request("fctCd"),"x")									' 사업장
+	Handicap_div = chkRequest(Request("Handicap_div"),"x")				' 회차
+	pst = chkRequest(Request("pst"),"x")										' 직위
+	contract_No = chkRequest(Request("contract_No"),"x")					' 증권번호
+
+
+	If contract_No <> "" then
+		sDef = ""
+		sDef = sDef & " Select contract_No from  tbl_d_manage "
+		sDef = sDef & " Where cmpcd = '"& cmpCd &"' and fctCd =  '"& fctCd &"' and dprCd =  '"& Search_Dept &"' "
+		sDef = sDef & "   and seq = '"& Handicap_div &"' and pst =  '"& pst &"' "
+		sDef = sDef & "   and contract_No = '"& contract_No &"' "
+	'Response.WRITE sDef
+	'Response.End 
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF) Then
+	%>
+		<script>
+			alert('입력하려는 자료가 이미 있습니다. 계약관리 > 계약현황에서 확인 해주세요~')
+			location.href = 'aa81.kmf';
+		</script>
+	<%
+		End If
+		Set Rs = Nothing
+	End if
+
+	'계약현황관리에 가서 확인하고 수정하세요
+
+	'################################################################################################################
+	' 월급여
+	'################################################################################################################
+	basepay_person = chkRequest(Request("basepay_person"),"x")			' 기본급
+	basepay_base = chkRequest(Request("basepay_base"),"x")						
+	basepay_number = chkRequest(Request("basepay_number"),"x")						
+	basepay_unit = chkRequest(Request("basepay_unit"),"x")						
+	basepay_date = chkRequest(Request("basepay_date"),"x")		
+	basepay_money = chkRequest(Request("basepay_money"),"x")				
+	basepay_content = chkRequest(Request("basepay_content"),"x")				
+	basepay_etc = chkRequest(Request("basepay_etc"),"x")			
+
+'Response.write basepay_person &"^"& basepay_unit &"^"& basepay_money &"^"& basepay_content  &"^"& basepay_etc
+'Response.End 
+
+	weeklypay_person = chkRequest(Request("weeklypay_person"),"x")				' 주휴수당
+	weeklypay_base = chkRequest(Request("weeklypay_base"),"x")	
+	weeklypay_number = chkRequest(Request("weeklypay_number"),"x")	
+	weeklypay_unit = chkRequest(Request("weeklypay_unit"),"x")	
+	weeklypay_date = chkRequest(Request("weeklypay_date"),"x")		
+	weeklypay_money = chkRequest(Request("weeklypay_money"),"x")					
+	weeklypay_content = chkRequest(Request("weeklypay_content"),"x")					
+	weeklypay_etc = chkRequest(Request("weeklypay_etc"),"x")			
+		
+	extendpay_person = chkRequest(Request("extendpay_person"),"x")				' 연장근로수당
+	extendpay_base = chkRequest(Request("extendpay_base"),"x")				
+	extendpay_number = chkRequest(Request("extendpay_number"),"x")				
+	extendpay_unit = chkRequest(Request("extendpay_unit"),"x")		
+	extendpay_date = chkRequest(Request("extendpay_date"),"x")		
+	extendpay_money = chkRequest(Request("extendpay_money"),"x")					
+	extendpay_content = chkRequest(Request("extendpay_content"),"x")				
+	extendpay_etc = chkRequest(Request("extendpay_etc"),"x")							
+
+	nsudang_person = chkRequest(Request("nsudang_person"),"x")					' 야간수당
+	nsudang_base = chkRequest(Request("nsudang_base"),"x")						
+	nsudang_number = chkRequest(Request("nsudang_number"),"x")						
+	nsudang_unit = chkRequest(Request("nsudang_unit"),"x")		
+	nsudang_date = chkRequest(Request("nsudang_date"),"x")	
+	nsudang_money = chkRequest(Request("nsudang_money"),"x")			
+	nsudang_content = chkRequest(Request("nsudang_content"),"x")			
+	apartment_area = chkRequest(Request("apartment_area"),"x")			
+	nsudang_etc = chkRequest(Request("nsudang_etc"),"x")		
+
+	basepay_subtotal = chkRequest(Request("basepay_subtotal"),"x")				' 소계				
+	bsubtotal_person = chkRequest(Request("bsubtotal_person"),"x")				
+	bsubtotal_base = chkRequest(Request("bsubtotal_base"),"x")	
+	bsubtotal_number = chkRequest(Request("bsubtotal_number"),"x")	
+	bsubtotal_unit = chkRequest(Request("bsubtotal_unit"),"x")	
+	bsubtotal_money = chkRequest(Request("bsubtotal_money"),"x")					
+	bsubtotal_content = chkRequest(Request("bsubtotal_content"),"x")	
+	bsubtotal_etc = chkRequest(Request("bsubtotal_etc"),"x")	
+
+	'################################################################################################################
+	' 적립금
+	'################################################################################################################
+	vacation_person = chkRequest(Request("vacation_person"),"x")			' 연차
+	vacation_base = chkRequest(Request("vacation_base"),"x")	
+	vacation_number = chkRequest(Request("vacation_number"),"x")	
+	vacation_unit = chkRequest(Request("vacation_unit"),"x")	
+	vacation_date = chkRequest(Request("vacation_date"),"x")	
+	vacation_money = chkRequest(Request("vacation_money"),"x")	
+	vacation_content = chkRequest(Request("vacation_content"),"x")	
+	vacation_etc = chkRequest(Request("vacation_etc"),"x")	
+
+	retire_person = chkRequest(Request("retire_person"),"x")					' 퇴직금
+	retire_base = chkRequest(Request("retire_base"),"x")	
+	retire_number = chkRequest(Request("retire_number"),"x")	
+	retire_unit = chkRequest(Request("retire_unit"),"x")	
+	retire_date = chkRequest(Request("retire_date"),"x")	
+	retire_money = chkRequest(Request("retire_money"),"x")	
+	retire_content = chkRequest(Request("retire_content"),"x")	
+	retire_etc = chkRequest(Request("retire_etc"),"x")	
+
+	worker_person = chkRequest(Request("worker_person"),"x")					' 근로자의날수당
+	worker_base = chkRequest(Request("worker_base"),"x")	
+	worker_number = chkRequest(Request("worker_number"),"x")	
+	worker_unit = chkRequest(Request("worker_unit"),"x")	
+	worker_date = chkRequest(Request("worker_date"),"x")	
+	worker_money = chkRequest(Request("worker_money"),"x")	
+	worker_content = chkRequest(Request("worker_content"),"x")	
+	worker_etc = chkRequest(Request("worker_etc"),"x")	
+
+	'save_subtotal = chkRequest(Request("save_subtotal"),"x")	             ' 소계
+	save_person = chkRequest(Request("save_person"),"x")	
+	save_base = chkRequest(Request("save_base"),"x")	
+	save_number = chkRequest(Request("save_number"),"x")	
+	save_unit = chkRequest(Request("save_unit"),"x")	
+	save_date = chkRequest(Request("save_date"),"x")	
+	save_money = chkRequest(Request("save_money"),"x")	
+	save_content = chkRequest(Request("save_content"),"x")	
+	save_etc = chkRequest(Request("save_etc"),"x")	
+
+
+	'################################################################################################################
+	' 복리후생비
+	'################################################################################################################
+	health_person = chkRequest(Request("health_person"),"x")				' 건강보험
+	health_base = chkRequest(Request("health_base"),"x")	
+	health_number = chkRequest(Request("health_number"),"x")	
+	health_unit = chkRequest(Request("health_unit"),"x")	
+	health_date = chkRequest(Request("health_date"),"x")	
+	health_money = chkRequest(Request("health_money"),"x")	
+	health_content = chkRequest(Request("health_content"),"x")	
+	health_etc = chkRequest(Request("health_etc"),"x")	
+
+	recuperation_person = chkRequest(Request("recuperation_person"),"x")			'장기요양
+	recuperation_base = chkRequest(Request("recuperation_base"),"x")	
+	recuperation_number = chkRequest(Request("recuperation_number"),"x")	
+	recuperation_unit = chkRequest(Request("recuperation_unit"),"x")	
+	recuperation_date = chkRequest(Request("recuperation_date"),"x")
+	recuperation_money = chkRequest(Request("recuperation_money"),"x")	
+	recuperation_content = chkRequest(Request("recuperation_content"),"x")	
+	recuperation_etc = chkRequest(Request("recuperation_etc"),"x")	
+
+	nps_person = chkRequest(Request("nps_person"),"x")					' 국민연금
+	nps_base = chkRequest(Request("nps_base"),"x")	
+	nps_number = chkRequest(Request("nps_number"),"x")	
+	nps_unit = chkRequest(Request("nps_unit"),"x")	
+	nps_date = chkRequest(Request("nps_date"),"x")
+	nps_money = chkRequest(Request("nps_money"),"x")	
+	nps_content = chkRequest(Request("nps_content"),"x")	
+	nps_etc = chkRequest(Request("nps_etc"),"x")	
+
+	ey_person = chkRequest(Request("ey_person"),"x")					' 고용보험
+	ey_base = chkRequest(Request("ey_base"),"x")	
+	ey_number = chkRequest(Request("ey_number"),"x")	
+	ey_unit = chkRequest(Request("ey_unit"),"x")	
+	ey_date = chkRequest(Request("ey_date"),"x")
+	ey_money = chkRequest(Request("ey_money"),"x")	
+	ey_content = chkRequest(Request("ey_content"),"x")	
+	ey_etc = chkRequest(Request("ey_etc"),"x")	
+
+	work_person = chkRequest(Request("work_person"),"x")				' 산재보험
+	work_base = chkRequest(Request("work_base"),"x")	
+	work_number = chkRequest(Request("work_number"),"x")	
+	work_unit = chkRequest(Request("work_unit"),"x")	
+	work_date = chkRequest(Request("work_date"),"x")
+	work_money = chkRequest(Request("work_money"),"x")	
+	work_content = chkRequest(Request("work_content"),"x")	
+	work_etc = chkRequest(Request("work_etc"),"x")	
+
+	trans_person = chkRequest(Request("trans_person"),"x")				' 교통비
+	trans_base = chkRequest(Request("trans_base"),"x")	
+	trans_number = chkRequest(Request("trans_number"),"x")	
+	trans_unit = chkRequest(Request("trans_unit"),"x")	
+	trans_date = chkRequest(Request("trans_date"),"x")
+	trans_money = chkRequest(Request("trans_money"),"x")	
+	trans_content = chkRequest(Request("trans_content"),"x")	
+	trans_etc = chkRequest(Request("trans_etc"),"x")	
+
+	driver_person = chkRequest(Request("driver_person"),"x")					'자가운전비
+	driver_base = chkRequest(Request("driver_base"),"x")	
+	driver_number = chkRequest(Request("driver_number"),"x")	
+	driver_unit = chkRequest(Request("driver_unit"),"x")	
+	driver_date = chkRequest(Request("driver_date"),"x")
+	driver_money = chkRequest(Request("driver_money"),"x")	
+	driver_content = chkRequest(Request("driver_content"),"x")	
+	driver_etc = chkRequest(Request("driver_etc"),"x")	
+
+	meal_person = chkRequest(Request("meal_person"),"x")					'식대수당
+	meal_base = chkRequest(Request("meal_base"),"x")	
+	meal_number = chkRequest(Request("meal_number"),"x")	
+	meal_unit = chkRequest(Request("meal_unit"),"x")	
+	meal_date = chkRequest(Request("meal_date"),"x")
+	meal_money = chkRequest(Request("meal_money"),"x")	
+	meal_content = chkRequest(Request("meal_content"),"x")	
+	meal_etc = chkRequest(Request("meal_etc"),"x")	
+
+	driver_person = chkRequest(Request("driver_person"),"x")					'자가운전비
+	driver_base = chkRequest(Request("driver_base"),"x")	
+	driver_number = chkRequest(Request("driver_number"),"x")	
+	driver_unit = chkRequest(Request("driver_unit"),"x")	
+	driver_date = chkRequest(Request("driver_date"),"x")
+	driver_money = chkRequest(Request("driver_money"),"x")	
+	driver_content = chkRequest(Request("driver_content"),"x")	
+	driver_etc = chkRequest(Request("driver_etc"),"x")	
+
+	bonus_person = chkRequest(Request("bonus_person"),"x")					'상여금
+	bonus_base = chkRequest(Request("bonus_base"),"x")	
+	bonus_number = chkRequest(Request("bonus_number"),"x")	
+	bonus_unit = chkRequest(Request("bonus_unit"),"x")	
+	bonus_date = chkRequest(Request("bonus_date"),"x")
+	bonus_money = chkRequest(Request("bonus_money"),"x")	
+	bonus_content = chkRequest(Request("bonus_content"),"x")	
+	bonus_etc = chkRequest(Request("bonus_etc"),"x")	
+
+	cloth_person = chkRequest(Request("cloth_person"),"x")					'피복비
+	cloth_base = chkRequest(Request("cloth_base"),"x")	
+	cloth_number = chkRequest(Request("cloth_number"),"x")	
+	cloth_unit = chkRequest(Request("cloth_unit"),"x")	
+	cloth_date = chkRequest(Request("cloth_date"),"x")
+	cloth_money = chkRequest(Request("cloth_money"),"x")	
+	cloth_content = chkRequest(Request("cloth_content"),"x")	
+	cloth_etc = chkRequest(Request("cloth_etc"),"x")	
+
+	education_person = chkRequest(Request("education_person"),"x")					'교육훈련비
+	education_base = chkRequest(Request("education_base"),"x")	
+	education_number = chkRequest(Request("education_number"),"x")	
+	education_unit = chkRequest(Request("education_unit"),"x")	
+	education_date = chkRequest(Request("education_date"),"x")
+	education_money = chkRequest(Request("education_money"),"x")	
+	education_content = chkRequest(Request("education_content"),"x")	
+	education_etc = chkRequest(Request("education_etc"),"x")	
+
+	subtotal_person = chkRequest(Request("subtotal_person"),"x")					'소계
+	subtotal_base = chkRequest(Request("subtotal_base"),"x")	
+	subtotal_number = chkRequest(Request("subtotal_number"),"x")	
+	subtotal_unit = chkRequest(Request("subtotal_unit"),"x")	
+	subtotal_money = chkRequest(Request("subtotal_money"),"x")	
+	subtotal_content = chkRequest(Request("subtotal_content"),"x")	
+	subtotal_etc = chkRequest(Request("subtotal_etc"),"x")	
+
+	ip = Request.ServerVariables("REMOTE_ADDR")			
+
+	tmpType =  chkRequest(Request("tmpType"),"x")			' 임시저장
+
+	If basepay_person = "" Then
+		basepay_person = 0
+	End If 		
+
+	If basepay_base = "" Then
+		basepay_base = 0
+	End If 
+
+	If basepay_number = "" Then
+		basepay_number = 0
+	End If 
+
+	If basepay_unit = "" Then
+		basepay_unit = 0
+	End If 
+	
+	If basepay_money = "" Or IsNull(basepay_money) Or Len(basepay_money)= 0  Then
+		basepay_money = 0
+	End If
+
+	If weeklypay_person = "" Then
+		weeklypay_person = 0
+	End If 		
+
+	If weeklypay_base = "" Then
+		weeklypay_base = 0
+	End If 
+
+	If weeklypay_number = "" Then
+		weeklypay_number = 0
+	End If 
+
+	If weeklypay_unit = "" Then
+		weeklypay_unit = 0
+	End If 
+
+	If weeklypay_money = "" Or IsNull(weeklypay_money) Or Len(weeklypay_money)= 0  Then
+		weeklypay_money = 0
+	End If
+
+	If extendpay_person = "" Then
+		extendpay_person = 0
+	End If 		
+
+	If extendpay_base = "" Then
+		extendpay_base = 0
+	End If 
+
+	If extendpay_number = "" Then
+		extendpay_number = 0
+	End If 
+
+	If extendpay_unit = "" Then
+		extendpay_unit = 0
+	End If 
+
+	If extendpay_money = "" Or IsNull(extendpay_money) Or Len(extendpay_money)= 0  Then
+		extendpay_money = 0
+	End If
+
+	If nsudang_person = "" Then
+		nsudang_person = 0
+	End If 		
+
+	If nsudang_base = "" Then
+		nsudang_base = 0
+	End If
+
+	If nsudang_number = "" Then
+		nsudang_number = 0
+	End If
+
+	If nsudang_unit = "" Then
+		nsudang_unit = 0
+	End If 
+
+	If nsudang_money = "" Then
+		nsudang_money = 0
+	End If 
+
+	If nsudang_money = "" Or IsNull(nsudang_money) Or Len(nsudang_money)= 0  Then
+		nsudang_money = 0
+	End If
+
+	If bsubtotal_person = "" Then
+		bsubtotal_person = 0
+	End If 		
+
+	If bsubtotal_base = "" Then
+		bsubtotal_base = 0
+	End If 
+
+	If bsubtotal_number = "" Then
+		bsubtotal_number = 0
+	End If 
+
+	If bsubtotal_unit = "" Then
+		bsubtotal_unit = 0
+	End If 
+
+	If bsubtotal_money = "" Or IsNull(bsubtotal_money) Or Len(bsubtotal_money)= 0  Then
+		bsubtotal_money = 0
+	End If
+
+	If vacation_person = "" Then
+		vacation_person = 0
+	End If 	
+	
+	If vacation_base = "" Then
+		vacation_base = 0
+	End If 
+
+	If vacation_number = "" Then
+		vacation_number = 0
+	End If 
+
+	If vacation_unit = "" Then
+		vacation_unit = 0
+	End If 
+
+	If vacation_money = "" Or IsNull(vacation_money) Or Len(vacation_money)= 0  Then
+		vacation_money = 0
+	End If
+
+	If retire_person = "" Then
+		retire_person = 0
+	End If 	
+	
+	If retire_base = "" Then
+		retire_base = 0
+	End If 
+
+	If retire_number = "" Then
+		retire_number = 0
+	End If 
+
+	If retire_unit = "" Then
+		retire_unit = 0
+	End If 
+
+	If retire_money = "" Or IsNull(retire_money) Or Len(retire_money)= 0  Then
+		retire_money = 0
+	End If
+
+	If worker_person = "" Then
+		worker_person = 0
+	End If 	
+	
+	If worker_base = "" Then
+		worker_base = 0
+	End If 
+
+	If worker_number = "" Then
+		worker_number = 0
+	End If 
+
+	If worker_unit = "" Then
+		worker_unit = 0
+	End If 
+
+	If worker_money = "" Or IsNull(worker_money) Or Len(worker_money)= 0  Then
+		worker_money = 0
+	End If
+
+	If save_person = "" Then
+		save_person = 0
+	End If 
+	
+	If save_base = "" Then
+		save_base = 0
+	End If 
+
+	If save_number = "" Then
+		save_number = 0
+	End If 
+
+	If save_unit = "" Then
+		save_unit = 0
+	End If 
+
+	If save_money = "" Or IsNull(save_money) Or Len(save_money)= 0  Then
+		save_money = 0
+	End If
+
+	If health_person = "" Then
+		health_person = 0
+	End If 	
+	
+	If health_base = "" Then
+		health_base = 0
+	End If 
+
+	If health_number = "" Then
+		health_number = 0
+	End If 
+
+	If health_unit = "" Then
+		health_unit = 0
+	End If 
+
+	If health_money = "" Or IsNull(health_money) Or Len(health_money)= 0  Then
+		health_money = 0
+	End If
+
+	If recuperation_base = "" Then
+		recuperation_base = 0
+	End If 
+
+	If recuperation_number = "" Then
+		recuperation_number = 0
+	End If 
+	
+
+	If recuperation_person = "" Then
+		recuperation_person = 0
+	End If 		
+
+	If recuperation_unit = "" Then
+		recuperation_unit = 0
+	End If 
+
+	If recuperation_money = "" Or IsNull(recuperation_money) Or Len(recuperation_money)= 0  Then
+		recuperation_money = 0
+	End If
+
+	If nps_person = "" Then
+		nps_person = 0
+	End If 	
+	
+	If nps_base = "" Then
+		nps_base = 0
+	End If 
+
+	If nps_number = "" Then
+		nps_number = 0
+	End If 
+
+	If nps_unit = "" Then
+		nps_unit = 0
+	End If 
+
+	If nps_money = "" Or IsNull(nps_money) Or Len(nps_money)= 0  Then
+		nps_money = 0
+	End If
+
+	If ey_person = "" Then
+		ey_person = 0
+	End If 		
+
+	If ey_base = "" Then
+		ey_base = 0
+	End If 
+
+	If ey_number = "" Then
+		ey_number = 0
+	End If 
+
+	If ey_unit = "" Then
+		ey_unit = 0
+	End If 
+
+	If ey_money = "" Or IsNull(ey_money) Or Len(ey_money)= 0  Then
+		ey_money = 0
+	End If
+
+	If work_person = "" Then
+		work_person = 0
+	End If 	
+
+	If work_base = "" Then
+		work_base = 0
+	End If 
+
+	If work_number = "" Then
+		work_number = 0
+	End If 
+
+	If work_unit = "" Then
+		work_unit = 0
+	End If 
+
+	If work_money = "" Or IsNull(work_money) Or Len(work_money)= 0  Then
+		work_money = 0
+	End If
+
+	If trans_person = "" Then
+		trans_person = 0
+	End If 		
+
+	If trans_base = "" Then
+		trans_base = 0
+	End If 
+
+	If trans_number = "" Then
+		trans_number = 0
+	End If 
+
+	If trans_unit = "" Then
+		trans_unit = 0
+	End If 
+
+	If trans_money = "" Or IsNull(trans_money) Or Len(trans_money)= 0  Then
+		trans_money = 0
+	End If
+
+	If driver_person = "" Then
+		driver_person = 0
+	End If 
+	
+	If driver_base = "" Then
+		driver_base = 0
+	End If 
+
+	If driver_number = "" Then
+		driver_number = 0
+	End If 
+
+	If driver_unit = "" Then
+		driver_unit = 0
+	End If 
+
+	If driver_money = "" Or IsNull(driver_money) Or Len(driver_money)= 0  Then
+		driver_money = 0
+	End If
+
+	If meal_person = "" Then
+		meal_person = 0
+	End If 	
+	
+	If meal_base = "" Then
+		meal_base = 0
+	End If 
+
+	If meal_number = "" Then
+		meal_number = 0
+	End If 
+
+	If meal_unit = "" Then
+		meal_unit = 0
+	End If 
+
+	If meal_money = "" Or IsNull(meal_money) Or Len(meal_money)= 0  Then
+		meal_money = 0
+	End If
+
+	If bonus_person = "" Then
+		bonus_person = 0
+	End If 
+	
+	If bonus_base = "" Then
+		bonus_base = 0
+	End If 
+
+	If bonus_number = "" Then
+		bonus_number = 0
+	End If 
+
+	If bonus_unit = "" Then
+		bonus_unit = 0
+	End If 
+
+	If bonus_money = "" Or IsNull(bonus_money) Or Len(bonus_money)= 0  Then
+		bonus_money = 0
+	End If
+
+	If cloth_person = "" Then
+		cloth_person = 0
+	End If 	
+	
+	If cloth_base = "" Then
+		cloth_base = 0
+	End If 
+
+	If cloth_number = "" Then
+		cloth_number = 0
+	End If 
+
+	If cloth_unit = "" Then
+		cloth_unit = 0
+	End If 
+
+	If cloth_money = "" Or IsNull(cloth_money) Or Len(cloth_money)= 0  Then
+		cloth_money = 0
+	End If
+
+	If education_person = "" Then
+		education_person = 0
+	End If 		
+
+	If education_base = "" Then
+		education_base = 0
+	End If 
+
+	If education_number = "" Then
+		education_number = 0
+	End If 
+
+	If education_unit = "" Then
+		education_unit = 0
+	End If 
+
+	If education_money = "" Or IsNull(education_money) Or Len(education_money)= 0  Then
+		education_money = 0
+	End If
+
+	If subtotal_person = "" Then
+		subtotal_person = 0
+	End If 	
+	
+	If subtotal_base = "" Then
+		subtotal_base = 0
+	End If 
+
+	If subtotal_number = "" Then
+		subtotal_number = 0
+	End If 
+
+	If subtotal_unit = "" Then
+		subtotal_unit = 0
+	End If 
+
+	If subtotal_money = "" Or IsNull(subtotal_money) Or Len(subtotal_money)= 0  Then
+		subtotal_money = 0
+	End If
+
+	If total_person = "" Then
+		total_person = 0
+	End If 	
+	
+	If total_base = "" Then
+		total_base = 0
+	End If 
+
+	If total_number = "" Then
+		total_number = 0
+	End If 
+
+	If total_unit = "" Then
+		total_unit = 0
+	End If 
+
+	If total_money = "" Or IsNull(total_money) Or Len(total_money)= 0  Then
+		total_money = 0
+	End If
+
+	If license_person = "" Then
+		license_person = 0
+	End If 		
+
+	If license_unit = "" Then
+		license_unit = 0
+	End If 
+
+	If license_money = "" Or IsNull(license_money) Or Len(license_money)= 0  Then
+		license_money = 0
+	End If
+
+	If psf_person = "" Then
+		psf_person = 0
+	End If 		
+
+	If psf_unit = "" Then
+		psf_unit = 0
+	End If 
+
+	If psf_money = "" Then
+		psf_money = 0
+	End If 
+
+	If receipts_person = "" Then
+		receipts_person = 0
+	End If 		
+
+	If receipts_unit = "" Then
+		receipts_unit = 0
+	End If 
+
+	If receipts_money = "" Or IsNull(receipts_money) Or Len(receipts_money)= 0  Then
+		receipts_money = 0
+	End If
+
+	If monthpay_person = "" Then
+		monthpay_person = 0
+	End If 		
+
+	If monthpay_unit = "" Then
+		monthpay_unit = 0
+	End If 
+
+	If monthpay_money = "" Then
+		monthpay_money = 0
+	End If 
+	
+	If total = "" Then
+		total = 0
+	End If 
+
+	If basepay_subtotal = "" Or IsNull(basepay_subtotal) Or Len(basepay_subtotal)= 0  Then
+		basepay_subtotal = 0
+	End If
+
+	sDef = ""
+	sDef = sDef & "INSERT INTO tbl_d_manage (cmpcd, empcd, fctcd, dprcd, contract_No, seq, pst,"
+
+	sDef = sDef & "basepay_person,  basepay_base, basepay_number, basepay_unit, basepay_money, basepay_content, basepay_etc,"           '월급여
+	sDef = sDef & "weeklypay_person, weeklypay_base,weeklypay_number,weeklypay_unit, weeklypay_money, weeklypay_content, weeklypay_etc,"
+	sDef = sDef & "extendpay_person, extendpay_base,extendpay_number,extendpay_unit, extendpay_money, extendpay_content, extendpay_etc,"
+	sDef = sDef & "nsudang_person, nsudang_base,nsudang_number,nsudang_unit, nsudang_money, nsudang_content, nsudang_etc,"
+	sDef = sDef & "bsubtotal_person, bsubtotal_base, bsubtotal_number, bsubtotal_unit, bsubtotal_money, bsubtotal_content, bsubtotal_etc, basepay_subtotal,"
+
+	sDef = sDef & "vacation_person, vacation_base,vacation_number,vacation_unit, vacation_money, vacation_content, vacation_etc,"			'적립금
+	sDef = sDef & "retire_person, retire_base,retire_number,retire_unit, retire_money, retire_content, retire_etc,"
+	sDef = sDef & "worker_person, worker_base,worker_number,worker_unit, worker_money, worker_content, worker_etc,"
+	sDef = sDef & "save_person, save_base,save_number, save_unit, save_money, save_content, save_etc,"
+
+	sDef = sDef & "health_person, health_base,health_number,health_unit, health_money, health_content, health_etc,"        '복리후생비
+	sDef = sDef & "recuperation_person, recuperation_base,recuperation_number,recuperation_unit, recuperation_money, recuperation_content, recuperation_etc,"
+	sDef = sDef & "nps_person, nps_base,nps_number, nps_unit,  nps_money, nps_content, nps_etc,"
+	sDef = sDef & "ey_person, ey_base, ey_number, ey_unit, ey_money, ey_content, ey_etc,"
+
+	sDef = sDef & "work_person,  work_base, work_number, work_unit, work_money, work_content, work_etc,"
+	sDef = sDef & "trans_person, trans_base,trans_number,trans_unit, trans_money, trans_content, trans_etc,"
+	sDef = sDef & "driver_person, driver_base,driver_number,driver_unit, driver_money, driver_content, driver_etc,"
+	sDef = sDef & "meal_person, meal_base,meal_number,meal_unit, meal_money, meal_content, meal_etc,"
+
+	sDef = sDef & "bonus_person, bonus_base,bonus_number,bonus_unit, bonus_money, bonus_content, bonus_etc,"
+	sDef = sDef & "cloth_person, cloth_base,cloth_number,cloth_unit, cloth_money, cloth_content, cloth_etc,"
+	sDef = sDef & "education_person, education_base, education_number, education_unit, education_money, education_content, education_etc,"
+	sDef = sDef & "subtotal_person, subtotal_base,subtotal_number,subtotal_unit, subtotal_money, subtotal_content, subtotal_etc,"
+	sDef = sDef & "total_person, total_base,total_number,total_unit, total_money, total_content, total_etc,"
+
+	'sDef = sDef & "license_person, license_unit, license_money, license_content, license_etc,"	'각종제수당
+	'sDef = sDef & "psf_person, psf_unit, psf_money, psf_content, psf_etc,"
+	'sDef = sDef & "receipts_person, receipts_unit, receipts_money, receipts_content, receipts_etc,"
+	'sDef = sDef & "monthpay_person, monthpay_unit, monthpay_money, monthpay_content, monthpay_etc,"	
+	sDef = sDef & " total, ip, regdate, regsabun, moddate, modsabun,  "
+	sDef = sDef & " basepay_date,weeklypay_date,extendpay_date,nsudang_date,vacation_date,retire_date,"
+	sDef = sDef & " worker_date,health_date,recuperation_date,nps_date,ey_date,work_date,trans_date,"
+	sDef = sDef & " driver_date,meal_date,bonus_date,cloth_date,education_date ) "	
+
+	sDef = sDef & "VALUES ('"& cmpcd &"','','"& fctCd &"', '"& Search_Dept &"', '"&  contract_No  &"','"& Handicap_div &"','"&  pst  &"', "
+	sDef = sDef & " "& basepay_person &", "& basepay_base &","& basepay_number &","& basepay_unit &", "& basepay_money &", '"& basepay_content &"', '"& basepay_etc &"',"      '월급여
+	sDef = sDef & " "& weeklypay_person  &","&  weeklypay_base &","&  weeklypay_number &","&  weeklypay_unit &", "& weeklypay_money &", '"& weeklypay_content &"', '"& weeklypay_etc &"',"
+	sDef = sDef & " "& extendpay_person  &", "& extendpay_base &","& extendpay_number &","& extendpay_unit &", "& extendpay_money &", '"& extendpay_content &"', '"& extendpay_etc &"',"
+	sDef = sDef & " "& nsudang_person  &","&  nsudang_base &","&  nsudang_number &","&  nsudang_unit &", "& nsudang_money &", '"& nsudang_content &"', '"& nsudang_etc &"',"
+	sDef = sDef & " "& bsubtotal_person  &","& bsubtotal_base &","& bsubtotal_number &","& bsubtotal_unit &", "& bsubtotal_money &", '"& bsubtotal_content &"', '"& bsubtotal_etc &"', "& basepay_subtotal &","
+
+	sDef = sDef & " "& vacation_person  &","&  vacation_base &","&  vacation_number &","&  vacation_unit &", "& vacation_money &", '"& vacation_content &"', '"& vacation_etc &"',"			'적립금
+	sDef = sDef & " "& retire_person  &", "& retire_base &","& retire_number &","& retire_unit &", "& retire_money &", '"& retire_content &"', '"& retire_etc &"',"
+	sDef = sDef & " "& worker_person  &", "& worker_base &", "& worker_number &", "& worker_unit &", "& worker_money &", '"& worker_content &"', '"& worker_etc &"',"
+	sDef = sDef & " "& save_person  &", "& save_base &","& save_number &","& save_unit &", "& save_money &", '"& save_content &"', '"& save_etc &"',"
+
+	sDef = sDef & " "& health_person  &", "&  health_base &","&  health_number &","&  health_unit &", "& health_money &", '"& health_content &"', '"& health_etc &"',"        '복리후생비
+	sDef = sDef & " "& recuperation_person  &", "& recuperation_base &","& recuperation_number &","& recuperation_unit &", "& recuperation_money &", '"& recuperation_content &"', '"& recuperation_etc &"',"
+	sDef = sDef & " "& nps_person  &", "& nps_base &","& nps_number &","& nps_unit &", "& nps_money &", '"& nps_content &"', '"& nps_etc &"',"
+	sDef = sDef & " "& ey_person  &", "& ey_base &","& ey_number &","& ey_unit &", "& ey_money &", '"& ey_content &"', '"& ey_etc &"',"
+	
+	sDef = sDef & " "& work_person  &", "& work_base &","& work_number &","& work_unit &", "& work_money &", '"& work_content &"', '"& work_etc &"',"
+	sDef = sDef & " "& trans_person  &", "& trans_base &", "& trans_number &", "& trans_unit &", "& trans_money &", '"& trans_content &"', '"& trans_etc &"',"
+	sDef = sDef & " "& driver_person  &", "& driver_base &","& driver_number &","& driver_unit &", "& driver_money &", '"& driver_content &"', '"& driver_etc &"',"
+	sDef = sDef & " "& meal_person  &", "& meal_base &","& meal_number &","& meal_unit &", "& meal_money &", '"& meal_content &"', '"& meal_etc &"',"
+	
+	sDef = sDef & " "& bonus_person  &", "& bonus_base &",  "& bonus_number &",  "& bonus_unit &", "& bonus_money &", '"& bonus_content &"', '"& bonus_etc &"',"
+	sDef = sDef & " "& cloth_person  &", "& cloth_base &","& cloth_number &",  "& cloth_unit &", "& cloth_money &", '"& cloth_content &"', '"& cloth_etc &"',"
+	sDef = sDef & " "& education_person  &", "& education_base &","& education_number &","& education_unit &", "& education_money &", '"& education_content &"', '"& education_etc &"',"
+	sDef = sDef & " "& subtotal_person  &", "& subtotal_base &","& subtotal_number &","& subtotal_unit &", "& subtotal_money &", '"& subtotal_content &"', '"& subtotal_etc &"',"
+	sDef = sDef & " "& total_person  &", "& total_base &","& total_number &","& total_unit &","&  total_money &", '"& total_content &"', '"& total_etc &"',"
+
+	sDef = sDef & " "& total &", '"& ip &"', getdate(), '"& session("userid") &"', '', '', "
+	sDef = sDef & " '"& basepay_date  &"', '"& weeklypay_date  &"','"& extendpay_date  &"','"& nsudang_date  &"','"& vacation_date  &"','"& retire_date  &"',"	
+	sDef = sDef & " '"& worker_date  &"', '"& health_date  &"','"& recuperation_date  &"','"& nps_date  &"','"& ey_date  &"','"& work_date  &"','"& trans_date  &"',"	
+	sDef = sDef & " '"& driver_date  &"', '"& meal_date  &"','"& bonus_date  &"','"& cloth_date  &"','"& education_date  &"' )"	
+	
+
+Response.write sdef
+'Response.End 
+
+	Dbcon.Execute (sDef)
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa81.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+	<input type="hidden" name="contract_No" value="<%=contract_No%>">
+	<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+	<input type="hidden" name="fctCd" value="<%=fctCd%>">
+	<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+	<input type="hidden" name="pst" value="<%=pst%>">
+</form>
+<script langauge="javascript">
+	//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+	document.sform.submit();
+	form.submit();
+</script>

@@ -1,0 +1,85 @@
+<!--#include virtual="/UniqueInc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<script language="javascript">
+// 사원선택
+function Select_EXAM(cntid,cntnm,exmCd,exmNm) {
+
+}
+function Select_EXAM1(cntid,cntnm,exmCd,exmNm) {
+	//alert(exmNm);
+	if ($('#'+cntid).val()=="")
+	{
+		$('#'+cntid).val(exmCd);
+		$('#'+cntnm).val(exmNm);
+	} else {
+
+		$('#'+cntid).val($('#'+cntid).val() + ', ' + exmCd);
+		$('#'+cntnm).val($('#'+cntnm).val() + ', ' + exmNm);
+	}
+}
+</script>
+<%
+hosCd = session("hosCd")
+cntid=request("cntid")
+cntnm=request("cntnm")
+exmnm=request("exmnm")
+'Response.write "**" & request("cntid") & "**" & request("cntnm")
+'Response.end
+%>
+
+<div class="left_side">
+
+	<!--<div class="co_name">
+    	<h2>회사명 : <%'=cmpNm%></h2>    
+    </div>-->
+<!--form 태그 시작 -->
+<!--<form name="xform" action="<%'=request.servervariables("script_name")%>" method="post">
+<input type="hidden" name="cntid" value="<%'=cntid%>">
+<input type="hidden" name="cntnm" value="<%'=cntnm%>">
+</form>-->
+    
+<!--list begin -->
+<div style="width:800px; margin:0 auto"> 
+<div class="left_list mt20">
+<form name="mform" id="mform" method="POST" action="">
+<input type="hidden" name="cntid" id="cntid" value="<%=cntid%>">
+<input type="hidden" name="cntnm" id="cntnm" value="<%=cntnm%>">
+<table width="800px" id="choiceexam" class="table table-bordered table-striped">
+	<caption>사번</caption>
+		<colgroup>
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:25%;">
+		<col style="width:20%;">
+		<col style="width:35%;">
+	</colgroup>
+<thead>
+	<tr>
+		<th>체크</th>
+		<th>항목코드</th>
+		<th>항목명</th>
+		<th>항목분류</th>
+		<th>구분</th>
+	</tr>
+</thead>
+</table>
+</form>
+</div> 
+<!--list end --> 
+
+</div>
+
+
+<script>
+    $('#choiceexam').DataTable({
+
+       "ajax": "/data/choiceexam_query.kmf?cntid=<%=cntid%>&cntnm=<%=cntnm%>&exmnm=<%=exmnm%>",
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            //'excel','pdf', 'print'
+		]
+
+    })
+
+</script>

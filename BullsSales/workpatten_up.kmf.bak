@@ -1,0 +1,54 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<%
+sDef=""
+sDef=sDef&" select a.cmpCd,a.empCd,a.wrkToday,workPattenBuf from absnAndTrdn a where cmpCd='C107' and left(wrkToday,7)='2024-02' "
+
+sDef=sDef&" group by a.cmpCd,a.empCd,a.wrkToday,workPattenBuf "
+sDef=sDef&" order by a.cmpCd,a.empCd,a.wrkToday "
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+
+Do Until Rs.eof
+
+If Rs("workPattenBuf")="" Then
+
+	beforebsDt = dateadd("d",-1,Rs("wrkToday"))
+	'이전일자 workPattenbuf 를 셋팅 
+	sDef=""
+	sDef=sDef&" select top 1isnull(workPattenbuf,'') as workPattenbuf "
+	sDef=sDef&" from absnAndTrdn "
+	sDef=sDef&" where cmpCd = '" & Rs("cmpCd") & "' "
+	sDef=sDef&" And empCd = '" & Rs("empCd") & "' "
+	sDef=sDef&" And wrkToday <= '" & beforebsDt &"' "
+	sDef=sDef&" And workPatten in ('근무','연차','휴무','반전','반후','반차(오전)','반차(오후)','포상','공가','경조')"
+	sDef=sDef&" order by wrkToday desc;"
+	'Response.write sDef
+	'Response.end
+	Set Rs1 = dbcon.execute(sDef)
+
+	bworkPattenbuf="일반"
+	If Not(Rs1.eof And Rs1.bof) Then
+		bworkPattenbuf=Rs1(0)
+	End If
+	Rs1.close
+	Set Rs1 = Nothing
+
+	sDef="update a set workPattenBuf='"&bworkPattenbuf&"' from absnAndTrdn a where a.cmpCd='"&Rs("cmpCd")&"' and empCd='"&Rs("empCd")&"' and wrkToday='"&Rs("wrkToday")&"'"
+	dbcon.execute(sDef)
+
+
+
+
+End If
+
+
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+<script>
+alert("작업완료");
+</script>

@@ -1,0 +1,353 @@
+ <% 
+   cmpCd = request("cmpCd")
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   page = Trim(request("page"))
+	
+   vSql = "select * from tbl_t_notice where idx = " & cint(request("idx")) & ";"
+
+   Set oRs = Dbcon.execute(vSql)
+'Response.write "aa" & vSql
+If Not(oRs.eof And oRs.eof) then
+   'Hphone = Trim(oRs("Hphone"))
+   nmKrn = Trim(oRs("nmKrn"))
+   email = Trim(oRs("email"))
+   'pwd = Trim(oRs("qEmail"))
+   regDate = oRs("Submit_Date")
+   qFilename = oRs("qFilename")
+   qFilename1 = oRs("qFilename1")
+   qFilename2 = oRs("qFilename2")
+   qFilename3 = oRs("qFilename3")
+   qFilename4 = oRs("qFilename4")
+   Subject = GetCheckWord(oRs("Subject"))
+   content = GetCheckWord(trim(oRs("content")))
+   rchk = oRs("rchk")
+	idx = oRs("idx")
+End If
+oRs.close
+Set oRs = Nothing
+
+
+	'''''''''''''''''''''''''''''''''''''''''
+	' 카운트 증가
+	'''''''''''''''''''''''''''''''''''''''''
+
+	sDef = ""
+	sDef = sDef & " UPDATE	 tbl_t_notice"
+	sDef = sDef & " SET		hit = (hit + 1) "
+	sDef = sDef & " WHERE	idx = " & cint(request("idx")) & ";"
+
+	Dbcon.Execute(sDef)	
+
+	'''''''''''''''''''''''''''''''''''''''''
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form action="aa40.kmf" method="post" name="sform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="page" value="<%=page%>">
+			<input type="hidden" name="ForumID" id="ForumID" value="<%=ForumID%>">
+			<input type="hidden" name="idx" id="idx" value="<%=idx%>">
+			<input type="hidden" name="hosCd" value="<%=cmpCd%>">
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 작성자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=nmKrn%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제목</label></th>
+							<td class="text-left">
+										
+									<input type="text" id="Subject" name="Subject" maxlength="100"  class="form-control" readonly value="<%=Subject%>">
+								
+							</td>
+						</tr>
+
+
+						<tr height=22>
+	
+							<th><label for="content1"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 내용</label></th>
+	
+							<td style="width:80%;height:200px;text-align:left;">
+							
+	<%=content%>
+							</td>
+						  </tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일1</label></th>
+							<td class="text-left">
+
+
+							<%if qFilename <> "" then%><a href="https://sbulls.paybell.kr/down/down.asp?file=<%=qfilename%>"><%=qFilename%></a><%end if%>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일2</label></th>
+							<td class="text-left">
+
+
+							<%if qFilename1 <> "" then%><a href="https://sbulls.paybell.kr/down/down.asp?file=<%=qfilename1%>"><%=qFilename1%></a><%end if%>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일3</label></th>
+							<td class="text-left">
+
+
+							<%if qFilename2 <> "" then%><a href="https://sbulls.paybell.kr/down/down.asp?file=<%=qfilename2%>"><%=qFilename2%></a><%end if%>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일4</label></th>
+							<td class="text-left">
+
+
+							<%if qFilename3 <> "" then%><a href="https://sbulls.paybell.kr/down/down.asp?file=<%=qfilename3%>"><%=qFilename3%></a><%end if%>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일5</label></th>
+							<td class="text-left">
+
+
+							<%if qFilename4 <> "" then%><a href="https://sbulls.paybell.kr/down/down.asp?file=<%=qfilename4%>"><%=qFilename4%></a><%end if%>
+							</td>
+						</tr>
+
+					</table>
+			</form>
+
+				<p align="center">
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="check_val();">목록</button>
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="go_edit();">수정하기</button>
+					<button type="button" class="btn bg-yellow margin" style="width:120px" OnClick="go_del();">삭제하기</button>
+				</p>
+			<%if Mode="0" And rchk="Y" then '공지사항 내용보기 and 댓글사용 %>
+			<%' If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then %>
+				<table  class="table table-bordered">
+				<form action="aa40_view_ok.exp" method="post" name="rform" accept-charset="utf-8">
+				<input type="hidden" name="empCd" value="<%=session("empCd")%>">
+				<input type="hidden" name="idx" value="<%=idx%>">
+				<input type="hidden" name="page" value="<%=page%>">
+				<input type="hidden" name="proc" value="save">
+				<input type="hidden" name="pcity" value="<%=pcity%>">
+					<tr height="45">
+						<td class="text-left" width="100%">
+						<div class="form-group">
+							<textarea name="rcontent" style="width:100%;" class="form-control" rows="3" placeholder="내용을 작성해주세요. 내용은 일렬로 저장됩니다."></textarea>
+							<button type="button" class="btn btn-block btn-primary btn-lg" onclick="go_rsave();">저장</button>
+						</div>
+						</td>
+					</tr>
+				</form>
+
+<%
+sDef = ""
+sDef = sDef & " select a.*,b.nmKrn from tbl_t_noticeAdd a "
+sDef = sDef & " inner join tbl_t_emp b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+sDef = sDef & " where a.midx='"&midx&"' order by a.idx desc "
+Set Rs = Server.CreateObject("ADODB.Recordset")
+Rs.pagesize = 10
+Rs.cursorlocation = 3
+Rs.Open sDef, dbcon, 1
+ 
+		if Not Rs.BOF and Not Rs.EOF Then
+			Rs.absolutepage = page
+			Totalpage = Rs.pageCount
+
+			vLoop = 1
+	
+			Do until (Rs.EOF Or (vLoop > Rs.PageSize))
+			rempCd=Rs("empCd")
+			rnmKrn=Rs("nmKrn")
+			rregdate=Rs("regdate")
+			rcontent=Rs("rcontent")
+			ridx=Rs("idx")
+%>
+					<tr height="25">
+						<td class="text-left" width="100%">
+								<div style="display:inline;float:left;color:royalblue;"><%=nmKrn%> &nbsp; </div><div style="display:inline;float:left;size:11px;color:#aaaaaa;"><%=rregdate%> &nbsp; </div>
+								<div style="display:inline;"> &nbsp; <%If session("empCd")=rempCd then%><a href="javascript:rcontent_del(<%=ridx%>);"><i class="fa fa-fw fa-close"></i></a><%End if%></div>
+								<div style=""><%=rcontent%></div>
+						</td>
+					</tr>
+
+		<%
+			  Rs.MoveNext 
+			  vLoop = vLoop + 1  
+			loop
+			Rs.Close
+			Set Rs = Nothing
+		 End if
+		%>
+				</table>
+				
+<!--paging begin --> 
+<div style="width:100%;height:40px;text-align:center;overflow:hidden;" title="페이지 수 매기기">
+	<span class="pages">
+		<%
+		If CInt(page) / 10 < 1 Then
+			i = 1
+			page_Limit = 10
+		Else
+			i = (CInt(page) \ 10) * 10
+			page_Limit = ((CInt(page) \ 10) + 1) * 10
+		End If	
+
+		While i <= Totalpage and i <= page_Limit
+			If i = CInt(page) Then
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><button type='button' class='btn btn-block btn-info'><%=i%></button></div>
+		<%
+			Else
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><a href="javascript:Go_page1('<%=i%>');"><button type='button' class='btn btn-block btn-default' style='display:inline;float:left;'><%=i%></button></a></div>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+	</span>
+</div>
+<!--paging end --> 
+
+			<%' End If  %>
+			<% End If  %>
+
+
+<!--// Footer Area -->
+
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.sform;
+	form.action="aa40.kmf";
+	form.submit();
+}
+function go_rsave(){
+	if (document.rform.rcontent.value=="")
+	{
+		alert("내용을 입력하세요.");
+		document.rform.rcontent.focus();
+		return;
+	}
+	document.rform.submit();
+}
+function rcontent_del(ridx){
+	if(confirm("댓글을 삭제하시겠습니까?")){
+		location.href="aa40_view_ok.exp?page=<%=page%>&pcity=<%=pcity%>&proc=del&idx=<%=idx%>&ridx="+ridx;
+	}
+}
+function go_del(){
+	var tdArr = new Array();
+	var ForumId =$('#ForumID').val();
+	var idx =$('#idx').val();
+	//var item = {
+	//			chk_cd	: idx,
+	//			ForumId : ForumId
+	//};
+	//tdArr.push(item);
+
+
+	//itemsStr = JSON.stringify(tdArr);
+
+	console.log(idx);
+param="idx="+idx;
+	if(confirm("삭제 하시겠습니까?")) {
+		   $.ajax({
+				type: "POST",
+				url: "/Sub99/aa40_del1.kmf",
+				data: param,
+				//dataType:'json',
+				async: false,
+				cache: false,
+				success: function (data) {			
+						alert("삭제 되었습니다.");		
+						location.href = "aa40.kmf?ForumId=<%=ForumId%>"
+				}, 
+				error : function(){
+					alert('삭제중 오류!!');
+				}
+			});
+			
+		}
+}
+function go_edit(){
+	document.sform.action = "aa40_write.kmf";
+	document.sform.submit();
+}
+//-->
+</script>

@@ -1,0 +1,322 @@
+
+<%
+AnlYymm = Request("AnlYymm")
+If AnlYymm = "" Then
+AnlYymm = Left(Date(),7)
+End If
+cmpCd = Session("cmpCD")
+'empCd = Session("empCD")
+	nmKrn = Request("nmKrn")
+	bsDt = Request("bsDt")
+	startDt = Request("startDt")
+	endDt = Request("endDt")
+	gType = Request("gType")
+	holyType = Request("holyType")
+	holyTypeNm = Request("holyTypeNm")
+	acpt = Request("acpt")
+	implYn = Request("implYn")
+	subject = Request("subject")
+	contents = Request("contents")
+	noVct = Request("noVct")
+	useDt = Request("useDt")
+	acptDt = Request("acptDt")
+	idx = Request("idx")
+	acptLevel = Request("acptLevel")
+
+'Response.write "aa" & acptLevel
+sDef=""
+If acpt="" Then
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " A.cmpCd																as	cmpCd "
+sDef = sDef & " ,A.idx																	as	idx "
+sDef = sDef & " ,A.empCd																as	empCd "
+sDef = sDef & " ,B.nmKrn																as	nmKrn "
+sDef = sDef & " ,A.bsDt																as	bsDt "
+sDef = sDef & " ,A.startDt																as	startDt "
+sDef = sDef & " ,A.endDt																as	endDt "
+sDef = sDef & " ,A.startTime															as	startTime "
+sDef = sDef & " ,A.endTime															as	endTime "
+sDef = sDef & " ,A.cutTime															as	cutTime "
+sDef = sDef & " ,A.swHM																as	swHM "
+sDef = sDef & " ,A.ewHM																as	ewHM "
+sDef = sDef & " ,A.srHM																as	srHM "
+sDef = sDef & " ,A.erHM																as	erHM "
+sDef = sDef & " ,A.gType																as	gType "
+sDef = sDef & " ,A.holyType															as	holyType "
+sDef = sDef & " ,A.acpt																	as	acpt "
+sDef = sDef & " ,D.smlNm																as	implYn "
+sDef = sDef & " ,E.smlNm																as	holyTypeNm "
+sDef = sDef & " ,A.subject																as	subject "
+sDef = sDef & " ,A.contents															as	contents "
+sDef = sDef & " ,A.pinchHitter														as	pinchHitter "
+sDef = sDef & " ,A.pinchHitterNM													as	pinchHitterNM "
+sDef = sDef & " ,isnull(A.noVct,'')													as	noVct "
+sDef = sDef & " ,Datediff(day,startDt,endDt)+1									as	useDt "
+sDef = sDef & " ,isnull(A.acptDt,'')													as	acptDt "
+sDef = sDef & " ,isnull(B.manager1,'')												as	manager1 "
+sDef = sDef & " ,isnull(B.manager2,'')												as	manager2 "
+sDef = sDef & " ,isnull(B.ddprCd,'')													as	ddprCd "
+sDef = sDef & " From vctList A "
+sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd = B.empCd "
+sDef = sDef & " Left Outer Join tbl_m_hada C On C.cmpCd = 'Pubc' and A.acpt = c.smlCd and c.lrgCd = 'vctAcpt' "
+sDef = sDef & " Left Outer Join tbl_m_hada D On D.cmpCd = 'Pubc' And A.implYn = D.smlCd and D.lrgCd = 'vctImplYn' "
+sDef = sDef & " Left Outer Join tbl_m_hada E On A.cmpCd = E.cmpCd And A.holyType = E.smlCd and E.lrgCd = 'holyType' "
+sDef = sDef & " Where 1=1 "
+sDef = sDef & " And A.cmpCd = '" & cmpCd & "'"
+'sDef = sDef & " And A.empCd = '" & empCd & "'"
+'sDef = sDef & " And A.startDt = '" & startDt & "'"
+sDef = sDef & " and idx = '" & idx & "'"
+'Response.write sDef
+Set Rs = Dbcon.Execute(sDef)
+
+	If Not(Rs.EoF And Rs.BoF) Then 
+		cmpCd = Rs("cmpCd")
+		idx = Rs("idx")
+		empCd = Rs("empCd")
+		nmKrn = Rs("nmKrn")
+		bsDt = Rs("bsDt")
+		startDt = Rs("startDt")
+		endDt = Rs("endDt")
+		gType = Rs("gType")
+		If gType="육아" then
+		startTime = Rs("swHM")
+		endTime = Rs("ewHM")
+		pinchHitter = Rs("pinchHitter")
+		pinchHitterNM = Rs("pinchHitterNM")
+		else
+		startTime = Rs("startTime")
+		endTime = Rs("endTime")
+		pinchHitter = ""
+		pinchHitterNM = ""
+		End if
+		cutTime = Rs("cutTime")
+		srHM = Rs("srHM")
+		erHM = Rs("erHM")
+		holyType = Rs("holyType")
+		holyTypeNm = Rs("holyTypeNm")
+		acpt = Rs("acpt")
+		implYn = Rs("implYn")
+		subject = Rs("subject")
+		contents = Rs("contents")
+		noVct = Rs("noVct")
+		useDt = Rs("useDt")
+		acptDt = Rs("acptDt")
+		manager1 = Rs("manager1")'1차승인자
+		manager2 = Rs("manager2")'2차승인자
+		ddprCd = Rs("ddprCd")'3차승인자
+	End If
+End If
+'Response.write "zx" & acpt
+%>
+<script language="javascript">
+function returnMemo(val) {
+	if (val=="R")
+	{
+$("#noVct").attr("disabled",false);
+} else {
+	$("#noVct").attr("disabled",true);
+	}
+}
+function acptChg() {
+	document.form.submit();
+}
+
+
+	function vctAcpt(cmpCd,empCd,nmKrn,bsDt){
+		location.href="aa70_detail.kmf?cmpCd="+cmpCd+"&empCd="+empCd+"&nmKrn="+nmKrn+"&bsDt="+bsDt
+		return;
+	}
+
+	function vctApl(){
+		form.action = "aa70_ok.kmf"
+		form.submit();
+		return;
+	}
+	function vctAplList(){
+		form.empCd.value=""
+		form.nmKrn.value=""
+		form.action = "aaF70.kmf"
+		form.submit();
+		return;
+	}
+
+</script>
+
+<div class="right_side">
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>휴가신청승인<%=acptLevel%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li><a href="#">휴기신청</a></li>
+        <li class="active">승인</li>
+      </ol>
+    </section>
+   <section class="content">
+
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+			   <div class="box-head table-responsive" style="margin:0 10px;">
+			   </div>
+			   <div class="box-body table-bordered table-responsive">
+					<div class="tb_list">
+<form name='form' action = "aa70_detail.kmf" method = 'post'>
+<input type='hidden' name='cmpCd' value="<%=cmpCd%>"/>
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+<input type='hidden' name='bsDt' value="<%=bsDt%>"/>
+<input type='hidden' name='startDt' value="<%=startDt%>"/>
+<input type='hidden' name='endDt' value="<%=endDt%>"/>
+<input type='hidden' name='subject' value="<%=subject%>"/>
+<input type='hidden' name='contents' value="<%=contents%>"/>
+<input type='hidden' name='useDt' value="<%=useDt%>"/>
+<input type='hidden' name='acptDt' value="<%=acptDt%>"/>
+<input type='hidden' name='idx' value="<%=idx%>"/>
+<input type='hidden' name='manager1' value="<%=manager1%>"/>
+<input type='hidden' name='manager2' value="<%=manager2%>"/>
+<input type='hidden' name='ddprCd' value="<%=ddprCd%>"/>
+<input type='hidden' name='acptLevel' value="<%=acptLevel%>"/>
+<input type='hidden' name='gType' value="<%=gType%>"/>
+<input type='hidden' name='holyType' value="<%=holyType%>"/>
+<input type='hidden' name='holyTypeNm' value="<%=holyTypeNm%>"/>
+<input type='hidden' name='startTime' value="<%=startTime%>"/>
+<input type='hidden' name='endTime' value="<%=endTime%>"/>
+<table>
+	<caption>휴가신청확인</caption>
+	<colgroup>
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+	</colgroup>
+	<tbody>
+		<tr>
+		<th style="height:50px;">사번</th>
+		<td><%=empCd%></td>
+		<th>이름</th>
+		<td><%=nmKrn%></td>
+		</tr>
+		<tr>
+		<th style="height:50px;">근태종류</th>
+		<td><%=gType%></td>
+		<th>휴가종류</th>
+		<td><%=holyTypeNm%></td>
+		</tr>
+<%If gType="시외" then%>
+		<tr>
+		<th style="height:50px;">일자</th>
+		<td><%=startDt%></td>
+		<th>시간</th>
+		<td><%=startTime%> ~ <%=endTime%></td>
+		</tr>
+<%elseIf gType="육아" then%>
+		<tr>
+		<th style="height:50px;">단축기간</th>
+		<td><%=startDt%> ~ <%=endDt%></td>
+		<th style="height:50px;">단축시간</th>
+		<td><%=cutTime%> 시간</td>
+</tr>
+<tr>
+		<th>근무시간</th>
+		<td><%=startTime%> ~ <%=endTime%></td>
+		<th>휴계시간</th>
+		<td><%=srHM%> ~ <%=erHM%></td>
+		</tr>
+<tr>
+		<th>자녀나이</th>
+		<td><%=pinchHitter%></td>
+		<th>자녀성명</th>
+		<td><%=pinchHitterNM%></td>
+		</tr>
+<%else%>
+		<tr>
+		<th style="height:50px;">시작일</th>
+		<td><%=startDt%></td>
+		<th>종료일</th>
+		<td><%=endDt%></td>
+		</tr>
+<%End if%>
+		<tr>
+		<th>승인여부</th>
+		<td style="height:50px;">
+			<%If acpt="Y" Or (acpt <>"N" and acpt <>"R" And acpt > acptLevel)  then%>
+			<%Select Case acpt%>
+			<%Case "2"%>
+			2차승인완료
+			<%Case "3"%>
+			3차승인완료
+			<%Case "Y"%>
+			최종승인완료
+			<%Case else%>
+			오류
+			<%End select%>
+		<%else%>
+		<Select class="form-control" Name = "acpt" onchange="returnMemo(this.value);">
+		<option value=""></option>
+		<%
+			sDef = " Select "
+			sDef = sDef & " smlCd "
+			sDef = sDef & " ,smlNm "
+			sDef = sDef & " From tbl_m_hada "
+			sDef = sDef & " Where cmpCd = 'pubc' "
+			sDef = sDef & " And lrgCd = 'vctAcpt' "
+			sDef = sDef & " And (smlCd = '"&acptLevel&"' or smlCd='N' or smlCd='R') "
+			Set Rs1 = dbcon.Execute(sDef)
+			
+			If Not(Rs1.Eof And Rs1.Bof) Then
+				While Not Rs1.Eof
+		%>
+			<option value ="<%=Rs1("smlCD")%>" <% If Rs1("smlCd") = acpt Then Response.write "selected" End if%>><%=Rs1("smlNm")%></option>
+		<%
+						Rs1.MoveNext
+					Wend
+		End If
+		Rs1.close
+		Set Rs1 = nothing
+		%>
+		</select>
+		<%End if%>
+		</td>
+		<th>시행여부<%'=sDef%><%=session("empCd")&"/"&session("nmKrn")&"/"&acptLevel%></th>
+		<td><%=implYn%></td>
+		</tr>
+		<tr>
+		<th style="height:50px;">제목</th>
+		<td colspan='3'><%=subject%></td>
+		</tr>
+		<tr>
+		<th colspan='4' style="height:50px;">내용</th>
+		</tr>
+		<tr>
+		<td colspan='4' style="height:50px;"><%=contents%></td>
+		</tr>
+<tr>
+<th colspan='4' style="height:50px;">반려사유</th>
+</tr>
+<tr>
+<td  colspan='4' style="height:150px;"><textarea name='noVct' id='noVct' style='width:100%;heigh:100%;' <% If acpt<>"R" Then Response.write "disabled" End if%>><%=noVct%></textarea></td>
+</tr>
+	</tbody>
+	</table>
+					</div>
+				</div>
+				<% If Display_Yn = "Y" Then %>
+				<div class="box-footer" align="right">	   
+					<%If acpt="Y" Or (acpt <>"N" and acpt <>"R" And acpt > acptLevel)  then%><%else%><button type="button" class="btn btn-success" onclick="javascript:vctApl();">처리완료</button><%End if%>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="javascript:vctAplList();">목록</button>
+				</div>
+				<%End if%>
+			</div><!--//box-->
+		</div><!--//col-xs-12-->
+	</div><!--//row-->
+  </section>
+ </div><!--//content-wrapper-->
+</div><!--//right_side-->

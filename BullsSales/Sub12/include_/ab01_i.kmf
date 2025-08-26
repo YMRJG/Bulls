@@ -1,0 +1,357 @@
+<%
+prvYymm = Request("prvYymm")
+
+If Not IsDate(prvYymm + "-01") Then
+	prvYymm = ""
+End If
+
+If prvYymm = "" Then
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			IsNull(Max(prvYymm),'')"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_t_cbac"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	If Not (Rs.EOF and Rs.BOF) Then
+		prvYymm = Rs(0)
+	End If 
+	
+	If prvYymm = "" Then
+		prvYymm = Left(Now(),7)
+	End If 
+		
+
+	Set Rs = Nothing
+End If
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & " 		' 전체',"
+sDef = sDef & " 		IsNull(Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month, -1,'"& prvYymm &"'+'-01'),120) Then 1 Else 0 End),0) 	as [Last_Num],"
+sDef = sDef & " 		IsNull(Sum(Case When prvYymm = '"& prvYymm &"' Then 1 Else 0 End),0) 		as [This_Num],"
+sDef = sDef & " 		IsNull(Sum(Case When prvYymm = '"& prvYymm &"' Then 1 Else 0 End) -"
+sDef = sDef & " 		Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month, -1, '"& prvYymm &"'+'-01'),120) Then 1 Else 0 End),0)		as [State_Num]"
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_t_cbac A"
+sDef = sDef & " Where"
+sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and A.prvYymm In (Convert(Varchar(7),DateAdd(Month, -1,'"& prvYymm &"'+'-01'),120),'"& prvYymm &"')"
+sDef = sDef & " 	and A.sqnNmb = 'A001'"
+sDef = sDef & " Group By"
+sDef = sDef & " 		A.cmpCd"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF or Rs.EOF) Then
+	This_Num = Rs("This_Num")
+	Last_Num = Rs("Last_Num")
+	State_Num = Rs("State_Num")
+End If
+
+Set Rs = Nothing
+%>
+<script language="JavaScript">
+
+function Check_Base_Year(el) {
+	if(event.keyCode == 13) {
+		if(el.value.length == 7) {
+			form.submit();
+		}
+	}
+	if (document.body==null) return true;
+   	if (document.body.createTextRange==null) return true;
+
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if ((key >= "0") && (key <= "9")) {
+		return;
+	} else {
+		return false;
+	}
+}
+
+function SendIt() {
+
+	if (document.sform.prvYymm.value == "") {
+		alert("기준년월을 입력하여 주십시요.");
+		document.sform.prvYymm.focus();
+		return;
+	}
+	
+	form.submit();
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여변동인원 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여변동인원</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="ab01.kmf">급여변동인원</a></span></li>
+					<li class=""><span><a class="tab" href="ab02.kmf">급여증감현황</a></span></li>
+					<li class=""><span><a class="tab" href="ab03.kmf">월별급여현황</a></span></li>
+					<li class=""><span><a class="tab" href="ab04.kmf">개인별급여변동</a></span></li>
+					<li class=""><span><a class="tab" href="ab05.kmf">항목별급여변동</a></span></li>
+					<li class=""><span><a class="tab" href="ab06.kmf">연도별급여현황</a></span></li>
+					<li class=""><span><a class="tab" href="ab07.kmf">연도별급여현황(개인별)</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" method="post">
+					<input type="hidden" name="blank" value="N">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 기준년월</span> <input id="prvYymm" name="prvYymm" size="10" maxlength="7" class=input_s_30 value="<%=prvYymm%>" onkeypress="return Check_Base_Year(this)" onKeyUp="return Convert_YyMonth(this)">  <input type="button" id="btn_prvYymm" value="" /></li> 
+						<li>
+							 <button type="submit" class="btn btn-default" onclick="javascript:Check_Search(form,'ab01.kmf');">조회</button>	
+						</li> 
+					</ul>
+					</div>
+					<h2 class="page-header">*급여변동인원</h2>
+
+					<div class="tb_list11">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:50%;">
+							<col style="width:50%;">
+						</colgroup>
+						<tbody>
+						<tr> 
+							 <td colspan="2" style="font-size:12px;">
+								<i class="fa fa-fw fa-users"></i> 전월급여인원 : <%=Last_Num%>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								<i class="fa fa-fw fa-users"></i> 당월급여인원 : <%=This_Num%>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								<i class="fa fa-fw fa-users"></i> 급여인원증감 : <%=State_Num%> 
+							 </td>
+						  </tr>
+						<tr> 
+							 <td colspan="2" height="10"> </td>
+						  </tr>
+						  <tr> 
+							 <td style="vertical-align:top"> 
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:33%;">
+									<col style="width:33%;">
+									<col style="width:34%;">
+								</colgroup>
+								<tbody>
+						  <%
+								sDef = ""
+								sDef = sDef & " Select"
+								sDef = sDef & " 		A.cmpCd,"
+								sDef = sDef & " 		Case  	When A.Pay_Count = '1' Then '제외자' "
+								sDef = sDef & " 				When A.Pay_Count = '2' Then '추가자' End  as Gubun,"
+								sDef = sDef & " 		A.empCd,"
+								sDef = sDef & " 		A.nmKrn,"
+								sDef = sDef & "			A.Enter_Date,"
+								sDef = sDef & "			A.Retire_Date"
+								sDef = sDef & " From"
+								sDef = sDef & " 		("
+							   sDef = sDef & " 		Select"
+							   sDef = sDef & " 				a.cmpCd,"
+							   sDef = sDef & " 				a.empCd,"
+							   sDef = sDef & " 				b.nmKrn,"
+							   sDef = sDef & " 				b.Enter_Date,"
+							   sDef = sDef & " 				b.Retire_Date,"				  
+							   sDef = sDef & " 				Sum(Case When a.prvYymm = Convert(Varchar(7),DateAdd(Month, -1, '"& prvYymm &"'+'-01'),120) Then 1 Else 0 End +"
+							   sDef = sDef & " 					Case When a.prvYymm = '"& prvYymm &"' Then 2 Else 0 End ) as Pay_Count"
+							   sDef = sDef & " 		From "
+							   sDef = sDef & " 				tbl_t_cbac a "
+							   sDef = sDef & " 					inner join tbl_t_baab b on ( a.cmpCd = b.cmpCd and a.empCd = b.empCd )  "
+							   sDef = sDef & " 		Where "
+							   sDef = sDef & " 				a.cmpCd = '"& cmpCd &"' "
+							   sDef = sDef & " 			and a.sqnNmb = 'A001' "
+							   sDef = sDef & " 			and a.prvYymm In (Convert(Varchar(7),DateAdd(Month, -1, '"& prvYymm &"'+'-01'),120),'"& prvYymm &"')"
+							   sDef = sDef & " 		Group By"
+							   sDef = sDef & " 			a.cmpCd,"
+							   sDef = sDef & "				a.empCd,"
+							   sDef = sDef & "				b.nmKrn,"
+							   sDef = sDef & "				b.Enter_Date,"
+							   sDef = sDef & "				b.Retire_Date"
+								sDef = sDef & " 	) A "
+								sDef = sDef & " Where"
+								sDef = sDef & " 		A.Pay_Count = 2"
+								sDef = sDef & " Order By"
+								sDef = sDef & " 		A.Pay_Count,"
+								sDef = sDef & "			A.Enter_Date,"
+								sDef = sDef & "			A.nmKrn"
+
+								Set Rs = Dbcon.Execute(sDef)
+							  %>
+								  <tr align="center"> 
+									 <td class=bold colspan="3" bgcolor="e4e4e4">신입사원</td>
+								  </tr>
+								  <tr bgcolor="f4f4f4"> 
+									 <th bgcolor="f4f4f4">사번</td>
+									 <th>성명</td>
+									 <th>입사일</td>
+								  </tr>
+								  <%
+								While Not Rs.EOF
+							  %>
+								  <tr> 
+									 <td><%=Rs("empCd")%>　</td>
+									 <td><%=Rs("nmKrn")%>　</td>
+									 <td><%=Rs("Enter_Date")%>　</td>
+								  </tr>
+								  <%
+								  Rs.MoveNext
+								Wend
+							
+								Set Rs = Nothing	
+							  %>
+								</table>
+							</div>
+							 </td>
+							 <td style="vertical-align:top;"> 
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:33%;">
+									<col style="width:33%;">
+									<col style="width:34%;">
+								</colgroup>
+								<tbody>
+								<%
+							  sDef = ""
+							  sDef = sDef & " Select"
+							  sDef = sDef & "		A.cmpCd,"
+							  sDef = sDef & " 		Case  	When A.Pay_Count = '1' Then '제외자' "
+							  sDef = sDef & " 				When A.Pay_Count = '2' Then '추가자' End  as Gubun,"
+							  sDef = sDef & " 		A.empCd,"
+							  sDef = sDef & " 		A.nmKrn,"
+							  sDef = sDef & "		A.Enter_Date,"
+							  sDef = sDef & "		A.Retire_Date"
+							  sDef = sDef & " From"
+							  sDef = sDef & " 		("
+							  sDef = sDef & " 		Select"
+							  sDef = sDef & " 				a.cmpCd,"
+							  sDef = sDef & " 				a.empCd,"
+							  sDef = sDef & " 				b.nmKrn,"
+							  sDef = sDef & " 				b.Enter_Date,"
+							  sDef = sDef & " 				b.Retire_Date,"				  
+							  sDef = sDef & " 				Sum(Case When a.prvYymm = Convert(Varchar(7),DateAdd(Month, -1, '"& prvYymm &"'+'-01'),120) Then 1 Else 0 End +"
+							  sDef = sDef & " 					Case When a.prvYymm = '"& prvYymm &"' Then 2 Else 0 End ) as Pay_Count"
+							  sDef = sDef & " 		From "
+							  sDef = sDef & " 				tbl_t_cbac a "
+							  sDef = sDef & " 					inner join tbl_t_baab b on ( a.cmpCd = b.cmpCd and a.empCd = b.empCd )  "
+							  sDef = sDef & " 		Where "
+							  sDef = sDef & " 				a.cmpCd = '"& cmpCd &"' "
+							  sDef = sDef & " 			and a.sqnNmb = 'A001' "
+							  sDef = sDef & " 			and a.prvYymm In (Convert(Varchar(7),DateAdd(Month, -1, '"& prvYymm &"'+'-01'),120),'"& prvYymm &"')"
+							  sDef = sDef & " 		Group By"
+							sDef = sDef & " 			a.cmpCd,"
+							  sDef = sDef & "				a.empCd,"
+							  sDef = sDef & "				b.nmKrn,"
+							  sDef = sDef & "				b.Enter_Date,"
+							  sDef = sDef & "				b.Retire_Date"
+							  sDef = sDef & " 		) A "
+							  sDef = sDef & " Where"
+							  sDef = sDef & " 		A.Pay_Count = 1"
+							  sDef = sDef & " Order By"
+							  sDef = sDef & " 		A.Pay_Count,"
+							  sDef = sDef & "		A.Retire_Date,"
+							  sDef = sDef & "		A.nmKrn"
+
+							  Set Rs = Dbcon.Execute(sDef)
+							%>
+								  <tr> 
+									 <td class=bold colspan="3" bgcolor="e4e4e4">퇴사사원</td>
+								  </tr>
+								  <tr> 
+									 <th>사번</td>
+									 <th>성명</td>
+									 <th>퇴사일</td>
+								  </tr>
+								  <%
+								While Not Rs.EOF
+							  %>
+								  <tr> 
+									 <td><%=Rs("empCd")%>　</td>
+									 <td><%=Rs("nmKrn")%>　</td>
+									 <td><%=Rs("Retire_Date")%>　</td>
+								  </tr>
+								  <%
+								  Rs.MoveNext
+								Wend
+							
+								Set Rs = Nothing	
+							  %>
+								</table>
+							</div>
+							 </td>
+						  </tr>
+						</table>
+				</div>
+				</div>
+				</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

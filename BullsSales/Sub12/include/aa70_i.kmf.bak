@@ -1,0 +1,498 @@
+<%
+	prvYymm = Request("prvYymm")
+	prvDt = Request("PrvDt")
+	sqnNmb = Request("sqnNmb")
+	empCd1 = Request("empCd1")
+	nmKrn1 = Request("nmKrn1")
+	empCd2 = Request("empCd2")
+	nmKrn2 = Request("nmKrn2")
+	sqnNmb = Request("sqnNmb")
+	page = Request("page")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S = Request("dprCd_S")
+
+	'Response.write sqnNmb &"<--"
+%>
+
+
+<script language="javascript">
+
+  $(function () {
+	 //Date picker
+    $('#prvDt').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+	 //Date picker
+    $('#prvYymm').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm"
+    })
+
+  })
+
+	function All_Select(){
+		if (document.Nform.Target_All.checked){
+			document.Nform.empCd1.value="전체";
+			document.Nform.empCd2.value="전체";
+			document.Nform.nmKrn1.value="";
+			document.Nform.nmKrn2.value="";
+		}else{
+			document.Nform.empCd1.value="";
+			document.Nform.empCd2.value="";
+			document.Nform.nmKrn1.value="";
+			document.Nform.nmKrn2.value="";
+		}
+	}
+
+	function Emp(no){
+		document.Nform.Empdd.value = no;
+	return;	
+	}
+
+	function Calcu_Type_Change(Gubun) {
+
+		if (Gubun == "E") {
+				document.Nform.empCd1.disabled = false;
+				document.Nform.empCd2.disabled = false;
+				document.Nform.nmKrn1.disabled = false;
+				document.Nform.nmKrn2.disabled = false;
+				document.Nform.empCd1.style.background = "#FFFFFF";
+				document.Nform.empCd2.style.background = "#FFFFFF";
+				document.Nform.nmKrn1.style.background = "#FFFFFF";
+				document.Nform.nmKrn2.style.background = "#FFFFFF";
+
+				document.Nform.fct_From.disabled = true;
+				document.Nform.fct_From.value = "";
+				document.Nform.fct_From.style.background = "#EBEBEB";
+				
+				document.Nform.Target_All.disabled = false;
+				document.Nform.Target_All.style.background = "#FFFFFF";
+				
+				document.Nform.Calcu_Type.value = "E";
+					
+		} else if (Gubun == "F") {
+
+				document.Nform.empCd1.disabled = true;
+				document.Nform.empCd2.disabled = true;
+				document.Nform.nmKrn1.disabled = true;
+				document.Nform.nmKrn2.disabled = true;
+				
+				document.Nform.empCd1.value = "";
+				document.Nform.empCd2.value = "";
+				document.Nform.nmKrn1.value = "";
+				document.Nform.nmKrn2.value = "";
+				
+				document.Nform.empCd1.style.background = "#EBEBEB";
+				document.Nform.empCd2.style.background = "#EBEBEB";
+				document.Nform.nmKrn1.style.background = "#EBEBEB";
+				document.Nform.nmKrn2.style.background = "#EBEBEB";
+				$("#fct_From").attr("disabled", false);
+				$("#fct_From").attr("style", "background:#000000");
+				document.Nform.fct_From.style.background = "#FFFFFF";
+
+				document.Nform.Target_All.disabled = true;
+				document.Nform.Target_All.checked = false;
+				document.Nform.Target_All.style.background = "#EBEBEB";
+
+				document.Nform.Calcu_Type.value = "F";							
+				
+		}			
+		
+		return;
+	}
+
+	function Seq_Change(Seq) {
+
+		if (Seq == "A002" || Seq == "A006" || Seq=="A007") {
+			document.Nform.Bonus_From.disabled = false;
+			document.Nform.Bonus_To.disabled = false;
+			document.Nform.Tax_From.disabled = false;
+			document.Nform.Tax_To.disabled = false;
+			
+			document.Nform.Bonus_From.style.background = "#FFFFFF";
+			document.Nform.Bonus_To.style.background = "#FFFFFF";
+			document.Nform.Tax_From.style.background = "#FFFFFF";
+			document.Nform.Tax_To.style.background = "#FFFFFF";
+		} else {
+			document.Nform.Bonus_From.disabled = true;
+			document.Nform.Bonus_To.disabled = true;
+			document.Nform.Tax_From.disabled = true;
+			document.Nform.Tax_To.disabled = true;
+			document.Nform.Bonus_From.value = "";
+			document.Nform.Bonus_To.value = "";
+			document.Nform.Tax_From.value = "";
+			document.Nform.Tax_To.value = "";
+			
+			document.Nform.Bonus_From.style.background = "#EBEBEB";
+			document.Nform.Bonus_To.style.background = "#EBEBEB";
+			document.Nform.Tax_From.style.background = "#EBEBEB";
+			document.Nform.Tax_To.style.background = "#EBEBEB";
+		}
+		
+		return;
+	}
+
+	function radio_value(in_value){
+		
+		var s_value;
+
+		for(i=0;i<document.Nform.Calcu_Type.length;i++)
+		{
+			if(document.Nform.Calcu_Type[i].checked)
+			{
+				s_value = document.Nform.Calcu_Type[i].value;
+			}
+		}
+
+		if (in_value == s_value){
+			return true;
+		}else{
+			return false;	
+		}
+	}
+
+	function Row_New() {
+
+		if (document.Nform.prvYymm.value == "") {
+			alert("지급년월 입력은 필수입니다");
+			document.Nform.prvYymm.focus();
+			return;
+		}
+		
+		if (document.Nform.prvDt.value == "") {
+			alert("지급일자 입력은 필수입니다");
+			document.Nform.prvDt.focus();
+			return;
+		}
+		
+		if (document.Nform.sqnNmb.value == "") {
+			alert("급/상여 구분 선택은 필수입니다");
+			document.Nform.sqnNmb.focus();
+			return;
+		}
+			
+		if (document.Nform.sqnNmb.value == "A002" || document.Nform.sqnNmb.value == "A006" || document.Nform.sqnNmb.value == "A007") {
+			if (document.Nform.Bonus_From.value == "" && document.Nform.Bonus_To.value == "") {
+				alert("상여계산시 대상기간 입력은 필수입니다");
+				document.Nform.Bonus_From.focus();
+				return;
+			}
+		}
+
+		if (radio_value("E") == true){
+			if (document.Nform.empCd1.value == "") {
+				alert("급여계산의 시작 사원번호 입력은 필수입니다");
+				document.Nform.empCd1.focus();
+				return;
+			}	
+			
+			if (document.Nform.empCd2.value == ""){
+				alert("급여계산의 종료 사원번호 입력은 필수입니다");
+				document.Nform.empCd2.focus();
+				return;		
+			}
+			
+		} else if (radio_value("F") == true){
+			if (document.Nform.fct_From.value == "") {
+				alert("급여계산시 사업장 선택은 필수입력입니다");
+				document.Nform.fct_From.focus();
+				return;
+			}
+		}
+
+
+		if (document.Nform.sqnNmb.value == "A001") {
+			Index_Value = 1
+		} else if (document.Nform.sqnNmb.value == "A002") {
+			Index_Value = 2
+		} else if (document.Nform.sqnNmb.value == "A003") {
+			Index_Value = 3
+		} else if (document.Nform.sqnNmb.value == "A004") {
+			Index_Value = 4
+		} else if (document.Nform.sqnNmb.value == "A005") {
+			Index_Value = 5
+		} else if (document.Nform.sqnNmb.value == "A006") {
+			Index_Value = 6
+		} else if (document.Nform.sqnNmb.value == "A007") {
+			Index_Value = 7		
+		} else if (document.Nform.sqnNmb.value == "A051") {
+			Index_Value = 8		
+		}
+
+		msg = "지급년월 " + document.Nform.prvYymm.value + "의 " + document.Nform.sqnNmb[Index_Value].text + " 계산을 처리하시겠습니까?";
+
+		if (confirm(msg)) {
+			document.Nform.action = "aa70_ok.kmf"
+			document.Nform.submit();
+		} else {
+			alert("계산을 취소하셨습니다");
+			return;
+		}
+		
+	}
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<div class="content-wrapper1">
+	<section class="content-header">
+      <h1>급여계산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여계산</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<form name="Nform" method="post" action="aaF70.kmf">
+				<input type="hidden" name="page" value="<%=Page%>">
+				<input type='hidden' name='wrkState_S' value="<%=wrkState_S%>"/>
+				<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+				<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+	<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+				<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+				<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+				<input type="hidden" name="Empdd" value="0">
+
+					<h2 class="page-header">*급여기준</h2>
+					<div class="tb_list mt20">
+					<table>
+						<caption>사업장</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody>
+					  <tr> 
+						 <td colspan="4" height="2" width="100%"></td>
+					  </tr>
+					  <tr> 
+						<th>대&nbsp; 상&nbsp; 년&nbsp; 월</td>
+						 <td>
+							<!-- Date -->
+							  <div class="form-group" style="margin:auto;">
+								 <div class="input-group date">
+									<div class="input-group-addon">
+									  <i class="fa fa-calendar"></i>
+									</div>
+									<input type="text" class="form-control" name="prvYymm" id="prvYymm" maxlength="10" value="<%=prvYymm%>"  onKeyUp="return Convert_Yymm(this)" onChange="Nform.submit();">
+								 </div>
+								 <!-- /.input group -->
+							  </div>
+							  <!-- /.form group -->
+						 </td>
+						 <th>지&nbsp; 급&nbsp; 일&nbsp; 자</td>
+						 <td> 
+							&nbsp;
+							 <!-- Date -->
+							  <div class="form-group">
+								 <div class="input-group date">
+									<div class="input-group-addon">
+									  <i class="fa fa-calendar"></i>
+									</div>
+									<input type="text" class="form-control" name="prvDt" id="prvDt" maxlength="10" value="<%=prvDt%>" onblur="focusout()" onChange="Nform.submit();">
+								 </div>
+								 <!-- /.input group -->
+							  </div>
+							  <!-- /.form group -->
+						  </td>
+
+					  </tr>
+					  <tr> 
+						 <th>급 / 상여 구분</td>
+						 <td style="margin:auto;"> 
+							<select name="sqnNmb" Onchange="javascript:Seq_Change(this.value);" class="form-control">
+							 <% 
+							  sDef = ""
+							  sDef = sDef & " Select"
+							  sDef = sDef & "			smlCd,"
+							  sDef = sDef & "			smlNm "
+							  sDef = sDef & "	From"
+							  sDef = sDef & "			tbl_m_hada"
+							  sDef = sDef & "	Where"
+							  sDef = sDef & "			lrgCd = 'sqnNmb'"
+							  sDef = sDef & "		and cmpCd = 'Pubc'"
+							  sDef = sDef & " Order By "
+							  sDef = sDef & "			smlCd"
+
+							  Set Rs1 = dbCon.Execute (sDef)
+							  If Rs1.EOF or Rs1.BOF Then
+							%>
+								<option value="" selected>구분없음</option>
+							<%
+							  Else
+							%>
+								<option value="">선택</option>
+							<%
+								Do Until Rs1.EOF 
+							%>        	
+								  <option value="<%=Rs1("smlCd")%>" <%If Rs1("smlCd") = sqnNmb Then Response.write "selected" End If %>><%=Rs1("smlNm")%></option>	
+							<%
+								  Rs1.MoveNext
+								Loop
+							  End If
+							  Set Rs1 = Nothing
+							%>
+
+							</select></td>
+						 <th>상여일수 대상기간</td>
+						 <td> 
+							&nbsp;<input size="11" class=input_s_30 name="Bonus_From" maxlength="10" disabled onKeyUp="return Convert_Date(this)" style="background:#EBEBEB;">
+							~ 
+							<input size="11" class=input_s_30 name="Bonus_To" maxlength="10" disabled onKeyUp="return Convert_Date(this)" style="background:#EBEBEB;">
+							
+							</td>
+					  </tr>
+					  <tr>
+
+						 <th>소득세 대상기간</td>
+						 <td colspan="3"> 
+						 	<div  align="left">
+							&nbsp;<input size="11" class=input_s_30 name="Tax_From" maxlength="10" disabled onKeyUp="return Convert_Date(this)" style="background:#EBEBEB;">
+							~ 
+							<input size="11" class=input_s_30 name="Tax_To" maxlength="10" disabled onKeyUp="return Convert_Date(this)" style="background:#EBEBEB;"> 
+							</div>
+						  </td>
+					  </tr>
+					  </table>
+					</div>
+
+					<h2 class="page-header">*급여대상</h2>
+					<div class="tb_list mt20">
+					<table>
+						<caption>사업장</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:80%;">
+						</colgroup>
+						<tbody>
+					  <tr> 
+						 <td colspan="3" height="2"></td>
+					  </tr>
+					  <tr>
+						 <th><input type="radio" name="Calcu_Type" checked value="E" onclick="Calcu_Type_Change('E');"> 사원번호</td>
+						 <td colspan="2">
+								<div  align="left">
+								&nbsp;<input size="13" class=input_s_15 name="empCd1" maxlength="10" onfocus="javascript:Emp('1');" value='<%=empCd1%>'/>
+								<input size="13" class=input_s_15 name="nmKrn1" maxlength="14" value='<%=nmKrn1%>'/>
+								~ 
+								<input size="13" class=input_s_15 name="empCd2" maxlength="10" onfocus="javascript:Emp('2');" value='<%=empCd2%>'/>
+								<input size="13" class=input_s_15 name="nmKrn2" maxlength="14" value='<%=nmKrn2%>'/>
+								&nbsp;<input type="checkbox" name="Target_All" onclick="All_Select();" value="ON"> 전체선택
+								</div>
+						  </td>
+					  </tr>
+					  <tr>
+						 <th>급여계산일자</td>
+						 <td colspan="2"> 
+								<div  align="left">
+								&nbsp;<select name="prvDt_Type">
+								 <% 
+								  sDef = ""
+								  sDef = sDef & " Select"
+								  sDef = sDef & "			smlCd,"
+								  sDef = sDef & "			smlNm "
+								  sDef = sDef & "	From"
+								  sDef = sDef & "			tbl_m_hada"
+								  sDef = sDef & "	Where"
+								  sDef = sDef & "			lrgCd = 'prvDtType'"
+								  sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+									
+								  Set Rs1 = dbCon.Execute(sDef)
+										
+								  If Rs1.EOF or Rs1.BOF Then
+								%>
+									 <option value="" selected>코드없음</option>
+								<%
+								  Else
+								%>
+									<option value="">전 체</option>
+								<%
+									Do Until Rs1.EOF 
+								%>        	
+									  <option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%> 일</option>	
+								<%
+									  Rs1.MoveNext
+									Loop
+								  End If
+								  Set Rs1 = Nothing
+								%>
+								</select><%
+							  'Response.write sDef
+							  %>
+							  </div>
+						 </td>
+					  </tr>
+					  <tr>
+						 <th><input type="radio" name="Calcu_Type" value="F" onclick="Calcu_Type_Change('F');"> 사업장구분</td>
+						 <td colspan="2"> 
+						 	<div  align="left">
+							&nbsp;<select name="fct_From" id="fct_From" disabled>
+							<% 
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & "			fctCd,"
+							sDef = sDef & "			fctNm "
+							sDef = sDef & "	From"
+							sDef = sDef & "			tbl_m_haac"
+							sDef = sDef & "	Where"
+							sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+								
+							Set Rs1 = dbCon.Execute(sDef)
+								
+							If Rs1.EOF or Rs1.BOF Then
+						  %>
+								  <option value="" selected>사업장 없음</option>
+						  <%
+							Else
+						  %>
+							  <option value="">전체</option>
+						  <%
+							  Do Until Rs1.EOF 
+						  %>        	
+							  <option value="<%=Rs1("fctCd")%>"><%=Rs1("fctNm")%></option>	
+						  <%
+								 Rs1.MoveNext
+							  Loop
+							End If
+							Set Rs1 = Nothing
+						  %>
+							</select>
+							</div>
+						</td>
+					  </tr>
+					</table>
+				
+				</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	
+					<li class="right">
+						<button type="button" class="btn btn-success" onclick="javascript:Row_New();">급여계산하기</button>
+					</li>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->

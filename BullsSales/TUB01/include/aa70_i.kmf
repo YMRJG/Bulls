@@ -1,0 +1,2413 @@
+<%
+
+empCd=request("empCd")
+'If empCd="" Then
+'empCd="000001"
+'End if
+nmKrn=request("nmKrn")
+idNmb1=request("idNmb1")
+pwd=request("Pay_Pass")
+no=request("no")
+groupdocno=request("groupdocno")
+docno=request("no")
+If no = "" Then
+no="A001"
+docno="A001"
+End If
+en_nmKrn = nmKrn
+docid=request("docid")
+'Response.write "aa" & docid
+'Response.end
+schYM=request("schYM")
+copyyn=request("copyyn")
+
+'schYY=request("schYY")
+'schMM=request("schMM")
+schYY = Left(schYM,4)
+schMM = right(schYM,2)
+swYY = Left(schYM,4)
+swMM = right(schYM,2)
+hPayAmt=0
+mPayAmt=0
+dPayAmt=0
+
+'If no = "I007" Then
+'	swYY = "2001"
+'	swMM = "01"
+'	swDD = "01"
+'End If
+
+
+'If idNmb1 <> "" then
+'en_idNmb1 = AESEncrypt(idNmb1,"dkagh")
+'en_Pay_Pass = AESEncrypt(pwd,"dkagh")
+'End if
+%>
+<script>
+
+
+
+//콤마찍기
+function numberFormat(num) {
+		num = unNumberFormat(num);
+          var pattern = /(-?[0-9]+)([0-9]{3})/;
+          while(pattern.test(num)) {                    
+          num = num.replace(pattern,"$1,$2");
+          }
+          return num;
+}
+
+//콤마제거
+function unNumberFormat(num) {
+return (num.replace(/\,/g,""));
+}
+
+function setswYM() {
+//var frm = document.form;
+//frm.swYY.value=frm.schYM.value.substring(0,4);
+//frm.swMM.value=frm.schYM.value.substring(5,7);
+document.form.submit();
+}
+function SetYM() {
+//var frm = document.form;
+//frm.schYM.value=frm.swYY.value + '-' + frm.swMM.value ;
+//frm.swMM.value=frm.schYM.value.substring(5,7);
+//document.form.submit();
+}
+
+function calcuFee() {
+var frm = document.form;
+//frm.fee.value=three_com(parseInt(cfNumeric(frm.dPayAmt.value)));
+//여기까지 근로 시간
+//obj=val.value;
+
+var fee = 0;
+
+fee = parseInt(cfNumeric(frm.dPayAmt.value)*cfNumeric(frm.totDay.value)) + parseInt(cfNumeric(frm.realfee.value)) + parseInt(cfNumeric(frm.cardfee.value)) + parseInt(cfNumeric(frm.cashfee.value));
+frm.fee.value=three_com(fee);
+frm.gumsan.value=three_com(Math.round(parseInt(cfNumeric(frm.hhap.value))-parseInt(cfNumeric(frm.fee.value))));
+//alert(fee);
+}
+
+function calcuPay(val) {
+var frm = document.form;
+//여기까지 근로 시간
+var Time1 = Math.round(((parseInt(frm.workHour.value))));
+var Time2 = Math.round(((((parseInt(frm.workHour.value)) / 5))*100)) / 100;
+var Time3 = Math.round(((Time2 / 4.34)*100)) / 100;
+frm.Time1.value=Time1;
+frm.Time2.value=Time2;
+frm.Time3.value=Time3;
+frm.totTime.value=Math.round((Time1+Time2+Time3)*100) / 100;
+
+//여기까지 근로 시간
+
+//여기까지 월실 근로 시간
+var monthTime1 = Math.round(((parseInt(frm.workHour.value) * 5 * 4.34)*100)) / 100;
+if (parseInt(frm.workHour.value)*5>15)
+{
+var monthTime2 = Math.round(((((parseInt(frm.workHour.value) * 5) / 5) * 4.34)*100)) / 100;
+} else {
+var monthTime2 = 0;
+}
+var monthTime3 = Math.round(((parseInt(monthTime2) / 4.34)*100)) / 100;
+//여기까지 월실 근로 시간
+//여기부터 비중
+var totTime = monthTime1+monthTime2+monthTime3;
+
+//alert(totTime);
+
+var rate1 = Math.round((monthTime1 / totTime)*100*100)/100;//80.25%
+var rate2 = Math.round((monthTime2 / totTime)*100*100)/100;//16.05%
+var rate3 = Math.round((monthTime3 / totTime)*100*100)/100;//3.69%
+
+frm.rate1.value=rate1;
+frm.rate2.value=rate2;
+frm.rate3.value=rate3;
+//여기부터 비중
+
+frm.dPayAmt_view.value=three_com(parseInt(cfNumeric(frm.dPayAmt.value)));
+frm.sudangAmt1.value=three_com(Math.round(cfNumeric(frm.dPayAmt.value)*rate1 / 100));
+frm.sudangAmt1_1.value=three_com(Math.round(cfNumeric(frm.dPayAmt.value)*rate1 / 100));
+frm.sudangAmt2.value=three_com(Math.round(cfNumeric(frm.dPayAmt.value)*rate2 / 100));
+frm.sudangAmt3.value=three_com(Math.round(cfNumeric(frm.dPayAmt.value)*rate3 / 100));
+var tt2 = parseInt(frm.workHour.value) / 5;
+var tt3 = Time3;
+var ttt = parseInt(frm.workHour.value)+tt2+tt3;
+//alert(monthTime1);
+//alert(monthTime2);
+//alert(monthTime3);
+//alert(tt3);
+//alert(parseInt(cfNumeric(frm.dPayAmt.value)));
+frm.hPayAmt.value=three_com(Math.floor(parseInt(cfNumeric(frm.dPayAmt.value)) / ttt));
+frm.fee.value=three_com(parseInt(cfNumeric(frm.dPayAmt.value))+parseInt(cfNumeric(frm.realfee.value))+parseInt(cfNumeric(frm.cardfee.value))+parseInt(cfNumeric(frm.cashfee.value)));
+calcuFee();
+return false;
+}
+function calcuHap(val) {
+var frm = document.form;
+//여기까지 근로 시간
+frm.hhap.value=three_com(Math.round(parseInt(cfNumeric(frm.kam.value))+parseInt(cfNumeric(frm.sa.value))+parseInt(cfNumeric(frm.tm.value))+parseInt(cfNumeric(frm.market.value))+parseInt(cfNumeric(frm.service.value))+parseInt(cfNumeric(frm.healthcare.value))+parseInt(cfNumeric(frm.BHC.value))+parseInt(cfNumeric(frm.NEWCH.value))+parseInt(cfNumeric(frm.jigum.value))));
+frm.gumsan.value=three_com(Math.round(parseInt(cfNumeric(frm.hhap.value))-parseInt(cfNumeric(frm.fee.value))));
+}
+ function cfNumeric(sOrg) {
+     var nm;
+     sOrg = sOrg.replace(/,/g,""); 
+     nm = parseFloat(sOrg).toString();
+     return (isNaN(nm)?0:nm);
+    } 
+function three_com(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+//
+function addday() {
+	var totday = 0;
+	if ($("#day1").is(':checked')) { totday += 1;};
+	if ($("#day2").is(':checked')) { totday += 1;};
+	if ($("#day3").is(':checked')) { totday += 1;};
+	if ($("#day4").is(':checked')) { totday += 1;};
+	if ($("#day5").is(':checked')) { totday += 1;};
+	if ($("#day6").is(':checked')) { totday += 1;};
+	if ($("#day7").is(':checked')) { totday += 1;};
+	if ($("#day8").is(':checked')) { totday += 1;};
+	if ($("#day9").is(':checked')) { totday += 1;};
+	if ($("#day10").is(':checked')) { totday += 1;};
+	if ($("#day11").is(':checked')) { totday += 1;};
+	if ($("#day12").is(':checked')) { totday += 1;};
+	if ($("#day13").is(':checked')) { totday += 1;};
+	if ($("#day14").is(':checked')) { totday += 1;};
+	if ($("#day15").is(':checked')) { totday += 1;};
+	if ($("#day16").is(':checked')) { totday += 1;};
+	if ($("#day17").is(':checked')) { totday += 1;};
+	if ($("#day18").is(':checked')) { totday += 1;};
+	if ($("#day19").is(':checked')) { totday += 1;};
+	if ($("#day20").is(':checked')) { totday += 1;};
+	if ($("#day21").is(':checked')) { totday += 1;};
+	if ($("#day22").is(':checked')) { totday += 1;};
+	if ($("#day23").is(':checked')) { totday += 1;};
+	if ($("#day24").is(':checked')) { totday += 1;};
+	if ($("#day25").is(':checked')) { totday += 1;};
+	if ($("#day26").is(':checked')) { totday += 1;};
+	if ($("#day27").is(':checked')) { totday += 1;};
+	if ($("#day28").is(':checked')) { totday += 1;};
+	if ($("#day29").is(':checked')) { totday += 1;};
+	if ($("#day30").is(':checked')) { totday += 1;};
+	if ($("#day31").is(':checked')) { totday += 1;};
+//alert(totday);
+	document.form.totDay.value=totday;
+	calcuFee();
+}
+function alldaychk() {
+//alert('aa');
+var frm = document.form;
+if (frm.allday.checked==true){
+		frm.day1.checked=true;
+		frm.day2.checked=true;
+		frm.day3.checked=true;
+		frm.day4.checked=true;
+		frm.day5.checked=true;
+		frm.day6.checked=true;
+		frm.day7.checked=true;
+		frm.day8.checked=true;
+		frm.day9.checked=true;
+		frm.day10.checked=true;
+		frm.day11.checked=true;
+		frm.day12.checked=true;
+		frm.day13.checked=true;
+		frm.day14.checked=true;
+		frm.day15.checked=true;
+		frm.day16.checked=true;
+		frm.day17.checked=true;
+		frm.day18.checked=true;
+		frm.day19.checked=true;
+		frm.day20.checked=true;
+		frm.day21.checked=true;
+		frm.day22.checked=true;
+		frm.day23.checked=true;
+		frm.day24.checked=true;
+		frm.day25.checked=true;
+		frm.day26.checked=true;
+		frm.day27.checked=true;
+		frm.day28.checked=true;
+		frm.day29.checked=true;
+		frm.day30.checked=true;
+		frm.day31.checked=true;
+	} else {
+		frm.day1.checked=false;
+		frm.day2.checked=false;
+		frm.day3.checked=false;
+		frm.day4.checked=false;
+		frm.day5.checked=false;
+		frm.day6.checked=false;
+		frm.day7.checked=false;
+		frm.day8.checked=false;
+		frm.day9.checked=false;
+		frm.day10.checked=false;
+		frm.day11.checked=false;
+		frm.day12.checked=false;
+		frm.day13.checked=false;
+		frm.day14.checked=false;
+		frm.day15.checked=false;
+		frm.day16.checked=false;
+		frm.day17.checked=false;
+		frm.day18.checked=false;
+		frm.day19.checked=false;
+		frm.day20.checked=false;
+		frm.day21.checked=false;
+		frm.day22.checked=false;
+		frm.day23.checked=false;
+		frm.day24.checked=false;
+		frm.day25.checked=false;
+		frm.day26.checked=false;
+		frm.day27.checked=false;
+		frm.day28.checked=false;
+		frm.day29.checked=false;
+		frm.day30.checked=false;
+		frm.day31.checked=false;
+	}
+	addday();
+}
+function SetNum(obj){
+	if ((event.keyCode<48)||(event.keyCode>57)) {
+	alert("숫자로만 입력해 주십시요");
+	//event.returnValue=false;
+	}
+	val=obj.value;
+	re=/[^0-9]/gi;
+	obj.value=val.replace(re,"");
+	//numberWithCommas(val);
+}
+function SetHap(obj){
+	if ((event.keyCode<48)||(event.keyCode>57)) {
+	alert("숫자로만 입력해 주십시요");
+	//event.returnValue=false;
+	}
+	val=obj.value;
+	re=/[^0-9]/gi;
+	obj.value=val.replace(re,"");
+	//numberWithCommas(val);
+}
+function numberWithCommas(x) {
+
+    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+}
+
+
+
+function IsNumber() {
+if ((event.keyCode<48)||(event.keyCode>57)) {
+alert("숫자로만 입력해 주십시요");
+event.returnValue=false;
+}
+}
+function MidIt() {
+
+	if (document.form.schYM.value.length < 7)
+	{
+		alert("정확한 계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.schYM.value=="")
+	{
+		alert("계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.empCd.value=="")
+	{
+		alert("근로자를 선택하여 주십시요.");
+		document.form.empCd.focus();
+		return false;
+	}
+//금액 제어 넣기
+//	if (confirm("저장하시겠습니까?")){
+		document.form.action = "aa70_C007_ok.exp";
+		document.form.encoding = "multipart/form-data"
+		document.form.submit();
+//	}
+
+}
+
+function SendIt(docno) {
+
+
+//용역계약서 
+if (docno=='F007'  )
+{
+
+
+	if (document.form.empCd.value=="")
+	{
+		alert("근로자를 선택하여 주십시요.");
+		document.form.empCd.focus();
+		return false;
+	}
+	if (document.form.workPlace.value=="")
+	{
+		alert("근무장소를 입력하여 주십시요.");
+		document.form.workPlace.focus();
+		return false;
+	}
+	if (document.form.jobContent.value=="")
+	{
+		alert("업무내용를 입력하여 주십시요.");
+		document.form.jobContent.focus();
+		return false;
+	}
+
+
+
+	if (document.form.swYY.value=="")
+	{
+		alert("시작년을 입력하여 주십시요.");
+		document.form.swYY.focus();
+		return false;
+	}
+	if (document.form.swMM.value=="")
+	{
+		alert("시작월을 입력하여 주십시요.");
+		document.form.swMM.focus();
+		return false;
+	}
+	if (document.form.swDD.value=="")
+	{
+		alert("시작일을 입력하여 주십시요.");
+		document.form.swDD.focus();
+		return false;
+	}
+
+
+
+	if (document.form.ewYY.value=="")
+	{
+		alert("종료년을 입력하여 주십시요.");
+		document.form.ewYY.focus();
+		return false;
+	}
+	if (document.form.ewMM.value=="")
+	{
+		alert("종료월을 입력하여 주십시요.");
+		document.form.ewMM.focus();
+		return false;
+	}
+	if (document.form.ewDD.value=="")
+	{
+		alert("종료일을 입력하여 주십시요.");
+		document.form.swDD.focus();
+		return false;
+	}
+
+
+
+	if (document.form.hPayAmt.value=="" || document.form.hPayAmt.value=="0")
+	{
+		alert("용역수수료를 입력하여 주십시요.");
+		document.form.dPayAmt.focus();
+		return false;
+	}
+
+ 
+}
+
+
+if (docno=='C007'  )
+{
+	if (document.form.schYM.value.length < 7)
+	{
+		alert("정확한 계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.schYM.value=="")
+	{
+		alert("계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.empCd.value=="")
+	{
+		alert("근로자를 선택하여 주십시요.");
+		document.form.empCd.focus();
+		return false;
+	}
+	if (document.form.workPlace.value=="")
+	{
+		alert("근무장소를 입력하여 주십시요.");
+		document.form.workPlace.focus();
+		return false;
+	}
+	if (document.form.jobContent.value=="")
+	{
+		alert("업무내용를 입력하여 주십시요.");
+		document.form.jobContent.focus();
+		return false;
+	}
+	if (document.form.swYMD.value.length < 10)
+	{
+		alert("근무시작일을 입력하여 주십시요.");
+		document.form.swYMD.focus();
+		return false;
+	}
+	if (document.form.ewYMD.value.length < 10)
+	{
+		alert("근무종료일을 입력하여 주십시요.");
+		document.form.ewYMD.focus();
+		return false;
+	}
+	if (document.form.dPayAmt.value=="" || document.form.dPayAmt.value=="0")
+	{
+		alert("포괄일당을 입력하여 주십시요.");
+		document.form.dPayAmt.focus();
+		return false;
+	}
+	if (document.form.workHour.value=="")
+	{
+		alert("일일근무시간을 입력하여 주십시요.");
+		document.form.workHour.focus();
+		return false;
+	}
+if ($("#day1").is(':checked')==false &&
+$("#day2").is(':checked')==false &&
+$("#day3").is(':checked')==false &&
+$("#day4").is(':checked')==false &&
+$("#day5").is(':checked')==false &&
+$("#day6").is(':checked')==false &&
+$("#day7").is(':checked')==false &&
+$("#day8").is(':checked')==false &&
+$("#day9").is(':checked')==false &&
+$("#day10").is(':checked')==false &&
+$("#day11").is(':checked')==false &&
+$("#day12").is(':checked')==false &&
+$("#day13").is(':checked')==false &&
+$("#day14").is(':checked')==false &&
+$("#day15").is(':checked')==false &&
+$("#day16").is(':checked')==false &&
+$("#day17").is(':checked')==false &&
+$("#day18").is(':checked')==false &&
+$("#day19").is(':checked')==false &&
+$("#day20").is(':checked')==false &&
+$("#day21").is(':checked')==false &&
+$("#day22").is(':checked')==false &&
+$("#day23").is(':checked')==false &&
+$("#day24").is(':checked')==false &&
+$("#day25").is(':checked')==false &&
+$("#day26").is(':checked')==false &&
+$("#day27").is(':checked')==false &&
+$("#day28").is(':checked')==false &&
+$("#day29").is(':checked')==false &&
+$("#day30").is(':checked')==false &&
+$("#day31").is(':checked')==false 
+)
+{
+		alert("근무일은 하나이상 반드시 체크 하셔야 합니다.");
+		document.form.day1.focus();
+		return false;
+}
+	if (document.form.totDay.value=="" || document.form.totDay.value=="0")
+	{
+		alert("근무일수를 체크하여 주십시요.");
+		document.form.totDay.focus();
+		return false;
+	}
+	if (document.form.swHour.value=="")
+	{
+		alert("근무시작시간을 입력하여 주십시요.");
+		document.form.swHour.focus();
+		return false;
+	}
+	if (document.form.swMin.value=="")
+	{
+		alert("근무시작분을 입력하여 주십시요.");
+		document.form.swMin.focus();
+		return false;
+	}
+	if (document.form.ewHour.value=="")
+	{
+		alert("근무종료시간을 입력하여 주십시요.");
+		document.form.ewHour.focus();
+		return false;
+	}
+	if (document.form.ewMin.value=="")
+	{
+		alert("근무종료분을 입력하여 주십시요.");
+		document.form.ewMin.focus();
+		return false;
+	}
+	if (document.form.srHour.value=="")
+	{
+		alert("휴게시작시간을 입력하여 주십시요.");
+		document.form.srHour.focus();
+		return false;
+	}
+	if (document.form.srMin.value=="")
+	{
+		alert("휴게시작분을 입력하여 주십시요.");
+		document.form.srMin.focus();
+		return false;
+	}
+	if (document.form.erHour.value=="")
+	{
+		alert("휴게종료시간을 입력하여 주십시요.");
+		document.form.erHour.focus();
+		return false;
+	}
+	if (document.form.erMin.value=="")
+	{
+		alert("휴게종료분을 입력하여 주십시요.");
+		document.form.erMin.focus();
+		return false;
+	}
+
+
+}
+
+
+// 판매대행
+if (docno=='D007'  )
+{
+	if (document.form.schYM.value.length < 7)
+	{
+		alert("정확한 계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.schYM.value=="")
+	{
+		alert("계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.empCd.value=="")
+	{
+		alert("근로자를 선택하여 주십시요.");
+		document.form.empCd.focus();
+		return false;
+	}
+	if (document.form.etc1.value=="")
+	{
+		alert("제품명을 입력하여 주십시요.");
+		document.form.etc1.focus();
+		return false;
+	}
+	if (document.form.etc2.value=="")
+	{
+		alert("수량을 입력하여 주십시요.");
+		document.form.etc2.focus();
+		return false;
+	}
+
+	if (document.form.swYY.value=="")
+	{
+		alert("시작년을 입력하여 주십시요.");
+		document.form.swYY.focus();
+		return false;
+	}
+	if (document.form.swMM.value=="")
+	{
+		alert("시작월을 입력하여 주십시요.");
+		document.form.swMM.focus();
+		return false;
+	}
+	if (document.form.swDD.value=="")
+	{
+		alert("시작일을 입력하여 주십시요.");
+		document.form.swDD.focus();
+		return false;
+	}
+	if (document.form.ewYY.value=="")
+	{
+		alert("종료년을 입력하여 주십시요.");
+		document.form.ewYY.focus();
+		return false;
+	}
+	if (document.form.ewMM.value=="")
+	{
+		alert("종료월을 입력하여 주십시요.");
+		document.form.ewMM.focus();
+		return false;
+	}
+	if (document.form.ewDD.value=="")
+	{
+		alert("종료일을 입력하여 주십시요.");
+		document.form.swDD.focus();
+		return false;
+	}
+	if (document.form.mPayAmt.value=="")
+	{
+		alert("수수료를 입력하여 주십시요.");
+		document.form.mPayAmt.focus();
+		return false;
+	}
+
+}
+
+
+// 사직원
+if (docno=='I007')
+{
+	if (document.form.etc2.value =="")
+	{
+		alert("퇴사일을 입력하여 주십시요.");
+		document.form.etc2.focus();
+		return false;
+	}
+}
+
+// 공통=======================
+
+//	if (document.form.etc2.value=="")
+//	{
+//		alert("퇴사일을 입력하여 주십시요.");
+//		document.form.etc2.focus();
+//		return false;
+//	}
+	if (document.form.contractYY.value=="")
+	{
+		alert("계약년도를 입력하여 주십시요.");
+		document.form.contractYY.focus();
+		return false;
+	}
+	if (document.form.contractMM.value=="")
+	{
+		alert("계약월을 입력하여 주십시요.");
+		document.form.contractMM.focus();
+		return false;
+	}
+	if (document.form.contractDD.value=="")
+	{
+		alert("계약일을 입력하여 주십시요.");
+		document.form.contractDD.focus();
+		return false;
+	}
+
+//금액 제어 넣기
+	if (confirm("저장하시겠습니까?")){
+		document.form.action = "aa70_ok.exp";
+		document.form.encoding = "multipart/form-data"
+		document.form.submit();
+	}
+
+}
+
+function goList() {
+		location.href = "aa7_List.exp";
+}
+function Row_Del(val) {
+
+if (document.form.empCd.value=="")
+{
+	alert("근로자를 선택하여 주십시요.");
+	return false;
+} else {
+if(val <= 100) 
+{
+	if(confirm("기존 자료 삭제후 진행 됩니다.\n 다시작성 하시겠습니까?")) {
+
+		document.form.Process.value = "delete";
+
+		form.action = "aa70_ok.exp";
+		form.encoding = "multipart/form-data"
+		form.submit();
+		return;
+	}
+} else {
+		//alert("사인완료후에는 수정 및 자료삭제가 불가 합니다.\n 부득히한 경우는 시스템관리자에게 문의 바랍니다.\n테스트는 다시작성이 가능 합니다.");
+		//return false;
+	if(confirm("서명이된 자료입니다.\n기존 자료 삭제후 진행 됩니다.\n 그래도 다시작성 하시겠습니까?")) {
+
+		document.form.Process.value = "delete";
+
+		form.action = "aa70_ok.exp";
+		form.encoding = "multipart/form-data"
+		form.submit();
+		return;
+	}
+}
+	return;
+}
+}
+function goSite(){
+	if (document.form.nmKrn.value=="")
+	{
+		alert("근로자를 선택하여 주십시요.");
+		return false;
+	} else {
+		//var strUrl = "http://m.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		//var strUrl = "http://1.255.226.38:782/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		var strUrl = "http://s.uniquepay.co.kr/auto.exp??cmpCd=<%=cmpCd%>&en_nmKrn=<%=en_nmKrn%>&en_idNmb1=<%=en_idNmb1%>&gubun=manager&en_Pay_Pass=<%=en_idNmb1%>";
+
+
+		//strUrl = encodeURIComponent(strUrl)
+		//alert(strUrl);
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+}
+
+function popCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	var _url = "/Sub01/popEntry.exp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "bulls1"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			//alert(_params[i]);
+			form.appendChild(param);
+		}
+	} 
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","bulls1","left=200,width=1024,height=600,scrollbars=yes");
+	uview.focus();
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+function Print(val){
+
+	if (document.form.schYM.value.length < 7)
+	{
+		alert("정확한 계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.schYM.value=="")
+	{
+		alert("계약년월을 입력하여 주십시요.");
+		document.form.schYM.focus();
+		return false;
+	}
+	if (document.form.empCd.value=="")
+	{
+		alert("사원을 먼저 선택하여 주십시요.");
+		document.form.empCd.focus();
+		return false;
+	}
+//	if (document.form.workPlace.value=="")
+//	{
+//		alert("근무장소를 먼저 입력하여 주십시요.");
+//		document.form.workPlace.focus();
+//		return false;
+//	}
+
+//	if (document.form.jobContent.value=="")
+//	{
+//		alert("업무내용을 먼저 입력하여 주십시요.");
+//		document.form.jobContent.focus();
+//		return false;
+//	}
+
+if (val==1){
+valNm="KAM";
+gubun="KAM";
+}else if (val==2){
+valNm="SA";
+gubun="SA";
+}else if (val==3){
+valNm="TM";
+gubun="TM";
+}else if (val==4){
+valNm="마케팅";
+gubun="MARKET";
+}else if (val==5){
+valNm="서비스";
+gubun="SERVICE";
+}else if (val==6){ 
+valNm="지점장";
+gubun="JIGUM";
+}else if (val==7){ 
+valNm="헬스케어";
+gubun="HEALTHCARE";
+}else if (val==8){ 
+valNm="BHC";
+gubun="BHC";
+}else if (val==9){ 
+valNm="신채널";
+gubun="NEWCH";
+}
+	if(confirm(valNm+"을(를) 입력 하시겠습니까?")){
+			//var _params_enc = {cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",contractYM:document.form.schYM.value,gubun:gubun};
+			//var _paramStr= JSON.stringify(_params_enc);
+			//alert(_paramStr);
+			//popCommon(_paramStr);
+	MidIt();
+var uview = window.open("/Sub01/popEntry.exp?cmpCd=<%=cmpCd%>&empCd=<%=empCd%>&contractYM="+document.form.schYM.value+"&gubun="+gubun+"&docid=<%=docid%>","bulls1","left=200,width=1024,height=600,scrollbars=yes");
+uview.focus();
+	}
+	return;
+}
+
+</script>
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+
+	<script type="text/javascript">
+		 
+		 exportFileSave = function()
+		 {	
+			 var _exportStartDate = new Date();
+			 
+				var _params = {PROJECT_NAME:"SIGN_V2",FORM_ID:"contractID<%=no%>",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				
+				var _ubparams = {};
+				_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+				_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+				_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+				_params.CIRCULATION = "1";					//부수
+				_params.FILE_NAME = "Mview.ubx";
+				_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+				_ubparams.empCd='<%=empCd%>'; //파라미터 
+				_ubparams.docno='<%=no%>'; //파라미터
+				_ubparams.docid='<%=docid%>'; //파라미터
+				var _jsonParams = JSON.stringify(_ubparams);
+				_params.UBPARAMS = _jsonParams;
+					
+				var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+
+				 $.ajax({
+			            url:_url,
+			            type:'post',
+			            data:_params,
+			            success:function(data){
+			            	var _date = new Date();
+			            	
+			    			var diff = _date.getTime() - _exportStartDate.getTime();
+			    			var diffSec = Math.floor( diff / 1000% 60 );         
+			    			var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+			    			
+			            	var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+			                var _item = JSON.parse(  decodeURIComponent(data) );
+			                var _data = _item.Data;
+			                // data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+			                //{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+			                $("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+			               
+			                getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+			                console.log(_data.filePath + _data.fileName);
+			                //getDownLoadFile2( _data.filePath + _data.fileName);
+			            }
+			     });
+		 };
+		 
+		// UBIFORNM 다운로드 메소드를 호출하여 저장된 파일을 호출 하도록 하는 샘플
+		getDownLoadFile = function(_path)
+		{
+			var _params = {METHOD_NAME:"downloadFile",CALL:"VIEWER5",FILE_TYPE:"exec"};
+			_params.URL = base64Encode(_path);										// 유비폼 파일 다운로드 URL전달시에는  BASE64인코딩된 문자로 전달해야 서버에서 Decode하여 파일을 로드하기 때문에 Base64Encode 처리 
+			
+				var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";			// 유비폼 URL
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile");
+		};
+		
+		// 샘플로 작성된 파일다운로드 서비스를 호출하여 다운로드 받는 샘플
+		getDownLoadFile2 = function(_path)
+		{
+			var _params = {};
+			_params.URL = encodeURIComponent(_path);
+			console.log('_path');
+				var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile2");
+		}
+		
+		
+		//  IFRAME에서 받아서 오픈할수 잇도록 서비스 호출  
+		function OpenWindowWithPost(url, params)
+		{
+			console.log("OpenWindowWithPost");
+			// 서버에 전송할 Parameter 처리 
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", url);
+		    
+			for (var i in params)
+			{
+				if (params.hasOwnProperty(i))
+				{
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = i;
+					input.value = params[i];
+					form.appendChild(input);
+				}
+			}
+
+			document.body.appendChild(form);
+			
+			// PDF파일을 받을수 있도록 IFrame를 Form에 Target로 지정
+			form.setAttribute("target", "pdfIframe");					// 생성되어 있는 IFrame의 이름으로 지정
+			
+			// FORM 전송
+			form.submit();
+			
+			// 전송 완료후 Form 제거 
+			document.body.removeChild(form);
+
+			console.log("OpenWindowWithPost");
+		}
+		
+		
+		// BASE64 인코딩 처리 
+		function initBase64() {
+		    enc64List = new Array();
+		    dec64List = new Array();
+		    var i;
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(65 + i);
+		    }
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(97 + i);
+		    }
+		    for (i = 0; i < 10; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(48 + i);
+		    }
+		    enc64List[enc64List.length] = "+";
+		    enc64List[enc64List.length] = "/";
+		    for (i = 0; i < 128; i++) {
+		        dec64List[dec64List.length] = -1;
+		    }
+		    for (i = 0; i < 64; i++) {
+		        dec64List[enc64List[i].charCodeAt(0)] = i;
+		    }
+		}
+		
+		function base64Encode(str) {
+		    initBase64();
+		    var c, d, e, end = 0;
+		    var u, v, w, x;
+		    var ptr = -1;
+		    var input = str.split("");
+		    var output = "";
+		    while(end == 0) {
+		        c = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end = 1) ? 0 : 0);
+		        d = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        e = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        u = enc64List[c >> 2];
+		        v = enc64List[(0x00000003 & c) << 4 | d >> 4];
+		        w = enc64List[(0x0000000F & d) << 2 | e >> 6];
+		        x = enc64List[e & 0x0000003F];
+		        if (end >= 1) {x = "=";}
+		        if (end == 2) {w = "=";}
+		        if (end < 3) {output += u + v + w + x;}
+		    }
+		    var formattedOutput = "";
+		    var lineLength = 76;
+		    while (output.length > lineLength) {
+		     formattedOutput += output.substring(0, lineLength) + "\n";
+		     output = output.substring(lineLength);
+		    }
+		    formattedOutput += output;
+		    return formattedOutput;
+		}
+
+
+	
+				 
+	</script>
+<form name="form" action="aa70.kmf" method="post">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="copyyn" value="<%=copyyn%>">
+<div class="right_side">
+<div class="right_content"> 
+
+<%
+'개별계약내용 가져오기==================================================================================================
+	'Response.write "aa" & bubCd
+	'Response.end
+%>
+<!--#include virtual="/include/copyyn_n_C007.kmf"-->
+<%
+	'Response.write "aa" & bubCd
+	'Response.end
+'개별계약내용 가져오기==================================================================================================
+'공통내용가져오기=====================================================================================================
+'기준계약서를 입력하면 공통 테이블에 저장 되어 다른 계약서 작성시 같은 항목을 가져오기 위함 유준상 2018-09-18
+
+If session("userid")="ymrjg" Or  session("userid")="pmark" Or  session("userid")="cu5" Or  session("userid")="bi" then
+	'Response.write copyyn &"^"&bossname & "<--"
+	'Response.End
+End if	
+
+If docid="" Or isnull(docid) then
+	sDef = ""
+	sDef = sDef & " Select *"
+	sDef = sDef & "	From tbl_t_baab_C007 b "
+	sDef = sDef & " left outer join  tbl_t_contract_common a on A.cmpCd=b.cmpCd and a.empCd=b.empCd"' and A.swYY = '" & schYY &"' and A.swMM = '" & schMM &"'"
+	sDef = sDef & "	Where "
+	sDef = sDef & "			b.cmpCd = '"& cmpCd & "'"
+	sDef = sDef & " 	and b.empCd = '" & empCd &"'"
+	If cmpCd<>"C010" then
+	sDef = sDef & " 	and a.swYY = '" & schYY &"'"
+	sDef = sDef & " 	and A.swMM = '" & schMM &"'"
+	End if
+	set Rs9 = dbcon.execute(sDef)
+	'Response.write sDef
+	'Response.end
+    If Not(Rs9.eof And Rs9.bof) then
+		If cmpCd="C006" Or (cmpCd="C010") then'사임당용 / 풀무원 기간제
+			swYY=Left(Rs9("enter_date"),4)
+			swMM=Right(Left(Rs9("enter_date"),7),2)
+			schYY=Left(Rs9("enter_date"),4)
+			schMM=Right(Left(Rs9("enter_date"),7),2)
+			schYM=schYY & "-" & schMM
+			swDD=Right(Rs9("enter_date"),2)
+			ewYY=Left(Rs9("retire_date"),4)
+			ewMM=Right(Left(Rs9("retire_date"),7),2)
+			ewDD=Right(Rs9("retire_date"),2)
+		Else
+			swYY=Rs9("swYY")
+			swMM=Rs9("swMM")
+			If isnull(swYY) Or swYY="" Then
+				Process = "Save1"
+				swYY=schYY
+			End if
+			If isnull(swMM) Or swMM="" Then
+				swMM=schMM
+			End if
+			swDD=Rs9("swDD")
+			ewYY=Rs9("ewYY")
+			ewMM=Rs9("ewMM")
+			ewDD=Rs9("ewDD")
+		End if
+		workPlace=Rs9("workPlace")
+		jobContent=Rs9("jobContent")
+		jobContent1=Rs9("jobContent1")
+		jobContent2=Rs9("jobContent2")
+		swHour=Rs9("swHour")
+		swMin=Rs9("swMin")
+		ewHour=Rs9("ewHour")
+		ewMin=Rs9("ewMin")
+		srHour=Rs9("srHour")
+		srMin=Rs9("srMin")
+		erHour=Rs9("erHour")
+		erMin=Rs9("erMin")
+		workDay=Rs9("workDay")
+		holiday=Rs9("holiday")
+		mPayAmt=Rs9("mPayAmt")
+		dPayAmt=Rs9("dPayAmt")
+		hPayAmt=Rs9("hPayAmt")
+		yPayAmt=Rs9("yPayAmt")
+		
+
+		enter_date=Rs9("enter_date")
+		retire_date=Rs9("retire_date")
+		scmpNm=Rs9("scmpNm")
+
+		If cmpCd="C006" then'사임당용
+		contractYY=Left(Rs9("enter_date"),4)
+		contractMM=Right(Left(Rs9("enter_date"),7),2)
+		contractDD=Right(Rs9("enter_date"),2)
+		Else
+		contractYY=Rs9("contractYY")
+		contractMM=Rs9("contractMM")
+		contractDD=Rs9("contractDD")
+		End if
+	End If
+	Rs9.close
+	Set Rs9 = nothing
+End If
+
+If isnull(yPayAmt) Or yPayAmt="" Then 
+yPayAmt=0
+End if
+If isnull(mPayAmt) Or mPayAmt=""  Then 
+mPayAmt=0
+End if
+If isnull(dPayAmt) Or dPayAmt=""  Then 
+dPayAmt=0
+End if
+If isnull(hPayAmt) Or hPayAmt=""  Then 
+hPayAmt=0
+End If
+If isnull(sudangamt1) Or sudangamt1=""  Then 
+sudangamt1=0
+End If
+If isnull(sudangamt2) Or sudangamt2=""  Then 
+sudangamt2=0
+End If
+If isnull(sudangamt3) Or sudangamt3=""  Then 
+sudangamt3=0
+End If
+If isnull(sudangamt4) Or sudangamt4=""  Then 
+sudangamt4=0
+End If
+
+If isnull(realfee) Or realfee="" Then 
+realfee=0
+End if
+If isnull(cardfee) Or cardfee="" Then 
+cardfee=0
+End if
+If isnull(cashfee) Or cashfee="" Then 
+cashfee=0
+End if
+If isnull(fee) Or fee="" Then 
+fee=0
+End if
+If isnull(kam) Or kam="" Then 
+kam=0
+End if
+If isnull(sa) Or sa="" Then 
+sa=0
+End if
+If isnull(tm) Or tm="" Then 
+tm=0
+End if
+If isnull(market) Or market="" Then 
+market=0
+End if
+If isnull(service) Or service="" Then 
+service=0
+End if
+If isnull(jigum) Or jigum="" Then 
+jigum=0
+End If
+If isnull(healthcare) Or healthcare="" Then 
+healthcare=0
+End if
+If isnull(BHC) Or BHC="" Then 
+BHC=0
+End if
+If isnull(NEWCH) Or NEWCH="" Then 
+NEWCH=0
+End if
+If isnull(hhap) Or hhap="" Then 
+hhap=0
+End if
+If isnull(gumsan) Or gumsan="" Then 
+gumsan=0
+End if
+'회사내용 가져오기==================================================================================================
+
+	sDef = ""
+	sDef = sDef & " Select 	Top 1 *"
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		cmpNm=Rs("cmpNm")
+		Com_Tel=Rs("Com_Tel")
+		Com_Addr=Rs("Address")
+		Boss_Name=Rs("Boss_Name")
+		'com_img=Rs("jik_in_pic")
+	End if
+	Rs.Close
+	Set Rs = Nothing
+	'Response.write Rw_Type
+'회사내용 가져오기==================================================================================================
+'사업장내용 가져오기==================================================================================================
+
+	sDef = ""
+	sDef = sDef & " Select 	Top 1 *"
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haac "
+	sDef = sDef & "	Where 1=1 "
+	sDef = sDef & "		and	cmpCd = '"& cmpCd & "'"
+	sDef = sDef & "		and	fctCd = '"& saupjang & "'"
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		fctRegi_No=Rs("fctRegi_No")
+		fctUrl=Rs("fctADDR_ENG")
+		fctAddr=Rs("Address")
+		fctBoss_Name=Rs("fctBoss_Name")
+		chrgTel=Rs("chrgTel")
+	End if
+	Rs.Close
+	Set Rs = Nothing
+	'Response.write "ss" & finishGu
+	'Response.end
+'회사내용 가져오기==================================================================================================
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'마감 여부 확인 하기==================================================================================================
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "  		swYY,swMM,swYY+swMM as swYM,case when isnull(finishGu,'N')<>'Y' then count(*) else 0 end as cnt ,case when isnull(finishGu,'N')<>'N' then count(*) else 0 end as fcnt "
+		sDef = sDef & "  From "
+		sDef = sDef & "  		tbl_t_contract_C007 a inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+		sDef = sDef & "  Where "
+		sDef = sDef & "  		a.cmpCd = '"&cmpCd&"' and b.fctCd='"&saupjang&"'"' and isnull(finishGu,'N')<>'Y' "
+		sDef = sDef & "		group by swYY,swMM,finishGu "
+		sDef = sDef & "		order by swYY,swMM "
+		'Response.write sDef
+		Set oRs = Dbcon.execute(sdef)
+		
+		cnt1=-1
+		cnt2=-1
+		cnt3=-1
+		cnt4=-1
+		cnt5=-1
+		cnt6=-1
+		cnt7=-1
+		cnt8=-1
+		cnt9=-1
+		cnt10=-1
+		cnt11=-1
+		cnt12=-1
+
+		fcnt1=-1
+		fcnt2=-1
+		fcnt3=-1
+		fcnt4=-1
+		fcnt5=-1
+		fcnt6=-1
+		fcnt7=-1
+		fcnt8=-1
+		fcnt9=-1
+		fcnt10=-1
+		fcnt11=-1
+		fcnt12=-1
+		If Not (oRs.Eof or oRs.Bof) Then
+			Do Until oRs.eof
+				Select Case oRs("swYM")
+				Case "201901"
+				ym1=oRs("swYM")
+				cnt1 = oRs("cnt")
+				fcnt1 = oRs("fcnt")
+				Case "201902"
+				ym2=oRs("swYM")
+				cnt2 = oRs("cnt")
+				fcnt2 = oRs("fcnt")
+				Case "201903"
+				ym3=oRs("swYM")
+				cnt3 = oRs("cnt")
+				fcnt3 = oRs("fcnt")
+				Case "201904"
+				ym4=oRs("swYM")
+				cnt4 = oRs("cnt")
+				fcnt4 = oRs("fcnt")
+				Case "201905"
+				ym5=oRs("swYM")
+				cnt5 = oRs("cnt")
+				fcnt5 = oRs("fcnt")
+				Case "201906"
+				ym6=oRs("swYM")
+				cnt6 = oRs("cnt")
+				fcnt6 = oRs("fcnt")
+				Case "201907"
+				ym7=oRs("swYM")
+				cnt7 = oRs("cnt")
+				fcnt7 = oRs("fcnt")
+				Case "201908"
+				ym8=oRs("swYM")
+				cnt8 = oRs("cnt")
+				fcnt8 = oRs("fcnt")
+				Case "201909"
+				ym9=oRs("swYM")
+				cnt9 = oRs("cnt")
+				fcnt9 = oRs("fcnt")
+				Case "201910"
+				ym10=oRs("swYM")
+				cnt10 = oRs("cnt")
+				fcnt10 = oRs("fcnt")
+				Case "201911"
+				ym11=oRs("swYM")
+				cnt11 = oRs("cnt")
+				fcnt11 = oRs("fcnt")
+				Case "201912"
+				ym12=oRs("swYM")
+				cnt12 = oRs("cnt")
+				fcnt12 = oRs("fcnt")
+				End Select
+				oRs.movenext
+			Loop
+		End If
+		oRs.close		
+		Set oRs = Nothing
+'마감확인하기 end=========================================================================================================================================
+endGu="N"
+Select Case Replace(schYM,"-","")
+Case ym1
+	If cnt1=0 And fcnt1>0 Then
+	endGu="Y"
+	End if
+Case ym2
+	If cnt2=0 And fcnt2>0 Then
+	endGu="Y"
+	End if
+Case ym3
+	If cnt3=0 And fcnt3>0 Then
+	endGu="Y"
+	End if
+Case ym4
+	If cnt4=0 And fcnt4>0 Then
+	endGu="Y"
+	End if
+Case ym5
+	If cnt5=0 And fcnt5>0 Then
+	endGu="Y"
+	End if
+Case ym6
+	If cnt6=0 And fcnt6>0 Then
+	endGu="Y"
+	End if
+Case ym7
+	If cnt7=0 And fcnt7>0 Then
+	endGu="Y"
+	End if
+Case ym8
+	If cnt8=0 And fcnt8>0 Then
+	endGu="Y"
+	End if
+Case ym9
+	If cnt9=0 And fcnt9>0 Then
+	endGu="Y"
+	End if
+Case ym10
+	If cnt10=0 And fcnt10>0 Then
+	endGu="Y"
+	End if
+Case ym11
+	If cnt11=0 And fcnt11>0 Then
+	endGu="Y"
+	End if
+Case ym12
+	If cnt12=0 And fcnt12>0 Then
+	endGu="Y"
+	End if
+Case else
+	
+	endGu="N"
+	
+End select
+
+'일단 불스원만 적용
+If cmpCd<>"C007" Then
+endGu="N"
+End if
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'#####################################################################################################################
+'Response.write "%%%" & Replace(schYM,"-","") & "%%%" & ym4 & "%%%" & endGu & "%%%" & docid & "%%%" & Display_Yn & "%%%" & finishGu
+	%>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전자계약 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">전자계약</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+				<%
+					sn=request.servervariables("script_name")
+					sDef="select * from tbl_t_doc_C007 where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(groupdocno,'')=no"
+					Set Rs = Dbcon.Execute (sDef)
+				 %>
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aaF7_ing_list.kmf">계약진행상황</a></span></li>
+
+					<%	While Not Rs.EOF 
+							sDef="select * from tbl_t_doc_C007 where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(no,'')='"&request("no")&"'"
+							Set Rs9 = Dbcon.Execute (sDef)
+							If Not(Rs9.eof And Rs9.bof) then
+								gdno=Rs9("groupdocno")
+							End If
+							Rs9.close
+							Set Rs9 = Nothing
+					
+							dno=Rs("no")
+							gdno=Rs("no")
+							title=Rs("title")
+				%>
+					<li <%If request("no")=dno Or Rs("no")=request("groupdocno") then%>class="current"<%else%>class=""<%End if%>><span><a class="tab" href="aa70.kmf?no=<%=dno%>&groupdocno=<%=gdno%>"><%=title%></a></span></li>
+				<% 		Rs.MoveNext 
+						wEnd 
+						Set Rs = Nothing	
+				%>
+
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+	<input type="hidden" name="New_Check" value="">
+	<input type="hidden" name="Process" value="<%=Process%>">
+	<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+	<input type="hidden" name="no" value="<%=no%>">
+	<input type="hidden" name="docno" value="<%=no%>">
+	<input type="text" name="groupdocno" value="<%=groupdocno%>">
+	문서번호 : <input type="text" name="docid" readonly value="<%=docid%>">
+
+<!--button-->
+<ul class="btn_area">
+	<li class="left"><span class="note_s"  class="text_blue1 text_bold"><font color=black size=3px>상단 <i id="users" class="icon-users" style="vertical-align:-2px; color:#000"></i> 클릭 또는 사원입력란을 클릭하시면 사원 명부가 나타납니다.<br>서명이 완료된후에는 수정 할 수 없습니다.</font>	<%If Process = "Save" then%><font color=red size=5px>수정모드 입니다.</font><%else%><font color=red size=5px>신규모드 입니다.</font><%End if%>
+	<%If cmpCd="C009" then%>
+<br><br> ■ 계약년월 : <input type="text" id="schYM" name="schYM" style="width:60px;height:20px;" value="<%=schYM%>"> <input type="button" id="btn_schYM" value="" />
+	<%else%>
+<br><br> ■ 계약년월 : <input type="text" id="schYM" name="schYM" style="width:60px;height:20px;" value="<%=schYM%>" onchange="setswYM();"> <input type="button" id="btn_schYM" value="" />
+	<%End if%>
+	</span></li>
+	<% If Display_Yn = "Y" Then %>
+		<!--<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:Print1();">출력</button></a></li>-->
+		<%If finishGu<>"Y" then%>
+		<li class="right"><button type="button" class="btn_orange ml10" onclick="javascript:Row_Del(<%=signImgLen%>,<%=signImg1Len%>);">삭제&다시작성</button></a></li>
+		<%elseIf finishGu="" then%>
+		<li class="right"><button type="button" class="btn_orange ml10" onclick="javascript:Row_Del(<%=signImgLen%>,<%=signImg1Len%>);">삭제&다시작성</button></a></li>
+		<%else%>
+		<li class="right"><button type="button" class="btn_gray ml10" onclick="javascript:alert('마감 자료 입니다.관리자에게 문의 바랍니다.');">삭제&다시작성</button></a></li>
+		<%End if%>
+<!--======================================================================================================================================================================-->
+		<%If (signImgLen <= 100 And signImg1Len <= 100) then%>
+		<li class="right"><button type="button" class="btn_sky ml10" onclick="alert('서명이 완료되지 않았습니다.\n서명완료후 다운로드 가능 합니다.');">PDF다운로드</button></a></li>
+		<%else%>
+		<li class="right"><button type="button" class="btn_sky ml10" onclick="javascript:exportFileSave();">PDF다운로드</button></a></li>
+		<%End if%>
+<!--======================================================================================================================================================================-->
+		<%If signImgLen >= 100 or signImg1Len >= 100 then'사인을 한경우%>
+			<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:alert('서명완료자료는 수정할 수 없습니다.관리자에게 문의 바랍니다.')">계약서저장</button></a></li>
+		<%else%>
+			<%If finishGu<>"Y" then%>
+			<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:SendIt('<%=no%>');">계약서저장</button></a></li>
+			<%elseIf finishGu="" then%>
+			<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:SendIt('<%=no%>');">계약서저장</button></a></li>
+			<%else%>
+			<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:alert('마감자료입니다.관리자에게 문의 바랍니다.')">계약서저장</button></a></li>
+			<%End If%>
+		<%End if%>
+		<li class="right"><button type="button" class="btn_orange ml10" onclick="javascript:goList();">목록가기</button></a></li>
+	<% End If %>
+</ul>
+<!--button end-->
+
+<%
+'계약서내용 가져오기==================================================================================================
+'풀무원 주휴수당 계산 2018-12-24
+'Response.write "aa" & workHour
+'Response.end
+If workHour="" Then
+Else
+If Len(workHour) > 2 Then
+else
+weekHour_view = workHour * 0.2
+totHour_view = workHour + weekHour_view
+End if
+End if
+'end
+	sDef = ""
+	sDef = sDef & " Select 	* "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_t_doc_C007 "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "' and useYN='Y'"
+	sDef = sDef & "	and	no = '"& no & "'"
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		contents=Rs("contents")
+	End if
+	Rs.Close
+	Set Rs = Nothing
+
+If schYm<>"" then
+	sDef = ""
+	sDef = sDef & " Select a.cmpCd,empCd "
+	sDef = sDef & " ,sum(isnull(case when gubun='KAM' then amt end,0)) as kam "
+	sDef = sDef & " ,sum(isnull(case when gubun='SA' then amt end,0)) as sa "
+	sDef = sDef & " ,sum(isnull(case when gubun='TM' then amt end,0)) as tm "
+	sDef = sDef & " ,sum(isnull(case when gubun='MARKET' then amt end,0)) as market "
+	sDef = sDef & " ,sum(isnull(case when gubun='SERVICE' then amt end,0)) as service "
+	sDef = sDef & " ,sum(isnull(case when gubun='JIGUM' then amt end,0)) as jigum "
+	sDef = sDef & " ,sum(isnull(case when gubun='HEALTHCARE' then amt end,0)) as Healthcare "
+	sDef = sDef & " ,sum(isnull(case when gubun='BHC' then amt end,0)) as BHC "
+	sDef = sDef & " ,sum(isnull(case when gubun='NEWCH' then amt end,0)) as NEWCH "
+	sDef = sDef & " From tbl_t_C007fee a "
+	sDef = sDef & " inner join tbl_m_haae b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd "
+	sDef = sDef & " Where a.cmpCd = '"&cmpCd&"' "
+	sDef = sDef & " and a.empCd = '"&empCd&"' "
+	sDef = sDef & " and a.contractYM = '"&schYM&"'"
+	sDef = sDef & " group by a.cmpcd,a.empCd"
+'Response.write sDef
+'Response.end
+
+	Set Rs = Dbcon.Execute(sDef)
+	If Not (Rs.EOF or Rs.BOF) Then
+		kam=Rs("kam")
+		sa=Rs("sa")
+		tm=Rs("tm")
+		market=Rs("market")
+		service=Rs("service")
+		jigum=Rs("jigum")
+		Healthcare=Rs("Healthcare")
+		BHC=Rs("BHC")
+		NEWCH=Rs("NEWCH")
+		hhap=CLng(kam)+CLng(sa)+CLng(tm)+CLng(market)+CLng(service)+CLng(jigum)+CLng(Healthcare)+CLng(BHC)+CLng(NEWCH)
+	Else
+		kam=0
+		sa=0
+		tm=0
+		market=0
+		service=0
+		jigum=0
+		Healthcare=0
+		BHC=0
+		NEWCH=0
+	End if
+End if
+
+
+	rcontents=Replace(contents,"$$","")
+	If signImgLen >= 100 or signImg1Len >= 100 then'사인을 한경우
+	rcontents=Replace(rcontents,"@@docid@@","<font color=red>"&docid&"</font>")
+	rcontents=Replace(rcontents,"@@cmpNm@@","<font color=red>"&cmpnm&"</font>")
+	rcontents=Replace(rcontents,"@@nmKrn@@","<font color=blue>"&nmKrn&"</font>")
+	rcontents=Replace(rcontents,"@@email@@","<font color=blue>"&email&"</font>")
+	rcontents=Replace(rcontents,"@@empCd@@","<input type='text' id='empCd' name='empCd' size='20' readonly value='"&empCd&"'>")
+	rcontents=Replace(rcontents,"@@YYYY@@","<font color=blue>"&swYY&"</font>")
+	rcontents=Replace(rcontents,"@@jik@@","<font color=blue>"&jik&"</font>")
+	rcontents=Replace(rcontents,"@@job@@","<font color=blue>"&job&"</font>")
+	rcontents=Replace(rcontents,"@@swYMD@@","<input type='text' name='swYMD' size='12' readonly value='"&swYY&"-"&swMM&"-"&swDD&"'>")
+	rcontents=Replace(rcontents,"@@swYY@@","<input type='text' name='swYY' size='4' readonly value='"&swYY&"'>")
+	rcontents=Replace(rcontents,"@@swMM@@","<input type='text' name='swMM' size='4' readonly value='"&swMM&"'>")
+	rcontents=Replace(rcontents,"@@swDD@@","<input type='text' name='swDD' size='4' readonly value='"&swDD&"'>")
+	rcontents=Replace(rcontents,"@@ewYMD@@","<input type='text' name='ewYMD' size='12' readonly value='"&ewYY&"-"&ewMM&"-"&ewDD&"'>")
+	rcontents=Replace(rcontents,"@@ewYY@@","<input type='text' name='ewYY' size='4' readonly value='"&ewYY&"'>")
+	rcontents=Replace(rcontents,"@@ewMM@@","<input type='text' name='ewMM' size='4' readonly value='"&ewMM&"'>")
+	rcontents=Replace(rcontents,"@@ewDD@@","<input type='text' name='ewDD' size='4' readonly value='"&ewDD&"'>")
+	rcontents=Replace(rcontents,"@@work_stateNM@@","<input type='text' name='work_stateNM' size='50' readonly value='"&work_stateNM&"'>")
+	rcontents=Replace(rcontents,"@@work_stateNMs@@","<input type='text' name='work_stateNM' size='10' readonly placeholder='P/T 또는 공란' value='"&work_stateNM&"'>")
+	If docno="G007" Then
+	rcontents=Replace(rcontents,"@@workPlace@@","<input type='text' name='workPlace' size='20' readonly value='"&workPlace&"'>")
+	else
+	rcontents=Replace(rcontents,"@@workPlace@@","<input type='text' name='workPlace' size='40' readonly value='"&workPlace&"'>")
+	End if
+	rcontents=Replace(rcontents,"@@jobContent@@","<input type='text' name='jobContent' size='40' readonly value='"&jobContent&"'>")
+	rcontents=Replace(rcontents,"@@jobContent1@@","<input type='text' name='jobContent1' size='50' readonly value='"&jobContent1&"'>")
+	rcontents=Replace(rcontents,"@@jobContent2@@","<input type='text' name='jobContent2' size='50' readonly value='"&jobContent2&"'>")
+	rcontents=Replace(rcontents,"@@jobContent3@@","<input type='text' name='jobContent3' size='50' readonly value='"&jobContent3&"'>")
+	rcontents=Replace(rcontents,"@@swHour@@","<input type='text' name='swHour' style='width:30px;' readonly value='"&swHour&"'>")
+	rcontents=Replace(rcontents,"@@swMin@@","<input type='text' name='swMin' style='width:30px;' readonly value='"&swMin&"'>")
+	rcontents=Replace(rcontents,"@@ewHour@@","<input type='text' name='ewHour' style='width:30px;' readonly value='"&ewHour&"'>")
+	rcontents=Replace(rcontents,"@@ewMin@@","<input type='text' name='ewMin' style='width:30px;' readonly value='"&ewMin&"'>")
+	rcontents=Replace(rcontents,"@@srHour@@","<input type='text' name='srHour' style='width:30px;' readonly value='"&srHour&"'>")
+	rcontents=Replace(rcontents,"@@srMin@@","<input type='text' name='srMin' style='width:30px;' readonly value='"&srMin&"'>")
+	rcontents=Replace(rcontents,"@@erHour@@","<input type='text' name='erHour' style='width:30px;' readonly value='"&erHour&"'>")
+	rcontents=Replace(rcontents,"@@erMin@@","<input type='text' name='erMin' style='width:30px;' readonly value='"&erMin&"'>")
+
+	rcontents=Replace(rcontents,"@@eswHour@@","<input type='text' name='eswHour' style='width:30px;' readonly value='"&eswHour&"'>")
+	rcontents=Replace(rcontents,"@@eswMin@@","<input type='text' name='eswMin' style='width:30px;' readonly value='"&eswMin&"'>")
+	rcontents=Replace(rcontents,"@@eewHour@@","<input type='text' name='eewHour' style='width:30px;' readonly value='"&eewHour&"'>")
+	rcontents=Replace(rcontents,"@@eewMin@@","<input type='text' name='eewMin' style='width:30px;' readonly value='"&eewMin&"'>")
+	rcontents=Replace(rcontents,"@@esrHour@@","<input type='text' name='esrHour' style='width:30px;' readonly value='"&esrHour&"'>")
+	rcontents=Replace(rcontents,"@@esrMin@@","<input type='text' name='esrMin' style='width:30px;' readonly value='"&esrMin&"'>")
+	rcontents=Replace(rcontents,"@@eerHour@@","<input type='text' name='eerHour' style='width:30px;' readonly value='"&eerHour&"'>")
+	rcontents=Replace(rcontents,"@@eerMin@@","<input type='text' name='eerMin' style='width:30px;' readonly value='"&eerMin&"'>")
+
+'Response.write BossName & "<====1"
+	'If cmpCd="C007" Then
+		rcontents=Replace(rcontents,"@@BossName@@",BossName)
+	'End if
+	
+	'If cmpCd="C007" Then
+		rcontents=Replace(rcontents,"@@BossName1@@","<font size='5'>" & BossName1 & "</font>")
+	'End If
+	
+	rcontents=Replace(rcontents,"@@workDay@@","<input type='text' name='workDay' size='4' readonly value='"&workDay&"'>")
+	rcontents=Replace(rcontents,"@@holiday@@","<input type='text' name='holiday' size='4' readonly value='"&holiday&"'>")
+	rcontents=Replace(rcontents,"@@mPayAmt@@","<input type='text' name='mPayAmt' style='width:80px;' readonly value='"&FormatNumber(mPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@dPayAmt@@","<input type='text' name='dPayAmt' style='width:80px;' readonly value='"&FormatNumber(dPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@hPayAmt@@","<input type='text' name='hPayAmt' style='width:80px;' readonly value='"&FormatNumber(hPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@bonusYN@@","<input type='text' name='bonusYN' style='width:80px;' readonly value='"&bonusYN&"'>")
+	rcontents=Replace(rcontents,"@@bonusAmt@@","<input type='text' name='bonusAmt' size='30' readonly value='"&bonusAmt&"'>")
+	rcontents=Replace(rcontents,"@@sudangYN@@","<input type='text' name='sudangYN' style='width:80px;' readonly value='"&sudangYN&"'>")
+'Response.write sudangAmt4 & "<--"
+'Response.End 
+	rcontents=Replace(rcontents,"@@sudangNM1@@","<input type='text' name='sudangNM1'  size='130' style='width:240px;' readonly readonly value='"&sudangNM1&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt1@@","<input type='text' name='sudangAmt1' style='width:80px;' readonly value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM2@@","<input type='text' name='sudangNM2' style='width:240px;' readonly value='"&sudangNM2&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt2@@","<input type='text' name='sudangAmt2' style='width:80px;' readonly value='"&FormatNumber(sudangAmt2,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM3@@","<input type='text' name='sudangNM3' style='width:80px;' readonly value='"&sudangNM3&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt3@@","<input type='text' name='sudangAmt3' style='width:80px;' readonly value='"&FormatNumber(sudangAmt3,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM4@@","<input type='text' name='sudangNM4' style='width:80px;' readonly value='"&sudangNM4&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt4@@","<input type='text' name='sudangAmt4' style='width:80px;' readonly value='"&FormatNumber(sudangAmt4,0)&"'>")
+	rcontents=Replace(rcontents,"@@payDayGu@@","<input type='text' name='payDayGu' style='width:80px;' readonly value='"&payDayGu&"'>")
+	rcontents=Replace(rcontents,"@@payDay@@","<input type='text' name='payDay' style='width:80px;' readonly value='"&payDay&"'>")
+	rcontents=Replace(rcontents,"@@payMethod@@","<input type='text' name='payMethod' style='width:80px;' readonly value='"&payMethod&"'>")
+	rcontents=Replace(rcontents,"@@contractYY@@","<input type='text' name='contractYY' size='4' readonly value='"&contractYY&"'>")
+	rcontents=Replace(rcontents,"@@contractMM@@","<input type='text' name='contractMM' size='4' readonly value='"&contractMM&"'>")
+	rcontents=Replace(rcontents,"@@contractDD@@","<input type='text' name='contractDD' size='4' readonly value='"&contractDD&"'>")
+	rcontents=Replace(rcontents,"@@Com_Tel@@","<font color=red>"&com_tel&"</font>")
+	rcontents=Replace(rcontents,"@@Com_Addr@@","<font color=red>"&Com_Addr&"</font>")
+	rcontents=Replace(rcontents,"@@Boss_Name@@","<font color=blue>"&Boss_Name&"</font>")
+	rcontents=Replace(rcontents,"@@hp@@","<font color=red>"&hp&"</font>")
+	rcontents=Replace(rcontents,"@@Address@@","<font color=red>"&Address&"</font>")
+	rcontents=Replace(rcontents,"@@Com_Img@@","<img src='/Sub07/showimg.exp?cmpCd="&cmpCd&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg@@","<img src='/Sub07/showSign.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg1@@","<img src='/Sub07/showSign1.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg2@@","<img src='/Sub07/showSign2.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	If docno="G007" Then
+	rcontents=Replace(rcontents,"@@memo1@@","<input type='text' name='memo1' size='10' readonly value='"&memo1&"'>")
+	else
+	rcontents=Replace(rcontents,"@@memo1@@","<input type='text' name='memo1' size='80' readonly value='"&memo1&"'>")
+	End if
+	rcontents=Replace(rcontents,"@@memo2@@","<input type='text' name='memo2' size='80' readonly value='"&memo2&"'>")
+	rcontents=Replace(rcontents,"@@memo1_50@@","<input type='text' name='memo1' size='50' readonly value='"&memo1&"'>")
+	rcontents=Replace(rcontents,"@@memo2_50@@","<input type='text' name='memo2' size='50' readonly value='"&memo2&"'>")
+	rcontents=Replace(rcontents,"@@idNmb1@@","<input type='text' name='idNmb1' style='width:50px;' readonly value='"&idNmb1&"'>")
+	rcontents=Replace(rcontents,"@@idNmb2@@","<input type='text' name='idNmb2' style='width:60px;' readonly value='"&idNmb2&"'>")
+	rcontents=Replace(rcontents,"@@swHHMMtxt@@","<input type='text' name='swHHMMtxt' size='100' readonly value='"&swHHMMtxt&"'>")
+	rcontents=Replace(rcontents,"@@srHHMMtxt@@","<input type='text' name='srHHMMtxt' size='100' readonly value='"&srHHMMtxt&"'>")
+	rcontents=Replace(rcontents,"@@payAmttxt@@","<input type='text' name='payAmttxt' size='100' readonly value='"&payAmttxt&"'>")
+	rcontents=Replace(rcontents,"@@hp@@","<input type='text' name='Hand_Phone' size='20' readonly value='"&hp&"'>")
+	rcontents=Replace(rcontents,"@@returnMethod@@","<input type='text' name='returnMethod' size='100' readonly value='"&returnMethod&"'>")
+	rcontents=Replace(rcontents,"@@account@@","<input type='text' name='account' size='100' readonly value='"&account&"'>")
+	rcontents=Replace(rcontents,"@@prePay@@","<input type='text' name='prePay' size='30' readonly value='"&prePay&"'>")
+	rcontents=Replace(rcontents,"@@dprCd@@","<input type='text' name='dprCd' style='width:80px;' readonly value='"&dprCd&"'>")
+	rcontents=Replace(rcontents,"@@dprNm@@","<font color=blue>"&dprNm&"</font>")
+	rcontents=Replace(rcontents,"@@yPayAmt@@","<input type='text' name='yPayAmt' style='width:80px;' readonly value='"&FormatNumber(yPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@totPayAmt@@","<font color=blue>"&FormatNumber(CLng(yPayAmt)+CLng(mPayAmt),0)&"</font>")
+	rcontents=Replace(rcontents,"@@during@@","<input type='text' name='during' style='width:80px;' readonly value='"&during&"'>")
+	rcontents=Replace(rcontents,"@@mTimetxt@@","<input type='text' name='mTimetxt' style='width:80px;' readonly value='"&mTimetxt&"'>")
+	rcontents=Replace(rcontents,"@@etc1@@","<input type='text' name='etc1' style='width:80px;' readonly value='"&etc1&"'>")
+
+
+
+	'rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' readonly value='"&etc2&"'>")
+ 
+	If docno="I007" then
+		''rcontents=Replace(rcontents,"@@etc2@@","<font color=blue>"&etc2&"</font>")
+		rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' readonly value='"&etc2&"'>")
+
+	else
+		rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' readonly value='"&etc2&"'>")
+	
+	End if
+
+
+	'사임당용
+	rcontents=Replace(rcontents,"@@tel@@","<input type='text' name='tel' size='20' readonly value='"&tel&"'>")
+	rcontents=Replace(rcontents,"@@chdt@@","<input type='text' name='chdt' size='20' readonly value='"&chdt&"'>")
+
+	rcontents=Replace(rcontents,"@@Address1@@","<input type='text' name='Address1' size='100' readonly value='"&Address1&"'>")
+
+	rcontents=Replace(rcontents,"@@agnm@@","<input type='text' name='agnm' style='width:80px;' readonly value='"&agnm&"'>")
+	rcontents=Replace(rcontents,"@@agidNmb1@@","<input type='text' name='agidNmb1' style='width:80px;' readonly value='"&agidNmb1&"'>")
+	rcontents=Replace(rcontents,"@@agrele@@","<input type='text' name='agrele' style='width:80px;' readonly value='"&agrele&"'>")
+	rcontents=Replace(rcontents,"@@agaddress@@","<input type='text' name='agaddress' size='100' readonly value='"&agaddress&"'>")
+
+	rcontents=Replace(rcontents,"@@svnm1@@","<input type='text' name='svnm1' style='width:80px;' readonly value='"&svnm1&"'>")
+	rcontents=Replace(rcontents,"@@svhp1@@","<input type='text' name='svhp1' style='width:80px;' readonly value='"&svhp1&"'>")
+	rcontents=Replace(rcontents,"@@svnm2@@","<input type='text' name='svnm2' style='width:80px;' readonly value='"&svnm2&"'>")
+	rcontents=Replace(rcontents,"@@svhp2@@","<input type='text' name='svhp2' style='width:80px;' readonly value='"&svhp2&"'>")
+	rcontents=Replace(rcontents,"@@agnmvw@@","<font color=blue>"&agnm&"</font>")
+	'불스원용
+	If UCase(day1)="Y" Then checked1 = "checked" End if
+	If UCase(day2)="Y" Then checked2 = "checked" End if
+	If UCase(day3)="Y" Then checked3 = "checked" End if
+	If UCase(day4)="Y" Then checked4 = "checked" End if
+	If UCase(day5)="Y" Then checked5 = "checked" End if
+	If UCase(day6)="Y" Then checked6 = "checked" End if
+	If UCase(day7)="Y" Then checked7 = "checked" End if
+	If UCase(day8)="Y" Then checked8 = "checked" End if
+	If UCase(day9)="Y" Then checked9 = "checked" End if
+	If UCase(day10)="Y" Then checked10 = "checked" End if
+	If UCase(day11)="Y" Then checked11 = "checked" End if
+	If UCase(day12)="Y" Then checked12 = "checked" End if
+	If UCase(day13)="Y" Then checked13 = "checked" End if
+	If UCase(day14)="Y" Then checked14 = "checked" End if
+	If UCase(day15)="Y" Then checked15 = "checked" End if
+	If UCase(day16)="Y" Then checked16 = "checked" End if
+	If UCase(day17)="Y" Then checked17 = "checked" End if
+	If UCase(day18)="Y" Then checked18 = "checked" End if
+	If UCase(day19)="Y" Then checked19 = "checked" End if
+	If UCase(day20)="Y" Then checked20 = "checked" End if
+	If UCase(day21)="Y" Then checked21 = "checked" End if
+	If UCase(day22)="Y" Then checked22 = "checked" End if
+	If UCase(day23)="Y" Then checked23 = "checked" End if
+	If UCase(day24)="Y" Then checked24 = "checked" End if
+	If UCase(day25)="Y" Then checked25 = "checked" End if
+	If UCase(day26)="Y" Then checked26 = "checked" End if
+	If UCase(day27)="Y" Then checked27 = "checked" End if
+	If UCase(day28)="Y" Then checked28 = "checked" End if
+	If UCase(day29)="Y" Then checked29 = "checked" End if
+	If UCase(day30)="Y" Then checked30 = "checked" End if
+	If UCase(day31)="Y" Then checked31 = "checked" End if
+	'Response.write "aa" & checked1 & checked2 & checked3
+
+	rcontents=Replace(rcontents,"@@allday@@","<input type='checkbox' id='allday' name='allday' "&checked32&" disabled value='Y'>전체선택")
+	rcontents=Replace(rcontents,"@@1@@","<input type='checkbox' id='day1' name='day1' "&checked1&" disabled value='Y'>1")
+	rcontents=Replace(rcontents,"@@2@@","<input type='checkbox' id='day2' name='day2' "&checked2&" disabled value='Y'>2")
+	rcontents=Replace(rcontents,"@@3@@","<input type='checkbox' id='day3' name='day3' "&checked3&" disabled value='Y'>3")
+	rcontents=Replace(rcontents,"@@4@@","<input type='checkbox' id='day4' name='day4' "&checked4&" disabled value='Y'>4")
+	rcontents=Replace(rcontents,"@@5@@","<input type='checkbox' id='day5' name='day5' "&checked5&" disabled value='Y'>5")
+	rcontents=Replace(rcontents,"@@6@@","<input type='checkbox' id='day6' name='day6' "&checked6&" disabled value='Y'>6")
+	rcontents=Replace(rcontents,"@@7@@","<input type='checkbox' id='day7' name='day7' "&checked7&" disabled value='Y'>7")
+	rcontents=Replace(rcontents,"@@8@@","<input type='checkbox' id='day8' name='day8' "&checked8&" disabled value='Y'>8")
+	rcontents=Replace(rcontents,"@@9@@","<input type='checkbox' id='day9' name='day9' "&checked9&" disabled value='Y'>9")
+	rcontents=Replace(rcontents,"@@10@@","<input type='checkbox' id='day10' name='day10' "&checked10&" disabled value='Y'>10")
+	rcontents=Replace(rcontents,"@@11@@","<input type='checkbox' id='day11' name='day11' "&checked11&" disabled value='Y'>11")
+	rcontents=Replace(rcontents,"@@12@@","<input type='checkbox' id='day12' name='day12' "&checked12&" disabled value='Y'>12")
+	rcontents=Replace(rcontents,"@@13@@","<input type='checkbox' id='day13' name='day13' "&checked13&" disabled value='Y'>13")
+	rcontents=Replace(rcontents,"@@14@@","<input type='checkbox' id='day14' name='day14' "&checked14&" disabled value='Y'>14")
+	rcontents=Replace(rcontents,"@@15@@","<input type='checkbox' id='day15' name='day15' "&checked15&" disabled value='Y'>15")
+	rcontents=Replace(rcontents,"@@16@@","<input type='checkbox' id='day16' name='day16' "&checked16&" disabled value='Y'>16")
+	rcontents=Replace(rcontents,"@@17@@","<input type='checkbox' id='day17' name='day17' "&checked17&" disabled value='Y'>17")
+	rcontents=Replace(rcontents,"@@18@@","<input type='checkbox' id='day18' name='day18' "&checked18&" disabled value='Y'>18")
+	rcontents=Replace(rcontents,"@@19@@","<input type='checkbox' id='day19' name='day19' "&checked19&" disabled value='Y'>19")
+	rcontents=Replace(rcontents,"@@20@@","<input type='checkbox' id='day20' name='day20' "&checked20&" disabled value='Y'>20")
+	rcontents=Replace(rcontents,"@@21@@","<input type='checkbox' id='day21' name='day21' "&checked21&" disabled value='Y'>21")
+	rcontents=Replace(rcontents,"@@22@@","<input type='checkbox' id='day22' name='day22' "&checked22&" disabled value='Y'>22")
+	rcontents=Replace(rcontents,"@@23@@","<input type='checkbox' id='day23' name='day23' "&checked23&" disabled value='Y'>23")
+	rcontents=Replace(rcontents,"@@24@@","<input type='checkbox' id='day24' name='day24' "&checked24&" disabled value='Y'>24")
+	rcontents=Replace(rcontents,"@@25@@","<input type='checkbox' id='day25' name='day25' "&checked25&" disabled value='Y'>25")
+	rcontents=Replace(rcontents,"@@26@@","<input type='checkbox' id='day26' name='day26' "&checked26&" disabled value='Y'>26")
+	rcontents=Replace(rcontents,"@@27@@","<input type='checkbox' id='day27' name='day27' "&checked27&" disabled value='Y'>27")
+	rcontents=Replace(rcontents,"@@28@@","<input type='checkbox' id='day28' name='day28' "&checked28&" disabled value='Y'>28")
+	rcontents=Replace(rcontents,"@@29@@","<input type='checkbox' id='day29' name='day29' "&checked29&" disabled value='Y'>29")
+	rcontents=Replace(rcontents,"@@30@@","<input type='checkbox' id='day30' name='day30' "&checked30&" disabled value='Y'>30")
+	rcontents=Replace(rcontents,"@@31@@","<input type='checkbox' id='day31' name='day31' "&checked31&" disabled value='Y'>31")
+	rcontents=Replace(rcontents,"@@totDay@@","<input type='text' id='totDay' name='totDay' style='width:60px;' readonly value='"&totDay&"'>")
+	rcontents=Replace(rcontents,"@@workHour@@","<input type='text' name='workHour' style='width:60px;' readonly value='"&workHour&"'>")
+	rcontents=Replace(rcontents,"@@weekHour@@","<input type='text' name='weekHour' style='width:60px;' readonly value='"&weekHour&"'>")
+	rcontents=Replace(rcontents,"@@weekHour_view@@","<font color=blue>"&weekHour_view&"</font>")
+	rcontents=Replace(rcontents,"@@totHour_view@@","<font color=blue>"&totHour_view&"</font>")
+	rcontents=Replace(rcontents,"@@workHour_view@@","<font color=blue>"&workHour&"</font>")
+	rcontents=Replace(rcontents,"@@workHour_view1@@","<font color=blue>"&workHour&"</font>")
+'2018-08-28 사업장정보 추가 유준상
+	rcontents=Replace(rcontents,"@@fctNm@@","<font color=blue>"&fctNm&"</font>")
+	rcontents=Replace(rcontents,"@@fctRegi_No@@","<font color=blue>"&fctRegi_No&"</font>")
+	rcontents=Replace(rcontents,"@@fctBoss_Name@@","<font color=blue>"&fctBoss_Name&"</font>")
+	rcontents=Replace(rcontents,"@@fctUrl@@","<font color=blue>"&fctUrl&"</font>")
+	rcontents=Replace(rcontents,"@@fctAddr@@","<font color=blue>"&fctAddr&"</font>")
+	rcontents=Replace(rcontents,"@@chrgTel@@","<font color=blue>"&chrgTel&"</font>")
+'2018-09-14 개인정보동의 추가 유준상
+If essYN="Y" Then
+echecked="checked"
+Else
+echeckedn="checked"
+End if
+If choYN="Y" Then
+cchecked="checked"
+Else
+ccheckedn="checked"
+End if
+If allYN="Y" Then
+achecked="checked"
+Else
+acheckedn="checked"
+End If
+
+	rcontents=Replace(rcontents,"@@essYN@@","<input type='radio' id='essYN' name='essYN' "&echecked&"  value='Y'>동의 <input type='radio' id='essYN' name='essYN'  "&echeckedn&" value='N'>동의안함 ")
+	rcontents=Replace(rcontents,"@@choYN@@","<input type='radio' id='choYN' name='choYN' "&cchecked&" value='Y'>동의 <input type='radio' id='choYN' name='choYN'  "&ccheckedn&" value='N'>동의안함 ")
+	rcontents=Replace(rcontents,"@@allYN@@","<input type='radio' id='allYN' name='allYN' "&achecked&" value='Y'>동의 <input type='radio' id='allYN' name='allYN'  "&acheckedn&" value='N'>동의하지않음 ")
+
+'파견취지
+'Response.write "aa" & peat
+'Response.end
+If peat = "조식" Then
+peatchk1 = "checked"
+End if
+If peat1 = "중식" Then
+peatchk2 = "checked"
+End if
+If peat2 = "석식" Then
+peatchk3 = "checked"
+End if
+If peat3 = "미제공" Then
+peatchk4 = "checked"
+End If
+
+If phouse = "제공" Then
+phousechk1 = "checked"
+End if
+If phouse = "미제공" Then
+phousechk2 = "checked"
+End If
+
+Select Case pwhy
+Case "1"
+pwhychk1 = "checked"
+Case "2"
+pwhychk2 = "checked"
+Case "3"
+pwhychk3 = "checked"
+End Select
+rcontents=Replace(rcontents,"@@pcmpNm@@","<input type='text' id='pcmpNm' name='pcmpNm' size='8' value='"&pcmpNm&"'>")
+rcontents=Replace(rcontents,"@@pperson@@","<input type='text' id='pperson' name='pperson' size='8' value='"&pperson&"'>")
+rcontents=Replace(rcontents,"@@pwhy@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk1&" value='1'>")
+rcontents=Replace(rcontents,"@@pwhy1@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk2&" value='2'>")
+rcontents=Replace(rcontents,"@@pwhy2@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk3&" value='3'>")
+rcontents=Replace(rcontents,"@@pnm@@","<input type='text' id='pnm' name='pnm' size='8' value='"&pnm&"'>")
+rcontents=Replace(rcontents,"@@pjik@@","<input type='text' id='pjik' name='pjik' size='8' value='"&pjik&"'>")
+rcontents=Replace(rcontents,"@@spYY@@","<input type='text' id='spYY' name='spYY' size='4' value='"&spYY&"'>")
+rcontents=Replace(rcontents,"@@spMM@@","<input type='text' id='spMM' name='spMM' size='4' value='"&spMM&"'>")
+rcontents=Replace(rcontents,"@@spDD@@","<input type='text' id='spDD' name='spDD' size='4' value='"&spDD&"'>")
+rcontents=Replace(rcontents,"@@pbuse1@@","<input type='text' id='pbuse1' name='pbuse1' size='8' value='"&pbuse1&"'>")
+rcontents=Replace(rcontents,"@@pjik1@@","<input type='text' id='pjik1' name='pjik1' size='8' value='"&pjik1&"'>")
+rcontents=Replace(rcontents,"@@pnm1@@","<input type='text' id='pnm1' name='pnm1' size='8' value='"&pnm1&"'>")
+rcontents=Replace(rcontents,"@@pbuse2@@","<input type='text' id='pbuse2' name='pbuse2' size='8' value='"&pbuse2&"'>")
+rcontents=Replace(rcontents,"@@pjik2@@","<input type='text' id='pjik2' name='pjik2' size='8' value='"&pjik2&"'>")
+rcontents=Replace(rcontents,"@@pnm2@@","<input type='text' id='pnm2' name='pnm2' size='8' value='"&pnm2&"'>")
+rcontents=Replace(rcontents,"@@peat@@","<input type='checkbox' id='peat' name='peat' "&peatchk1&" value='조식'>조식 <input type='checkbox' id='peat1' name='peat1' "&peatchk2&" value='중식'>중식 <input type='checkbox' id='peat2' name='peat2' "&peatchk3&" value='석식'>석식 <input type='checkbox' id='peat3' name='peat3' "&peatchk4&" value='미제공'>미제공 ")
+rcontents=Replace(rcontents,"@@phouse@@","<input type='checkbox' id='phouse' name='phouse' "&phousechk1&" value='제공'>제공 <input type='checkbox' id='phouse' name='phouse' "&phousechk2&" value='미제공'>미제공 ")
+rcontents=Replace(rcontents,"@@enter_date@@","<font color=blue>"&enter_date&"</font>")
+
+rcontents=Replace(rcontents,"@@retire_date@@","<font color=blue>"&retire_date&"</font>")
+rcontents=Replace(rcontents,"@@scmpNm@@","<font color=blue>"&scmpNm&"</font>")
+
+
+'삼우이에스
+	rcontents=Replace(rcontents,"@@realfee@@","<input type='text' id='realfee' name='realfee' size='8' readonly value='"&realfee&"'>")
+	rcontents=Replace(rcontents,"@@cardfee@@","<input type='text' id='cardfee' name='cardfee' size='8' readonly value='"&cardfee&"'>")
+	rcontents=Replace(rcontents,"@@cashfee@@","<input type='text' id='cashfee' name='cashfee' size='8' readonly value='"&cashfee&"'>")
+	rcontents=Replace(rcontents,"@@fee@@","<input type='text' id='fee' name='fee' size='8' readonly value='"&fee&"'>")
+'풀무원
+	rcontents=Replace(rcontents,"@@workHour_calcu@@","<input type='text' name='workHour' style='width:60px;' readonly value='"&workHour&"'>")
+	'rcontents=Replace(rcontents,"@@dPayAmt_view@@","<input type='text' name='dPayAmt_view' style='width:80px;' readonly value='"&FormatNumber(dPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt1_view@@","<input type='text' name='sudangAmt1' style='width:80px;' readonly value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt1_view1@@","<input type='text' name='sudangAmt1_1' style='width:80px;' readonly value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt2_view@@","<input type='text' name='sudangAmt2' style='width:80px;' readonly value='"&FormatNumber(sudangAmt2,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt3_view@@","<input type='text' name='sudangAmt3' style='width:80px;' readonly value='"&FormatNumber(sudangAmt3,0)&"'>")
+	rcontents=Replace(rcontents,"@@dPayAmt_view@@","<input type='text' name='dPayAmt_view' style='width:80px;' readonly value='"&FormatNumber(dPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@dPayAmt_calcu@@","<input type='text' name='dPayAmt' style='width:80px;' readonly  value='"&FormatNumber(dPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@hPayAmt_view@@","<input type='text' name='hPayAmt' style='width:80px;'  readonly value='"&FormatNumber(hPayAmt,0)&"'>")
+'풀무원
+	rcontents=Replace(rcontents,"@@rate1@@","<input type='text' id='rate1' name='rate1' style='width:60px;' readonly value='"&rate1&"'>")
+	rcontents=Replace(rcontents,"@@rate2@@","<input type='text' id='rate2' name='rate2' style='width:60px;' readonly value='"&rate2&"'>")
+	rcontents=Replace(rcontents,"@@rate3@@","<input type='text' id='rate3' name='rate3' style='width:60px;' readonly value='"&rate3&"'>")
+
+	rcontents=Replace(rcontents,"@@Time1@@","<input type='text' id='Time1' name='Time1' style='width:60px;' readonly value='"&Time1&"'>")
+	rcontents=Replace(rcontents,"@@Time2@@","<input type='text' id='Time2' name='Time2' style='width:60px;' readonly value='"&Time2&"'>")
+	rcontents=Replace(rcontents,"@@Time3@@","<input type='text' id='Time3' name='Time3' style='width:60px;' readonly value='"&Time3&"'>")
+	rcontents=Replace(rcontents,"@@totTime@@","<input type='text' id='totTime' name='totTime' style='width:60px;' readonly value='"&totTime&"'>")
+'불스
+	rcontents=Replace(rcontents,"@@kam@@","<input type='text' name='kam' style='width:80px;' readonly value='"&FormatNumber(kam,0)&"'>")
+	rcontents=Replace(rcontents,"@@sa@@","<input type='text' name='sa' style='width:80px;' readonly value='"&FormatNumber(sa,0)&"'>")
+	rcontents=Replace(rcontents,"@@tm@@","<input type='text' name='tm' style='width:80px;' readonly value='"&FormatNumber(tm,0)&"'>")
+	rcontents=Replace(rcontents,"@@market@@","<input type='text' name='market' style='width:80px;' readonly value='"&FormatNumber(market,0)&"'>")
+	rcontents=Replace(rcontents,"@@service@@","<input type='text' name='service' style='width:80px;' readonly value='"&FormatNumber(service,0)&"'>")
+	rcontents=Replace(rcontents,"@@healthcare@@","<input type='text' name='healthcare' style='width:80px;' readonly value='"&FormatNumber(healthcare,0)&"'>")
+	rcontents=Replace(rcontents,"@@BHC@@","<input type='text' name='BHC' style='width:80px;' readonly value='"&FormatNumber(BHC,0)&"'>")
+	rcontents=Replace(rcontents,"@@NEWCH@@","<input type='text' name='NEWCH' style='width:80px;' readonly value='"&FormatNumber(NEWCH,0)&"'>")
+	rcontents=Replace(rcontents,"@@jigum@@","<input type='text' name='jigum' style='width:80px;' readonly value='"&FormatNumber(jigum,0)&"'>")
+	rcontents=Replace(rcontents,"@@hhap@@","<input type='text' name='hhap' style='width:80px;' readonly value='"&FormatNumber(hhap,0)&"'>")
+	rcontents=Replace(rcontents,"@@gumsan@@","<input type='text' name='gumsan' style='width:80px;' readonly value='"&FormatNumber(gumsan,0)&"'>")
+
+	Else
+
+	rcontents=Replace(rcontents,"@@docid@@","<font color=red>"&docid&"</font>")
+	rcontents=Replace(rcontents,"@@cmpNm@@","<font color=red>"&cmpnm&"</font>")
+	rcontents=Replace(rcontents,"@@nmKrn@@","<font color=blue>"&nmKrn&"</font>")
+	rcontents=Replace(rcontents,"@@email@@","<font color=blue>"&email&"</font>")
+	rcontents=Replace(rcontents,"@@YYYY@@","<font color=blue>"&swYY&"</font>")
+	rcontents=Replace(rcontents,"@@jik@@","<font color=blue>"&jik&"</font>")
+	rcontents=Replace(rcontents,"@@job@@","<font color=blue>"&job&"</font>")
+	rcontents=Replace(rcontents,"@@empCd@@","<input type='text' id='empCd' name='empCd' size='20' value='"&empCd&"'>")
+	rcontents=Replace(rcontents,"@@swYMD@@","<input type='text' name='swYMD' id='swYMD' readonly size='12'  value='"&swYY&"-"&swMM&"-"&swDD&"'>")
+	rcontents=Replace(rcontents,"@@ewYMD@@","<input type='text' name='ewYMD' id='ewYMD' readonly size='12'  value='"&ewYY&"-"&ewMM&"-"&ewDD&"'>")
+	rcontents=Replace(rcontents,"@@swYY@@","<input type='text' id='swYY' name='swYY' size='4' maxlength='4' value='"&swYY&"'>")
+	If cmpCd="C009" then
+	rcontents=Replace(rcontents,"@@swMM@@","<input type='text' id='swMM' name='swMM' size='4' maxlength='2' value='"&swMM&"'>")
+	else
+	rcontents=Replace(rcontents,"@@swMM@@","<input type='text' id='swMM' name='swMM' size='4' maxlength='2' onBlur= 'javascript:SetYM(this);' value='"&swMM&"'>")
+	End If
+
+	'If cmpCd="C007" Then
+		rcontents=Replace(rcontents,"@@BossName@@",BossName)
+	'End If
+
+	'If cmpCd="C007" Then
+		rcontents=Replace(rcontents,"@@BossName1@@","<font size='5'>" & BossName1 & "</font>")
+	'End If
+
+	rcontents=Replace(rcontents,"@@swDD@@","<input type='text' name='swDD' size='4' maxlength='2' value='"&swDD&"'>")
+	rcontents=Replace(rcontents,"@@ewYY@@","<input type='text' name='ewYY' maxlength='4' size='4' value='"&ewYY&"'>")
+	rcontents=Replace(rcontents,"@@ewMM@@","<input type='text' name='ewMM' maxlength='2' size='4' value='"&ewMM&"'>")
+	rcontents=Replace(rcontents,"@@ewDD@@","<input type='text' name='ewDD' maxlength='2' size='4' value='"&ewDD&"'>")
+	rcontents=Replace(rcontents,"@@work_stateNM@@","<input type='text' name='work_stateNM' size='50' placeholder='인턴직,계약직와 같이 근무형태를 입력하세요' value='"&work_stateNM&"'>")
+	rcontents=Replace(rcontents,"@@work_stateNMs@@","<input type='text' name='work_stateNM' size='10' placeholder='P/T 또는 공란' value='"&work_stateNM&"'>")
+	If docno="G007" then
+	rcontents=Replace(rcontents,"@@workPlace@@","<input type='text' name='workPlace' required size='20' value='"&workPlace&"'>")
+	Else
+	rcontents=Replace(rcontents,"@@workPlace@@","<input type='text' name='workPlace' required size='40' value='"&workPlace&"'>")
+	End if
+	rcontents=Replace(rcontents,"@@jobContent@@","<input type='text' name='jobContent' size='40' value='"&jobContent&"'>")
+	rcontents=Replace(rcontents,"@@jobContent1@@","<input type='text' name='jobContent1' size='50' value='"&jobContent1&"'>")
+	rcontents=Replace(rcontents,"@@jobContent2@@","<input type='text' name='jobContent2' size='50' value='"&jobContent2&"'>")
+	If jobContent3="무기계약직" then
+	rcontents=Replace(rcontents,"@@jobContent3@@","<select name='jobContent3'><option value=''>선택</option><option value='무기계약직' selected>무기계약직</option><option value='계약직'>계약직</option></select>")
+	elseIf jobContent3="계약직" then
+	rcontents=Replace(rcontents,"@@jobContent3@@","<select name='jobContent3'><option value=''>선택</option><option value='무기계약직' >무기계약직</option><option value='계약직' selected>계약직</option></select>")
+	else
+	rcontents=Replace(rcontents,"@@jobContent3@@","<select name='jobContent3'><option value=''>선택</option><option value='무기계약직'>무기계약직</option><option value='계약직'>계약직</option></select>")
+	End if
+	rcontents=Replace(rcontents,"@@swHour@@","<input type='text' name='swHour' style='width:30px;' maxlength='2' value='"&swHour&"'>")
+	rcontents=Replace(rcontents,"@@swMin@@","<input type='text' name='swMin' style='width:30px;' maxlength='2' value='"&swMin&"'>")
+	rcontents=Replace(rcontents,"@@ewHour@@","<input type='text' name='ewHour' style='width:30px;' value='"&ewHour&"'>")
+	rcontents=Replace(rcontents,"@@ewMin@@","<input type='text' name='ewMin' style='width:30px;' value='"&ewMin&"'>")
+	rcontents=Replace(rcontents,"@@srHour@@","<input type='text' name='srHour' style='width:30px;' maxlength='2' value='"&srHour&"'>")
+	rcontents=Replace(rcontents,"@@srMin@@","<input type='text' name='srMin' style='width:30px;' maxlength='2' value='"&srMin&"'>")
+	rcontents=Replace(rcontents,"@@erHour@@","<input type='text' name='erHour' style='width:30px;' maxlength='2' value='"&erHour&"'>")
+	rcontents=Replace(rcontents,"@@erMin@@","<input type='text' name='erMin' style='width:30px;' maxlength='2' value='"&erMin&"'>")
+
+	rcontents=Replace(rcontents,"@@eswHour@@","<input type='text' name='eswHour' style='width:30px;'  value='"&eswHour&"'>")
+	rcontents=Replace(rcontents,"@@eswMin@@","<input type='text' name='eswMin' style='width:30px;'  value='"&eswMin&"'>")
+	rcontents=Replace(rcontents,"@@eewHour@@","<input type='text' name='eewHour' style='width:30px;'  value='"&eewHour&"'>")
+	rcontents=Replace(rcontents,"@@eewMin@@","<input type='text' name='eewMin' style='width:30px;'  value='"&eewMin&"'>")
+	rcontents=Replace(rcontents,"@@esrHour@@","<input type='text' name='esrHour' style='width:30px;'  value='"&esrHour&"'>")
+	rcontents=Replace(rcontents,"@@esrMin@@","<input type='text' name='esrMin' style='width:30px;'  value='"&esrMin&"'>")
+	rcontents=Replace(rcontents,"@@eerHour@@","<input type='text' name='eerHour' style='width:30px;'  value='"&eerHour&"'>")
+	rcontents=Replace(rcontents,"@@eerMin@@","<input type='text' name='eerMin' style='width:30px;'  value='"&eerMin&"'>")
+
+	rcontents=Replace(rcontents,"@@workDay@@","<input type='text' name='workDay'  style='width:120px;' value='"&workDay&"'>")
+	rcontents=Replace(rcontents,"@@holiday@@","<input type='text' name='holiday'  style='width:80px;' value='"&holiday&"'>")
+	rcontents=Replace(rcontents,"@@mPayAmt@@","<input type='text' name='mPayAmt' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' value='"&FormatNumber(mPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@dPayAmt@@","<input type='text' name='dPayAmt' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  value='"&FormatNumber(dPayAmt,0)&"'>")
+'2018-12-21 풀무원 포괄임금 계산로직
+	rcontents=Replace(rcontents,"@@dPayAmt_calcu@@","<input type='text' name='dPayAmt' style='width:80px;background-color:#ccc;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' onBlur='calcuPay(this);'  value='"&FormatNumber(dPayAmt,0)&"'>")
+
+	
+	rcontents=Replace(rcontents,"@@workHour_calcu@@","<input type='text' name='workHour' style='width:60px;background-color:#ccc;' onblur='calcuPay(this);' value='"&workHour&"'>")
+	
+	If sudangAmt1 = "NaN" Then
+	sudangAmt1=0
+	End if
+	If sudangAmt2 = "NaN" Then
+	sudangAmt2=0
+	End if
+	If sudangAmt3 = "NaN" Then
+	sudangAmt3=0
+	End if
+	If sudangAmt4 = "NaN" Then
+	sudangAmt4=0
+	End If
+	If hPayAmt = "NaN" Then
+	hPayAmt=0
+	End If
+	rcontents=Replace(rcontents,"@@sudangAmt1_view@@","<input type='text' name='sudangAmt1' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' readonly value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt1_view1@@","<input type='text' name='sudangAmt1_1' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' readonly value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt2_view@@","<input type='text' name='sudangAmt2' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' readonly value='"&FormatNumber(sudangAmt2,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt3_view@@","<input type='text' name='sudangAmt3' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' readonly value='"&FormatNumber(sudangAmt3,0)&"'>")
+	rcontents=Replace(rcontents,"@@dPayAmt_view@@","<input type='text' name='dPayAmt_view' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' readonly value='"&FormatNumber(dPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@workHour_view@@","<input type='text' name='workHour_view' style='width:60px;' readonly value='"&workHour&"'>")
+	rcontents=Replace(rcontents,"@@workHour_view1@@","<input type='text' name='workHour_view1' style='width:60px;' readonly value='"&workHour&"'>")
+	rcontents=Replace(rcontents,"@@weekHour_view@@","<input type='text' name='weekHour_view' style='width:60px;' value='"&weekHour_view&"'>")
+	rcontents=Replace(rcontents,"@@totHour_view@@","<input type='text' name='totHour_view' style='width:60px;' value='"&totHour_view&"'>")
+	rcontents=Replace(rcontents,"@@hPayAmt_view@@","<input type='text' name='hPayAmt' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' readonly value='"&FormatNumber(hPayAmt,0)&"'>")
+'2018-12-21 풀무원 포괄임금 계산로직 end
+	
+	rcontents=Replace(rcontents,"@@hPayAmt@@","<input type='text' name='hPayAmt' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' value='"&FormatNumber(hPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@bonusYN@@","<input type='text' name='bonusYN' size='20' placeholder='있음/없음 또는 y/n' value='"&bonusYN&"'>")
+	rcontents=Replace(rcontents,"@@bonusAmt@@","<input type='text' name='bonusAmt' size='30' value='"&bonusAmt&"'>")
+	rcontents=Replace(rcontents,"@@sudangYN@@","<input type='text' name='sudangYN' size='20' placeholder='있음/없음 또는 y/n' value='"&sudangYN&"'>")
+
+	rcontents=Replace(rcontents,"@@sudangNM1@@","<input type='text' name='sudangNM1'   size='130' style='width:240px;' value='"&sudangNM1&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt1@@","<input type='text' name='sudangAmt1' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' value='"&FormatNumber(sudangAmt1,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM2@@","<input type='text' name='sudangNM2' style='width:240px;' value='"&sudangNM2&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt2@@","<input type='text' name='sudangAmt2' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' value='"&FormatNumber(sudangAmt2,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM3@@","<input type='text' name='sudangNM3' style='width:80px;' value='"&sudangNM3&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt3@@","<input type='text' name='sudangAmt3' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' value='"&FormatNumber(sudangAmt3,0)&"'>")
+	rcontents=Replace(rcontents,"@@sudangNM4@@","<input type='text' name='sudangNM4' style='width:80px;' value='"&sudangNM4&"'>")
+	rcontents=Replace(rcontents,"@@sudangAmt4@@","<input type='text' name='sudangAmt4' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  style='width:80px;' value='"&FormatNumber(sudangAmt4,0)&"'>")
+	rcontents=Replace(rcontents,"@@payDayGu@@","<input type='text' name='payDayGu' style='width:80px;' value='"&payDayGu&"'>")
+	rcontents=Replace(rcontents,"@@payDay@@","<input type='text' name='payDay' style='width:80px;' value='"&payDay&"'>")
+	rcontents=Replace(rcontents,"@@payMethod@@","<input type='text' name='payMethod' style='width:80px;' value='"&payMethod&"'>")
+	
+
+        '''c007 사직서의 경우 사직서 발생일을 근로계약일 컬럼에도 넣어준다
+	
+	If docno="I007" then
+
+		rcontents=Replace(rcontents,"@@swYY@@","<input type='text' id='swYY' name='swYY' size='4' maxlength='4' value='%=swYY%'>")
+		rcontents=Replace(rcontents,"@@swMM@@","<input type='text' id='swMM' name='swMM' size='4' maxlength='4' value='%=swMM%'>")
+		rcontents=Replace(rcontents,"@@swDD@@","<input type='text' id='swDD' name='swDD' size='4' maxlength='4' value='%=swDD%'>")
+
+		rcontents=Replace(rcontents,"@@contractYY@@","<input type='text' name='contractYY' size='4' maxlength='4' value='"&contractYY&"'>")
+		rcontents=Replace(rcontents,"@@contractMM@@","<input type='text' name='contractMM' size='4' maxlength='2' value='"&contractMM&"'>")
+		rcontents=Replace(rcontents,"@@contractDD@@","<input type='text' name='contractDD' size='4' maxlength='2' value='"&contractDD&"'>")
+	
+	else
+		rcontents=Replace(rcontents,"@@contractYY@@","<input type='text' name='contractYY' size='4' maxlength='4' value='"&contractYY&"'>")
+		rcontents=Replace(rcontents,"@@contractMM@@","<input type='text' name='contractMM' size='4' maxlength='2' value='"&contractMM&"'>")
+		rcontents=Replace(rcontents,"@@contractDD@@","<input type='text' name='contractDD' size='4' maxlength='2' value='"&contractDD&"'>")
+	
+	End if
+
+
+
+	rcontents=Replace(rcontents,"@@Com_Tel@@","<font color=red>"&com_tel&"</font>")
+	rcontents=Replace(rcontents,"@@Com_Addr@@","<font color=red>"&Com_Addr&"</font>")
+	rcontents=Replace(rcontents,"@@Boss_Name@@","<font color=blue>"&Boss_Name&"</font>")
+	rcontents=Replace(rcontents,"@@hp@@","<font color=red>"&hp&"</font>")
+	rcontents=Replace(rcontents,"@@Address@@","<font color=red>"&Address&"</font>")
+	rcontents=Replace(rcontents,"@@Com_Img@@","<img src='/Sub07/showimg.exp?cmpCd="&cmpCd&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg@@","<img src='/Sub07/showSign.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg1@@","<img src='/Sub07/showSign1.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	rcontents=Replace(rcontents,"@@signImg2@@","<img src='/Sub07/showSign2.exp?cmpCd="&cmpCd&"&empCd="&empCd&"&docno="&no&"&docid="&docid&"' width=75>")
+	If docno="G007" then
+	rcontents=Replace(rcontents,"@@memo1@@","<input type='text' name='memo1' size='10' value='"&memo1&"'>")
+	Else
+	rcontents=Replace(rcontents,"@@memo1@@","<input type='text' name='memo1' size='80' value='"&memo1&"'>")
+	End if
+	rcontents=Replace(rcontents,"@@memo2@@","<input type='text' name='memo2' size='80' placeholder='내용을 입력 하세요'  value='"&memo2&"'>")
+	rcontents=Replace(rcontents,"@@memo1_50@@","<input type='text' name='memo1' size='50' placeholder='내용을 입력 하세요' value='"&memo1&"'>")
+	rcontents=Replace(rcontents,"@@memo2_50@@","<input type='text' name='memo2' size='50' placeholder='내용을 입력 하세요'  value='"&memo2&"'>")
+	rcontents=Replace(rcontents,"@@idNmb1@@","<input type='text' name='idNmb1' maxlength='6' style='width:50px;' readonly value='"&idNmb1&"'>")
+	rcontents=Replace(rcontents,"@@idNmb2@@","<input type='text' name='idNmb2' maxlength='7' style='width:60px;' readonly value='"&idNmb2&"'>")
+	rcontents=Replace(rcontents,"@@swHHMMtxt@@","<input type='text' name='swHHMMtxt' size='100' value='"&swHHMMtxt&"'>")
+	rcontents=Replace(rcontents,"@@srHHMMtxt@@","<input type='text' name='srHHMMtxt' size='100' value='"&srHHMMtxt&"'>")
+	rcontents=Replace(rcontents,"@@payAmttxt@@","<input type='text' name='payAmttxt' size='100' value='"&payAmttxt&"'>")
+	rcontents=Replace(rcontents,"@@hp@@","<input type='text' name='Hand_Phone' size='20' value='"&hp&"'>")
+	rcontents=Replace(rcontents,"@@returnMethod@@","<input type='text' name='returnMethod' size='100' value='"&returnMethod&"'>")
+	rcontents=Replace(rcontents,"@@account@@","<input type='text' name='account' size='100' value='"&account&"'>")
+	rcontents=Replace(rcontents,"@@prePay@@","<input type='text' name='prePay' size='30' value='"&prePay&"'>")
+	rcontents=Replace(rcontents,"@@dprCd@@","<input type='text' name='dprCd' style='width:80px;' readonly value='"&dprCd&"'>")
+	rcontents=Replace(rcontents,"@@dprNm@@","<font color=blue>"&dprNm&"</font>")
+	rcontents=Replace(rcontents,"@@yPayAmt@@","<input type='text' name='yPayAmt' style='width:80px;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  value='"&FormatNumber(yPayAmt,0)&"'>")
+	rcontents=Replace(rcontents,"@@totPayAmt@@","<font color=blue>"&FormatNumber(CLng(yPayAmt)+CLng(mPayAmt),0)&"</font>")
+	rcontents=Replace(rcontents,"@@during@@","<input type='text' name='during' style='width:80px;' value='"&during&"'>")
+	rcontents=Replace(rcontents,"@@mTimetxt@@","<input type='text' name='mTimetxt' style='width:80px;' value='"&mTimetxt&"'>")
+	rcontents=Replace(rcontents,"@@etc1@@","<input type='text' name='etc1' style='width:80px;' value='"&etc1&"'>")
+	
+	
+	'rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' value='"&etc2&"'>")
+
+	If docno="I007" then
+		'rcontents=Replace(rcontents,"@@etc2@@","<font color=blue>"&etc2&"</font>")
+		rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' value='"&etc2&"'>")
+
+	else
+		rcontents=Replace(rcontents,"@@etc2@@","<input type='text' name='etc2' style='width:80px;' value='"&etc2&"'>")
+	
+	End if
+
+
+	'사임당용
+	rcontents=Replace(rcontents,"@@tel@@","<input type='text' name='tel' size='20' value='"&tel&"'>")
+	rcontents=Replace(rcontents,"@@chdt@@","<input type='text' name='chdt' style='width:80px;' value='"&chdt&"'>")
+
+	rcontents=Replace(rcontents,"@@Address1@@","<input type='text' name='Address1' size='100' value='"&Address1&"'>")
+
+	rcontents=Replace(rcontents,"@@agnm@@","<input type='text' name='agnm' style='width:80px;'  value='"&agnm&"'>")
+	rcontents=Replace(rcontents,"@@agidNmb1@@","<input type='text' name='agidNmb1' style='width:80px;'  value='"&agidNmb1&"'>")
+	rcontents=Replace(rcontents,"@@agrele@@","<input type='text' name='agrele' style='width:80px;'  value='"&agrele&"'>")
+	rcontents=Replace(rcontents,"@@agaddress@@","<input type='text' name='agaddress' size='100'  value='"&agaddress&"'>")
+
+	rcontents=Replace(rcontents,"@@svnm1@@","<input type='text' name='svnm1' style='width:80px;'  value='"&svnm1&"'>")
+	rcontents=Replace(rcontents,"@@svhp1@@","<input type='text' name='svhp1' style='width:80px;'  value='"&svhp1&"'>")
+	rcontents=Replace(rcontents,"@@svnm2@@","<input type='text' name='svnm2' style='width:80px;'  value='"&svnm2&"'>")
+	rcontents=Replace(rcontents,"@@svhp2@@","<input type='text' name='svhp2' style='width:80px;'  value='"&svhp2&"'>")
+	rcontents=Replace(rcontents,"@@agnmvw@@","<font color=blue>"&agnm&"</font>")
+	'불스원용
+	If UCase(day1)="Y" Then checked1 = "checked" End if
+	If UCase(day2)="Y" Then checked2 = "checked" End if
+	If UCase(day3)="Y" Then checked3 = "checked" End if
+	If UCase(day4)="Y" Then checked4 = "checked" End if
+	If UCase(day5)="Y" Then checked5 = "checked" End if
+	If UCase(day6)="Y" Then checked6 = "checked" End if
+	If UCase(day7)="Y" Then checked7 = "checked" End if
+	If UCase(day8)="Y" Then checked8 = "checked" End if
+	If UCase(day9)="Y" Then checked9 = "checked" End if
+	If UCase(day10)="Y" Then checked10 = "checked" End if
+	If UCase(day11)="Y" Then checked11 = "checked" End if
+	If UCase(day12)="Y" Then checked12 = "checked" End if
+	If UCase(day13)="Y" Then checked13 = "checked" End if
+	If UCase(day14)="Y" Then checked14 = "checked" End if
+	If UCase(day15)="Y" Then checked15 = "checked" End if
+	If UCase(day16)="Y" Then checked16 = "checked" End if
+	If UCase(day17)="Y" Then checked17 = "checked" End if
+	If UCase(day18)="Y" Then checked18 = "checked" End if
+	If UCase(day19)="Y" Then checked19 = "checked" End if
+	If UCase(day20)="Y" Then checked20 = "checked" End if
+	If UCase(day21)="Y" Then checked21 = "checked" End if
+	If UCase(day22)="Y" Then checked22 = "checked" End if
+	If UCase(day23)="Y" Then checked23 = "checked" End if
+	If UCase(day24)="Y" Then checked24 = "checked" End if
+	If UCase(day25)="Y" Then checked25 = "checked" End if
+	If UCase(day26)="Y" Then checked26 = "checked" End if
+	If UCase(day27)="Y" Then checked27 = "checked" End if
+	If UCase(day28)="Y" Then checked28 = "checked" End if
+	If UCase(day29)="Y" Then checked29 = "checked" End if
+	If UCase(day30)="Y" Then checked30 = "checked" End if
+	If UCase(day31)="Y" Then checked31 = "checked" End if
+
+	'Response.write "aa" & checked1 & checked2 & checked3
+
+	rcontents=Replace(rcontents,"@@allday@@","<input type='checkbox' id='allday' name='allday' "&checked32&" onclick='alldaychk();'>전체선택")
+	rcontents=Replace(rcontents,"@@1@@","<input type='checkbox' id='day1' name='day1' "&checked1&" onclick='addday();' value='Y'>1")
+	rcontents=Replace(rcontents,"@@2@@","<input type='checkbox' id='day2' name='day2' "&checked2&" onclick='addday();' value='Y'>2")
+	rcontents=Replace(rcontents,"@@3@@","<input type='checkbox' id='day3' name='day3' "&checked3&" onclick='addday();' value='Y'>3")
+	rcontents=Replace(rcontents,"@@4@@","<input type='checkbox' id='day4' name='day4' "&checked4&" onclick='addday();' value='Y'>4")
+	rcontents=Replace(rcontents,"@@5@@","<input type='checkbox' id='day5' name='day5' "&checked5&" onclick='addday();' value='Y'>5")
+	rcontents=Replace(rcontents,"@@6@@","<input type='checkbox' id='day6' name='day6' "&checked6&" onclick='addday();' value='Y'>6")
+	rcontents=Replace(rcontents,"@@7@@","<input type='checkbox' id='day7' name='day7' "&checked7&" onclick='addday();' value='Y'>7")
+	rcontents=Replace(rcontents,"@@8@@","<input type='checkbox' id='day8' name='day8' "&checked8&" onclick='addday();' value='Y'>8")
+	rcontents=Replace(rcontents,"@@9@@","<input type='checkbox' id='day9' name='day9' "&checked9&" onclick='addday();' value='Y'>9")
+	rcontents=Replace(rcontents,"@@10@@","<input type='checkbox' id='day10' name='day10' "&checked10&" onclick='addday();' value='Y'>10")
+	rcontents=Replace(rcontents,"@@11@@","<input type='checkbox' id='day11' name='day11' "&checked11&" onclick='addday();' value='Y'>11")
+	rcontents=Replace(rcontents,"@@12@@","<input type='checkbox' id='day12' name='day12' "&checked12&" onclick='addday();' value='Y'>12")
+	rcontents=Replace(rcontents,"@@13@@","<input type='checkbox' id='day13' name='day13' "&checked13&" onclick='addday();' value='Y'>13")
+	rcontents=Replace(rcontents,"@@14@@","<input type='checkbox' id='day14' name='day14' "&checked14&" onclick='addday();' value='Y'>14")
+	rcontents=Replace(rcontents,"@@15@@","<input type='checkbox' id='day15' name='day15' "&checked15&" onclick='addday();' value='Y'>15")
+	rcontents=Replace(rcontents,"@@16@@","<input type='checkbox' id='day16' name='day16' "&checked16&" onclick='addday();' value='Y'>16")
+	rcontents=Replace(rcontents,"@@17@@","<input type='checkbox' id='day17' name='day17' "&checked17&" onclick='addday();' value='Y'>17")
+	rcontents=Replace(rcontents,"@@18@@","<input type='checkbox' id='day18' name='day18' "&checked18&" onclick='addday();' value='Y'>18")
+	rcontents=Replace(rcontents,"@@19@@","<input type='checkbox' id='day19' name='day19' "&checked19&" onclick='addday();' value='Y'>19")
+	rcontents=Replace(rcontents,"@@20@@","<input type='checkbox' id='day20' name='day20' "&checked20&" onclick='addday();' value='Y'>20")
+	rcontents=Replace(rcontents,"@@21@@","<input type='checkbox' id='day21' name='day21' "&checked21&" onclick='addday();' value='Y'>21")
+	rcontents=Replace(rcontents,"@@22@@","<input type='checkbox' id='day22' name='day22' "&checked22&" onclick='addday();' value='Y'>22")
+	rcontents=Replace(rcontents,"@@23@@","<input type='checkbox' id='day23' name='day23' "&checked23&" onclick='addday();' value='Y'>23")
+	rcontents=Replace(rcontents,"@@24@@","<input type='checkbox' id='day24' name='day24' "&checked24&" onclick='addday();' value='Y'>24")
+	rcontents=Replace(rcontents,"@@25@@","<input type='checkbox' id='day25' name='day25' "&checked25&" onclick='addday();' value='Y'>25")
+	rcontents=Replace(rcontents,"@@26@@","<input type='checkbox' id='day26' name='day26' "&checked26&" onclick='addday();' value='Y'>26")
+	rcontents=Replace(rcontents,"@@27@@","<input type='checkbox' id='day27' name='day27' "&checked27&" onclick='addday();' value='Y'>27")
+	rcontents=Replace(rcontents,"@@28@@","<input type='checkbox' id='day28' name='day28' "&checked28&" onclick='addday();' value='Y'>28")
+	rcontents=Replace(rcontents,"@@29@@","<input type='checkbox' id='day29' name='day29' "&checked29&" onclick='addday();' value='Y'>29")
+	rcontents=Replace(rcontents,"@@30@@","<input type='checkbox' id='day30' name='day30' "&checked30&" onclick='addday();' value='Y'>30")
+	rcontents=Replace(rcontents,"@@31@@","<input type='checkbox' id='day31' name='day31' "&checked31&" onclick='addday();' value='Y'>31")
+	rcontents=Replace(rcontents,"@@totDay@@","<input type='text' id='totDay' name='totDay' style='width:60px;' readonly value='"&totDay&"'>")
+	rcontents=Replace(rcontents,"@@workHour@@","<input type='text' name='workHour' style='width:60px;' value='"&workHour&"'>")
+	rcontents=Replace(rcontents,"@@weekHour@@","<input type='text' name='weekHour' style='width:60px;' value='"&weekHour&"'>")
+
+'2018-08-28 사업장정보 추가 유준상
+	rcontents=Replace(rcontents,"@@fctNm@@","<font color=blue>"&fctNm&"</font>")
+	rcontents=Replace(rcontents,"@@fctRegi_No@@","<font color=blue>"&fctRegi_No&"</font>")
+	rcontents=Replace(rcontents,"@@fctBoss_Name@@","<font color=blue>"&fctBoss_Name&"</font>")
+	rcontents=Replace(rcontents,"@@fctUrl@@","<font color=blue>"&fctUrl&"</font>")
+	rcontents=Replace(rcontents,"@@fctAddr@@","<font color=blue>"&fctAddr&"</font>")
+	rcontents=Replace(rcontents,"@@chrgTel@@","<font color=blue>"&chrgTel&"</font>")
+'2018-09-14 개인정보동의 추가 유준상
+	rcontents=Replace(rcontents,"@@essYN@@","<input type='radio' id='essYN' name='essYN'  value='Y'>동의 <input type='radio' id='essYN' name='essYN'  value='N'>동의안함 ")
+	rcontents=Replace(rcontents,"@@choYN@@","<input type='radio' id='choYN' name='choYN'  value='Y'>동의 <input type='radio' id='choYN' name='choYN'  value='N'>동의안함 ")
+	rcontents=Replace(rcontents,"@@allYN@@","<input type='radio' id='allYN' name='allYN'  value='Y'>동의 <input type='radio' id='allYN' name='allYN'  value='N'>동의하지않음 ")
+'파견취지
+'Response.write "aa" & peat
+'Response.end
+If peat = "조식" Then
+peatchk1 = "checked"
+End if
+If peat1 = "중식" Then
+peatchk2 = "checked"
+End if
+If peat2 = "석식" Then
+peatchk3 = "checked"
+End if
+If peat4 = "미제공" Then
+peatchk4 = "checked"
+End If
+
+If phouse = "제공" Then
+phousechk1 = "checked"
+End if
+If phouse = "미제공" Then
+phousechk2 = "checked"
+End If
+
+Select Case pwhy
+Case "1"
+pwhychk1 = "checked"
+Case "2"
+pwhychk2 = "checked"
+Case "3"
+pwhychk3 = "checked"
+End Select
+
+rcontents=Replace(rcontents,"@@pcmpNm@@","<input type='text' id='pcmpNm' name='pcmpNm' size='8' value='"&pcmpNm&"'>")
+rcontents=Replace(rcontents,"@@pperson@@","<input type='text' id='pperson' name='pperson' size='8' value='"&pperson&"'>")
+rcontents=Replace(rcontents,"@@pwhy@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk1&" value='1'>")
+rcontents=Replace(rcontents,"@@pwhy1@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk2&" value='2'>")
+rcontents=Replace(rcontents,"@@pwhy2@@","<input type='radio' id='pwhy' name='pwhy' "&pwhychk3&" value='3'>")
+rcontents=Replace(rcontents,"@@pnm@@","<input type='text' id='pnm' name='pnm' size='8' value='"&pnm&"'>")
+rcontents=Replace(rcontents,"@@pjik@@","<input type='text' id='pjik' name='pjik' size='8' value='"&pjik&"'>")
+rcontents=Replace(rcontents,"@@spYY@@","<input type='text' id='spYY' name='spYY' maxlength='4' size='4' value='"&spYY&"'>")
+rcontents=Replace(rcontents,"@@spMM@@","<input type='text' id='spMM' name='spMM' maxlength='2' size='4' value='"&spMM&"'>")
+rcontents=Replace(rcontents,"@@spDD@@","<input type='text' id='spDD' name='spDD' maxlength='2' size='4' value='"&spDD&"'>")
+rcontents=Replace(rcontents,"@@pbuse1@@","<input type='text' id='pbuse1' name='pbuse1' size='8' value='"&pbuse1&"'>")
+rcontents=Replace(rcontents,"@@pjik1@@","<input type='text' id='pjik1' name='pjik1' size='8' value='"&pjik1&"'>")
+rcontents=Replace(rcontents,"@@pnm1@@","<input type='text' id='pnm1' name='pnm1' size='8' value='"&pnm1&"'>")
+rcontents=Replace(rcontents,"@@pbuse2@@","<input type='text' id='pbuse2' name='pbuse2' size='8' value='"&pbuse2&"'>")
+rcontents=Replace(rcontents,"@@pjik2@@","<input type='text' id='pjik2' name='pjik2' size='8' value='"&pjik2&"'>")
+rcontents=Replace(rcontents,"@@pnm2@@","<input type='text' id='pnm2' name='pnm2' size='8' value='"&pnm2&"'>")
+rcontents=Replace(rcontents,"@@peat@@","<input type='checkbox' id='peat' name='peat' "&peatchk1&" value='조식'>조식 <input type='checkbox' id='peat1' name='peat1' "&peatchk2&" value='중식'>중식 <input type='checkbox' id='peat2' name='peat2' "&peatchk3&" value='석식'>석식 <input type='checkbox' id='peat3' name='peat3' "&peatchk4&" value='미제공'>미제공 ")
+rcontents=Replace(rcontents,"@@phouse@@","<input type='checkbox' id='phouse' name='phouse' "&phousechk1&" value='제공'>제공 <input type='checkbox' id='phouse' name='phouse' "&phousechk2&" value='미제공'>미제공 ")
+rcontents=Replace(rcontents,"@@enter_date@@","<font color=blue>"&enter_date&"</font>")
+
+rcontents=Replace(rcontents,"@@retire_date@@","<font color=blue>"&retire_date&"</font>")
+rcontents=Replace(rcontents,"@@scmpNm@@","<font color=blue>"&scmpNm&"</font>")
+
+'삼우이에스
+	rcontents=Replace(rcontents,"@@realfee@@","<input type='text' id='realfee' style='width:80px;background-color:#ccc;' required='required' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' onBlur='calcuFee();' name='realfee' size='10' value='"&FormatNumber(realfee,0)&"'>")
+	rcontents=Replace(rcontents,"@@cardfee@@","<input type='text' id='cardfee' style='width:80px;background-color:#ccc;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' onBlur='calcuFee();' name='cardfee' size='10' value='"&FormatNumber(cardfee,0)&"'>")
+	rcontents=Replace(rcontents,"@@cashfee@@","<input type='text' id='cashfee' style='width:80px;background-color:#ccc;' onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);' onBlur='calcuFee();' name='cashfee' size='10' value='"&FormatNumber(cashfee,0)&"'>")
+	rcontents=Replace(rcontents,"@@fee@@","<input type='text' id='fee' readonly name='fee' size='10' value='"&fee&"'>")
+'불스2차
+	rcontents=Replace(rcontents,"@@rate1@@","<input type='text' id='rate1' name='rate1' style='width:60px;' readonly value='"&rate1&"'>")
+	rcontents=Replace(rcontents,"@@rate2@@","<input type='text' id='rate2' name='rate2' style='width:60px;' readonly value='"&rate2&"'>")
+	rcontents=Replace(rcontents,"@@rate3@@","<input type='text' id='rate3' name='rate3' style='width:60px;' readonly value='"&rate3&"'>")
+
+	rcontents=Replace(rcontents,"@@Time1@@","<input type='text' id='Time1' name='Time1' style='width:60px;' readonly value='"&Time1&"'>")
+	rcontents=Replace(rcontents,"@@Time2@@","<input type='text' id='Time2' name='Time2' style='width:60px;' readonly value='"&Time2&"'>")
+	rcontents=Replace(rcontents,"@@Time3@@","<input type='text' id='Time3' name='Time3' style='width:60px;' readonly value='"&Time3&"'>")
+	rcontents=Replace(rcontents,"@@totTime@@","<input type='text' id='totTime' name='totTime' style='width:60px;' readonly value='"&totTime&"'>")
+'불스
+	rcontents=Replace(rcontents,"@@kam@@","<input type='text' name='kam' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'   onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(kam,0)&"'>")
+	rcontents=Replace(rcontents,"@@sa@@","<input type='text' name='sa' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(sa,0)&"'>")
+	rcontents=Replace(rcontents,"@@tm@@","<input type='text' name='tm' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(tm,0)&"'>")
+	rcontents=Replace(rcontents,"@@market@@","<input type='text' name='market' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(market,0)&"'>")
+	rcontents=Replace(rcontents,"@@service@@","<input type='text' name='service' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(service,0)&"'>")
+	rcontents=Replace(rcontents,"@@healthcare@@","<input type='text' name='healthcare' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(healthcare,0)&"'>")
+	rcontents=Replace(rcontents,"@@BHC@@","<input type='text' name='BHC' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(BHC,0)&"'>")
+	rcontents=Replace(rcontents,"@@NEWCH@@","<input type='text' name='NEWCH' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(NEWCH,0)&"'>")
+	rcontents=Replace(rcontents,"@@jigum@@","<input type='text' name='jigum' style='width:80px;' onkeyup='this.value=numberFormat(this.value);' onkeypress= 'javascript:SetNum(this);'  onClick='this.setSelectionRange(0, this.value.length)' onBlur='calcuHap(this);'  value='"&FormatNumber(jigum,0)&"'>")
+	rcontents=Replace(rcontents,"@@hhap@@","<input type='text' name='hhap' style='width:80px;' readonly  value='"&FormatNumber(hhap,0)&"'>")
+	rcontents=Replace(rcontents,"@@gumsan@@","<input type='text' name='gumsan' style='width:80px;' readonly  value='"&FormatNumber(gumsan,0)&"'>")
+
+	End if
+
+'계약서내용 가져오기==================================================================================================
+%>
+<!--table1 기초정보-->
+<div class="tb_list" style="line-height:200%;height:100%;">
+<!--계약내용-->
+<%=rcontents%>
+</div>
+				</div>
+				<!--contents end -->
+				</div>
+				</form>
+												
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#schYM').monthpicker(options);
+
+	$('#btn_schYM').bind('click', function () {
+		$('#schYM').monthpicker('show');
+	});
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#swYMD" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'    
+    });
+
+});
+
+$( function() {
+
+    $( "#ewYMD" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+});
+
+
+
+</script>
+
+<style>
+
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_schYM {
+	background: url('/image/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+<%If endGu="Y" And (Trim(docid)="" Or isnull(docid)) then%>
+<script>
+alert("해당월은 마감 되었습니다");
+document.form.schYM.value="";
+//form.schYM.focus();
+form.submit();
+//return false;
+</script>
+<%End if%>

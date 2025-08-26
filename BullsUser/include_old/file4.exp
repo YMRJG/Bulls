@@ -1,0 +1,56 @@
+<%
+'filename4========================================================
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+Path1 = SERVER.MapPath("\upload\" & cmpCd & "")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If  
+
+Set theFields = UploadForm("filename4")(1)
+
+'Response.write "aa" & theFields
+'Response.end
+Rcount=0
+
+
+IF theFields.FileExists then
+    filename4 = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(filename4, ".") <> 0 then
+      FileOnly = Left(filename4, InStrRev(filename4, ".") - 1)
+      ExtOnly  = Mid(filename4, InStrRev(filename4, "."))
+    else
+      FileOnly = filename4
+      ExtOnly  = ""
+    end If
+
+	File_NameTemp = Path1 & "\" & filename4
+
+    Path2 = Path1 & "\" & filename4
+  
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+		File_NameTemp = Path2
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+    end If
+
+	If RCount >= 2 then
+		filename4= FileOnly & "[" & RCount & "]" & ExtOnly
+	Else
+		filename4= FileOnly & ExtOnly
+	End if
+        
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+    end If
+End if    
+%>

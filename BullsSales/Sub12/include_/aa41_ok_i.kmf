@@ -1,0 +1,58 @@
+<%
+Process = chkRequest(Request("Process"),"x")
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+Item_sqnNmb = chkRequest(Request("Item_sqnNmb"),"9")
+Item_Name = chkRequest(Request("Item_Name"),"x")
+Dedu_Type = chkRequest(Request("Dedu_Type"),"x")
+Fraction_Type = chkRequest(Request("Fraction_Type"),"x")
+Fraction_Proc = chkRequest(Request("Fraction_Proc"),"x")
+Cal_Expr = Request("Cal_Expr")
+Donation_Type = chkRequest(Request("Donation_Type"),"x")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			Count(*)"
+sDef = sDef & "	From"
+sDef = sDef & "			tbl_m_hacb"
+sDef = sDef & "	Where"
+sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "		and	Item_sqnNmb = '" & Item_sqnNmb & "'"
+	
+Set Rs = Dbcon.Execute (sDef)
+
+Dupl = Rs(0)
+
+Set Rs = Nothing
+
+If Process = "Insert" and Dupl <> "0" Then
+%>	
+<script langauge="javascript">
+alert("값이 중복되어 저장 하실 수 없습니다.");
+location.href = "aa41.kmf?sqnNmb=<%=sqnNmb%>";
+</script>
+<%
+Else
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmhacb "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & sqnNmb & "'"
+	sDef = sDef & "					,'" & Item_sqnNmb & "'"
+	sDef = sDef & "					,'" & Item_Name & "'"
+	sDef = sDef & "					,'" & Dedu_Type & "'"
+	sDef = sDef & "					,'" & Fraction_Type & "'"
+	sDef = sDef & "					,'" & Fraction_Proc & "'"
+	sDef = sDef & "					,'" & Cal_Expr & "'"
+	sDef = sDef & "					,'" & Donation_Type & "'"
+	sDef = sDef & "					,''"								'복사원본
+	sDef = sDef & "					,''"								'복사대상
+	sDef = sDef & "					,'" & Session("User_ID") & "'"
+	sDef = sDef & "					,'" & Process & "'"
+
+	Dbcon.Execute (sDef)
+End If
+%>
+<!--#include virtual="/include/dbclose.html" -->
+<script langauge="javascript">
+location.href = "aa41.kmf?sqnNmb=<%=sqnNmb%>";
+</script>

@@ -1,0 +1,33 @@
+<%
+prvYymm = MyRequest(Request("prvYymm"),"x")
+dprCd = MyRequest(Request("dprCd"),"x")
+gubun=MyRequest(Request("gubun"),"x")
+
+
+sDef = ""
+sDef = sDef & " update a set sfinishYn='"&gubun&"' "
+sDef = sDef & " from tbl_t_cbaf a "
+sDef = sDef & " where cmpCd='"&cmpCd&"' "
+sDef = sDef & " and dprCd='"&dprCd&"' "
+sDef = sDef & " and prvYymm='"&prvYymm&"'"
+
+						 
+Dbcon.Execute (sDef)
+%>
+
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<form name="form" action="aa85.kmf" method="post">
+<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+</form>
+<%If gubun="Y" then%>
+<script langauge="javascript">
+alert("마감확정 되었습니다.");
+form.submit();
+</script>
+<%end if%>
+<%If gubun="N" then%>
+<script langauge="javascript">
+alert("마감취소 되었습니다.");
+form.submit();
+</script>
+<%end if%>

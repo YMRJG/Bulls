@@ -1,0 +1,97 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " SELECT   a.*,count(*) over() as cnt,b.nmKrn,c.fctNm "
+	sDef = sDef & " FROM 	tbl_t_proof_common a "
+	sDef = sDef & " inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+	sDef = sDef & " left outer join tbl_m_haac c on b.cmpCd=c.cmpCd and b.fctCd=c.fctCd "
+	sDef = sDef & " WHERE 	a.cmpCd = '"& session("cmpCd") & "' "
+	If session("idLev")="A003" Then
+	sDef = sDef & " and 	b.fctCd = '"& session("fctCd") & "' "
+	End If
+	if session("userId")="C107002" Then
+	sDef = sDef & " and 	b.fctCd = 'A011' "
+	End if
+	if session("userId")="C107001" Then
+	sDef = sDef & " and 	b.fctCd in ('A002','A003','A007','A013') "
+	End If
+
+'If session("userId")="C107033" Then
+'sDef = sDef & " and b.fctCd in ('A002','A006')"
+'End If
+
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and b.fctCd in ('A007','A013')"
+End if
+
+	If session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and b.fctCd in ('A008','A003')"
+	End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and b.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If			
+	sDef = sDef & " ORDER BY "
+	sDef = sDef & " 		IDX DESC"
+
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			giveDate=Rs("regDate")
+			'noChar=Rs("noChar")
+			balDate=Rs("balDate")
+			docNo=Rs("docNo")
+			seq=Rs("seq")
+			docId=balDate&"-"&seq
+			fctNm=Rs("fctNm")
+			Select Case docNo
+			Case "0"
+			docNm="경력증명서"
+			Case "1"
+			docNm="재직증명서"
+			Case "2"
+			docNm="퇴직증명서"
+			Case "3"
+			docNm="원천징수증명서"
+			Case Else
+			docNm=""
+			End select
+			'If print_Gubun = "출력" Then
+			'	aaa = "<button type='button' class='btn btn-info ml5' onClick=print_A001('"&session("cmpCd")&"','"&empCd&"','"&IDX&"');>"&print_Gubun&"</button>"
+			'else
+			'	aaa = "<button type='button' class='btn btn-danger ml5' onClick=goOk('"&IDX&"');>"&print_Gubun&"</button>"
+			'End if
+
+
+%>
+		 [
+			"<%=fctNm%>",
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=docId%>",
+			"<%=docNm%>",
+			"<%=giveDate%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

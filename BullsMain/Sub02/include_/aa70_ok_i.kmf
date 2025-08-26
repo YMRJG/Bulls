@@ -1,0 +1,175 @@
+<%
+	prvYymm = chkRequest(Request("prvYymm"),"x")
+	sqnNmb    = chkRequest(Request("sqnNmb"),"x")
+	prvDt = chkRequest(Request("prvDt"),"Date")
+	prvNm = chkRequest(Request("prvNm"),"x")
+ 
+	Bonus_From = chkRequest(Request("Bonus_From"),"Date")
+	Bonus_To = chkRequest(Request("Bonus_To"),"Date")
+	Tax_From = chkRequest(Request("Tax_From"),"Date")
+	Tax_To = chkRequest(Request("Tax_To"),"Date")
+ 
+	empCd1 = chkRequest(Request("empCd1"),"x")
+	empCd2 = chkRequest(Request("empCd2"),"x")
+ 
+	empCd1 = MyIf(empCd1,"전체","0",empCd1)
+	empCd2 = MyIf(empCd2,"전체","zzzzzzzzzz",empCd2)
+ 
+
+	empCd1 = MyIf(empCd1,"","0",empCd1)
+	empCd2 = MyIf(empCd2,"","zzzzzzzzzz",empCd2)
+ 
+
+	fct_From = chkRequest(Request("fct_From"),"x")
+	Fac_To = chkRequest(Request("Fac_To"),"x")
+ 
+	Fac_To = fct_From
+ 
+
+	prvDtType = chkRequest(Request("prvDtType"),"x")
+	Calcu_Type = chkRequest(Request("Calcu_Type"),"x")
+	Income_Rate = chkRequest(Request("Income_Rate"),"9")
+ 
+	page = Request("page")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S=Request("dprCd_S")
+ 
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(A.empCd) as Rowcnt"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_t_cbac A"
+	sDef = sDef & " 		Left Outer Join"
+	sDef = sDef & "			tbl_t_caab B"
+	sDef = sDef & "	 	On 	A.cmpCd = B.cmpCd"
+	sDef = sDef & "	 	and A.empCd = B.empCd"
+	sDef = sDef & " Where "
+	sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and A.prvYymm = '" & prvYymm & "'"
+	sDef = sDef & "		and A.sqnNmb = '" & sqnNmb & "'"
+	
+	If prvDtType <> "" Then
+		sDef = sDef & " and B.prvDtType = '" & prvDtType & "'"
+	End If
+ 
+	
+	Set Rs = Dbcon.Execute(sDef)
+
+	Rowcnt = CDbl(Rs("Rowcnt"))
+
+	Set Rs = Nothing
+	 
+	If Rowcnt <> 0 Then
+%>
+		<script language="javascript">
+			alert("급여히스토리에 값이 저장되어 있어 급여계산을 하실수 없습니다");
+			location.href="aa91.kmf";
+			//history.back();		
+		</script>
+<%
+		Response.End
+	End If
+ 
+	If sqnNmb = "A001" or sqnNmb = "A003" or sqnNmb = "A004" or sqnNmb = "A005" Then
+		sDef = ""
+		sDef = sDef & " Exec sp_caab "
+		sDef = sDef & "				 '" & cmpCd & "'"
+		sDef = sDef & "     		,'" & sqnNmb & "'"
+		sDef = sDef & "     		,'" & prvYymm & "'"
+		sDef = sDef & "     		,'" & prvNm & "'"
+		sDef = sDef & "     		,'" & prvDt & "'"
+		sDef = sDef & "     		,'" & empCd1 & "'"
+		sDef = sDef & "     		,'" & empCd2 & "'"
+		sDef = sDef & "     		,'" & fct_From & "'"
+		sDef = sDef & "     		,'" & Fac_To & "'"
+		sDef = sDef & "     		,'" & prvDtType & "'"
+		sDef = sDef & "     		,'" & Calcu_Type & "'"
+		sDef = sDef & "     		,'" & Income_Rate & "'"
+		sDef = sDef & "     		,'" & Session("User_Id") & "'"
+	ElseIf sqnNmb = "A051" Then
+		sDef = ""
+		sDef = sDef & " Exec sp_cjaa "
+		sDef = sDef & "				 '" & cmpCd & "'"
+		sDef = sDef & "     		,'" & prvYymm & "'"
+		sDef = sDef & "     		,'A001'"
+		sDef = sDef & "     		,'" & Session("User_Id") & "'"
+	Else
+		sDef = ""
+		sDef = sDef & " Exec sp_caac "
+		sDef = sDef & "				 '" & cmpCd & "'"
+		sDef = sDef & "     		,'" & sqnNmb & "'"
+		sDef = sDef & "     		,'" & prvYymm & "'"
+		sDef = sDef & "     		,'" & prvNm & "'"
+		sDef = sDef & "     		,'" & prvDt & "'"
+		sDef = sDef & "     		,'" & empCd1 & "'"
+		sDef = sDef & "     		,'" & empCd2 & "'"
+		sDef = sDef & "     		,'" & fct_From & "'"
+		sDef = sDef & "     		,'" & Fac_To & "'"
+		sDef = sDef & "     		,'" & prvDtType & "'"
+		sDef = sDef & "     		,'" & Calcu_Type & "'"
+		sDef = sDef & "     		,'" & Income_Rate & "'"
+		sDef = sDef & "     		,'" & Session("User_Id") & "'"
+
+		'sDef = sDef & " Exec sp_caac "
+		'sDef = sDef & "				 '" & cmpCd & "'"
+		'sDef = sDef & "     		,'" & sqnNmb & "'"
+		'sDef = sDef & "     		,'" & prvYymm & "'"
+		'sDef = sDef & "     		,'" & prvNm & "'"
+		'sDef = sDef & "     		,'" & prvDt & "'"
+		'sDef = sDef & "     		,'" & empCd1 & "'"
+		's'Def = sDef & "     		,'" & empCd2 & "'"
+		'sDef = sDef & "     		,'" & fct_From & "'"
+		'sDef = sDef & "     		,'" & Fac_To & "'"
+		'sDef = sDef & "     		,'" & Bonus_From & "'"
+		'sDef = sDef & "     		,'" & Bonus_To & "'"
+		's'Def = sDef & "     		,'" & Tax_From & "'"
+		'sDef = sDef & "     		,'" & Tax_To & "'"
+		'sDef = sDef & "     		,'" & prvDtType & "'"
+		'sDef = sDef & "     		,'" & Calcu_Type & "'"
+		''sDef = sDef & "     		,'" & Income_Rate & "'"
+		'sDef = sDef & "     		,'" & Session("User_Id") & "'"
+		'sDef = sDef & "     		,'" & etc_info1 & "'"
+		'sDef = sDef & "     		,'" & etc_info2 & "'"
+		'sDef = sDef & "     		,'" & etc_info3 & "'"
+		'sDef = sDef & "     		,'" & etc_info4 & "'"
+		'sDef = sDef & "     		,'" & etc_info5 & "'"
+	End If	
+
+	If session("userId")="cu5" Or session("userId")="bi" then
+		'Response.write sDef 
+		'Response.End
+	End If
+	
+	Dbcon.Execute (sDef)
+	
+%>
+<html>
+<link rel="stylesheet" type="text/css" href="../Style.css">
+</head>
+<body leftmargin="10">
+	<form name="form" action="aa70.kmf" method="post">
+		<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+		<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+		<input type="hidden" name="prvDt" value="<%=prvDt%>">
+		<input type="hidden" name="prvNm" value="<%=prvNm%>">
+		<input type="hidden" name="Bonus_From" value="<%=Bonus_From%>">
+		<input type="hidden" name="Bonus_To" value="<%=Bonus_To%>">
+		<input type="hidden" name="Tax_From" value="<%=Tax_From%>">
+		<input type="hidden" name="Tax_To" value="<%=Tax_To%>">
+		<input type="hidden" name="empCd1" value="<%=empCd1%>">
+		<input type="hidden" name="empCd2" value="<%=empCd2%>">
+		<input type="hidden" name="fct_From" value="<%=fct_From%>">
+		<input type="hidden" name="Fac_To" value="<%=Fac_To%>">
+		<input type="hidden" name="prvDtType" value="<%=prvDtType%>">
+		<input type="hidden" name="Calcu_Type" value="<%=Calcu_Type%>">
+		<input type="hidden" name="Income_Rate" value="<%=Income_Rate%>">
+		<input type='hidden' name='page' value='<%=page%>'/>
+		<input type='hidden' name='wrkState_S' value='<%=wrkstate_S%>'/>
+		<input type='hidden' name='nmKrn_S' value='<%=nmKrns_S%>'/>
+		<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+	</form>
+<script langauge="javascript">
+	form.submit();
+</script>

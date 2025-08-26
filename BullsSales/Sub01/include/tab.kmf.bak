@@ -1,0 +1,105 @@
+ <%
+ cmpCd="C200"
+' Response.write sn
+ If sn="/SUB01/aaF11.kmf" Then
+ sn="/SUB01/aaF10.kmf"
+ End if
+tabDef=""
+tabDef=tabDef&" select * "
+tabDef=tabDef&" from tbl_m_menu a "
+tabDef=tabDef&" where a.cmpCd='"&cmpCd&"' "
+tabDef=tabDef&" and a.lrgCd='A010'"
+tabDef=tabDef&" and '/'+folder+'/'+pgNm = '"&sn&"' and depth='2'"
+'Response.write tabDef
+Set tabRs = dbcon.execute(tabDef)
+If Not(tabRs.eof And tabRs.bof) Then
+midCd=tabRs("midCd")
+End If
+tabRs.close
+%>
+			<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+<%
+
+If session("idLev")="A002" then
+
+
+tabDef=""
+tabDef=tabDef&" select *,'/'+folder+'/'+pgNm as sn "
+tabDef=tabDef&" from tbl_t_menu a "
+tabDef=tabDef&" inner join tbl_m_menu b on a.mnuIdx=b.idx "
+tabDef=tabDef&" where a.cmpCd='"&cmpCd&"' "
+tabDef=tabDef&" and a.empCd='"&session("loginempCd")&"'"
+tabDef=tabDef&" and a.lrgCd='A010'"
+tabDef=tabDef&" and b.midCd='"&midCd&"'"
+tabDef=tabDef&" order by orderby"
+
+Set tabRs = dbcon.execute(tabDef)
+Do Until tabRs.eof
+If sn=tabRs("sn") Then
+current="current"
+Else
+current=""
+End if
+%>
+					<li class="<%=current%>"><span><a class="tab" href="<%=tabRs("pgNm")%>"><%=tabRs("mnuNm")%></a></span></li>
+<%
+
+tabRs.movenext
+Loop
+tabRs.close
+Set tabRs = Nothing
+ElseIf session("idLev")="A003" then
+tabDef=""
+tabDef=tabDef&" select *,'/'+folder+'/'+pgNm as sn"
+tabDef=tabDef&" from tbl_m_menu a "
+tabDef=tabDef&" where a.cmpCd='"&cmpCd&"' "
+tabDef=tabDef&"  and a.lrgCd='A010'"
+tabDef=tabDef&" and depth='2' "
+tabDef=tabDef&" and midCd='"&midCd&"'"
+tabDef=tabDef&" and isnull(fctYn,'')<>'N'"
+tabDef=tabDef&" order by orderby"
+Set tabRs = dbcon.execute(tabDef)
+Do Until tabRs.eof
+If sn=tabRs("sn") Then
+current="current"
+Else
+current=""
+End if
+%>
+					<li class="<%=current%>"><span><a class="tab" href="<%=tabRs("pgNm")%>"><%=tabRs("mnuNm")%></a></span></li>
+<%
+
+tabRs.movenext
+Loop
+tabRs.close
+Set tabRs = Nothing
+Else
+tabDef=""
+tabDef=tabDef&" select *,'/'+folder+'/'+pgNm as sn"
+tabDef=tabDef&" from tbl_m_menu a "
+tabDef=tabDef&" where a.cmpCd='"&cmpCd&"' "
+tabDef=tabDef&"  and a.lrgCd='A010'"
+tabDef=tabDef&" and depth='2' "
+tabDef=tabDef&" and midCd='"&midCd&"'"
+tabDef=tabDef&" order by orderby"
+Set tabRs = dbcon.execute(tabDef)
+Do Until tabRs.eof
+If sn=tabRs("sn") Then
+current="current"
+Else
+current=""
+End if
+%>
+					<li class="<%=current%>"><span><a class="tab" href="<%=tabRs("pgNm")%>"><%=tabRs("mnuNm")%></a></span></li>
+<%
+
+tabRs.movenext
+Loop
+tabRs.close
+Set tabRs = Nothing
+End If
+cmpCd=session("cmpCd")
+%>
+				</ul>  
+			</div>

@@ -1,0 +1,68 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	
+	If bsYr = "" Then
+		bsYr ="2020"
+	End if
+
+	sDef = ""
+	sDef = sDef & " exec pr_zaab  "	
+	sDef = sDef & "				 '"&session("cmpCd")&"'"
+	sDef = sDef & "				,''"			
+	sDef = sDef & "				,'"&bsYr&"'"			
+	sDef = sDef & "				,''"
+	sDef = sDef & "				,''"
+	sDef = sDef & "				,'"&fctCd&"'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+
+			cmpNm=Rs("cmpNm")
+			Month1=Rs("1Month")
+			Month2=Rs("2Month")
+			Month3=Rs("3Month")
+			Month4=Rs("4Month")
+			Month5=Rs("5Month")
+			Month6=Rs("6Month")
+			Month7=Rs("7Month")
+			Month8=Rs("8Month")
+			Month9=Rs("9Month")
+			Month10=Rs("10Month")
+			Month11=Rs("11Month")
+			Month12=Rs("12Month")
+
+%>
+		[
+			"<%=cmpNm%>",
+			"<%=Month1%>",
+			"<%=Month2%>",
+			"<%=Month3%>",
+			"<%=Month4%>",
+			"<%=Month5%>",
+			"<%=Month6%>",
+			"<%=Month7%>",
+			"<%=Month8%>",
+			"<%=Month9%>",
+			"<%=Month10%>",
+			"<%=Month11%>",
+			"<%=Month12%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

@@ -1,0 +1,63 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!-- #include virtual="/include/json2.asp" -->
+<!-- #include virtual="/include/JSON_2.0.4.asp" -->
+<!-- #include virtual="/include/JSON_UTIL_0.1.1.asp" -->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+
+	
+
+	ForumID=request("ForumID")
+	idx=request("idx")
+
+
+	Dim items, jArray
+	Dim jObject
+	Set jObject = jsObject()
+	
+	items = Trim(Request("itemsStr"))
+	
+
+	Set jArray = json.parse(items) 
+	arrLeng = jArray.length
+	For i = 0 To jArray.length - 1
+
+			idx =Trim(CStr(jArray.Get(i).chk_cd))
+			ForumId = Trim(unescape(CStr(jArray.Get(i).ForumId)))
+
+			sDef=""
+			sDef=sDef&"select * from tbl_t_notice where cmpCd='C200' and qForumID='"& ForumID &"' and idx = '"&idx&"' and isnull(delGu,'N')<>'Y'"
+			Set Rs = Dbcon.execute(sDef)
+			If Rs.eof or Rs.bof Then
+					ResultType="N"
+					ResultMessage="삭제할 자료가 없습니다."
+			Else
+
+				
+					sDef=""
+					sDef=sDef&"update  tbl_t_notice"
+					sDef=sDef&" set delGu ='Y' "
+					sDef=sDef&" where cmpCd='C200' and qForumID='"& ForumID &"' and idx = '"&idx&"'  "
+
+					Dbcon.execute(sDef)
+
+					ResultType="Y"
+					ResultMessage="정상 삭제 하였습니다."
+			End If
+
+
+
+				
+	Next
+
+
+
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>"}

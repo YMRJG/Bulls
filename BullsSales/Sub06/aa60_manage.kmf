@@ -1,0 +1,122 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+wrkToday = Request("wrkToday")
+wrkToday1 = Request("wrkToday1")
+empCd = Request("empCd")
+nmKrn = Request("nmKrn")
+tdArr = Request("tdArr")
+
+arrtdArr = Split(tdArr,"#,")
+arrCnt = UBound(arrtdArr)
+
+
+
+
+	For i = 1 To arrCnt 
+
+aarrtdArr =Split(arrtdArr(i),",")
+
+idx=Trim(aarrtdArr(0))
+iidx=Trim(aarrtdArr(1))
+gngHour=Trim(aarrtdArr(2))
+qtngTime=Trim(aarrtdArr(3))
+addsTime=Trim(aarrtdArr(4))
+addeTime=Trim(aarrtdArr(5))
+workPatten=Trim(aarrtdArr(6))
+workPattenbuf=Trim(aarrtdArr(7))
+'근무상태 일괄 수정 2023-09-20 심대리
+		sDef = ""
+		sDef = sDef & " select * from absnAndTrdn "
+		sDef = sDef & " Where cmpCd='C107' and  idx = '" & idx & "'"
+
+		Set iRs = dbcon.execute(sDef)
+		If Not(iRs.eof And iRs.bof) Then
+		wtday=iRs("wrkToday")
+		ecd=iRs("empCd")
+		Else
+		wtday=""
+		ecd=""
+		End If
+		iRs.close
+		Set iRs = nothing
+'출근시간 수정
+'########################로그
+'########################로그
+wrker=session("loginempCd")
+action="선택수정출근시간"
+logabsnAndTrdn idx,wrker,action
+'########################로그
+'########################로그
+
+		sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set gngHour = '" & gngHour & "'"
+		sDef = sDef & " ,addsTime = '" & addsTime & "'"
+		sDef = sDef & " ,addeTime = '" & addeTime & "'"
+		'sDef = sDef & " ,workPatten = '" & workPatten & "'"
+		'sDef = sDef & " ,workPattenbuf = '" & workPattenbuf & "'"
+		sDef = sDef & " , bigo1='sub06/aa60_manager/1수정',mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & now() & "'"
+		sDef = sDef & " Where cmpCd='C107' and  idx = '" & idx & "'"
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+
+					'idx=eRs(0)
+
+'퇴근시간 수정
+'########################로그
+'########################로그
+wrker=session("loginempCd")
+action="선택수정퇴근시간"
+logabsnAndTrdn iidx,wrker,action
+'########################로그
+'########################로그
+		sDef = " if ( select count(*) from absnAndTrdn Where cmpCd='C107' and idx = " & iidx & ") = 0 "
+		sDef = sDef & " Begin "
+		sDef = sDef & " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenBuf,goMethod,dprCd) "
+		sDef = sDef & " select 'sub06/aa60_manager/1' as bigo1,strNm, '0', '"&qtngTime&"', empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, 'YY', '"&session("userId")&"', '" & now() & "', gngOut2, rtrn2, gngOut3, scmpCd,workPatten,'일반',goMethod,dprCd from absnAndTrdn Where idx = " & idx & ""
+		sDef = sDef & " End "
+		sDef = sDef & " ELSE "
+
+		'sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set qtngTime = '" & qtngTime & "'"
+		sDef = sDef & " ,addsTime = '" & addsTime & "'"
+		sDef = sDef & " ,addeTime = '" & addeTime & "'"
+		'sDef = sDef & " ,workPatten = '" & workPatten & "'"
+		'sDef = sDef & " ,workPattenbuf = '" & workPattenbuf & "'"
+		sDef = sDef & " , bigo1='sub06/aa60_manager/2수정',mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & now() & "'"
+		sDef = sDef & " Where cmpCd='C107' and idx = '" & iidx & "'"
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " set workPatten = '" & workPatten & "'"
+		sDef = sDef & " ,workPattenbuf = '일반'"
+		sDef = sDef & " , bigo1='sub06/aa60_manager/3수정',mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & now() & "'"
+		sDef = sDef & " Where cmpCd='C107' and empCd = '" & ecd & "' and wrkToday = '" & wtday & "'"
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+	Next
+
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+</form>
+
+<%
+	Response.write "<script language = 'javascript'>"
+	Response.write "alert ('모든 내역을 수정 하였습니다.');"
+	Response.write "form.action='aaF60_list.kmf';"
+	Response.write "form.submit(); "
+	Response.write "</script>"
+%>

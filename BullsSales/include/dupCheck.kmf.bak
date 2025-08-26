@@ -1,0 +1,35 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+idNmb1=request("idNmb1")
+idNmb2=request("idNmb2")
+fctCd=request("fctCd")
+'유효성 검사 는 자바 스크립트로 하기
+'				sdef = ""
+'				sdef = sdef & "select KMF1.dbo.F_CHECK_REGI_NO('"&request("cmpRegiNo")&"')"
+
+'				Set Rs = Dbcon.execute(sDef)
+
+'				ResultType=Left(Rs(0),1)
+'				If ResultType="Y" then
+'					ResultMessage="정상 입니다."
+'				Else
+'					ResultMessage=Rs(0)
+'				End if
+sDef=""
+sDef=sDef&"select count(*) as cnt from tbl_t_baab where idNmb1='"&idNmb1&"' and idNmb2='"&idNmb2&"' and fctCd<>'"&fctCd&"' and cmpCd = 'C200' and work_state='A001' "
+'response.write sDef
+Set Rs = Dbcon.execute(sDef)
+
+if Rs(0) > 0 Then
+ResultType="N"
+ResultMessage="다른 사업장에서 이미 근무중에 계십니다."
+else
+ResultType="Y"
+ResultMessage="등록 가능 합니다."
+End if
+Rs.close
+Set Rs = nothing
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>"}

@@ -1,0 +1,687 @@
+<!--#include virtual="/COMMON/DBConnect.asp"-->
+<!--#include virtual="/COMMON/BoraScript.asp"-->
+<html>
+<head>
+<title>신용카드등록</title>
+<link href="/common/basic.css" rel="stylesheet" type="text/css">
+<meta http-equiv="Content-Type" content="text/html; charset=euc-kr">
+<script language="javascript">
+
+/******* 자료사전 *******/
+function dataViewerSet(fieldName)
+{
+
+		/**** 사원번호자료사전 *****/
+		if(fieldName == "S2_JUMIN_NO"){
+			var BoraData = new DataDictionary("D_TB6004_1");
+			BoraData.addCondition(new Condition("A.BASE_YEAR", OPERATION_EQUALS,"'" + getValue("S1_BASE_YEAR") + "'"));
+//			BoraData.addCondition(new Condition("B.REF_KEY1", OPERATION_NOT_EQUALS,"'5'"));
+//			*ASP연말정산 대행과 통일을 위해 가족관계 REF_KEY1[5]번 [형,제,자(누이),매,배우자형,배우자제,배우자매] 제외를 RELATION 코드로 대체
+			BoraData.addQuery("A.RELATION NOT IN ('A025','A029','A033','A037','A041','A045','A049')");
+			BoraData.addQuery("(Isnull(A.WITH_GUBUN,'N') NOT IN ('N') OR CREDIT_YN = 'Y' )");
+						
+			BoraData.addPara("PARA1", getValue("S1_BASE_YEAR"));
+			BoraData.addPara("EMP_NO",getValue("S1_EMP_NO"));
+			BoraData.addMapping("S2_JUMIN_NO", "JUMIN_NO");
+			BoraData.addMapping("S2_K_NAME", "K_NAME");
+			/*
+			BoraData.addMapping("S2_RELATION", "RELATION");
+			BoraData.addMapping("S2_RELATION_NAME", "RELATION_NAME");
+			BoraData.addMapping("S2_HANDI", "HANDI");
+			*/
+			BoraData.addMapping("S2_TAX_DEDU_NUM", "NUM");
+			
+			BoraData.addCurrentField("A.JUMIN_NO");
+			BoraData.addSecondField("A.K_NAME");
+
+			BoraData.addSheetWidth("430");
+			BoraData.addSheetHeight("500");
+			return BoraData;
+		}
+		
+
+}
+
+function beforeSearchData(){
+/*
+	if (getValue("S1_FAC_CODE") ==""){
+		alert("사업장은 필수입력사항입니다.");
+		document.getElementById("S1_FAC_CODE").focus();
+		return;
+	}
+	if(getValue("S1_WORK_YYMM") == ""){
+		alert("근무년월은 필수입력사항입니다.");
+		document.getElementById("S1_WORK_YYMM").focus();
+		return;
+	} 
+	
+	if(getValue("S1_EMP_NO") == ""){
+		alert("사원코드는 필수입력사항입니다.");
+		document.getElementById("S1_EMP_NO").focus();
+		return;
+	} 	
+*/
+	return true;
+}
+function CHECK_REGI(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 3){
+			el.value = el.value + "-";
+		}else if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+
+	}
+	return;
+}
+function AUTOHYPEN(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+function beforeSendData(){
+	var rcnt = BoraScreen.getScreenInfo(2, "record_counter");
+	var sumamt = 0;
+	var spectamt = 0;
+	for(var i=1;i<=rcnt;i++){
+		var conf = getFieldValue("S2_BORA_CONFIRM",i);
+		var mode = getFieldValue("S2_BORA_MODE",i);
+
+		var CardAmt1 = delComma(getFieldValue("S2_CREDIT_CARD1",i));
+		if (CardAmt1=="") CardAmt1 = 0 ;
+		var CardAmt2 = delComma(getFieldValue("S2_CREDIT_CARD2",i));
+		if (CardAmt2=="") CardAmt2 = 0 ;
+		var CardAmt3 = delComma(getFieldValue("S2_CREDIT_CARD3",i));
+		if (CardAmt3=="") CardAmt3 = 0 ;
+//		var CardAmt4 = delComma(getFieldValue("S2_CREDIT_CARD4",i));
+//		if (CardAmt4=="") CardAmt4 = 0 ;
+//		var CardAmt5 = delComma(getFieldValue("S2_CREDIT_CARD5",i));				
+//		if (CardAmt5=="") CardAmt5 = 0 ;
+
+		var DataGubun = delComma(getFieldValue("S2_NTS_DATA_GUBUN",i));		
+
+
+		if(conf=="Y"){
+			var jno = getFieldValue("S2_JUMIN_NO",i);
+			
+			//신용카드 금액 셋중 하나에는 금액이 존재해야 함.
+			//if( eval(CardAmt1) + eval(CardAmt2) + eval(CardAmt3) == 0 ) {
+			//	alert("신용카드 사용액을 입력하여야 합니다.");
+			//	document.getElementById("S2_TROW" + i + "_CREDIT_CARD1").focus();		
+			//	return false;			
+			//}
+
+			//신용카드/직불 에 금액이 없으면 국세청 자료구분에 국세청자료 로 고정  2006-12-
+			if ( eval(CardAmt1) == 0 && eval(CardAmt3) == 0 ) {
+					setFieldValue("S2_NTS_DATA_GUBUN",i,"A020");
+			}
+			
+			//신용카드/직불 에 금액이 있는데 국세청자료구분에 값이 없으면 에러메세지
+			if ( eval(CardAmt1) > 0 && DataGubun == "") {
+					alert("국세청자료구분을 선택하여 주십시오.");
+					document.getElementById("S2_TROW" + i + "_NTS_DATA_GUBUN").focus();
+					return false;
+			}
+
+			
+			//의료기관 신용카드 금액이 일반신용카드 금액보다 크면 에러메세지
+//			if ( eval(CardAmt4) > eval(CardAmt1) ) {
+//					alert("의료기관 신용카드사용액을 정확히 입력하여 주십시오.(일반사용액 금액초과)");
+//					document.getElementById("S2_TROW" + i + "_CREDIT_CARD4").focus();
+//					return false;
+//			}
+			//의료기관 현금영수증 금액이 일반 현금영수증 금액보다 크면 에러메세지
+//			if ( eval(CardAmt5) > eval(CardAmt2) ) {
+//					alert("의료기관 현금영수증 사용액을 정확히 입력하여 주십시오.(일반사용액 금액초과)");
+//					document.getElementById("S2_TROW" + i + "_CREDIT_CARD5").focus();
+//					return false;
+//			}
+
+
+		}
+	}
+	
+	var s3_conf = getValue("S3_BORA_CONFIRM");
+
+	if (s3_conf == "Y"){
+		after_EditSendData();
+	}
+	
+	return true;
+}
+function afterDeleteData(){
+	//UpdateMaster();  //트리거에 의한 업데이트 처리로 UPDATEMASTER 주석처리 2006-11-02 송철수
+	meUnload();
+	SearchData();
+	return true;
+}
+function afterSendData(){
+	//UpdateMaster();  //트리거에 의한 업데이트 처리로 UPDATEMASTER 주석처리 2006-11-02 송철수
+	meUnload();
+	//OpenerSearch();	
+	SearchData();
+	return true;
+}
+function OpenerSearch(){
+
+		var openerPage = opener.location;
+		var openerPageStr = openerPage.toString();
+		var openerPageDim = openerPageStr.split("/");
+		var openerPageName = openerPageDim[openerPageDim.length-1].split("?");
+
+		var ActionUrl = openerPageName[0].toUpperCase();	
+		//var ActionUrl = ActionUrl.replace(".ASP","_PROC.ASP");	
+		//ActionUrl = ActionUrl + "?Open_Ref=human"
+
+		opener.form.action=ActionUrl;
+		opener.form.submit();
+
+}
+function UpdateMaster(){
+	var BoraData = new DataDictionary("G_FD11007_1");
+	BoraData.sheet = "1";
+	BoraData.controltype = "F";
+	BoraData.addPara("PARA1",getValue("S1_BASE_YEAR"));
+	BoraData.addPara("EMP_NO",getValue("S1_EMP_NO"));
+	var DataValue = SelectData(BoraData);
+	
+	var CardAmt1 = SelectValue(DataValue,"CREDIT_CARD1");
+	var CardAmt2 = SelectValue(DataValue,"CREDIT_CARD2");
+	var CardAmt3 = SelectValue(DataValue,"CREDIT_CARD3");
+
+//Credit_Card1
+//Credit_Card6
+//Credit_Card5
+
+	if(opener!=null){
+		//신용,직불,기명식 카드
+		if (opener.form.Credit_Card1 != null){
+			opener.form.Credit_Card1.value = addComma(CardAmt1);
+			if(CardAmt1==0 && CardAmt2==0 && CardAmt3==0){
+				opener.form.Credit_Card1.readOnly = false;
+				opener.form.Credit_Card1.style.borderStyle = "solid";
+			}else{
+				opener.form.Credit_Card1.readOnly = true;
+				opener.form.Credit_Card1.style.borderStyle = "none";
+			}
+		}
+		// 현금영수증		
+//		if (opener.form.Credit_Card6 != null){
+//			opener.form.Credit_Card6.value = addComma(CardAmt2);
+//			if(CardAmt1==0 && CardAmt2==0 && CardAmt3==0){
+//				opener.form.Credit_Card6.readOnly = false;
+//				opener.form.Credit_Card6.style.borderStyle = "solid";
+//			}else{
+//				opener.form.Credit_Card6.readOnly = true;
+//				opener.form.Credit_Card6.style.borderStyle = "none";
+//			}			
+//		}	
+		// 학원비지로납부액
+//		if (opener.form.Credit_Card5 != null){
+//			opener.form.Credit_Card5.value = addComma(CardAmt3);
+//			if(CardAmt1==0 && CardAmt2==0 && CardAmt3==0){
+//				opener.form.Credit_Card5.readOnly = false;
+//				opener.form.Credit_Card5.style.borderStyle = "solid";
+//			}else{
+//				opener.form.Credit_Card5.readOnly = true;
+//				opener.form.Credit_Card5.style.borderStyle = "none";
+//			}			
+//		}		
+	}
+}
+function addComma(pay){ 
+	var minus;
+	var idx=0; 
+	pay = pay.replace(",","");
+	if(pay.indexOf("-")==0 ){
+		if(pay.length==1){
+			pay=0;
+			minus="";
+		}else{
+			pay=pay.replace("-","");
+			minus="-";
+		}
+	}else{
+		minus=""
+	}
+	arrRev = new Array(); 
+	var lpay = ''; 
+	pay = pay.toString(); 
+	arr = pay.split(''); 
+
+	for(i = arr.length; i > 0 ; i--){ 
+	   arrRev[idx] = arr[i-1]; 
+
+	   idx++; 
+	   if((idx%4 ==3) && (i != 1)){ 
+	       arrRev[idx] = ','; 
+	       idx++; 
+	   } 
+	} 
+	for(i=arrRev.length; i>0; i--){ 
+	   lpay += arrRev[i-1]; 
+	} 
+	lpay = minus + lpay;
+	return lpay; 
+}          
+//주민번호 체크
+function Jumin_Check(Jumin_No){
+
+	while(Jumin_No.indexOf("-")!=-1){
+		Jumin_No= Jumin_No.replace("-","");
+	}
+	if (Jumin_No.charAt(6) >= 5) {
+		return true;
+	}	
+	//주민번호 체크 알고리즘으로 체크하기 
+	var val = 0; 
+	var jno = Jumin_No;
+	for ( var i = 0; i <=11 ; i++){ 
+		val = val + ((i%8+2) * parseInt(jno.substring(i,i+1))) 
+	} 
+	val = 11 - (val % 11) 
+	val = val % 10 
+	
+	if (val != jno.substring(12,13)) { 
+		return false; 
+	} 
+	return true; 
+}
+
+// 사업자등록번호 체크
+function Regi_Check(Regi_Num) {
+
+	var cdV = Regi_Num.replace("-","");
+	var cdV = cdV.replace("-","");
+	var calStr1 = "13713713", biVal = 0, tmpCal;
+	var calLast = cdV.substring(9,10);
+
+	for (i=0; i < 8; i++) {
+		biVal = biVal + (parseFloat(cdV.substring(i,i+1)) * parseFloat(calStr1.substring(i,i+1))) % 10;
+	}
+
+	tmpCal = parseFloat(cdV.substring(8,9)) * 5 + "0";
+	chkVal = parseFloat(tmpCal.substring(0,1)) + parseFloat(tmpCal.substring(1,2));
+
+	chkDigit = (10 - (biVal + chkVal) % 10) % 10;
+
+	if (calLast != chkDigit) {
+		return false;
+	} else {
+		return true;
+	}
+	
+	return;
+}
+
+function meUnload(){
+		var openerPage = opener.location;
+		var openerPageStr = openerPage.toString();
+		var openerPageDim = openerPageStr.split("/");
+		var openerPageName = openerPageDim[openerPageDim.length-1].split("?");
+
+		var ActionUrl = openerPageName[0].toUpperCase();	
+		var ActionUrl = ActionUrl.replace(".ASP","_PROC.ASP");	
+		var ActionUrl = ActionUrl.replace(".HTML","_PROC.HTML");
+		
+		ActionUrl = ActionUrl + "?Open_Ref=human"
+
+		opener.form.action=ActionUrl;
+		opener.form.submit();
+}
+
+
+function SETCALCU(){
+
+		var CardAmt1 = delComma(getValue("S2_CREDIT_CARD1"));
+		if (CardAmt1=="") CardAmt1 = 0 ;
+		var CardAmt2 = delComma(getValue("S2_CREDIT_CARD2"));
+		if (CardAmt2=="") CardAmt2 = 0 ;
+		var CardAmt3 = delComma(getValue("S2_CREDIT_CARD3"));
+		if (CardAmt3=="") CardAmt3 = 0 ;
+		
+		
+		var TotalAmt = eval(CardAmt1) + eval(CardAmt2) + eval(CardAmt3)
+		TotalAmt = addComma(TotalAmt.toString());
+/**
+		while(CardAmt1.indexOf(",")!=-1){ CardAmt1= CardAmt1.replace(",",""); }
+		while(CardAmt2.indexOf(",")!=-1){ CardAmt2= CardAmt2.replace(",",""); }
+		while(CardAmt3.indexOf(",")!=-1){ CardAmt3= CardAmt3.replace(",",""); }	
+		
+		alert(TotalAmt);
+**/		
+
+
+		setValue("S2_TOTAL_AMT", TotalAmt );
+		
+}
+function delComma(Amt){
+
+	while(Amt.indexOf(",")!=-1){ 
+			Amt= Amt.replace(",",""); 
+	}
+	
+	return Amt;
+
+}
+
+function afterinitializeScreen(){
+//화면에서 디폴트로 5행(RowCnt_basic)의 입력행을 만들어 준다.
+
+	var RowCnt_basic = 5;
+	var RowCnt = getCurrentRowCnt(2);
+	var RowCnt2 = RowCnt_basic - parseInt(RowCnt);
+	var RowCnt_focus = parseInt(RowCnt) + 1;
+
+	if (RowCnt < RowCnt_basic) {	
+		for(var kk = 1; kk <= RowCnt2; kk++) {
+			BoraTable.RowInsert(2);
+		}
+		if(RowCnt == 1){
+			document.getElementById("S2_TROW"+"1"+"_JUMIN_NO").focus();
+		}else{
+			document.getElementById("S2_TROW"+RowCnt_focus+"_JUMIN_NO").focus();
+		}
+	}else{
+		return;
+	}
+}
+
+function afterRowInsert() {
+
+	var rcnt = BoraScreen.getScreenInfo(2, "record_counter");
+	document.getElementById("S2_TROW"+rcnt+"_MODIFY_YN").innerHTML = "<img border=0 src=../images/Modify_btn2.gif>"
+
+}
+
+
+/*--------------------------------------------------정정내역 스크립트-------------------------------------------------------*/
+
+function BatchProcess(Gubun) {
+
+	if ( Gubun == "Delete" && confirm("정정내역을 삭제하시겠습니까?") == true) {
+
+
+			var BoraData = new DataDictionary("G_FD06010_A001");
+
+			BoraData.sheet = "1";
+			BoraData.controltype = "F";
+
+			BoraData.addPara("COM_CODE",getValue("S1_COM_CODE"));
+			BoraData.addPara("BASE_YEAR",getValue("S3_BASE_YEAR"));
+			BoraData.addPara("EMP_NO",getValue("S3_EMP_NO"));
+			BoraData.addPara("PROGRAM_NAME","FD06018");
+			BoraData.addPara("WORKER","<%=BORAUSERID%>");						
+			
+			var DataValue = SelectData(BoraData);
+			
+			var ReturnMessage = SelectValue(DataValue,"RETURNMESSAGE");
+
+			alert(ReturnMessage);
+			SearchData();		
+	
+	} 	
+
+}
+
+function CHANGE_WORKER(){
+
+	var fieldName = event.srcElement.name;
+	var fieldLen = fieldName.length;
+	var changeField = "S3_WORKER_" + fieldName.substring(8,fieldLen);
+
+	setValue(changeField, "<%=SESSION("USER_ID")%>");	
+
+}
+
+function after_EditSendData(){
+
+	var BoraData = new DataDictionary("G_FD06010_A001");
+
+	BoraData.sheet = "1";
+	BoraData.controltype = "F";
+
+	BoraData.addPara("COM_CODE",getValue("S1_COM_CODE"));
+	BoraData.addPara("BASE_YEAR",getValue("S3_BASE_YEAR"));
+	BoraData.addPara("EMP_NO",getValue("S3_EMP_NO"));
+	BoraData.addPara("PROGRAM_NAME","");
+	BoraData.addPara("WORKER","<%=BORAUSERID%>");	
+	
+	var DataValue = SelectData(BoraData);	
+}
+</script>
+
+<%	
+	DIM COM_CODE	,BASE_YEAR	,EMP_NO		,SEARCH_GUBUN
+
+	COM_CODE = BORACOMCODE
+
+	IF COM_CODE = "" THEN 
+		COM_CODE = BoraGetValue(BoraInit, "COM_CODE")
+	END IF
+
+	EMP_NO =BoraGetValue(BoraInit, "EMP_NO") 	
+	If Emp_No = "" Then 
+		EMP_NO =REQUEST("EMP_NO") 	
+	End If 
+
+	BASE_YEAR =BoraGetValue(BoraInit, "BASE_YEAR") 	
+	IF BASE_YEAR = "" THEN
+		BASE_YEAR = REQUEST("BASE_YEAR")
+	END IF
+	IF BASE_YEAR = "" THEN
+		BASE_YEAR = "2008"
+	END IF	
+
+	SEARCH_GUBUN =BoraGetValue(BoraInit, "SEARCH_GUBUN") 	
+	IF SEARCH_GUBUN = "" THEN
+		SEARCH_GUBUN = REQUEST("SEARCH_GUBUN")
+	END IF
+	IF SEARCH_GUBUN = "" THEN
+		SEARCH_GUBUN = "A001"
+	END IF
+	
+	sDef = ""                              
+	sDef = sDef & " SELECT	 	''			AS BORA_CONFIRM"
+	sDef = sDef & "			,''			AS BORA_MODE"
+	sDef = sDef & "			,1			AS BORA_SER"
+	sDef = sDef & "			,'"& COM_CODE &"'	AS COM_CODE"
+	sDef = sDef & "			,'"& BASE_YEAR &"'	AS BASE_YEAR"
+	sDef = sDef & "			,'"& EMP_NO &"'		AS EMP_NO"
+	sDef = sDef & "			,'"& SEARCH_GUBUN &"'	AS SEARCH_GUBUN "
+
+	Rs.Open sDef, DBCon, adOpenForwardOnly , adLockReadOnly
+
+%>
+<BODY BGCOLOR="#FFFFFF" onLoad="initializeScreen();">
+<div style="display:none">
+<%=BoraGetTag(Rs,"BORA_CONFIRM",1)%>
+<%=BoraGetTag(Rs,"BORA_MODE",1)%>
+<%=BoraGetTag(Rs,"BORA_SER",1)%>
+<%=BoraGetTag(Rs,"COM_CODE",1)%>
+<%=BoraGetTag(Rs,"BASE_YEAR",1)%>
+<%=BoraGetTag(Rs,"EMP_NO",1)%>
+</div>
+<div CLASS="BUTTON_DIV">
+<table width=100%>
+	<TR>
+		<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL"><%=BoraGetLabel("SEARCH_GUBUN",1)%><%=BoraGetTag(Rs,"SEARCH_GUBUN",1)%>
+			<Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="조회" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:SearchData();">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="행추가" id=ADDROW_BTN class="ADDROW_BTN" name=ADDROW_BTN ACCESSKEY="A" Onclick="BoraTable.RowInsert(2);">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick='javascript:SendData();'>
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick='javascript:DeleteData();'>
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+		</TD>
+	</TR>
+	<TR>
+		<TD align="left">
+				<font color="blue">※주민번호 입력란을 더블클릭하시면 등록된 부양가족을 선택하실 수 있습니다.</font><br>
+				<font color="blue">※삭제시에는 삭제할 항목을 체크후 삭제버튼을 클릭하세요.</font><br>
+				<font color="blue">※저장시 항목의 맨 앞에 "V" 체크 표기되어야만 저장됩니다. </font><br>				
+				<font color="red">※국세청 자료와 일반자료의 내역을 비교검토하여 동일내역은 한곳의 내용만 입력(국세청 자료 vs 일반자료 中 택1)</font><br>								
+				<font color="red">※현금영수증(국세청)을 제외한 사용금액은 국세청자료 구분별로 등록해주십시오.</font><br>								
+				<font color="red">※신용/직불/기명식 카드사용액란에는 카드회사에서 발급한 신용카드등사용금액확인서(일반자료)의</font><br>
+				<font color="red">&nbsp;&nbsp;③소득공제대상금액(①-②) 또는 국세청자료의 신용카드사별 공제대상합계액을 등록합니다.</font><br>
+		</td>
+	</TR>	
+</TABLE>
+</div>
+
+<div align="center" ID="S2">
+	<%	
+		sDef = ""
+		sDef = sDef & " SELECT"
+		sDef = sDef & "			 A.Com_Code 			AS COM_CODE			"
+		sDef = sDef & "			,A.Emp_No 				AS EMP_NO			"
+		sDef = sDef & "			,A.Base_Year	 		AS BASE_YEAR		"
+		sDef = sDef & "			,A.IDX 					AS IDX				"		
+		sDef = sDef & "			,B.JUMIN_NO 	 		AS JUMIN_NO			"
+		sDef = sDef & "			,B.K_NAME  				AS K_NAME			"
+		sDef = sDef & "			,A.CREDIT_CARD1 + A.CREDIT_CARD2 + A.CREDIT_CARD3 	AS TOTAL_AMT"	
+		sDef = sDef & "			,A.CREDIT_CARD1 		AS CREDIT_CARD1		"
+		sDef = sDef & "			,A.CREDIT_CARD2 		AS CREDIT_CARD2		"
+		sDef = sDef & "			,A.CREDIT_CARD3 		AS CREDIT_CARD3		"
+'		sDef = sDef & "			,A.CREDIT_CARD4 		AS CREDIT_CARD4		"
+'		sDef = sDef & "			,A.CREDIT_CARD5 		AS CREDIT_CARD5		"
+'		sDef = sDef & "			,A.CREDIT_CARD6 		AS CREDIT_CARD6		"
+		sDef = sDef & "			,A.TAX_DEDU_NUM			AS TAX_DEDU_NUM		"				
+		sDef = sDef & "			,A.NTS_DATA_GUBUN 							"	
+		sDef = sDef & "			,CASE 	WHEN ISNULL(A.CREDIT_CARD1,0) <> ISNULL(C.CREDIT_CARD1,0) THEN '<img border=0 src=../images/Modify_btn.gif>'				"
+		sDef = sDef & "					WHEN ISNULL(A.CREDIT_CARD2,0) <> ISNULL(C.CREDIT_CARD2,0) THEN '<img border=0 src=../images/Modify_btn.gif>'				"
+		sDef = sDef & "					WHEN ISNULL(A.CREDIT_CARD3,0) <> ISNULL(C.CREDIT_CARD3,0) THEN '<img border=0 src=../images/Modify_btn.gif>' ELSE '<img border=0 src=../images/Modify_btn2.gif>' END AS	MODIFY_YN	"
+
+'		sDef = sDef & "					WHEN ISNULL(A.CREDIT_CARD4,0) <> ISNULL(C.CREDIT_CARD4,0) THEN '<img border=0 src=../images/Modify_btn.gif>'				"
+'		sDef = sDef & "					WHEN ISNULL(A.CREDIT_CARD5,0) <> ISNULL(C.CREDIT_CARD5,0) THEN '<img border=0 src=../images/Modify_btn.gif>'				"
+'		sDef = sDef & "					WHEN ISNULL(A.CREDIT_CARD6,0) <> ISNULL(C.CREDIT_CARD6,0) THEN '<img border=0 src=../images/Modify_btn.gif>'				"
+
+		sDef = sDef & " FROM	TB6017 A									"
+		sDef = sDef & " 		INNER JOIN TB6004 B ON ( A.COM_CODE = B.COM_CODE AND A.EMP_NO = B.EMP_NO AND A.BASE_YEAR = B.BASE_YEAR AND A.TAX_DEDU_NUM = B.NUM )"
+		sDef = sDef & "			LEFT OUTER JOIN TB6023 C					"
+		sDef = sDef & "			ON	A.COM_CODE	= C.COM_CODE				"
+		sDef = sDef & "			AND	A.BASE_YEAR	= C.BASE_YEAR				"
+		sDef = sDef & "			AND	A.EMP_NO	= C.EMP_NO					"
+		sDef = sDef & "			AND	A.IDX		= C.IDX						"
+		sDef = sDef & " WHERE	1=1											"
+		sDef = sDef & "		AND A.COM_CODE = '"& COM_CODE &"'"
+		sDef = sDef & "		AND A.BASE_YEAR = '"& BASE_YEAR &"'"
+		sDef = sDef & "		AND A.EMP_NO = '"& EMP_NO &"'"
+		sDef = sDef & "		AND (													"
+		sDef = sDef & "				('"& SEARCH_GUBUN &"' = 'A001' AND 1 = 1 )		"
+		sDef = sDef & "				OR 												"
+		sDef = sDef & "				('"& SEARCH_GUBUN &"' = 'A002' AND ISNULL(A.CREDIT_CARD1,0)+ISNULL(A.CREDIT_CARD2,0)+ISNULL(A.CREDIT_CARD3,0)	"
+		sDef = sDef & "				<> ISNULL(C.CREDIT_CARD1,0)+ISNULL(C.CREDIT_CARD2,0)+ISNULL(C.CREDIT_CARD3,0))							"
+		sDef = sDef & "			)													"
+
+		call BoraDetailSheetGen	(sDef, BoraInit, 31, 2)    
+
+	%>
+</div>
+<BR>
+<div CLASS="BUTTON_DIV">
+	<table width=100%>
+		<TR>
+			<TD align="right">
+				<!-- Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="test" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:Jumin_Check('721327-2830512');" -->
+				<Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="조회" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:SearchData();">
+				<Input type="button" HIDEFOCUS="true" tabindex=9999 value="행추가" id=ADDROW_BTN class="ADDROW_BTN" name=ADDROW_BTN ACCESSKEY="A" Onclick="BoraTable.RowInsert(2);">
+				<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick='javascript:SendData();'>
+				<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick='javascript:DeleteData();'>
+				<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+			</TD>
+		</TR>
+	</TABLE>
+</div>	
+<%
+
+Rs.Close
+
+	SDEF = ""	
+	SDEF = SDEF & " EXEC P_FD06010_A002 					"
+	SDEF = SDEF & " 		 @COM_CODE = '"& COM_CODE &"'	"
+	SDEF = SDEF & " 		,@BASE_YEAR = '"& BASE_YEAR &"'	"
+	SDEF = SDEF & " 		,@EMP_NO = '"& EMP_NO &"'		"		
+
+
+	Rs.Open sDef, DBCon, adOpenForwardOnly , adLockReadOnly
+		
+
+%>
+<DIV STYLE=DISPLAY:NONE>
+<%=BoraGetTag(Rs,"BORA_CONFIRM",3)%>
+<%=BoraGetTag(Rs,"BORA_MODE",3)%>
+<%=BoraGetTag(Rs,"BORA_SER",3)%>
+
+<%=BoraGetTag(Rs,"BASE_YEAR",3)%>
+<%=BoraGetTag(Rs,"EMP_NO",3)%>
+<%=BoraGetTag(Rs,"K_NAME",3)%>
+
+<%=BoraGetTag(Rs,"WORKER_CREDIT_CARD1",3)%>
+<%=BoraGetTag(Rs,"WORKER_CREDIT_CARD2",3)%>
+<%=BoraGetTag(Rs,"WORKER_CREDIT_CARD3",3)%>
+
+<%=BoraGetTag(Rs,"DUMMY_FIELD",3)%>
+</div>
+<DIV class="MASTER_DIV" align='center' id="S3">
+<TABLE CLASS="BORAWRITETABLE" STYLE="WIDTH:700" border="1" bordercolor="#C3C3C3">
+	<TR>
+		<TD STYLE="WIDTH:10%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">대구분</TD>
+		<TD STYLE="WIDTH:12%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">중구분</TD>
+		<TD STYLE="WIDTH:8%;  HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">변경전금액</TD>				
+		<TD STYLE="WIDTH:50%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">정정사유</TD>	
+		<TD STYLE="WIDTH:10%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED" ALIGN="CENTER">1차입력자</TD>
+		<TD STYLE="WIDTH:10%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED" ALIGN="CENTER">2차입력자</TD>							
+	</TR>	
+	<TR>
+		<TD STYLE="WIDTH:10%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER" rowspan="3">
+		신용카드</TD>
+		<TD STYLE="WIDTH:12%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">
+		신용카드</TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%"><%=BoraGetTag(Rs,"CREDIT_CARD1",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"NOTE_CREDIT_CARD1",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:10%"><%=BoraGetTag(Rs,"WORKER",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"WORKERNAME_CREDIT_CARD1",3)%></TD>
+	</TR>
+	<TR>
+		<TD STYLE="WIDTH:12%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">
+		현금영수증</TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%"><%=BoraGetTag(Rs,"CREDIT_CARD2",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"NOTE_CREDIT_CARD2",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:10%"><%=BoraGetTag(Rs,"WORKER",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"WORKERNAME_CREDIT_CARD2",3)%></TD>
+	</TR>
+	<TR>
+		<TD STYLE="WIDTH:12%; HEIGHT:30PX; BACKGROUND-COLOR:#C6D9ED;" ALIGN="CENTER">
+		학원지로납부</TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%"><%=BoraGetTag(Rs,"CREDIT_CARD3",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"NOTE_CREDIT_CARD3",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:10%"><%=BoraGetTag(Rs,"WORKER",3)%></TD>
+		<TD ALIGN="LEFT"  CLASS="BORAWRITEDETAIL" STYLE="WIDTH:50%"><%=BoraGetTag(Rs,"WORKERNAME_CREDIT_CARD3",3)%></TD>
+	</TR>	
+</TABLE>
+</DIV>
+
+<%
+	Call BoraScreenInfo(3,1)
+%>
+
+<div CLASS="BUTTON_DIV" align='center'>
+<table STYLE="WIDTH:100%">
+	<TR>
+		<TD align="right">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick="javascript:SendData();">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick="javascript:BatchProcess('Delete');">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+		</TD>
+	</TR>
+</TABLE>
+</div>
+<!--#include virtual="/COMMON/BoraBottom.asp"-->
+</BODY>
+</html>
+
+

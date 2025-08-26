@@ -1,0 +1,193 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+If Session("cmpCd") = "" Then
+%>
+<script>
+	alert("자동 로그아웃되었습니다. 다시 로그인 해 주세요.");
+	location.href = "/index.kmf";
+</script>
+<%
+End If
+empCd = Session("empCd")
+pcity=request("pcity")
+
+If Request("Page")="" Then
+   	Page = 1
+Else 
+	Page = Request("Page")
+End If
+
+sDef = ""
+sDef = sDef & " select b.scmpCd, b.scmpNm, c.nmKrn "
+sDef = sDef & " from tbl_m_scmpinfo a "
+sDef = sDef & " left outer join tbl_m_haae b on a.scmpCd = b.scmpCd and a.cmpCd = b.cmpCd "
+sDef = sDef & " left outer join tbl_t_baab c on a.empCd = c.empCd and a.cmpCd = c.cmpCd "
+sDef = sDef & " where a.empCd = '"&empCd&"' "
+sDef = sDef & " Order By b.scmpNm asc "
+
+'Response.write sDef
+'Response.end
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 10
+Rs.Open sDef,Dbcon,1
+%>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>신세계L&D</title>
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <!-- Bootstrap 3.3.7 -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="/AL/bower_components/font-awesome/css/font-awesome.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="/AL/bower_components/Ionicons/css/ionicons.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="/AL/dist/css/AdminLTE.min.css">
+  <!-- AdminLTE Skins. Choose a skin from the css/skins
+       folder instead of downloading all of them to reduce the load. -->
+  <link rel="stylesheet" href="/AL/dist/css/skins/_all-skins.min.css">
+
+	<script src="/js/jquery-ui.js"></script>
+	<link rel="stylesheet" href="/css/jquery-ui.css">
+
+  <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+  <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+  <!--[if lt IE 9]>
+  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+  <![endif]-->
+
+	<!-- jQuery 3 -->
+	<script src="/AL/bower_components/jquery/dist/jquery.min.js"></script>
+	<!-- Bootstrap 3.3.7 -->
+	<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+	<!-- SlimScroll -->
+	<script src="/AL/bower_components/jquery-slimscroll/jquery.slimscroll.min.js"></script>
+	<!-- FastClick -->
+	<script src="/AL/bower_components/fastclick/lib/fastclick.js"></script>
+	<!-- AdminLTE App -->
+	<script src="/AL/dist/js/adminlte.min.js"></script>
+	<!-- AdminLTE for demo purposes -->
+	<script src="/AL/dist/js/demo.js"></script>
+
+  <!-- Google Font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+
+<script type="text/javascript">
+
+// 모바일 체크 ---------------------------------------------------
+	var filter = "win16|win32|win64|mac|macintel";
+	var vWebType = "";
+
+	if (navigator.platform ) {
+		if (filter.indexOf(navigator.platform.toLowerCase()) < 0) {
+			vWebType = "MOBILE";
+		} else {
+			vWebType = "PC";
+		}
+	}else{
+		//혹시나 예외상황시 모바일로 설정
+		vWebType = "MOBILE";
+	}
+// 모바일 체크 ---------------------------------------------------
+
+	function gogo(scmpCd){
+//		if (vWebType == "MOBILE")
+//		{
+			location.href="/Sub01/aa10.kmf?scmpCd="+scmpCd+"&pcity=<%=pcity%>";
+//		}else{
+//			location.href="/Sub02/aa10.kmf?scmpCd="+scmpCd;
+//		}
+	}
+</script>
+</head>
+
+<body class="hold-transition skin-blue layout-top-nav">
+<div class="wrapper">
+<form name="logout_form" action="logout.kmf" method="post">
+	<input type="hidden" name="userId" value="<%=userId%>">
+</form>
+<form name="form" action="Company_Ok.kmf" Method="post">
+<input type="hidden" name="userId" value="<%=userId%>">
+<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="pcity" value="<%=pcity%>">
+<input type="hidden" name="TargetURL">
+  <!-- Full Width Column -->
+  <div class="content-wrapper">
+    <div class="container">
+      <!-- Main content -->
+    <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header">
+              <h3 class="box-title">매장리스트</h3>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+              <table id="example2" class="table table-bordered table-hover">
+				<caption>출근하실 매장을 선택하세요.</caption>
+				<colgroup>
+					<col style="width:100%;">
+				</colgroup>
+                <tbody>
+
+<%
+	If Rs.EOF and Rs.BOF Then
+%>
+	  <tr>
+		<td colspan="2"></td>
+	  </tr>
+<% 
+	Else
+
+		Totalpage = Rs.Pagecount
+		Rs.absolutepage = Page
+
+		While Not Rs.EOF and i < Rs.Pagesize	
+%>
+		<tr>
+		  <td align="center">
+			<a href="javascript:gogo('<%=Rs("scmpCd")%>');"><font color="black"><%=Rs("scmpNm")%></font></a>
+		  </td>
+		</tr>
+<%			i = i + 1
+			Rs.MoveNext
+		wEnd 
+	End If		%>  
+                </tbody>
+              </table>
+            </div>
+            <!-- /.box-body -->
+          </div>
+          </div>
+          </div>
+          <!-- /.box -->
+      </section>
+      <!-- /.content -->
+    </div>
+    <!-- /.container -->
+  </div>
+  <!-- /.content-wrapper -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="pull-right hidden-xs">
+        <b>Version</b> 1.4.0
+      </div>
+      <strong>Copyright &copy; 2018 <a href="https://adminlte.io">UniqueCompany</a>.</strong> All rights
+      reserved.
+    </div>
+    <!-- /.container -->
+  </footer>
+</div>
+<!-- ./wrapper -->
+
+</body>
+</html>

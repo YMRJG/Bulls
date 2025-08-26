@@ -1,0 +1,71 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = " Select "
+	sDef = sDef & "		m.idx, m.cmpcd, m.empcd, m.contract_No, m.seq"
+	sDef = sDef & "		, m.dprCd, m.fctCd, m.tmpType, h.dprNm, d.fctNm, a.smlNm "	
+	sDef = sDef & "		, c.contract_order , c.contract_nm ,c.contract_money, c.contract_no  "
+	sDef = sDef & "		, ( select smlNm from tbl_m_hada where lrgCd = 'contract_Gubun' and cmpCd = '" & session("cmpCd") & "'  and smlCd = c.contract_kind ) as contract_kindNm  "
+	sDef = sDef & "		, ( select smlNm from tbl_m_hada where lrgCd = 'contract_Div' and cmpCd = '" & session("cmpCd") & "' and smlCd = c.contract_Gubun ) as contract_GubunNm "
+	sDef = sDef & "		,  count(*) over() as cnt "
+	sDef = sDef & " From	tbl_d_manage m "
+	sDef = sDef & "		left outer join tbl_m_haad h on m.cmpCd = h.cmpCd and m.dprCd = h.dprCd "
+	sDef = sDef & "		left outer join tbl_d_haac d on m.cmpCd = d.cmpCd and m.dprCd = d.dprCd and m.fctCd = d.fctCd "
+	sDef = sDef & "		left outer join tbl_m_hada a on m.cmpCd = a.cmpCd and a.lrgCd = 'Handicap_div' and m.seq = a.smlCd "
+	sDef = sDef & "		left outer join tbl_d_contract c on m.cmpCd = c.cmpCd and m.contract_No = c.contract_No "
+	sDef = sDef & " Where m.cmpCd = '" & session("cmpCd") & "' "
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   dprNm=oRs("dprNm")
+					   fctNm=oRs("fctNm")
+					   contract_order=oRs("contract_order")
+					   contract_nm=oRs("contract_nm")
+					   contract_no=oRs("contract_no")
+					   contract_kindNm=oRs("contract_kindNm")
+					   contract_GubunNm=oRs("contract_GubunNm")
+					   contract_money=oRs("contract_money")
+					   smlNm=oRs("smlNm")
+						tmpType=oRs("tmpType")
+
+						If tmpType = "1" Then 
+							tmpTypeNm = "저장"
+						Else
+							tmpTypeNm = "임시저장"
+						End If 
+	%>
+
+
+    [
+
+		"<%=dprNm%>",
+		"<%=fctNm%>",
+      "<%=contract_order%>",
+      "<%=contract_nm%>",
+      "<%=contract_no%>",
+      "<%=contract_kindNm%>",
+      "<%=contract_GubunNm%>",
+      "<%=contract_money%>",
+      "<%=smlNm%>",
+      "<%=tmpTypeNm%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

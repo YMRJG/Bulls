@@ -1,0 +1,29 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+q=request("lrgClass")
+%>
+							<option value=""></option>
+	<%
+								sDef = ""
+								sDef = sDef & " Select smlCd, smlNm  "
+								sDef = sDef & " From tbl_m_hada "
+								sDef = sDef & " Where cmpcd='C007' and lrgCd='contract_mid' and ref_key1='"&q&"'  "
+								'sDef = sDef & "   and rank ='" & rank & "' "
+
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" <%If hobong = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+	

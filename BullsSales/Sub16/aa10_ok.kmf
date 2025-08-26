@@ -1,0 +1,45 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+bsYr = chkRequest(Request("bsYr"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+Holi_Type = chkRequest(Request("Holi_Type"),"x")
+Prev_Save = chkRequest(Request("Prev_Save"),"9")
+Generate = chkRequest(Request("Generate"),"9")
+prf_Date_From = chkRequest(Request("prf_Date_From"),"Date")
+prf_Date_To = chkRequest(Request("prf_Date_To"),"Date")
+Use_Value = chkRequest(Request("Use_Value"),"9")
+Acc_Value = chkRequest(Request("Acc_Value"),"9")
+Acc_Yymm = chkRequest(Request("Acc_Yymm"),"x")
+All_Update = chkRequest(Request("All_Update"),"x")
+
+sDef = ""
+sDef = sDef & " Exec sp_tblteabf "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "				,'" & bsYr & "'"
+sDef = sDef & "				,'" & empCd & "'"
+sDef = sDef & "				,'" & Holi_Type & "'"
+sDef = sDef & "				,'" & Prev_Save & "'"
+sDef = sDef & "				,'" & Generate & "'"
+sDef = sDef & "				,'" & prf_Date_From & "'"
+sDef = sDef & "				,'" & prf_Date_To & "'"
+sDef = sDef & "				,'" & Use_Value & "'"
+sDef = sDef & "				,'" & Acc_Value & "'"
+sDef = sDef & "				,'" & Acc_Yymm & "'"
+sDef = sDef & "				,'" & All_Update & "'"
+sDef = sDef & "				,'" & Session("User_ID") & "'"
+sDef = sDef & "				,'" & Process & "'"
+
+Dbcon.Execute (sDef)
+%>
+<!--#include virtual="/include/dbclose.html" -->
+<form name="form" action="aa10.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="bsYr" value="<%=bsYr%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

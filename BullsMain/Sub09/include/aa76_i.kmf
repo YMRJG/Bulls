@@ -1,0 +1,1120 @@
+<%
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	gubun = chkRequest(Request("gubun"),"x")
+	contractNo = chkRequest(Request("contractNo"),"x")
+	Handicap_div = chkRequest(Request("Handicap_div"),"x")
+	pst = chkRequest(Request("pst"),"x")
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161")  Then
+		'Response.write "gubun = " & gubun & "<br>"
+		'Response.write "contractNo = " & contractNo & "<br>"
+		'Response.write "Handicap_div = " & Handicap_div & "<br>"
+		'Response.write "pst = " & pst & "<br>"
+	End if 
+
+	wkrState = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S = Request("dprCd_S")
+	fctCd_S = Request("fctCd_S")
+
+	If gubun <>"" Then
+		sDef = ""
+		sDef = sDef & " Select 	idx, cmpcd, empcd, fctcd, dprcd, contract_num "
+		sDef = sDef & "	From tbl_d_contract "
+		sDef = sDef & "	Where cmpCd = '"& cmpCd & "'"
+		sDef = sDef & "	  and contractNo = '"& contractNo & "'"
+ 
+		Set Rs = Dbcon.Execute (sDef)
+
+		If rs.eof Then
+			fctCd = ""
+			Search_Dept = ""
+		Else	
+			fctCd = Rs("fctCd")
+			Search_Dept = Rs("dprcd")
+			Handicap_div = Rs("contract_num")
+		End if
+
+		Rs.Close
+		Set Rs = Nothing
+	End If
+
+	If contractNo <>"" Then
+		sDef = ""
+		sDef = sDef & " Select 	"
+		sDef = sDef & "		idx, cmpCd, empCd, dprCd, fctCd, seq, pst, work_type, contract_No "
+		sDef = sDef & "		, basepay_person, basepay_unit, basepay_money, basepay_content, basepay_etc "		' 기본급
+		sDef = sDef & "		, chief_unit, chief_money, chief_content, chief_etc "												' 주임수당
+		sDef = sDef & "		, nsudang_unit, nsudang_money, nsudang_content, nsudang_etc "								' 야간수당
+		sDef = sDef & "		, month_basepay, month_unit, month_money, month_content, month_etc "					' 월급여
+		sDef = sDef & "		, vacation_person, vacation_unit, vacation_money, vacation_content, vacation_etc "	' 연차
+		sDef = sDef & "		, retire_unit, retire_money, retire_content, retire_etc "												' 퇴직금
+		sDef = sDef & "		, save_subtotal, save_unit, save_money, save_content, save_etc "							' 적립금소계
+		sDef = sDef & "		, worker_person, worker_unit, worker_money, worker_content, worker_etc "					' 근로자의날
+		sDef = sDef & "		, direct_unit, direct_money, direct_content, direct_etc  "											' 직접노무비
+		sDef = sDef & "		, health_person, health_unit, health_money, health_content, health_etc "						' 건강보험
+		sDef = sDef & "		, recuperation_unit, recuperation_money, recuperation_content, recuperation_etc "			' 장기요양
+		sDef = sDef & "		, nps_unit, nps_money, nps_content, nps_etc "														' 국민연금
+		sDef = sDef & "		, ey_unit, ey_money, ey_content, ey_etc "															' 고용보험
+		sDef = sDef & "		, work_unit, work_money, work_content, work_etc "													' 산재보험
+		sDef = sDef & "		, cloth_unit, cloth_money, cloth_content, cloth_etc "												' 피복비
+		sDef = sDef & "		, education_unit, education_money, education_content, education_etc "						' 교육훈련비
+		sDef = sDef & "		, subtotal, subtotal_unit, subtotal_money, subtotal_content, subtotal_etc "					' 간접노무비소계
+		sDef = sDef & "		, cost_person, cost_unit, cost_money, cost_content, cost_etc "								' 노무비
+		sDef = sDef & "		, normal_unit, normal_money, normal_content, normal_etc "										' 일반관리비
+		sDef = sDef & "		, margin_unit, margin_money, margin_content, margin_etc "										' 기업이윤 
+		sDef = sDef & "		, total_unit, total_money, total_content, total_etc "									
+		sDef = sDef & "		, ip, regdate, regsabun, moddate, modsabun, soje_money, soje_content, soje_etc  "	
+		sDef = sDef & "	From tbl_d_security "
+		sDef = sDef & "	Where cmpCd = '"& cmpCd & "'"
+		sDef = sDef & "	  and contract_No = '"& contractNo & "' "
+
+		If Search_Dept <> "" then
+			sDef = sDef & "	  and dprcd = '"& Search_Dept & "' "		
+		End If
+
+		If fctcd <> "" then
+			sDef = sDef & "	  and fctcd = '"& fctcd & "' "		
+		End If
+
+		If Handicap_div <> "" then
+			sDef = sDef & "	  and seq = '"& Handicap_div & "' "
+		End If
+
+		If pst <> "" then
+			sDef = sDef & "	  and pst = '"& pst & "' "
+		End If
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+		Response.write "sDef_1 = " & sDef & "<br>"
+	End if 
+	
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Rs.eof Then
+
+			basepay_money = 0
+			basepay_content = ""
+			basepay_etc = ""
+
+			chief_money = 0
+			chief_content = ""		
+			chief_etc = ""	
+
+			nsudang_money = 0
+			nsudang_content = "" 		
+			nsudang_etc = ""
+
+		'Response.write basepay_person &"^"& basepay_unit &"^"& basepay_money &"^"& basepay_content  &"^"& basepay_etc
+		'Response.End 
+
+			month_money = 0
+			month_content = ""
+			month_etc = ""
+
+			vacation_money = 0
+			vacation_content = ""
+			vacation_etc = ""
+
+			retire_money = 0
+			retire_content = ""
+			retire_etc = ""
+
+			save_money = 0
+			save_content = ""
+			save_etc = ""
+
+			'################################################################################################################
+			' 간접노무비
+			'################################################################################################################
+			health_money = 0
+			health_content = ""
+			health_etc = ""
+
+			recuperation_money = 0
+			recuperation_content = ""
+			recuperation_etc = ""
+
+			nps_money = 0
+			nps_content = ""
+			nps_etc = ""
+
+			ey_money = 0
+			ey_content = ""
+			ey_etc = ""
+
+			work_money = 0
+			work_content = ""
+			work_etc = ""
+
+			cloth_money = 0
+			cloth_content = ""
+			cloth_etc = ""
+
+			education_money = 0
+			education_content = ""
+			education_etc = ""
+
+			subtotal_money = 0
+			subtotal_content = ""
+			subtotal_etc = ""
+
+			cost_money = 0
+			cost_content = ""
+			cost_etc = ""
+
+			normal_money = 0
+			normal_content = ""
+			normal_etc = ""
+
+			margin_money = 0
+			margin_content = ""
+			margin_etc = ""
+
+			total_money = 0
+			total_content = ""
+			total_etc = ""
+
+			worker_money = 0
+			worker_content = ""
+			worker_etc = ""
+
+			margin_money = 0
+			margin_content = ""
+			margin_etc = ""
+
+			soje_money = 0
+			soje_content = ""
+			soje_etc = ""
+
+		Else	
+			basepay_money = Rs("basepay_money")				'기본수당
+			basepay_content = Rs("basepay_content")				
+			basepay_etc = Rs("basepay_etc")			
+
+			chief_money = Rs("chief_money")				'주임수당
+			chief_content = Rs("chief_content")				
+			chief_etc = Rs("chief_etc")			
+
+			nsudang_money = Rs("nsudang_money")				'야간수당
+			nsudang_content = Rs("nsudang_content")				
+			nsudang_etc = Rs("nsudang_etc")		
+
+		'Response.write basepay_person &"^"& basepay_unit &"^"& basepay_money &"^"& basepay_content  &"^"& basepay_etc
+		'Response.End 
+
+			month_money = Rs("month_money")				' 소계				
+			month_content = Rs("month_content")	
+			month_etc = Rs("month_etc")	
+
+			vacation_money = Rs("vacation_money")	  ' 연차
+			vacation_content = Rs("vacation_content")	
+			vacation_etc = Rs("vacation_etc")	
+
+			retire_money = Rs("retire_money")	' 퇴직금
+			retire_content = Rs("retire_content")	
+			retire_etc = Rs("retire_etc")	
+
+			save_money = Rs("save_money")				  ' 소계
+			save_content = Rs("save_content")	
+			save_etc = Rs("save_etc")	
+
+
+			'################################################################################################################
+			' 간접노무비
+			'################################################################################################################
+			health_money = Rs("health_money")		' 건강보험
+			health_content = Rs("health_content")	
+			health_etc = Rs("health_etc")	
+
+			recuperation_money = Rs("recuperation_money")	 '장기요양
+			recuperation_content = Rs("recuperation_content")	
+			recuperation_etc = Rs("recuperation_etc")	
+
+			nps_money = Rs("nps_money")				' 국민연금
+			nps_content = Rs("nps_content")	
+			nps_etc = Rs("nps_etc")	
+
+			ey_money = Rs("ey_money")	             ' 고용보험
+			ey_content = Rs("ey_content")	
+			ey_etc = Rs("ey_etc")	
+
+			work_money = Rs("work_money")	          ' 산재보험
+			work_content = Rs("work_content")	
+			work_etc = Rs("work_etc")	
+
+			cloth_money = Rs("cloth_money")				'피복비
+			cloth_content = Rs("cloth_content")	
+			cloth_etc = Rs("cloth_etc")	
+
+			education_money = Rs("education_money")		'교육훈련비
+			education_content = Rs("education_content")	
+			education_etc = Rs("education_etc")	
+
+			subtotal_money = Rs("subtotal_money")				'소계
+			subtotal_content = Rs("subtotal_content")	
+			subtotal_etc = Rs("subtotal_etc")	
+
+
+			cost_money = Rs("cost_money")				'노무비C
+			cost_content = Rs("cost_content")	
+			cost_etc = Rs("cost_etc")	
+
+			normal_money = Rs("normal_money")				'일반관리비D
+			normal_content = Rs("normal_content")	
+			normal_etc = Rs("normal_etc")	
+
+			margin_money = Rs("margin_money")				'기업이윤및법인세
+			margin_content = Rs("margin_content")	
+			margin_etc = Rs("margin_etc")	
+
+			total_money = Rs("total_money")				'계약금액
+			total_content = Rs("total_content")	
+			total_etc = Rs("total_etc")	
+
+			worker_money = Rs("worker_money")				'근로자의 날
+			worker_content = Rs("worker_content")	
+			worker_etc = Rs("worker_etc")	
+
+			margin_money = Rs("margin_money")				'직접노무비(A)
+			margin_content = Rs("margin_content")	
+			margin_etc = Rs("margin_etc")	
+
+			soje_money = Rs("soje_money")				' 소계
+			soje_content = Rs("soje_content")	
+			soje_etc = Rs("soje_etc")	
+
+		End if
+
+		Rs.Close
+		Set Rs = Nothing	
+
+	End if 
+  
+%>
+ 
+<script language="javascript">
+	function fnchange() {
+		form.action = "aa76.kmf";
+		form.submit();
+		return;
+	}
+
+	function Row_Save() {
+
+		if(form.basepay_money.value == "") {
+			alert("기본급 입력은 필수입니다");
+			form.basepay_money.focus();
+			return;
+		}
+
+		if(form.nsudang_money.value == "") {
+			alert("야간수당 입력은 필수입니다");
+			form.nsudang_money.focus();
+			return;
+		}
+
+		if(form.vacation_money.value == "") {
+			alert("연차 입력은 필수입니다");
+			form.vacation_money.focus();
+			return;
+		}
+
+		if(form.retire_money.value == "") {
+			alert("퇴직금 입력은 필수입니다");
+			form.retire_money.focus();
+			return;
+		}
+
+		if(form.worker_money.value == "") {
+			alert("근로자의날 수당은 필수입니다");
+			form.worker_money.focus();
+			return;
+		}
+
+		if(form.work_money.value == "") {
+			alert("산재보험 입력은 필수입니다");
+			form.work_money.focus();
+			return;
+		}
+
+		if(form.ey_money.value == "") {
+			alert("고용보험 입력은 필수입니다");
+			form.ey_money.focus();
+			return;
+		}
+
+		if(form.health_money.value == "") {
+			alert("건강보험 입력은 필수입니다");
+			form.health_money.focus();
+			return;
+		}
+
+		if(form.recuperation_money.value == "") {
+			alert("장기요양 입력은 필수입니다");
+			form.recuperation_money.focus();
+			return;
+		}
+
+		if(form.nps_money.value == "") {
+			alert("국민연금 입력은 필수입니다");
+			form.nps_money.focus();
+			return;
+		}
+
+		if(form.cloth_money.value == "") {
+			alert("피복비 입력은 필수입니다");
+			form.cloth_money.focus();
+			return;
+		}
+
+		if(form.education_money.value == "") {
+			alert("교육훈련비 입력은 필수입니다");
+			form.education_money.focus();
+			return;
+		}
+
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "aa76_ok.kmf";
+			form.submit();
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete() {
+		if(confirm("보안요원단가를 삭제 하시겠습니까?")) {
+			if(confirm("삭제 하시겠습니까?")) {
+				form.Process.value = "Delete";
+				form.action = "aa10_ok.kmf";
+				form.submit();
+				return;
+			}
+		}
+		return;
+	}
+
+	function onlyNumber()
+	{ 	
+		if((event.keyCode<48) || (event.keyCode>57))   
+		{ 
+			alert('숫자만 입력하세요.'); 
+			this.focus(); 
+			event.returnValue=false; 
+		}
+	}
+
+	function fnchange2() {
+		form.gubun.value = '1';
+		form.action = "aa76.kmf";
+		form.submit();
+		return;
+	}
+	
+	// 월급여 단가, 금액 계산 및 소계
+	function basepay_unit_out()
+	{
+		var frm = document.form;		 
+		frm.basepay_money.value = parseInt(frm.basepay_person.value) * parseInt(frm.basepay_unit.value);
+
+		total_out();
+
+	}
+	
+	function chief_unit_out()
+	{
+		var frm = document.form;		 
+
+		if (frm.chief_unit.value == "" )
+		{
+			frm.chief_unit.value = 0;
+		}
+
+		frm.chief_money.value = parseInt(frm.basepay_person.value) * parseInt(frm.chief_unit.value);
+
+		total_out();
+	}
+	
+	function nsudang_unit_out()
+	{
+		var frm = document.form;		 
+
+		if (frm.nsudang_unit.value == "" )
+		{
+			frm.nsudang_unit.value = 0;
+		}
+		frm.nsudang_money.value = parseInt(frm.basepay_person.value) * parseInt(frm.nsudang_unit.value);
+
+		frm.month_unit.value = parseInt(frm.basepay_unit.value) + parseInt(frm.chief_unit.value) + parseInt(frm.nsudang_unit.value);
+		frm.month_money.value = parseInt(frm.basepay_money.value) + parseInt(frm.chief_money.value) + parseInt(frm.nsudang_money.value);
+	}
+	
+	// 적립금 단가, 금액 계산 및 소계
+	function vacation_unit_out()
+	{
+		var frm = document.form;		 
+		frm.vacation_money.value = parseInt(frm.vacation_person.value) * parseInt(frm.vacation_unit.value);
+	}
+
+	function retire_unit_out()
+	{
+		var frm = document.form;		 
+		frm.retire_money.value = parseInt(frm.vacation_person.value) * parseInt(frm.retire_unit.value);
+		frm.save_unit.value = parseInt(frm.vacation_unit.value) + parseInt(frm.retire_unit.value);
+		frm.save_money.value = parseInt(frm.vacation_money.value) + parseInt(frm.retire_money.value);
+
+		total_out();
+	}
+
+	// 수당 단가, 금액 계산 및 소계
+
+
+
+
+	// 간접노무비 단가, 금액 계산 및 소계
+	function health_unit_out()
+	{ 
+		var frm = document.form;		 
+		frm.health_money.value = parseInt(frm.health_person.value) * parseInt(frm.health_unit.value);
+	}
+	
+	function recuperation_unit_out()
+	{
+		var frm = document.form;		 
+		frm.recuperation_money.value = parseInt(frm.health_person.value) * parseInt(frm.recuperation_unit.value);
+	}
+	
+	function nps_unit_out()
+	{
+		var frm = document.form;		 
+		frm.nps_money.value = parseInt(frm.health_person.value) * parseInt(frm.nps_unit.value);
+	}
+	
+	function ey_unit_out()
+	{
+		var frm = document.form;		 
+		frm.ey_money.value = parseInt(frm.health_person.value) * parseInt(frm.ey_unit.value);
+	}
+	
+	function work_unit_out()
+	{
+		var frm = document.form;		 
+		frm.work_money.value = parseInt(frm.health_person.value) * parseInt(frm.work_unit.value);
+	}
+	
+	function cloth_unit_out()
+	{
+		var frm = document.form;		 
+		frm.cloth_money.value = parseInt(frm.health_person.value) * parseInt(frm.cloth_unit.value);
+	}
+	
+	function education_unit_out()
+	{
+		var frm = document.form;		 
+		frm.education_money.value = parseInt(frm.health_person.value) * parseInt(frm.education_unit.value);
+
+		frm.subtotal_unit.value = parseInt(frm.health_unit.value) + parseInt(frm.recuperation_unit.value) + parseInt(frm.nps_unit.value) + parseInt(frm.ey_unit.value) + parseInt(frm.work_unit.value) + parseInt(frm.cloth_unit.value) + parseInt(frm.education_unit.value);
+
+		frm.subtotal_money.value = parseInt(frm.health_money.value) + parseInt(frm.recuperation_money.value) + parseInt(frm.nps_money.value) + parseInt(frm.ey_money.value) + parseInt(frm.work_money.value) + parseInt(frm.cloth_money.value) + parseInt(frm.education_money.value);
+	}
+
+	function cost_unit_out()
+	{
+		var frm = document.form;		 
+		frm.cost_money.value = parseInt(frm.cost_person.value) * parseInt(frm.cost_unit.value);
+	}
+	
+	function normal_unit_out()
+	{
+		var frm = document.form;		 
+		frm.normal_money.value = parseInt(frm.cost_person.value) * parseInt(frm.normal_unit.value);
+	}
+	
+	function margin_unit_out()
+	{
+		var frm = document.form;		 
+		frm.margin_money.value = parseInt(frm.cost_person.value) * parseInt(frm.margin_unit.value);
+		
+		
+		
+	}
+
+	function total_out()
+	{
+		var frm = document.form;		 
+
+		if (frm.basepay_unit.value == 0 )
+		{
+			frm.basepay_unit.value = 0;
+		}
+
+		if (frm.basepay_money.value == 0 )
+		{
+			frm.basepay_money.value = 0;
+		}
+
+		if (frm.month_unit.value == 0 )
+		{
+			frm.month_unit.value = 0;
+		}
+
+		if (frm.save_unit.value == 0 )
+		{
+			frm.save_unit.value = 0;
+		}
+
+		if (frm.subtotal_unit.value == 0 )
+		{
+			frm.subtotal_unit.value = 0;
+		}
+
+		if (frm.cost_unit.value == 0 )
+		{
+			frm.cost_unit.value = 0;
+		}
+
+		if (frm.normal_unit.value == 0 )
+		{
+			frm.normal_unit.value = 0;
+		}
+
+		if (frm.margin_unit.value == 0 )
+		{
+			frm.margin_unit.value = 0;
+		}
+
+		if (frm.month_money.value == 0 )
+		{
+			frm.month_money.value = 0;
+		}
+
+		if (frm.save_money.value == 0 )
+		{
+			frm.save_money.value = 0;
+		}
+
+		if (frm.subtotal_money.value == 0 )
+		{
+			frm.subtotal_money.value = 0;
+		}
+
+		if (frm.cost_money.value == 0 )
+		{
+			frm.cost_money.value = 0;
+		}
+
+		if (frm.normal_money.value == 0 )
+		{
+			frm.normal_money.value = 0;
+		}
+
+		if (frm.margin_money.value == 0 )
+		{
+			frm.margin_money.value = 0;
+		}
+
+		frm.total_unit.value =  parseInt(frm.basepay_unit.value) + parseInt(frm.month_unit.value) + parseInt(frm.save_unit.value) + parseInt(frm.subtotal_unit.value) + parseInt(frm.cost_unit.value) + parseInt(frm.normal_unit.value) + parseInt(frm.margin_unit.value);
+ 
+		frm.total_money.value = parseInt(frm.basepay_money.value) + parseInt(frm.month_money.value) + parseInt(frm.save_money.value) + parseInt(frm.subtotal_money.value) + parseInt(frm.cost_money.value) + parseInt(frm.normal_money.value) + parseInt(frm.margin_money.value);
+ 
+	}
+	
+	
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>보안관리원산출내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약관리</a></li>
+        <li class="active">보안관리원산출내역</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa75.kmf">계약등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">관리직산출내역</a></span></li>
+					<li class="current"><span><a class="tab" href="aa76.kmf">보안관리원산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa77.kmf">청소용역비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa78.kmf">대청소비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa79.kmf">저수조청소산출내역</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+		
+					<div class="searchbox">
+						<form name="form" method="post"  >
+						<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+						<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>	 
+						<input type='hidden' name='cmpcd' value='<%=cmpcd%>'/>	 
+						<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+						<input type='hidden' name='gubun' value=''/>
+						<ul>	
+							<li>
+								<span>■ 계약번호</span> 
+								<% 
+									sDef = ""
+									sDef = sDef & " Select contractNo "
+									sDef = sDef & " From tbl_d_contract "
+									sDef = sDef & " Where cmpCd = '"& cmpCd &"'"
+									
+									Set Rs = Dbcon.Execute (sDef)
+									%>
+									<select name="contractNo" style="width:150px;" onchange="fnchange2();">
+										<option value=""></option>
+									<% 	While Not Rs.EOF %>
+											<option value="<%=Rs("contractNo")%>" <% If contractNo = Rs("contractNo") Then Response.Write "Selected" End If %>><%=Rs("contractNo")%></option>
+									<% 		Rs.MoveNext 
+										wEnd 
+									Set Rs = Nothing	
+									%>	
+									</select>
+							</li> 
+							<li>
+								<span>■ 법인명</span> 
+								<% 
+									sDef = " Select "
+									sDef = sDef & " 		 dprCd, dprNm "
+									sDef = sDef & " From tbl_m_haad "
+									sDef = sDef & " Where cmpCd = '" & cmpCd &"' "
+									'sDef = sDef & "		and Expire_Date = ''"
+									
+									Set Rs = Dbcon.Execute (sDef)
+									%>
+									<select name="Search_Dept" style="width:150px;" onchange="fnchange();">
+										<option value=""></option>
+									<% 	While Not Rs.EOF %>
+											<option value="<%=Rs("dprCd")%>" <% If Search_Dept = Rs("dprCd") Then Response.Write "Selected" End If %>><%=Rs("dprNm")%></option>
+									<% 		Rs.MoveNext 
+										wEnd 
+									Set Rs = Nothing	
+									%>	
+									</select>
+							</li> 
+							<li>
+								<span>■ 사업장</span> 
+								<% 
+									sDef = " Select "
+									sDef = sDef & "			fctCd, fctNm"							
+									sDef = sDef & " From tbl_d_haac"
+									sDef = sDef & " Where cmpCd = '"& cmpCd &"'"
+
+									If cmpCd = "C200" Then
+										sDef = sDef & " and fctCd = '" & Search_Dept & "' "
+									End If 
+
+									Set Rs = Dbcon.Execute (sDef)
+									%>
+									<select name="fctCd" style="width:150px;" class="select_s" > 
+										<option value=""></option>
+									<% 	While Not Rs.EOF %>
+											<option value="<%=Trim(Rs("fctCd"))%>" <%If fctCd = Trim(Rs("fctCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs("fctNm"))%></option>
+									<% 		Rs.MoveNext 
+										wEnd 
+									Set Rs = Nothing	
+									%>	
+									</select>
+							</li> 
+							<li>
+								<span>■ 회차</span> 
+								<select name="Handicap_div" >
+									<option value=""></option>
+					<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			smlCd,smlNm "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_hada "
+									sDef = sDef & " Where "
+									sDef = sDef & "			lrgCd='Handicap_div' "
+									sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+									
+									Set Rs1 = Dbcon.Execute (sDef)
+									
+									If Not (Rs1.EOF or Rs1.BOF) Then
+									
+										While Not Rs1.EOF
+					%>
+											<option value="<%=Trim(Rs1("smlCd"))%>" <%If Handicap_div = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+											Rs1.MoveNext
+											Wend
+										
+									End If
+												
+										Set Rs1 = Nothing
+					%>
+								</select>   
+							</li> 
+							<li>
+								<span>■ 직위</span> 
+								<select name="pst" >
+									<option value=""></option>
+					<%
+									sDef = " Select "
+									sDef = sDef & "			smlCd,smlNm "
+									sDef = sDef & " From tbl_m_hada "
+									sDef = sDef & " Where lrgCd = 'pst' "
+									sDef = sDef & "	 and cmpCd = '" & cmpCd & "' "
+									sDef = sDef & "	 and smlCd >= 'A009' " 
+									
+									Set Rs1 = Dbcon.Execute (sDef)
+									
+									If Not (Rs1.EOF or Rs1.BOF) Then
+									
+										While Not Rs1.EOF
+					%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" <%If pst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+										Rs1.MoveNext
+										Wend
+									
+									End If
+									
+									Set Rs1 = Nothing
+					%>
+										</select>   
+								</li> 
+								<button type="submit" class="btn btn-default" onclick="javascript:form.submit();">조회</button>	
+								
+						</ul>
+						 
+					</div>
+					<br>
+					<h2 class="page-header">*월급여</h2>	
+						<div class="tb_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>
+									
+									<col style="width:16.6666666667%;">
+								</colgroup>
+								<tbody>
+									<tr>
+										<th class="text_blue1">구분</th>
+										<!--
+										<th class="text_blue1">기준금액</th>
+										<th class="text_blue1">횟수</th>
+										<th class="text_blue1">단가</th>
+										-->
+										<th class="text_blue1">금액</th>
+										<th class="text_blue1 ">산출내역</th>
+										<th class="text_blue1 ">비고</th>								
+									</tr> 
+									<tr>
+										<th class="text_blue1">기본급</th> 
+										<!--
+										<td><input type="text" class="input_s" name="basepay_base" value="<%=basepay_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="basepay_number" value="<%=basepay_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="basepay_unit" value="<%=basepay_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="basepay_money" id="basepay_money" value="<%=basepay_money%>" onkeypress="inNumber();"></td>
+										<td><input type="text" class="input_s" name="basepay_content" value="<%=basepay_content%>"></td>
+										<td><input type="text" class="input_s" name="basepay_etc" value="<%=basepay_etc%>"></td>										 
+									</tr>
+									<tr>
+										<th class="text_blue1">주임수당</th>
+										<!--
+										<td><input type="text" class="input_s" name="chief_base" id="chief_base" value="<%=chief_base%>" onkeypress="inNumber();"></td>
+										<td><input type="text" class="input_s" name="chief_number" id="chief_number" value="<%=chief_number%>" onkeypress="inNumber();"></td>
+										<td><input type="text" class="input_s" name="chief_unit" id="chief_unit" value="<%=chief_unit%>" onkeypress="inNumber();"></td>
+										-->
+										<td><input type="text" class="input_s" name="chief_money" id="chief_money" value="<%=chief_money%>" onkeypress="inNumber();"></td>
+										<td><input type="text" class="input_s" name="chief_content" value="<%=chief_content%>"></td>
+										<td><input type="text" class="input_s" name="chief_etc" value="<%=chief_etc%>"></td>										 
+									</tr>
+									<tr>					
+										<th class="text_blue1">야간수당</th>
+										<!--
+										<td><input type="text" class="input_s" name="nsudang_base" id="nsudang_base" value="<%=nsudang_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nsudang_number" id="nsudang_number" value="<%=nsudang_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nsudang_unit" id="nsudang_unit" value="<%=nsudang_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="nsudang_money" id="nsudang_money" value="<%=nsudang_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nsudang_content" value="<%=nsudang_content%>"></td>
+										<td><input type="text" class="input_s" name="nsudang_etc" value="<%=nsudang_etc%>"></td>								 
+									</tr> 
+									<tr>
+										<th class="text_blue1">월급여</th>
+										<!--
+										<input type="hidden" class="input_s" name="month_basepay" readonly value="<%=month_basepay%>">
+										<td><input type="text" class="input_s" name="month_base" id="month_base" value="<%=month_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="month_number" id="month_number" value="<%=month_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="month_unit" id="month_unit" value="<%=month_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="month_money" id="month_money" value="<%=month_money%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="month_content" value="<%=month_content%>"></td>
+										<td><input type="text" class="input_s" name="month_etc" value="<%=month_etc%>"></td>								 
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<br>
+						<h2 class="page-header">*적립금</h2>	
+						<div class="tb_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>
+									
+									<col style="width:16.6666666667%;">
+								</colgroup>
+								<tbody>
+									<tr>
+										<th class="text_blue1">연차</th>
+										<!--
+										<td><input type="text" class="input_s" name="vacation_base" id="vacation_base" value="<%=vacation_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="vacation_number" id="vacation_number" value="<%=vacation_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="vacation_unit" id="vacation_unit" value="<%=vacation_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="vacation_money" id="vacation_money" value="<%=vacation_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="vacation_content" value="<%=vacation_content%>"></td>
+										<td><input type="text" class="input_s" name="vacation_etc" value="<%=vacation_etc%>"></td>								 					 
+									</tr>
+									<tr>
+										<th class="text_blue1">퇴직금</th>
+										<!--
+										<td><input type="text" class="input_s" name="retire_base" id="retire_base" value="<%=retire_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="retire_number" id="retire_number" value="<%=retire_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="retire_unit" id="retire_unit" value="<%=retire_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="retire_money" id="retire_money" value="<%=retire_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="retire_content" value="<%=retire_content%>"></td>
+										<td><input type="text" class="input_s" name="retire_etc" value="<%=retire_etc%>"></td>								 
+									</tr> 
+									<tr>
+										<th class="text_blue1">소계</th>
+										<!--					
+										<input type="hidden" class="input_s" name="save_subtotal" value="<%=save_subtotal%>" >
+										<td><input type="text" class="input_s" name="save_base" value="<%=save_base%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="save_number" value="<%=save_number%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="save_unit" value="<%=save_unit%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="save_money" id="save_money" value="<%=save_money%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="save_content" value="<%=retire_content%>"></td>
+										<td><input type="text" class="input_s" name="save_etc" value="<%=retire_etc%>"></td>								 
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<br>
+						<h2 class="page-header">*간접노무비</h2>	
+						<div class="tb_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>				
+									<col style="width:16.6666666667%;">
+								</colgroup>
+								<tbody>
+									<tr>
+										<th class="text_blue1">건강보험</th> 
+										<!--
+										<td><input type="text" class="input_s" name="health_base" id="health_base" value="<%=health_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="health_number" id="health_number" value="<%=health_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="health_unit" id="health_unit" value="<%=health_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="health_money" id="health_money" value="<%=health_money%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="health_content" value="<%=health_content%>"></td>
+										<td><input type="text" class="input_s" name="health_etc" value="<%=health_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">장기요양</th>
+										<!--
+										<td><input type="text" class="input_s" name="recuperation_base" id="recuperation_base" value="<%=recuperation_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="recuperation_number" id="recuperation_number" value="<%=recuperation_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="recuperation_unit" id="recuperation_unit" value="<%=recuperation_unit%>" onblur="recuperation_unit_out()" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="recuperation_money" id="recuperation_money" value="<%=recuperation_money%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="recuperation_content" value="<%=recuperation_content%>"></td>
+										<td><input type="text" class="input_s" name="recuperation_etc" value="<%=recuperation_etc%>"></td>
+
+									</tr>
+									<tr>
+										<th class="text_blue1">국민연금</th>
+										<!--
+										<td><input type="text" class="input_s" name="nps_base" id="nps_base" value="<%=nps_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nps_number" id="nps_number" value="<%=nps_number%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nps_unit" id="nps_unit" value="<%=nps_unit%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="nps_money" id="nps_money" value="<%=nps_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="nps_content" value="<%=nps_content%>"></td>
+										<td><input type="text" class="input_s" name="nps_etc" value="<%=nps_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">고용보험</th>
+										<!--
+										<td><input type="text" class="input_s" name="ey_base" id="ey_base" value="<%=ey_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="ey_number" id="ey_number" value="<%=ey_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="ey_unit" id="ey_unit" value="<%=ey_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="ey_money" id="ey_money" value="<%=ey_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="ey_content" value="<%=ey_content%>"></td>
+										<td><input type="text" class="input_s" name="ey_etc" value="<%=ey_etc%>"></td>
+									</tr>
+
+									<tr>
+										<th class="text_blue1">산재보험</th>
+										<!--
+										<td><input type="text" class="input_s" name="work_base" id="work_base"  value="<%=work_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="work_number" id="work_number"  value="<%=work_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="work_unit" id="work_unit"  value="<%=work_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="work_money" id="work_money"  value="<%=work_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="work_content" value="<%=work_content%>"></td>
+										<td><input type="text" class="input_s" name="work_etc" value="<%=work_etc%>"></td>
+									</tr> 
+									<tr>
+										<th class="text_blue1">피복비</th>
+										<!--
+										<td><input type="text" class="input_s" name="cloth_base" id="cloth_base" value="<%=cloth_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cloth_number" id="cloth_number" value="<%=cloth_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cloth_unit" id="cloth_unit" value="<%=cloth_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="cloth_money" id="cloth_money" value="<%=cloth_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cloth_content" value="<%=cloth_content%>"></td>
+										<td><input type="text" class="input_s" name="cloth_etc" value="<%=cloth_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">교육훈련비</th>
+										<!--
+										<td><input type="text" class="input_s" name="education_base" id="education_base" value="<%=education_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="education_number" id="education_number" value="<%=education_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="education_unit" id="education_unit" value="<%=education_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="education_money" id="education_money" value="<%=education_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="education_content" value="<%=education_content%>"></td>
+										<td><input type="text" class="input_s" name="education_etc" value="<%=education_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">소계(B)</th>
+										<!--
+										<input type="hidden" class="input_s" name="subtotal" id="subtotal"  readonly value="<%=subtotal%>">
+										<td><input type="text" class="input_s" name="subtotal_base" id="subtotal_base" value="<%=subtotal_base%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="subtotal_number" id="subtotal_number" value="<%=subtotal_number%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="subtotal_unit" id="subtotal_unit" value="<%=subtotal_unit%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="subtotal_money" id="subtotal_money" value="<%=subtotal_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="subtotal_content" value="<%=subtotal_content%>"></td>
+										<td><input type="text" class="input_s" name="subtotal_etc" value="<%=subtotal_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">노무비(C)</th>
+										<!--
+										<td><input type="text" class="input_s" name="cost_base" id="cost_base" value="<%=cost_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cost_number" id="cost_number" value="<%=cost_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cost_unit" id="cost_unit" value="<%=cost_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="cost_money" id="cost_money" value="<%=cost_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="cost_content" value="<%=cost_content%>"></td>
+										<td><input type="text" class="input_s" name="cost_etc" value="<%=cost_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">일반관리비(D)</th>
+										<!--
+										<td><input type="text" class="input_s" name="normal_base" id="normal_base" value="<%=normal_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="normal_number" id="normal_number" value="<%=normal_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="normal_unit" id="normal_unit" value="<%=normal_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="normal_money" id="normal_money" value="<%=normal_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="normal_content" value="<%=normal_content%>"></td>
+										<td><input type="text" class="input_s" name="normal_etc" value="<%=normal_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">기업이윤및법인세등</th>
+										<!--
+										<td><input type="text" class="input_s" name="margin_base" id="margin_unit" value="<%=margin_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="margin_number" id="margin_unit" value="<%=margin_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="margin_unit" id="margin_unit" value="<%=margin_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="margin_money" id="margin_money" value="<%=margin_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="margin_content" value="<%=margin_content%>"></td>
+										<td><input type="text" class="input_s" name="margin_etc" value="<%=margin_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">계약금액</th>										
+										<!--
+										<td><input type="text" class="input_s" name="total_base" id="total_base" value="<%=total_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="total_number" id="total_number" value="<%=total_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="total_unit" id="total_unit" value="<%=total_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="total_money" id="total_money" value="<%=total_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="total_content" value="<%=total_content%>"></td>
+										<td><input type="text" class="input_s" name="total_etc" value="<%=total_etc%>"></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<br>
+						<h2 class="page-header">*수당</h2>	
+						<div class="tb_list mt20">
+							<table>
+								<caption>사업장</caption>
+								<colgroup>
+									
+									<col style="width:16.6666666667%;">
+								</colgroup>
+								<tbody>
+									<tr>
+										<th class="text_blue1">근로자의날</th>
+										<!--
+										<td><input type="text" class="input_s" name="worker_base" id="worker_base" value="<%=worker_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="worker_number" id="worker_number" value="<%=worker_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="worker_unit" id="worker_unit" value="<%=worker_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="worker_money" id="worker_money" value="<%=worker_money%>"  onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="worker_content" value="<%=worker_content%>"></td>
+										<td><input type="text" class="input_s" name="worker_etc" value="<%=worker_etc%>"></td>
+									</tr>
+									<tr>
+										<th class="text_blue1">직접노무비(A)</th>									
+										<!--
+										<input type="hidden" class="input_s" name="direct_pay" readonly value="<%=direct_pay%>">										
+										<td><input type="text" class="input_s" name="direct_base" id="direct_base" value="<%=direct_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="direct_number" id="direct_number" value="<%=direct_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="direct_unit" id="direct_unit" value="<%=direct_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="direct_money" id="direct_money" value="<%=direct_money%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="direct_content" value="<%=direct_content%>"></td>
+										<td><input type="text" class="input_s" name="direct_etc" value="<%=direct_etc%>"></td>
+									</tr> 
+									<tr>
+										<th class="text_blue1">소계</th>									
+										<!--
+										<input type="hidden" class="input_s" name="direct_pay" readonly value="<%=direct_pay%>">										
+										<td><input type="text" class="input_s" name="direct_base" id="direct_base" value="<%=direct_base%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="direct_number" id="direct_number" value="<%=direct_number%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="direct_unit" id="direct_unit" value="<%=direct_unit%>" onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										-->
+										<td><input type="text" class="input_s" name="soje_money" id="soje_money" value="<%=soje_money%>" readonly onKeyup="this.value=this.value.replace(/[^0-9]/g,'');"></td>
+										<td><input type="text" class="input_s" name="soje_content" value="<%=soje_content%>"></td>
+										<td><input type="text" class="input_s" name="soje_etc" value="<%=soje_etc%>"></td>
+									</tr> 
+								</tbody>
+							</table>
+						</div>
+						<div class="box-footer" align="right">	   
+							<button type="button" class="btn btn-info" onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						</div>
+						</form>
+					</div> 
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

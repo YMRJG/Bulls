@@ -1,0 +1,56 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Tax_Gubun =  chkRequest(Request("Tax_Gubun"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+Tax_Yymm = chkRequest(Request("Tax_Yymm"),"x")
+bsYymm_From = chkRequest(Request("bsYymm_From"),"x")
+bsYymm_To = chkRequest(Request("bsYymm_To"),"x")
+
+'/-- 리스트 화면에서 넘겨온 체크박스 파라미터 
+OneCheck = Replace(Request("OneCheck"),",","/")
+CheckArray = Split(OneCheck,"/")
+
+'/*********************** 메인쿼리 시작 ************************/
+
+
+If Tax_Gubun = "Retire" Then
+	For i = 0 To UBound(CheckArray)
+		sDef = ""
+		sDef = sDef & " sp_tbltfaab "
+		sDef = sDef & " 			'TaxUpdate'"
+		sDef = sDef & " 			,'"& cmpCd &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),18,Len(Trim(CheckArray(i)))) &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),11,7) &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),1,10) &"'"
+		sDef = sDef & " 			,'"& Tax_Yymm &"'"
+		sDef = sDef & " 			,''"
+		sDef = sDef & " 			,'"& User_ID &"'"
+
+		Dbcon.Execute(sDef)	
+	Next
+Else
+	For i = 0 To UBound(CheckArray)
+		sDef = ""
+		sDef = sDef & " sp_tbltgaac "
+		sDef = sDef & " 			'TaxUpdate'"
+		sDef = sDef & " 			,'"& cmpCd &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),18,Len(Trim(CheckArray(i)))) &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),11,7) &"'"
+		sDef = sDef & " 			,'"& Mid(Trim(CheckArray(i)),1,10) &"'"
+		sDef = sDef & " 			,'"& Tax_Yymm &"'"
+		sDef = sDef & " 			,''"
+		sDef = sDef & " 			,'"& User_ID &"'"
+
+		Dbcon.Execute(sDef)
+
+	Next
+End If
+'/************************ 메인쿼리 끝 ************************/
+%>
+<script language = "javascript">
+location.href="aa11_1.kmf?bsYymm_From=<%=bsYymm_From%>&bsYymm_To=<%=bsYymm_To%>&Tax_Gubun=<%=Tax_Gubun%>"
+</script>
+<br><br><br>

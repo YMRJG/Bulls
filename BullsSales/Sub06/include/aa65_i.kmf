@@ -1,0 +1,565 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType="text/html;charset=utf-8"
+Response.CacheControl = "no-cache"
+Response.AddHeader "Pragma", "no-cache"
+
+%>
+
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim intForumID 
+
+
+%>
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     //alert($(this).attr("src"));
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+        </style>
+<Script Language = "Javascript">
+function goClear() {
+location.href="aaF65.kmf";
+}
+function GoSend()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "OK1";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll()
+{
+	document.form.All.value = "OK";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSend1()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "NOOK1";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll1()
+{
+	document.form.All.value = "NOOK";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSend2()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "NOOK3";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll2()
+{
+	document.form.All.value = "NOOK2";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+
+function srefresh(cnt){
+	document.frm.action = "formmail.asp"
+	document.frm.submit();
+}
+//모두체크하기... 체크하지 않기...
+function SetChecked(val)
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			dml.elements[i].checked=val;
+          }
+	}document.form.elements
+}
+</script>
+<script LANGUAGE="javascript">
+<!--
+function goPage() {
+form.action="aaF65.kmf";
+form.submit();
+}
+function check_val() {
+	var form = document.form2;
+
+	if (form.SearchKey.value == "") {
+		alert("검색어를 반드시 입력해야 합니다.");
+		form.SearchKey.focus();
+		return;
+	}
+   form.submit();
+}
+//-->
+function ExcelDown(val) {
+
+	//alert(val);
+	//document.sform.Table_Name.value=val;
+	document.form.gubun.value=val;
+	if (val=="all")
+	{
+	document.form.action="aa65_excel_ok.kmf";
+	} else {
+	document.form.action="aa65_excel_part_ok.kmf";
+	}
+	//document.form.encoding="";
+	document.form.submit();
+}
+function WordDown(val) {
+
+	//alert(val);
+	//document.sform.Table_Name.value=val;
+	document.form.gubun.value=val;
+	if (val=="all")
+	{
+	document.form.action="aa65_word_ok.kmf";
+	} else {
+	document.form.action="aa65_work_part_ok.kmf";
+	}
+	//document.form.encoding="";
+	document.form.submit();
+}
+
+/*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+function ChgToday(){
+		form.submit();
+		return;
+	}
+	
+$( function() {
+
+    $( "#FromDate" ).datepicker({
+autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+	$( "#ToDate" ).datepicker({
+autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+    });
+});
+
+</script>
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<% 
+SearchType = request("SearchType")
+SearchKey = request("SearchKey")
+BoardCd=request("BoardCd")
+pcity=request("pcity")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+FromDate=request("FromDate")
+ToDate=request("ToDate")
+scmpCd=request("scmpCd")
+channel=request("channel")
+
+''If cmpcd = "C107" then
+''	sDef = ""
+''	sDef = sDef & " Select boardname from tbl_t_boardAdmin_C107 where cmpCd='"&session("cmpCd")&"' and BoardCd = '"& BoardCd &"' "
+'''Response.write "--------------------------------------------------------------------------------------------->" & sDef &"<br>"
+''	Set Rs = Dbcon.Execute (sDef)
+
+''	If Rs.eof then
+''		boardName = ""
+''	Else
+''		boardName = Rs("boardName")
+''	End if
+''	Rs.close
+''end if
+
+'Response.write "--------------------------------------------------------------------------------------------->" & boardName & "<--"
+'Response.End 
+sDef = ""
+sDef = sDef & " SELECT b.nmKrn,c.dprNm,d.title,A.*,ROW_NUMBER() OVER(ORDER BY a.idx asc) AS rownum "
+sDef = sDef & " FROM	tbl_t_checklist A											"
+sDef = sDef & " left outer join tbl_t_baab B ON ( A.cmpCd = B.cmpCd AND a.empCd=b.empCd )"
+sDef = sDef & " left outer join tbl_m_haad c ON ( A.cmpCd = c.cmpCd AND a.dprCd=c.dprCd )"
+sDef = sDef & " left outer join tbl_m_checklist d ON ( A.cmpCd = d.cmpCd AND a.docNo=d.docNo )"
+
+sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' "
+sDef = sDef & " and A.dprCd='"&session("dprCd")&"' "
+
+
+If sempCd<>"" Then
+sDef = sDef & " and (A.empCd='"&sempCd&"' or B.nmKrn='"&snmKrn&"' ) "
+End if
+If channel<>"" Then
+sDef = sDef & " and c.channel='"&channel&"' "
+End if
+If FromDate<>"" And ToDate="" Then
+sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+End if
+If FromDate<>"" And ToDate<>"" Then
+sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+End if
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by bogoDate desc"
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+'response.write sDef
+'response.end
+End If
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 20
+   oRs.cursorlocation = 3
+   oRs.Open sDef, dbcon, 1
+
+'response.write oRs.BOF
+%> 
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper11">
+<%
+if Not oRs.BOF and Not oRs.EOF then	
+%>
+	<section class="content-header">
+      <h1><%=BoardName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+				<li><a href="#">보고서</a></li>
+        
+	        <li class="active"><%'=oRs("BoardName")%></li>
+      </ol>
+    </section>
+    <section class="content">
+<%
+Else	
+%>	
+	<section class="content-header">
+      <h1><%=BoardName%></h1>
+	   <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+				<li><a href="#">보고서</a></li>
+				<li class="active"><%=BoardName%></li>
+	   </ol>
+    </section>
+<%
+End if
+%>	
+<%'===================================================================================================================%>
+    <section class="content">
+
+	  <form class="form-horizontal" action="aaF65.kmf" Method="POST" id="form" name="form">
+	  <input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+	  <input type="hidden" name="ForumID" value="<%=intForumID%>">
+	  <input type="hidden" name="All">
+	  <input type="hidden" name="gubun">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+
+					<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:24%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th><label for="channel">채널</label></th>
+							  <td>
+						<%If channel="" then%>
+								  <select class="form-control pull-right select2" id="channel" name="channel" style="width:200px;" onchange="goPage();">
+
+								  </select>
+						<%else%>
+								  <select class="form-control pull-right select2" id="channel" name="channel" style="width:200px;" onchange="goPage();">
+									  <%
+									  sDef="select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='channel'"
+									  Set sRs = Dbcon.execute(sDef)
+									  If Not(sRs.eof And sRs.bof) Then
+									  Do Until sRs.eof
+									  %>
+									  <option <%If channel=sRs("smlCd") then%>selected<%End if%> value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+									  <%
+									  sRs.movenext
+									  Loop
+									  End If
+									  sRs.close
+									  Set sRs = nothing		  
+									  %>				
+								  </select>
+						<%End if%>
+							  </td>
+							  <th>기준일자</th>
+							  <td>
+									<input class='input_s_30' id="FromDate" name='FromDate' onchange="javascript:ChgToday()" value="<%=FromDate%>" autocomplete="off"/> ~ <input class='input_s_30' id="ToDate" name='ToDate' onchange="javascript:ChgToday()" value="<%=ToDate%>" autocomplete="off"/>
+							  </td>
+							  <th>사번/성명</th>
+							  <td><input type='text' name='empCd' id='empCd' class='input_s_30' value="<%=sempCd%>"/>&nbsp;&nbsp;<input type='text' name='nmKrn' id='nmKrn' value="<%=snmKrn%>" class='input_s_30' /></td>
+							</tr>
+
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage();">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+<%
+vLoop=1
+%>
+            <div class="box-body">
+               <table class="table table-bordered table-striped">
+			   <thead>
+					<tr>
+						<th>체크리스트번호</th> 
+						<th>리테일명</th>
+						<th>지점명</th>
+						<th>도매처</th>
+						<th>행사명</th>
+						<th>구분</th>
+						<th>형태</th>
+						<th>행사자배정</th>
+						<th>작성여부</th>
+					</tr>
+					</thead>
+					<tbody>
+<tr>
+  <td>1</td>
+  <td>홈마트</td>  
+  <td>장기점</td>  
+  <td>강서시장도메인서광유통㈜</td>  
+  <td>골드</td>  
+  <td>SMP</td>
+  <td>SMP순회</td>
+  <td><input type="hidden" style='text-align:center;' id='pinchHitter<%=vLoop%>' name='pinchHitter' data-toggle="modal" data-target="#modal-upload" value="<%'=Rs("pinchHitter")%>">
+  <input type="text" class='form-control' style='text-align:center;' id='pinchHitterNm<%=vLoop%>' name='pinchHitterNm' data-toggle="modal" data-target="#modal-upload"   onclick="goEmp('<%=vLoop%>');" value="<%'=Rs("pinchHitterNm")%>"></td>
+  <td>미작성</td>
+</tr>
+					<%
+					%>
+				</tbody>
+				</table>
+<!--- 처음,이전,다음,끝,글쓰기 --->
+
+				</div><!--box-body-->
+				</form>
+				<div class="box-footer">
+				  <a href="javascript:void(0)" class="btn btn-primary btn-flat pull-right" onclick="goPage();">저장하기</a>
+				  <a href="javascript:void(0)" class="btn btn-warning btn-flat pull-left" onclick="goClear();">저장 및 카톡보내기</a>
+				</div>
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->
+<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">행사자 선택</h4>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+		  <span id="empContent"></span>
+		  </div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-right" data-dismiss="modal">닫기</button>
+		<!--<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>-->
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+<script>
+	$("#channel").select2({
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널을 먼저 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+  <script type="text/javascript">
+
+	function goEmp(val){
+
+		//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+
+		
+
+		//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+	   //var param = $("form[name=form]").serialize();
+	   param="idx="+val;
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/ajax/ajax_choiceEmp.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#empContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+
+
+	}
+
+</script>

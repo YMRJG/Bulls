@@ -1,0 +1,187 @@
+
+
+
+<style>
+
+
+#my_table tbody td,
+#mytable tbody td
+{text-align:center;}
+
+</style>
+<%
+	cmpCd=session("cmpCd")
+%>
+<script language="javascript">
+
+function Row_New() {
+	//var frm = document.sform;
+	document.sform.action="aa12_write.kmf";
+	document.sform.submit();
+}
+function Row_upload() {
+	//var frm = document.sform;
+	document.sform.action="/data/upload_ok.asp";
+	document.sform.submit();
+}
+
+function fncCommon(_paramStr) {
+
+	var _params = {cmpCd:_paramStr}; 
+	//alert(_params);
+	var _url = "/include/mini_hp.kmf";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		uview.focus();
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>임직원관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">검진설정</a></li>
+        <li class="active">임직원관리 </li>
+      </ol>
+    </section>
+
+	<form  name="sform" Method="POST" ENCTYPE="multipart/form-data">
+	<input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+	<input type="hidden" name="Table_name" value="tbltemp">
+	<section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+
+               <table id="sub01aa40list" class="table table-bordered table-striped">
+					<thead>
+					<tr>
+						<!--<th><input type="checkbox" name="allchk" id="allchk"></th> -->
+						<th>사번</th>
+						<th>성명</th>
+						<th>부서</th>
+						<th>생년월일</th>
+						<th>전화번호</th>
+						<th>이메일</th>
+						<th>상태</th>
+					</tr>
+					</thead>
+				</table>
+
+
+			</div><!--<div class="box-body">-->	
+			<div class="box-footer">	   
+<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+			   <button type="button" class="btn btn-info pull-right" onclick="Row_New();">신규등록</button>
+<button type="button" class="btn bg-gray mr15 pull-right" onclick="<% If Rw_Type = "Y" Then %>javascript:goPage('aa12.kmf')<% Else %>#<% End If %>;"><i class="fa fa-list" style="vertical-align:-2px; color:#fff"></i> 이전화면</button>
+			</div>
+
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+
+	</div><!--<div class="row">-->
+
+
+</section>
+<!--#########################################################################################################-->
+
+	<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+	  <div class="modal-dialog">
+		<div class="modal-content">
+		  <div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			  <span aria-hidden="true">&times;</span></button>
+			<h4 class="modal-title">임직원대상자 대량 업로드</h4>
+		  </div>
+		  <div class="modal-body">
+
+
+           <div class="d-open-reg-excel">
+ 
+                <div class="top-txt">
+                    <h3>임직원대상자 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+                </div>
+
+                <div class="reg-excel-wrap">
+                    <div class="reg-box">
+                        <p class="txt1">1. 임직원대상자 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 임직원대상자 정보를 입력 후 파일을 저장하세요.</p>
+                        <div class="download-btn">
+                            <a href="/down/down.asp?file=emp_sample.xlsx"><img src="/Images/excel2.png">임직원대상자 등록 양식 다운로드</a>
+                        </div>
+                    </div>
+
+                    <div class="reg-box mt40" style="padding-bottom:50px;">
+                            <p class="txt1">2. 작성하신 임직원대상자 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+                            <input type="hidden" name="IsPublic" value="True" />
+                            <div class="upload-file mt20">
+                                <input id="file" name="file" type="file" />
+							</div>
+                    </div>
+                </div>
+			
+			</div>
+
+
+
+			</div><!--modal body-->
+		  <div class="modal-footer">
+			<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+			<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>
+		  </div>
+		</div>
+		<!-- /.modal-content -->
+	  </div>
+	  <!-- /.modal-dialog -->
+	</div>
+	<!-- /.modal -->
+ <!--#########################################################################################################-->
+</form>
+</div>
+<script>
+
+  $(function () {
+  
+    $('#sub01aa40list').DataTable({
+
+        "ajax": "/data/sub01aa40list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+
+  
+</script>

@@ -1,0 +1,24 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+' Clear out the existing HTTP header information
+Response.Expires = 0
+Response.Buffer = TRUE
+Response.Clear
+cmpCd=request("cmpCd")
+' Change the HTTP header to reflect that an image is being passed.
+Response.ContentType = "image/gif"
+
+sDef = "SELECT jik_in_pic  FROM tbl_m_haab WHERE cmpCd='"&cmpCd&"'"
+
+Set rs = Dbcon.Execute(sDef)
+
+If Not(rs.eof And Rs.bof) then
+Response.BinaryWrite rs("jik_in_pic")
+End If
+rs.close
+Set rs = Nothing
+
+Response.End
+%>

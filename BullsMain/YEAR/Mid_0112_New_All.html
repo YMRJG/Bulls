@@ -1,0 +1,80 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/include/YearAcc_base_Year.exp" -->
+<%			
+	
+	On Error Resume Next
+	
+	Server.ScriptTimeout = 900
+
+	bsYr = Request("bsYr")
+	empCd = Request("empCd")
+	process = Request("Process")
+	sRetire_Date = Request("sRetire_Date")
+	tRetire_Date = Request("tRetire_Date")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 A.empCd			,A.nmKrn"
+	sDef = sDef & " From "
+	sDef = sDef & " 		viewbaab A"
+	sDef = sDef & "			left outer join TB6002 B on a.cmpCd=b.cmpCd and a.empCd=b.empCd and B.bsYr='"&bsYr&"' "
+	sDef = sDef & " Where "
+'		sDef = sDef & "			E.Group_Code = '"&cmpCd&"' "
+If sRetire_date<>"" And tRetire_date<>"" then
+	sDef = sDef & "		a.cmpCd = '"&cmpCd&"' and	A.work_state = 'A005' and isnull(A.retire_date,'') between '"&sRetire_Date&"' and '"&tRetire_Date&"'"
+	else
+		sDef = sDef & "		a.cmpCd = '"&cmpCd&"' and	A.work_state = 'A005' and isnull(A.retire_date,'') >= '2022-01-01'"
+		End if
+
+	sDef = sDef & "  	and isnull(b.cmpCd,'')='' "
+	
+'Response.write sDef
+'Response.end
+	 
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=0
+	Do Until Rs.eof Or Rs.bof
+
+		empCd=Rs("empCd")
+
+		sDef=""
+		sDef=sDef&"	DELETE FROM	TB6004	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+		dbcon.execute(sDef)
+		sDef=""
+		sDef=sDef&"	DELETE FROM	TB6001	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+		dbcon.execute(sDef)
+		sDef=""
+		sDef=sDef&"	DELETE FROM	TB6002	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+		dbcon.execute(sDef)
+
+		sDef =	"EXEC  sp_yearBaseCalcu_mid '"& cmpCd &"','"& bsYr &"','"& empCd &"','"& User_ID &"' "
+		'Response.write sDef
+		'Response.end
+		Dbcon.Execute(sDef)
+	Rs.movenext
+	vLoop=vLopp+1
+	Loop
+
+	If Dbcon.Errors.Count > 0 then
+%>
+		<script language='javascript'>
+			alert("<%= Dbcon.Errors.item(0).Description %>");
+			history.back(-1);
+		</script>
+<%			Response.End
+	Else
+%>
+		<script language="javascript">
+			alert("정상적으로 처리하였습니다.");
+			location.href= "MidF_0113.html?bsYr=<%=bsYr%>";
+		</script>
+<%
+
+	End If	
+	
+	Set Rs = nothing
+%>

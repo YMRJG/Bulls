@@ -1,0 +1,549 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+matchNum = request("matchNum")
+BoardName =  "제스프리 체크리스트 작성"
+
+workDate=request("workDate")
+If workDate="" Then
+workDate=Date()
+End if
+
+
+'Response.write pcity &"<--" 
+%>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<script>
+function Row_Save() {
+	var form = document.sform;
+	form.action="aa29_write_ok.exp";
+	form.submit();
+}
+function check_val() {
+	var form = document.sform;
+
+	form.submit();
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+			<h1><%=BoardName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+				<li class="active"><%=BoardName%></li>
+      </ol>
+    </section>
+
+    <section class="content">
+<%'===================================================================================================================%>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+          <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+              <li class="active"><a href="aa29_write.exp?matchNum=<%=matchNum%>">정보등록</a></li>
+              <li><a href="aa29_fee_write.exp?matchNum=<%=matchNum%>">사진등록</a></li>
+            </ul>
+		  </div>
+
+            <div class="box-body">
+<!--내용-->
+ <% 
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_planbulls a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+'gngHour=Rs("wrkToday") & " " & Rs("gngHour")
+weekCnt="43"
+arDate=Rs("arDate")
+team="1"
+scmpCd=Rs("scmpCd")
+scmpNm=Rs("scmpNm")
+
+End If
+Rs.close
+Set Rs = Nothing
+
+
+%>
+
+			<form action="aa29_write.exp" method="post" name="sform"  id="sform" accept-charset="utf-8"><!--enctype="multipart/form-data" -->
+			<input type="hidden" name="mode" value="0">
+			<input type="text" name="matchNum" value="<%=matchNum%>">
+			<input type="hidden" name="scmpCd" value="<%=scmpCd%>">
+			<input type="hidden" name="empCd" value="<%=empCd%>">
+			<input type="hidden" name="arDate" value="<%=arDate%>">
+			<input type="hidden" name="Process" value="INSERT">
+
+				<!--<p class="notice"> 필수 입력사항</p>-->
+					<table  class="table table-bordered table-response" style="background-color:#e4e4e4;">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:15%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:*;">
+							
+						</colgroup>
+						<tr>
+							<th>주차</td>
+							<th>방문일자</td>
+							<th>팀</td>
+							<th>매장명</td>
+							<th>매장주소</td>
+							<th>매장연락처</td>
+							<th>도매시장</td>
+							<th>청과시장</td>
+							<th>청과점포명</td>
+						</tr>
+						<tr>
+							<td><%=weekCnt%></td>
+							<td><%=arDate%></td>
+							<td><%=team%></td>
+							<td><%=scmpNm%></td>
+							<td><%=scmpAddr%></td>
+							<td><%=scmpHp%></td>
+							<td><%=domae%></td>
+							<td><%=chungwa%></td>
+							<td><%=chungwaNm%></td>
+						</tr>
+					</table>
+<%
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_workbulls a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+workDate=Rs("workDate")
+scmpCd=Rs("scmpCd")
+empCd=Rs("empCd")
+arDate=Rs("arDate")
+
+MJSipyn=Rs("MJSipyn")
+MJSgddanga=Rs("MJSgddanga")
+MJSgdpack=Rs("MJSgdpack")
+MJSgrdanga=Rs("MJSgrdanga")  
+MJSgrpack=Rs("MJSgrpack")
+MJSgdgwasu=Rs("MJSgdgwasu")
+MJSgrgwasu=Rs("MJSgrgwasu")
+MJSgdonegram=Rs("MJSgdonegram")
+MJSgdpackcnt=Rs("MJSgdpackcnt")
+MJSgdpackgram=Rs("MJSgdpackgram")
+MJSgronegram=Rs("MJSgronegram")
+MJSgrpackcnt=Rs("MJSgrpackcnt")
+MJSgrpackgram=Rs("MJSgrpackgram")
+MJSsizex=Rs("MJSsizex")
+MJSsizey=Rs("MJSsizey")
+MJSsizeh=Rs("MJSsizeh")
+MJSsizea=Rs("MJSsizea")
+MJSsizev=Rs("MJSsizev")
+MJSbalgd=Rs("MJSbalgd")
+MJSbalgr=Rs("MJSbalgr")
+MTSipyn=Rs("MTSipyn")
+MTSgoodsnm=Rs("MTSgoodsnm")
+MTSgoodskind=Rs("MTSgoodskind")
+MTSbulkamt=Rs("MTSbulkamt")
+MTSpackamt=Rs("MTSpackamt")
+MTSbulkonegram=Rs("MTSbulkonegram")
+MTSpackonegram=Rs("MTSpackonegram")
+MTSsizex=Rs("MTSsizex")
+MTSsizey=Rs("MTSsizey")
+MTSsizeh=Rs("MTSsizeh")
+MTSsizea=Rs("MTSsizea")
+MTSsizev=Rs("MTSsizev")
+JUNeventyn=Rs("JUNeventyn")
+JUNsdate=Rs("JUNsdate")
+JUNedate=Rs("JUNedate")
+JUNbalcnt=Rs("JUNbalcnt")
+PJSsetupyn=Rs("PJSsetupyn")
+PJSgift=Rs("PJSgift")
+PJStrend=Rs("PJStrend")
+PTStrend=Rs("PTStrend")
+Ccontent=Rs("Ccontent")
+Cmemo=Rs("Cmemo")
+Mbefmonth=Rs("Mbefmonth")
+Mnowmonth=Rs("Mnowmonth")
+Mmemo=Rs("Mmemo")
+
+End If
+Rs.close
+Set Rs = Nothing
+%>
+					<table  class="table table-bordered">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+							
+						</colgroup>
+						<tbody>
+						<tr>
+							<th><label for="workDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="workDate" name="workDate" class="form-control"  autocomplete="off" value="<%=workDate%>">
+								</div>
+							</td>
+							<th></th>
+							<td></td>
+
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>1.매장조사-자사동향</b></th></tr>
+						<tr>
+	
+	
+							<th><label for="MJSipyn"> 제스프리입점</label></th>
+							<td>
+								<select name="MJSipyn" class="form-control">
+								<option <%If MJSipyn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If MJSipyn="입점" then%>selected<%End if%> value="입점">입점</option>
+								<option <%If MJSipyn="미입점" then%>selected<%End if%> value="미입점">미입점</option>
+								</select>
+							
+							</td>
+							<th></th>
+							<td></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgddanga">골드키위벌크1개단가</label></th>
+							<td><input type="text" name="MJSgddanga" class="form-control" value="<%=MJSgddanga%>"></td>
+							<th><label for="MJSgdpack">골드팩 가격</label></th>
+							<td><input type="text" name="MJSgdpack" class="form-control" value="<%=MJSgdpack%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgrdanga">그린키위벌크1개단가</label></th>
+							<td><input type="text" name="MJSgrdanga" class="form-control" value="<%=MJSgrdanga%>"></td>
+							<th><label for="MJSgrpack">그린팩 가격</label></th>
+							<td><input type="text" name="MJSgrpack" class="form-control" value="<%=MJSgrpack%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgdgwasu">골드키위과수</label></th>
+							<td><input type="text" name="MJSgdgwasu" class="form-control" value="<%=MJSgdgwasu%>"></td>
+							<th><label for="MJSgrgwasu">그린키위과수</label></th>
+							<td><input type="text" name="MJSgrgwasu" class="form-control" value="<%=MJSgrgwasu%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgdonegram">골드키위 1개 (낱개) 중량 (g)</label></th>
+							<td><input type="text" name="MJSgdonegram" class="form-control" value="<%=MJSgdonegram%>"></td>
+							<th><label for="MJSgdpackcnt">골드키위 팩(입수 수량)</label></th>
+							<td><input type="text" name="MJSgdpackcnt" class="form-control" value="<%=MJSgdpackcnt%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgdpackgram">골드키위  팩 중량 (g)</label></th>
+							<td><input type="text" name="MJSgdpackgram" class="form-control" value="<%=MJSgdpackgram%>"></td>
+							<th></th>
+							<td></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgronegram">그린키위 1개 (낱개) 중량 (g)</label></th>
+							<td><input type="text" name="MJSgronegram" class="form-control" value="<%=MJSgronegram%>"></td>
+							<th><label for="MJSgrpackcnt">그린키위 팩(입수 수량)</label></th>
+							<td><input type="text" name="MJSgrpackcnt" class="form-control" value="<%=MJSgrpackcnt%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MJSgrpackgram">그린키위  팩 중량 (g)</label></th>
+							<td><input type="text" name="MJSgrpackgram" class="form-control" value="<%=MJSgrpackgram%>"></td>
+							<th></th>
+							<td></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>1.매장조사-자사매대 사이즈 조사</b></th></tr>
+
+						<tr>
+
+							<th><label for="MJSsizex"> 가로(cm)</label></th>
+							<td><input type="text" name="MJSsizex" class="form-control" value="<%=MJSsizex%>"></td>
+							<th><label for="MJSsizey"> 세로(cm)</label></th>
+							<td><input type="text" name="MJSsizey" class="form-control" value="<%=MJSsizey%>"></td>
+						</tr>
+						<tr>
+
+							<th><label for="MJSsizeh"> 높이(cm)</label></th>
+							<td><input type="text" name="MJSsizeh" class="form-control" value="<%=MJSsizeh%>"></td>
+							<th></th>
+							<td></td>
+						</tr>
+						<tr>
+
+							<th><label for="MJSsizea"> 면적</label></th>
+							<td><input type="text" name="MJSsizea" class="form-control" value="<%=MJSsizea%>"></td>
+							<th><label for="MJSsizev"> 부피</label></th>
+							<td><input type="text" name="MJSsizev" class="form-control" value="<%=MJSsizev%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>1.매장조사-발주현황</b></th></tr>
+						<tr>
+							<th><label for="MJSbalgd"> 발주현황-골드</label></th>
+							<td><input type="text" name="MJSbalgd" class="form-control" value="<%=MJSbalgd%>"></td>
+							<th><label for="MJSbalgr"> 발주현황-그린</label></th>
+							<td><input type="text" name="MJSbalgr" class="form-control" value="<%=MJSbalgr%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>1.매장조사-타사현황</b></th></tr>
+						<tr>
+							<th><label for="MTSipyn"> 타사입점유무</label></th>
+							<td>
+								<select name="MTSipyn" class="form-control">
+									<option <%If MTSipyn="" then%>selected<%End if%> value="">선택</option>
+									<option <%If MTSipyn="전단" then%>selected<%End if%> value="입점">입점</option>
+									<option <%If MTSipyn="비전단" then%>selected<%End if%> value="미입점">미입점</option>
+								</select>
+							</td>
+							<th><label for=""></label></th>
+							<td></td>
+						</tr>
+						<tr>
+							<th><label for="MTSgoodsnm">타사제품명</label></th>
+							<td><input type="text" name="MTSgoodsnm" class="form-control" value="<%=MTSgoodsnm%>"></td>
+							<th><label for="MTSgoodskind">타사제품종류(팩/벌크)</label></th>
+							<td><input type="text" name="MTSgoodskind" class="form-control" value="<%=MTSgoodskind%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MTSbulkamt">타사벌크 가격</label></th>
+							<td><input type="text" name="MTSbulkamt" class="form-control" value="<%=MTSbulkamt%>"></td>
+							<th><label for="MTSpackamt">타사팩 가격</label></th>
+							<td><input type="text" name="MTSpackamt" class="form-control" value="<%=MTSpackamt%>"></td>
+						</tr>
+						<tr>
+							<th><label for="MTSbulkonegram">타사 벌크 1개 중량 (g)</label></th>
+							<td><input type="text" name="MTSbulkonegram" class="form-control" value="<%=MTSbulkonegram%>"></td>
+							<th><label for="MTSpackonegram">타사 팩 1개 중량 (g)</label></th>
+							<td><input type="text" name="MTSpackonegram" class="form-control" value="<%=MTSpackonegram%>"></td>
+						</tr>
+						<tr>
+
+							<th><label for="MTSsizex"> 타사 가로(cm)</label></th>
+							<td><input type="text" name="MTSsizex" class="form-control" value="<%=MTSsizex%>"></td>
+							<th><label for="MTSsizey"> 타사 세로(cm)</label></th>
+							<td><input type="text" name="MTSsizey" class="form-control" value="<%=MTSsizey%>"></td>
+						</tr>
+						<tr>
+
+							<th><label for="MTSsizeh"> 타사 높이(cm)</label></th>
+							<td><input type="text" name="MTSsizeh" class="form-control" value="<%=MTSsizeh%>"></td>
+							<th></th>
+							<td></td>
+						</tr>
+						<tr>
+
+							<th><label for="MTSsizea"> 타사 면적</label></th>
+							<td><input type="text" name="MTSsizea" class="form-control" value="<%=MTSsizea%>"></td>
+							<th><label for="MTSsizev"> 타사 부피</label></th>
+							<td><input type="text" name="MTSsizev" class="form-control" value="<%=MTSsizev%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>2. 전단지 현황 출력</b></th></tr>
+						<tr>
+							<th><label for="JUNeventyn"> 전단지 문자 행사 진행 유무</label></th>
+							<td>
+								<select name="JUNeventyn" class="form-control">
+									<option <%If JUNeventyn="" then%>selected<%End if%> value="">선택</option>
+									<option <%If JUNeventyn="Y" then%>selected<%End if%> value="Y">Y</option>
+									<option <%If JUNeventyn="N" then%>selected<%End if%> value="N">N</option>
+								</select>
+							</td>
+							<th><label for="JUNbalcnt">발행부수</label></th>
+							<td><input type="text" name="JUNbalcnt" class="form-control" value="<%=JUNbalcnt%>"></td>
+						</tr>
+						<tr>
+							<th><label for="JUNsdate"> 전단시작일</label></th>
+							<td><input type="text" name="JUNsdate" class="form-control" value="<%=JUNsdate%>"></td>
+							<th><label for="JUNedate"> 전단종료일</label></th>
+							<td><input type="text" name="JUNedate" class="form-control" value="<%=JUNedate%>"></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>3.POSM 설치 현황-자사현황</b></th></tr>
+						<tr>
+							<th><label for="PJSsetupyn">POSM 설치유무</label></th>
+							<td>
+								<select name="PJSsetupyn" class="form-control">
+								<option <%If PJSsetupyn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If PJSsetupyn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If PJSsetupyn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							</td>
+							<th><label for="PJSgift"> 증정품 신청</label></th>
+							<td><input type="text" name="PJSgift" class="form-control" value="<%=PJSgift%>"></td>
+						</tr>
+
+						<tr>
+							<th><label for="PJStrend"> 자사동향</label></th>
+							<td><input type="text" name="PJStrend" class="form-control" value="<%=PJStrend%>"></td>
+							<th><label for="PTStrend"> 타사동향</label></th>
+							<td><input type="text" name="PTStrend" class="form-control" value="<%=PTStrend%>"></td>
+						</tr>
+
+
+
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>4.클레임 현황 출력</b></th></tr>
+						<tr>
+
+							<th><label for="Ccontent"> 내용</label></th>
+							<td><input type="text" name="Ccontent" class="form-control" value="<%=Ccontent%>"></td>
+							<th><label for="Cmemo"> 건의사항</label></th>
+							<td><input type="text" name="Cmemo" class="form-control" value="<%=Cmemo%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>5.매출 현황 출력></th></tr>
+						<tr>
+
+							<th><label for="Mbefemonth"> 전월매출</label></th>
+							<td><input type="text" name="Mbefemonth" class="form-control" value="<%=Mbefemonth%>"></td>
+							<th><label for="Mnowemonth"> 월매출</label></th>
+							<td><input type="text" name="Mnowemonth" class="form-control" value="<%=Mnowemonth%>"></td>
+						</tr>
+						<tr>
+
+							<th><label for="Mmemo"> 시상</label></th>
+							<td><input type="text" name="Mmemo" class="form-control" value="<%=Mmemo%>"></td>
+							<th><label for="jasa"></label></th>
+							<td></td>
+						</tr>
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn">등록하기</button><!--onclick="Row_Save();"-->
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="history.go(-1);">취소하기</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+
+
+<!--내용-================================================================================================================================================->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script language="javascript">
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$( function() {
+
+    $("#workDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	// $('#workDate').datepicker('setDate', 'today');
+
+
+	$("#selectBtn").click(function(){ 
+				
+		//var form = $('#sform')[0];
+        //var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "aa29_write_ok.exp",
+			//enctype: 'multipart/form-data',
+			data: $('#sform').serialize(),
+			//processData: false,    
+			//contentType: false,      
+			//cache: false,           
+			//timeout: 600000,       
+			success:function() {
+				//sform.submit();
+				alert("저장완료.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

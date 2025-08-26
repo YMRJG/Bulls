@@ -1,0 +1,377 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css_inno/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+<link href="/css/xls.css" type="text/css" rel="stylesheet" />
+<!--사번검색으로 추가함-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+	<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+	<script type="text/javascript" src="/js/common.js"></script>
+	<script language="javascript" src="/js/pubCommon.js"></script>
+	<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+	<script type="text/javascript" src="/js/json2.js"></script>
+</head>
+<body>
+<!--#include file="aesLibrary.asp"-->
+ 
+
+<form onsubmit="return false;">
+<%
+	empCd = request("empCd")
+	all = request("all")
+	chk = request("chk")
+	schk = split(chk,",")
+	hp = request("hp")
+	shp = split(hp,",")
+	gubun = request("gubun")'1미전송2미서명
+	cmpCd = session("cmpCd")
+
+	If cmpCd="C131" or cmpCd="C141" Or cmpCd="C142" Then
+		rurl="aa7_ing_list.kmf"
+	else
+		rurl="aa7_list.kmf"
+	End if
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			 A.empCd				"
+	sDef = sDef & "			, A.nmKrn				"
+	sDef = sDef & "			, A.idNmb1				"
+	sDef = sDef & "			, A.idNmb2				"
+	sDef = sDef & "			,A.Email"
+	sDef = sDef & "			,A.Work_State"
+	sDef = sDef & "			,A.pwd"
+	sDef = sDef & "			,A.Retire_Date"
+	sDef = sDef & "			,A.Hand_Phone"
+	sDef = sDef & "			,b.cmpNm "
+	sDef = sDef & "			,c.docid "
+	sDef = sDef & "			,d.title "
+	sDef = sDef & " From "
+	sDef = sDef & "    				 tbl_t_baab A "
+	sDef = sDef & " Left outer join tbl_m_haab B on A.cmpCd = B.cmpCd "
+	sDef = sDef & " inner join tbl_t_contract C on A.cmpCd = C.cmpCd and A.empCd=C.empCd "
+	sDef = sDef & " inner join tbl_t_doc D on A.cmpCd = D.cmpCd and C.docno=d.no "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			A.cmpCd = '"& cmpCd &"' "
+
+	If empCd <> "" Then
+		sDef = sDef & "		and A.empCd = '"& empCd &"' "
+	ElseIf chk <> "" Then
+		sDef = sDef & "and ("
+		for i=0 to ubound(schk)
+			If (i > 0 and i <= ubound(schk)) Then
+				sDef= sDef & " or "
+			End if
+			sDef = sDef & "		C.docid = '"& Trim(schk(i)) &"' "				
+		Next
+		sDef = sDef & ")"
+	ElseIf all <> "" then
+			sDef = sDef			
+	End If
+	
+	'Response.write "sDef = " & sDef & "<br>"
+	'Response.end
+
+	Set 	oRs =  Dbcon.Execute(sDef)
+
+	If Not(oRs.BOF and oRs.EOF) Then
+		vLoop=0
+		While Not oRs.eof
+			cmpNm = oRs("cmpNm")
+			empCd = oRs("empCd")
+			nmKrn = oRs("nmKrn")
+			idNmb1 = oRs("idNmb1")
+			idNmb2 = oRs("idNmb2")
+			pwd = oRs("pwd")
+			Payshow_Pword = oRs("pwd")
+			Work_State = oRs("Work_State")
+			Retire_Date = oRs("Retire_Date")
+			Email = oRs("Email")
+			title = oRs("title")
+			docid = oRs("docid")
+			Hand_Phone = Replace(oRs("Hand_Phone"),"-","")
+			
+
+			'for i=vLoop to ubound(shp)
+			'	Hand_Phone = Trim(shp(i))
+			'next
+'Response.write idnmb1 & ":" & idNmb2 & ":" & pwd
+'Response.end
+
+			en_nmKrn = nmKrn
+			If idNmb1 <> "" then
+				en_idNmb1 = AESEncrypt(idNmb1,"dkagh")
+			End If
+
+			If idNmb2 <> "" then
+				en_idNmb2 = AESEncrypt(idNmb2,"dkagh")
+			End If
+
+			If pwd <> "" then
+				en_Pay_Pass = AESEncrypt(pwd,"dkagh")
+			End if	
+
+			'url="http://mvp.uniquepay.co.kr/sso.kmf?cmpCd=" & cmpCd & "&empCd=" & empCd & "&en_idNmb1=" & en_idNmb1 & "&en_idNmb2=" & en_idNmb2 & "&en_Pay_Pass=" & en_Pay_Pass
+			url="http://mvp.uniquepay.co.kr/sso.kmf?cmpCd=" & cmpCd & "&empCd=" & empCd & "&en_idNmb1=" & en_idNmb1 & "&en_idNmb2=" & en_idNmb2 & "&en_Pay_Pass=" & en_Pay_Pass & vbCrLf
+			' If cmpCd="PO02" Then
+			'If cmpCd="PO02" Then
+			'	url="http://riiid.uniquepay.co.kr"
+			'else
+			'	url="http://goto.uniquepay.co.kr"
+			'End if
+'Response.WRITE url &"<BR>"\
+'Response.end 
+
+			If cmpCd = "C131" Or cmpCd = "C141" Or cmpCd = "C142" Then
+				msg = cmpNM & "의 " &nmKrn& "님,"
+				msg = msg & "입사를 진심으로 축하드립니다!"
+				msg = msg & "많고 많은 기업 중 저희 브라보를 선택해주셔서 감사합니다."
+				msg = msg & nmKrn & "님과 같은 인재를 저희 브라보에서 모실 수 있게되어 참 기쁩니다."
+				msg = msg & "아래 링크를 클릭하셔서 전자근로계약서를 작성해주세요:)"
+				msg = msg & url 
+				msg = msg & "감사합니다."
+			Else
+				msg = cmpNM & "의 " &nmKrn& "님 안녕하세요?"
+				msg = msg & "귀하의 전자계약 "&title&" 접속 URL은 "
+				msg = msg & url
+				msg = msg & "이며" 
+				msg = msg & "접속하시어 서명하신후 PDF문서로 저장하시기 바랍니다."
+			End if
+'Response.WRITE msg
+'Response.End 
+%>
+<!--
+<input type="hidden" size="20" class="box" name="userId" id="userId" value="uniqcompany">
+<input type="hidden" size="20" class="box" name="message_type" id="message_type" value="at">
+<input type="hidden" size="20" class="box" name="phn" id="phn" value="82<%=Right(Replace(Hand_Phone,"-",""),10)%>">
+<input type="hidden" size="20" class="box" name="profile" id="profile" value="f0e016d0dd0a905372cc7638ec613028bb5fbb72">
+<input type="hidden" size="20" class="box" name="tmplId" id="tmplId" value="contract002">
+<textarea cols="75" rows="5" class="box" name="msg" id="msg" style="display:none;"><%=cmpNM%>의 <%=nmKrn%>님 안녕하세요.
+-->
+<input type="hidden" size="20" class="box" name="userId" id="userId" value="uniqcompany">
+<input type="hidden" size="20" class="box" name="message_type" id="message_type" value="at">
+<%'If cmpCd="C010" then%>
+<!--<input type="hidden" size="20" class="box" name="phn" id="phn<%=vLoop%>" value="821021042663">-->
+<%'else%>
+<input type="hidden" size="20" class="box" name="phn" id="phn<%=vLoop%>" value="82<%=Right(Hand_Phone,10)%>">
+<%'End if%>
+<input type="hidden" size="20" class="box" name="profile" id="profile" value="f0e016d0dd0a905372cc7638ec613028bb5fbb72">
+<input type="text" size="20" class="box" name="nmKrn" id="nmKrn<%=vLoop%>" readonly value="<%=nmKrn%>">
+<input type="text" size="20" class="box" name="docid" id="docid<%=vLoop%>" readonly value="<%=docid%>">
+<input type="text" size="5" class="box" name="response" id="response<%=vLoop%>" readonly value=""><br>
+<%
+	If trim(cmpCd) = "C131" Or trim(cmpCd) = "C141" Or trim(cmpCd) = "C142" Then
+%>
+<textarea cols="75" rows="5" class="box" name="msg" id="msg<%=vLoop%>" style="display:none;"><%=cmpNM%>의 <%=nmKrn%>님,
+입사를 진심으로 축하드립니다!
+
+많고 많은 기업 중 저희 브라보를 선택해주셔서 감사합니다.
+<%=nmKrn%>님과 같은 인재를 저희 브라보에서 모실 수 있게되어 참 기쁩니다.
+
+아래 링크를 클릭하셔서 전자근로계약서를 작성해주세요:)
+
+<%=url%> 
+
+감사합니다. </textarea>
+<%
+	Else
+%>
+	<textarea cols="75" rows="5" class="box" name="msg" id="msg<%=vLoop%>" style="display:none;"><%=cmpNM%>의 <%=nmKrn%>님 안녕하세요?
+
+	귀하의 전자계약 <%=title%> 접속 URL은 
+
+	<%=url%> 
+
+	이며 
+
+	접속하시어 서명하신후 PDF문서로 저장하시기 바랍니다. </textarea>
+<%
+	End If
+
+'response.write "asdf"
+'Response.End 
+%>
+
+
+<script type="text/javascript">
+
+
+//    function sendTalk() {
+var chk=0;
+		
+		// var request_method = "POST";    
+		/* 운영서버 :  https://alimtalk-api.bizmsg.kr/v2/sender/send */
+		//var request_url = "https://dev-alimtalk-api.bizmsg.kr:1443/v2/sender/send";
+		/*
+		var request_url = "https://alimtalk-api.bizmsg.kr/v2/sender/send";
+		var request_isAsync = false;
+		var request;
+        var userId = document.getElementById("userId").value;
+        var message_type = document.getElementById("message_type").value;
+        var phn = document.getElementById("phn").value;
+        var profile = document.getElementById("profile").value;
+        var tmplId = document.getElementById("tmplId").value;
+        var msg = document.getElementById("msg").value;
+		*/
+var request_method = "POST";    
+		/* 운영서버 :  https://alimtalk-api.bizmsg.kr/v2/sender/send */
+		//var request_url = "https://dev-alimtalk-api.bizmsg.kr:1443/v2/sender/send";
+		var request_url = "https://alimtalk-api.bizmsg.kr/v2/sender/send";
+		var request_isAsync = false;
+		var request;
+      var userId = "uniqcompany";//document.getElementById("userId").value;
+      var message_type = "at";//document.getElementById("message_type").value;
+      var phn = document.getElementById("phn"+"<%=vLoop%>").value;
+      var profile = "f0e016d0dd0a905372cc7638ec613028bb5fbb72";//document.getElementById("profile").value;
+		var tmplId = "";
+		
+		<%If trim(cmpCd) = "C131" Or trim(cmpCd) = "C141" Or trim(cmpCd) = "C142" Then%>
+	      tmplId = "bravosign3";//document.getElementById("tmplId").value;
+		<%Else%>
+			tmplId = "contract002";//document.getElementById("tmplId").value;
+		<%End if%>
+      
+		var msg = document.getElementById("msg"+"<%=vLoop%>").value;
+		var smsOnly = "N";
+		var smsKind = "L";
+		var msgSms = document.getElementById("msg"+"<%=vLoop%>").value;
+		var smsSender = "027615800";
+		var smsLmsTit = "전자계약서 입니다";
+
+
+        // 버튼이 있을 경우에만 순서대로 입력(url_pc,url_mobile은 웹링크만 입력, scheme_ios,scheme_android는 앱링크만 입력)
+        // var button1 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button2 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button3 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button4 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button5 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+ 
+        var sendArray = [];
+        var sendObj = {};
+
+        sendObj['userId'] = userId;
+        sendObj['message_type'] = message_type;
+        sendObj['phn'] = phn;
+        sendObj['profile'] = profile;
+        sendObj['tmplId'] = tmplId;
+        sendObj['msg'] = msg;
+
+
+        // 버튼이 있을 경우
+        // sendObj['button1'] = button1;
+        // sendObj['button2'] = button2;
+        // sendObj['button3'] = button3;
+        // sendObj['button4'] = button4;
+        // sendObj['button5'] = button5;
+
+        sendArray.push(sendObj);
+        var sendData = JSON.stringify(sendArray);        
+		//alert(sendData);
+		$.support.cors = true;
+
+        $.ajax({
+            type : "POST",
+            dataType : "json",
+            headers: {
+                'Content-Type':'application/json',
+                'userid': userId
+            },
+            url : request_url,
+            data : sendData,
+            success : function(data) {
+                document.getElementById("response<%=vLoop%>").value = JSON.stringify(data);
+            },
+            error : function(data) {
+               document.getElementById("response<%=vLoop%>").value = JSON.stringify(data);
+            }
+        });
+ //   }
+// alert(chk);
+// if (chk==1)
+// {
+
+// } else {
+// }
+</script>
+			<%
+'카운터 업데이트
+		'vSql = "Update tbl_t_contract set smsCnt = isnull(smsCnt,0)+1"
+		'vSql = vSql & " where cmpCd='"&cmpCd&"' and empCd = '" & empCd & "'"
+		
+		vSql = "Update tbl_t_contract set smsCnt = isnull(smsCnt,0)+1"
+		vSql = vSql & " where cmpCd='"&cmpCd&"' and empCd = '" & empCd & "' and docid = '" & docid & "'"
+
+		Dbcon.execute vSql
+'보낸로그
+		'sDef = ""
+		'sDef = sDef & " Insert Into tbl_t_send (cmpCd, empCd, yymm, sendID, contents, gubun, hand_phone ) Values"
+		'sDef = sDef & "						("
+		'sDef = sDef & "					'" & cmpCd & "',"
+		'sDef = sDef & "					'" & empCd & "',"
+		'sDef = sDef & "					Left(Convert(Varchar(20),GetDate(),120),7),"
+		'sDef = sDef & "					'" & session("userId") & "',"
+		'sDef = sDef & "					'" & msg & "',"
+		'sDef = sDef & "					'kakao' , "
+		'sDef = sDef & "					'" & Hand_Phone & "',  "
+		'sDef = sDef & "					'" & docid & "',  "
+		'sDef = sDef & "						)"
+
+		sDef = ""
+		sDef = sDef & " Insert Into tbl_t_send (cmpCd, empCd, yymm, sendID, contents, gubun, result, nmKrn,hand_phone,docid,RegIP,sType) Values"
+		sDef = sDef & "						("
+		sDef = sDef & "					'" & cmpCd & "',"
+		sDef = sDef & "					'" & empCd & "',"
+		sDef = sDef & "					Left(Convert(Varchar(20),GetDate(),120),7),"
+		sDef = sDef & "					'" & session("userId") & "',"
+		sDef = sDef & "					'" & msg & "',"
+		sDef = sDef & "					'kakao',"
+		sDef = sDef & "					'Y',"
+		sDef = sDef & "					'" & nmKrn & "',"
+		sDef = sDef & "					'" & hand_phone & "',"
+		sDef = sDef & "					'" & docid & "',"
+		sDef = sDef & "					'" & Request.ServerVariables("REMOTE_ADDR") & "',"
+		sDef = sDef & "					'" & gubun & "'"
+		sDef = sDef & "						)"
+
+'		Response.write sDef
+		'Response.end
+		Dbcon.execute sDef
+'보낸로그
+			vLoop=vLoop+1
+				oRs.MoveNext
+			Wend
+			End if
+			Set oRs = nothing
+			%>
+</form>
+</body>
+</html>
+
+<script>
+ 				alert("정상적으로 발송 되었습니다.");
+				location.href="<%=rurl%>";
+
+</script>
+

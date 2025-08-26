@@ -1,0 +1,98 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select a.idx, a.cmpCd, a.empcd, a.refname, a.fctCd, a.dprCd, a.Contno, a.sDate, a.eDate,"
+	sDef = sDef & "  a.zip_code, a.Address, a.relation, a.hand_phone, a.property, a.deposit, a.UseYn, a.regDate, "
+	sDef = sDef & "  (Select nmkrn from tbl_t_baab where cmpcd = a.cmpcd and empcd = a.empcd ) as name, "
+	sDef = sDef & "  count(*) over() as cnt "
+	sDef = sDef & "  From tbl_d_reference a join tbl_t_baab b on a.cmpcd = b.cmpcd and a.empcd = b.empcd "
+	sDef = sDef & "  Where a.cmpCd = '"& session("cmpCd") &"' "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+
+			sDef = ""
+			sDef = sDef & " Select fctNm "
+			sDef = sDef & " from tbl_d_haac x join tbl_t_baab z on x.cmpcd= z.cmpcd and z.fctCd = x.fctCd and z.dprcd = x.dprcd "
+			sDef = sDef & " where z.cmpcd = '"& Rs("cmpCd") &"' and z.empcd = '"& Rs("empCd") &"' " 
+
+			Set Rs1 = Dbcon.Execute (sDef)
+
+			If Not(Rs1.eof) Then
+				fctNm =  Rs1("fctNm")
+			End If
+
+			Set Rs1 = Nothing
+
+			sDef = ""
+			sDef = sDef & " Select dprnm "
+			sDef = sDef & " from tbl_m_haad x join tbl_t_baab z on x.cmpcd= z.cmpcd and z.dprcd = x.dprcd "
+			sDef = sDef & " where z.cmpcd = '"& Rs("cmpCd") &"' and z.empcd = '"& Rs("empCd") &"' " 
+
+			Set Rs1 = Dbcon.Execute (sDef)
+
+			If Not(Rs1.eof) Then
+				dprNm = Rs1("dprnm")
+			End If
+
+			Set Rs1 = Nothing
+
+			name=Rs("name")
+			empCd=Rs("empCd")
+			temp = name & "<br>" & empCd
+
+			refname=Rs("refname")
+			Contno=Rs("Contno")
+			sDate=Rs("sDate")
+			eDate=Rs("eDate")
+			term = sDate &"~"& eDate
+
+			sDef = ""
+			sDef = sDef & " Select smlCd,smlNm "
+			sDef = sDef & " From tbl_m_hada "
+			sDef = sDef & " Where lrgCd='fmlRela' "
+			sDef = sDef & " and cmpCd = 'pubc' "	
+			sDef = sDef & " and smlCd = '"& Trim(Rs("relation")) & "' "	
+			Set Rs1 = Dbcon.Execute (sDef)
+
+			If Not(Rs1.eof) Then
+				smlNm =  Rs1("smlNm")
+			End If
+
+			Set Rs1 = Nothing
+
+			hand_phone=Rs("hand_phone")
+			strproperty=Rs("property")
+			deposit=Rs("deposit")
+%>
+		 [
+			"<%=fctNm%>",
+			"<%=dprNm%>",
+			"<%=temp%>",
+			"<%=refname%>",
+			"<%=Contno%>",
+			"<%=term%>",
+			"<%=smlNm%>",
+			"<%=hand_phone%>",
+			"<%=strproperty%>",
+			"<%=deposit%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

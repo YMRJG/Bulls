@@ -1,0 +1,889 @@
+<%
+'Option Explicit
+%>
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+Dim	Jiguk_Yymm,		Wonga_Type,		Jiguk_Date_Type,		sDef,		Rs
+Dim Prev_Yymm,		Rs1,			Num,					Amt,		This_Amt
+Dim Last_Amt,		Dedu,			This_Dedu,				Last_Dedu
+
+Jiguk_Yymm = MyRequest(Request("Jiguk_Yymm"),"x")
+
+If Not IsDate(Jiguk_Yymm + "-01") Then
+	Jiguk_Yymm = ""
+End If
+
+Wonga_Type = Trim(MyRequest(Request("Wonga_Type"),"x"))
+Jiguk_Date_Type = MyRequest(Request("Jiguk_Date_Type"),"x")
+
+If Jiguk_Yymm = "" Then
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Max(A.Jiguk_YYmm) "
+	sDef = sDef & " From "
+	sDef = sDef & "			TB2101 A"
+	sDef = sDef & "				Left Outer Join "
+	sDef = sDef & "			TB1001 B"
+	sDef = sDef & "				On A.Com_code = B.Com_code "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		A.Com_Code = '" & Com_Code & "' And A.Seq_No = 'A001'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+		Jiguk_Yymm = Rs(0)
+	
+	Set Rs = Nothing
+
+End If
+
+Prev_Yymm = Mid(DateAdd("m",-1,Jiguk_Yymm),1,7)
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>full2000</o:Author>
+  <o:LastAuthor>cyber04</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2002-04-07T06:58:23Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>급여증감집계</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>225</x:DefaultRowHeight>
+     <x:Print>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+          <td rowspan="2" width="103">급여항목</td>
+          <td colspan="2" height="23" width="189">증감현황</td>
+          <td colspan="2" height="23" width="192">(<%=Jiguk_Yymm%>) 월급여(당월)</td>
+          <td colspan="2" height="23" width="193">(<%=Prev_Yymm%>) 월급여(전월)</td>
+        </tr>
+        <tr> 
+          <td width="60">인원</td>
+          <td width="124">금액</td>
+          <td width="63">인원</td>
+          <td width="124">금액</td>
+          <td width="63">인원</td>
+          <td width="125">금액</td>
+        </tr>
+        <%
+		  sDef = ""
+		  sDef = sDef & " Select "
+		  sDef = sDef & "			A.Item_Name		as Item_Name,"
+		  sDef = sDef & "			B.* "
+		  sDef = sDef & " From "
+		  sDef = sDef & "			ASP_Common.dbo.TB7012 A "
+		  sDef = sDef & "			Left Outer Join "
+		  sDef = sDef & "			("
+
+		  sDef = sDef & " 		Select "
+		  sDef = sDef & "					A.Com_Code		as Com_Code,"
+		  sDef = sDef & "					A.Seq_No		as Seq_No,"
+		  sDef = sDef & " 				A.Item_Seq_No    as Alias, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then	 "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt1 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt1 Else 0 End) Else 0 End  as Amt1, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt1 Else 0 End) Else 0 End  as Last_Amt1, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt1 Else 0 End) Else 0 End  as This_Amt1, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt2 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt2 Else 0 End) Else 0 End   as Amt2, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt2 Else 0 End) Else 0 End  as Last_Amt2, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt2 Else 0 End) Else 0 End  as This_Amt2, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt3 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt3 Else 0 End) Else 0 End   as Amt3, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt3 Else 0 End) Else 0 End  as Last_Amt3, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt3 Else 0 End) Else 0 End  as This_Amt3, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt4 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt4 Else 0 End) Else 0 End   as Amt4, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt4 Else 0 End) Else 0 End  as Last_Amt4, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt4 Else 0 End) Else 0 End  as This_Amt4, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt5 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt5 Else 0 End) Else 0 End   as Amt5, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt5 Else 0 End) Else 0 End  as Last_Amt5, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt5 Else 0 End) Else 0 End  as This_Amt5, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt6 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt6 Else 0 End) Else 0 End   as Amt6, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt6 Else 0 End) Else 0 End  as Last_Amt6, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt6 Else 0 End) Else 0 End  as This_Amt6, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt7 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt7 Else 0 End) Else 0 End   as Amt7, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt7 Else 0 End) Else 0 End  as Last_Amt7, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt7 Else 0 End) Else 0 End  as This_Amt7, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt8 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt8 Else 0 End) Else 0 End   as Amt8, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt8 Else 0 End) Else 0 End  as Last_Amt8, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt8 Else 0 End) Else 0 End  as This_Amt8, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt9 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt9 Else 0 End) Else 0 End   as Amt9, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt9 Else 0 End) Else 0 End  as Last_Amt9, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt9 Else 0 End) Else 0 End  as This_Amt9, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt10 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt10 Else 0 End) Else 0 End   as Amt10, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt10 Else 0 End) Else 0 End  as Last_Amt10, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt10 Else 0 End) Else 0 End  as This_Amt10, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then	 "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt11 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt11 Else 0 End) Else 0 End  as Amt11, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt11 Else 0 End) Else 0 End  as Last_Amt11, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt11 Else 0 End) Else 0 End  as This_Amt11, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt12 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt12 Else 0 End) Else 0 End   as Amt12, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt12 Else 0 End) Else 0 End  as Last_Amt12, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt12 Else 0 End) Else 0 End  as This_Amt12, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt13 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt13 Else 0 End) Else 0 End   as Amt13, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt13 Else 0 End) Else 0 End  as Last_Amt13, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt13 Else 0 End) Else 0 End  as This_Amt13, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt14 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt14 Else 0 End) Else 0 End   as Amt14, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt14 Else 0 End) Else 0 End  as Last_Amt14, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt14 Else 0 End) Else 0 End  as This_Amt14, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt15 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt15 Else 0 End) Else 0 End   as Amt15, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt15 Else 0 End) Else 0 End  as Last_Amt15, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt15 Else 0 End) Else 0 End  as This_Amt15, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt16 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt16 Else 0 End) Else 0 End   as Amt16, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt16 Else 0 End) Else 0 End  as Last_Amt16, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt16 Else 0 End) Else 0 End  as This_Amt16, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt17 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt17 Else 0 End) Else 0 End   as Amt17, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt17 Else 0 End) Else 0 End  as Last_Amt17, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt17 Else 0 End) Else 0 End  as This_Amt17, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt18 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt18 Else 0 End) Else 0 End   as Amt18, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt18 Else 0 End) Else 0 End  as Last_Amt18, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt18 Else 0 End) Else 0 End  as This_Amt18, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt19 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt19 Else 0 End) Else 0 End   as Amt19, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt19 Else 0 End) Else 0 End  as Last_Amt19, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt19 Else 0 End) Else 0 End  as This_Amt19, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt20 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt20 Else 0 End) Else 0 End   as Amt20, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt20 Else 0 End) Else 0 End  as Last_Amt20, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt20 Else 0 End) Else 0 End  as This_Amt20, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then	 "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt21 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt21 Else 0 End) Else 0 End  as Amt21, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt21 Else 0 End) Else 0 End  as Last_Amt21, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt21 Else 0 End) Else 0 End  as This_Amt21, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt22 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt22 Else 0 End) Else 0 End   as Amt22, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt22 Else 0 End) Else 0 End  as Last_Amt22, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt22 Else 0 End) Else 0 End  as This_Amt22, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt23 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt23 Else 0 End) Else 0 End   as Amt23, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt23 Else 0 End) Else 0 End  as Last_Amt23, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt23 Else 0 End) Else 0 End  as This_Amt23, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt24 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt24 Else 0 End) Else 0 End   as Amt24, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt24 Else 0 End) Else 0 End  as Last_Amt24, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt24 Else 0 End) Else 0 End  as This_Amt24, "
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt25 Else 0 End)  - "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt25 Else 0 End) Else 0 End   as Amt25, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Jiguk_Amt25 Else 0 End) Else 0 End  as Last_Amt25, "
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then "
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Jiguk_Amt25 Else 0 End) Else 0 End  as This_Amt25 "
+
+		  sDef = sDef & " 		From  "
+		  sDef = sDef & " 				ASP_Common.dbo.TB7012 A "
+		  sDef = sDef & " 					Left Outer Join "
+		  sDef = sDef & " 				TB2101 B "
+		  sDef = sDef & " 						On A.Com_Code = B.Com_Code "
+		  sDef = sDef & " 					and A.Jiguk_Yymm = B.Jiguk_Yymm "
+		  sDef = sDef & " 					and A.Seq_No = B.Seq_No "
+		  sDef = sDef & " 		Where  "
+		  sDef = sDef & " 					A.Com_Code = '" & Com_Code & "' "
+
+		  If Wonga_Type <> "" Then
+		  	sDef = sDef & "				and B.Wonga_Type = '" & Wonga_Type & "'"
+		  End If
+
+		  If Jiguk_Date_Type <> "" Then
+		  	sDef = sDef & "				and B.Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+		  End If
+
+		  sDef = sDef & " 				and A.Seq_No = 'A001' "
+		  sDef = sDef & " 				and B.Jiguk_Yymm Between '" & Prev_Yymm & "' and '" & Jiguk_Yymm & "' "
+		  sDef = sDef & " 		Group By "
+		  sDef = sDef & " 				A.Com_Code,A.Seq_No,A.Item_Seq_No"
+		  sDef = sDef & "			) B"
+		  sDef = sDef & "				On A.Com_Code = B.Com_Code"
+		  sDef = sDef & "				and A.Item_Seq_No = B.Alias "
+		  sDef = sDef & "				and A.Seq_No = B.Seq_No"
+		  sDef = sDef & " Where "
+		  sDef = sDef & "			A.Com_Code = '" & Com_Code & "'"
+		  sDef = sDef & "		and A.Seq_No = 'A001' and A.Jiguk_Yymm = '" & Jiguk_Yymm & "'"
+
+		  Set Rs = Dbcon.Execute(sDef)
+
+		  sDef = ""
+	  	  sDef = sDef & " Select"
+	  	  sDef = sDef & "     ' 지급총액'                 as Item_Name,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then 1 Else 0 End) - "
+  	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then 1 Else 0 End)            as Emp_Cnt,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then IsNull(Jiguk_Total,0) Else 0 End)  -"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then IsNull(Jiguk_Total,0) Else 0 End)  as Amt,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then 1 Else 0 End)        as Last_Cnt,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then IsNull(Jiguk_Total,0) Else 0 End)  as Last_Amt,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then 1 Else 0 End)        as This_Cnt,"
+	  	  sDef = sDef & "     SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then IsNull(Jiguk_Total,0) Else 0 End)  as This_Amt"
+	  	  sDef = sDef & " From "
+	  	  sDef = sDef & "     TB2101 "
+	  	  sDef = sDef & " Where "
+	  	  sDef = sDef & "     Com_Code = '" & Com_Code & "'"
+	
+	  	  If Wonga_Type <> "" Then
+	  	  	sDef = sDef & "		and Wonga_Type = '" & Wonga_Type & "'"
+	  	  End If
+
+	  	  If Jiguk_Date_Type <> "" Then
+	  	  	sDef = sDef & "			and Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+	  	  End If
+
+	  	  sDef = sDef & "     and Seq_No = 'A001'"
+	  	  sDef = sDef & "     and Jiguk_Yymm Between '" & Prev_Yymm & "' and '" & Jiguk_Yymm & "'"
+	  	  sDef = sDef & " Group By"
+	  	  sDef = sDef & "     Com_Code,Seq_No"
+
+	  	  Set Rs1 = Dbcon.Execute(sDef)
+	  	  
+	  	  If Not (Rs1.Eof Or Rs1.Bof) Then
+	  	  	Item_Name = Rs1("Item_Name")
+	  	  	Emp_Cnt = Convert_FormatNumber(Rs1("Emp_Cnt"))
+	  	  	Amt = Convert_FormatNumber(Rs1("Amt"))
+	  	  	This_Cnt = Convert_FormatNumber(Rs1("This_Cnt"))
+	  	  	This_Amt = Convert_FormatNumber(Rs1("This_Amt"))
+	  	  	Last_Cnt = Convert_FormatNumber(Rs1("Last_Cnt"))
+	  	  	Last_Amt = Convert_FormatNumber(Rs1("Last_Amt"))
+	  	  Else
+	  	  	Item_Name = ""
+	  	  	Emp_Cnt = ""
+	  	  	Amt = ""
+	  	  	This_Cnt = ""
+	  	  	This_Amt = ""
+	  	  	Last_Cnt = ""
+	  	 	Last_Amt = ""
+	  	  End If
+  	    %>
+        <tr> 
+          <td width="103"><%=Item_Name%>　</td>
+          <td width="60"><%=Emp_Cnt%>　</td>
+          <td width="124"><%=Amt%>　</td>
+          <td width="63"><%=This_Cnt%>　</td>
+          <td width="124"><%=This_Amt%>　</td>
+          <td width="63"><%=Last_Cnt%>　</td>
+          <td width="125"><%=Last_Amt%>　</td>
+        </tr>
+        <%
+
+		  Set Rs1 = Nothing
+
+		  If Not(Rs.BOF or Rs.EOF)  Then
+
+			Num = 1
+
+			While Not Rs.EOF
+	
+			  If IsNull(Rs("Amt" & Num)) Then Amt = 0 Else Amt = Convert_FormatNumber(Rs("Amt" & Num)) End If
+			  If IsNull(Rs("This_Amt" & Num)) Then This_Amt = 0 Else This_Amt = Convert_FormatNumber(Rs("This_Amt" & Num)) End If
+			  If IsNull(Rs("Last_Amt" & Num)) Then Last_Amt = 0 Else Last_Amt = Convert_FormatNumber(Rs("Last_Amt" & Num)) End If
+		%>
+        <tr> 
+          <td width="103"><%=Rs("Item_Name")%>　</td>
+          <td width="60">　</td>
+          <td width="124"><%=Amt%>　</td>
+          <td width="63">　</td>
+          <td width="124"><%=This_Amt%>　</td>
+          <td width="63">　</td>
+          <td width="125"><%=Last_Amt%>　</td>
+        </tr>
+        <%
+		  	  Num = Num + 1	
+	
+			  Rs.MoveNext
+		  	Wend
+
+		  End If
+
+		  Set Rs = Nothing
+
+
+		  '공제시작
+
+		  sDef = ""
+		  sDef = sDef & " Select "
+		  sDef = sDef & "			A.Item_Name		as Dedu_Item_Name,"
+		  sDef = sDef & "			B.* "
+		  sDef = sDef & " From "
+		  sDef = sDef & "			ASP_Common.dbo.TB7022 A "
+		  sDef = sDef & "				Left Outer Join "
+		  sDef = sDef & "			("
+		  sDef = sDef & " 		Select"
+		  sDef = sDef & " 				A.Com_Code as Com_Code,"
+		  sDef = sDef & " 				A.Seq_No   as Seq_No,"
+		  sDef = sDef & " 				A.Item_Seq_No    as Alias,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then	"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt1 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt1 Else 0 End) Else 0 End  as Dedu1,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt1 Else 0 End) Else 0 End  as Last_Dedu1,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '01' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt1 Else 0 End) Else 0 End  as This_Dedu1,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt2 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt2 Else 0 End) Else 0 End   as Dedu2,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt2 Else 0 End) Else 0 End  as Last_Dedu2,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '02' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt2 Else 0 End) Else 0 End  as This_Dedu2,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt3 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt3 Else 0 End) Else 0 End   as Dedu3,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt3 Else 0 End) Else 0 End  as Last_Dedu3,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '03' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt3 Else 0 End) Else 0 End  as This_Dedu3,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt4 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt4 Else 0 End) Else 0 End   as Dedu4,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt4 Else 0 End) Else 0 End  as Last_Dedu4,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '04' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt4 Else 0 End) Else 0 End  as This_Dedu4,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt5 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt5 Else 0 End) Else 0 End   as Dedu5,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt5 Else 0 End) Else 0 End  as Last_Dedu5,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '05' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt5 Else 0 End) Else 0 End  as This_Dedu5,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt6 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt6 Else 0 End) Else 0 End   as Dedu6,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt6 Else 0 End) Else 0 End  as Last_Dedu6,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '06' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt6 Else 0 End) Else 0 End  as This_Dedu6,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt7 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt7 Else 0 End) Else 0 End   as Dedu7,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt7 Else 0 End) Else 0 End  as Last_Dedu7,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '07' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt7 Else 0 End) Else 0 End  as This_Dedu7,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt8 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt8 Else 0 End) Else 0 End   as Dedu8,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt8 Else 0 End) Else 0 End  as Last_Dedu8,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '08' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt8 Else 0 End) Else 0 End  as This_Dedu8,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt9 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt9 Else 0 End) Else 0 End   as Dedu9,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt9 Else 0 End) Else 0 End  as Last_Dedu9,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '09' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt9 Else 0 End) Else 0 End  as This_Dedu9,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt10 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt10 Else 0 End) Else 0 End   as Dedu10,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt10 Else 0 End) Else 0 End  as Last_Dedu10,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '10' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt10 Else 0 End) Else 0 End  as This_Dedu10,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt11 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt11 Else 0 End) Else 0 End   as Dedu11,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt11 Else 0 End) Else 0 End  as Last_Dedu11,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '11' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt11 Else 0 End) Else 0 End  as This_Dedu11,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt12 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt12 Else 0 End) Else 0 End   as Dedu12,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt12 Else 0 End) Else 0 End  as Last_Dedu12,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '12' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt12 Else 0 End) Else 0 End  as This_Dedu12,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt13 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt13 Else 0 End) Else 0 End   as Dedu13,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt13 Else 0 End) Else 0 End  as Last_Dedu13,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '13' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt13 Else 0 End) Else 0 End  as This_Dedu13,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt14 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt14 Else 0 End) Else 0 End   as Dedu14,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt14 Else 0 End) Else 0 End  as Last_Dedu14,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '14' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt14 Else 0 End) Else 0 End  as This_Dedu14,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt15 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt15 Else 0 End) Else 0 End   as Dedu15,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt15 Else 0 End) Else 0 End  as Last_Dedu15,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '15' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt15 Else 0 End) Else 0 End  as This_Dedu15,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt16 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt16 Else 0 End) Else 0 End   as Dedu16,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt16 Else 0 End) Else 0 End  as Last_Dedu16,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '16' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt16 Else 0 End) Else 0 End  as This_Dedu16,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt17 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt17 Else 0 End) Else 0 End   as Dedu17,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt17 Else 0 End) Else 0 End  as Last_Dedu17,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '17' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt17 Else 0 End) Else 0 End  as This_Dedu17,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt18 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt18 Else 0 End) Else 0 End   as Dedu18,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt18 Else 0 End) Else 0 End  as Last_Dedu18,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '18' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt18 Else 0 End) Else 0 End  as This_Dedu18,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt19 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt19 Else 0 End) Else 0 End   as Dedu19,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt19 Else 0 End) Else 0 End  as Last_Dedu19,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '19' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt19 Else 0 End) Else 0 End  as This_Dedu19,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt20 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt20 Else 0 End) Else 0 End   as Dedu20,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt20 Else 0 End) Else 0 End  as Last_Dedu20,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '20' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt20 Else 0 End) Else 0 End  as This_Dedu20,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt21 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt21 Else 0 End) Else 0 End   as Dedu21,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt21 Else 0 End) Else 0 End  as Last_Dedu21,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '21' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt21 Else 0 End) Else 0 End  as This_Dedu21,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt22 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt22 Else 0 End) Else 0 End   as Dedu22,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt22 Else 0 End) Else 0 End  as Last_Dedu22,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '22' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt22 Else 0 End) Else 0 End  as This_Dedu22,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt23 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt23 Else 0 End) Else 0 End   as Dedu23,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt23 Else 0 End) Else 0 End  as Last_Dedu23,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '23' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt23 Else 0 End) Else 0 End  as This_Dedu23,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt24 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt24 Else 0 End) Else 0 End   as Dedu24,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt24 Else 0 End) Else 0 End  as Last_Dedu24,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '24' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt24 Else 0 End) Else 0 End  as This_Dedu24,"
+
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt25 Else 0 End)  -"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt25 Else 0 End) Else 0 End   as Dedu25,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Amt25 Else 0 End) Else 0 End  as Last_Dedu25,"
+		  sDef = sDef & " 				Case When A.Item_Seq_No = '25' Then"
+		  sDef = sDef & " 					SUM(Case When B.Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Amt25 Else 0 End) Else 0 End  as This_Dedu25"
+
+		  sDef = sDef & " 		From "
+		  sDef = sDef & " 				ASP_Common.dbo.TB7022 A"
+		  sDef = sDef & " 					Left Outer Join"
+		  sDef = sDef & " 				TB2101 B"
+		  sDef = sDef & " 						On A.Com_Code = B.Com_Code"
+		  sDef = sDef & " 					and A.Jiguk_Yymm = B.Jiguk_Yymm"
+		  sDef = sDef & " 					and A.Seq_No = B.Seq_No"
+		  sDef = sDef & " 		Where "
+		  sDef = sDef & " 					A.Com_Code = '" & Com_Code & "'"
+		  IF Wonga_Type <> "" Then
+			sDef = sDef & "				and B.Wonga_Type = '" & Wonga_Type & "'"
+		  End If
+		  IF Jiguk_Date_Type <> "" Then
+			sDef = sDef & "				and B.Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+		  End If
+		  sDef = sDef & " 				and A.Seq_No = 'A001'"
+		  sDef = sDef & " 				and B.Jiguk_Yymm Between '" & Prev_Yymm & "' and '" & Jiguk_Yymm & "'"
+		  sDef = sDef & " 		Group By"
+		  sDef = sDef & " 				A.Com_Code,A.Seq_No,A.Item_Seq_No"
+		  sDef = sDef & "			) B "
+		  sDef = sDef & "				On A.Com_Code = B.Com_Code"
+		  sDef = sDef & "				and A.Seq_No = B.Seq_No"
+		  sDef = sDef & "				and A.Item_Seq_No = B.Alias"
+		  sDef = sDef & " Where "
+		  sDef = sDef & "			A.Jiguk_Yymm = '" & Jiguk_Yymm & "'"
+		  sDef = sDef & "			and A.Seq_No = 'A001' and A.Com_Code = '" & Com_Code & "'"
+
+		  Set Rs = Dbcon.Execute(sDef)
+
+		  sDef = ""
+		  sDef = sDef & " Select"
+		  sDef = sDef & "     ' 공제총액'                 as Dedu_Item_Name,"
+		  sDef = sDef & "         SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then 1 Else 0 End) - "
+		  sDef = sDef & "         SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then 1 Else 0 End)            as Emp_Cnt,"
+		  sDef = sDef & "         SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Total Else 0 End)  -"
+		  sDef = sDef & "         SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Total Else 0 End) as Dedu,"
+		  sDef = sDef & "			SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then 1 Else 0 End)        as Last_Cnt,"
+		  sDef = sDef & "			SUM(Case When Jiguk_Yymm = '" & Prev_Yymm & "' Then Dedu_Total Else 0 End)  as Last_Dedu,"
+		  sDef = sDef & "			SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then 1 Else 0 End)        as This_Cnt,"
+		  sDef = sDef & "			SUM(Case When Jiguk_Yymm = '" & Jiguk_Yymm & "' Then Dedu_Total Else 0 End)  as This_Dedu"
+		  sDef = sDef & " From "
+		  sDef = sDef & "     TB2101 "
+		  sDef = sDef & " Where "
+		  sDef = sDef & "     Com_Code = '" & Com_Code & "'"
+		  If Wonga_Type <> "" Then
+		    sDef = sDef & "			and Wonga_Type = '" & Wonga_Type & "'"
+		  End If
+		  If Jiguk_Date_Type <> "" Then
+		    sDef = sDef & "			and Jiguk_Date_Type = '" & Jiguk_Date_Type & "'"
+		  End If
+		  sDef = sDef & "     and Seq_No = 'A001'"
+		  sDef = sDef & "     and Jiguk_Yymm Between '" & Prev_Yymm & "' and '" & Jiguk_Yymm & "'"
+		  sDef = sDef & " Group By"
+		  sDef = sDef & "     Com_Code,Seq_No"
+
+		  Set Rs1 = Dbcon.Execute(sDef)
+		  
+		  If Not (Rs1.Eof Or Rs1.Bof) Then
+	  	  	Dedu_Item_Name = Rs1("Dedu_Item_Name")
+	  	  	Dedu_Emp_Cnt = Convert_FormatNumber(Rs1("Emp_Cnt"))
+	  	  	Dedu = Convert_FormatNumber(Rs1("Dedu"))
+	  	  	Dedu_This_Cnt = Convert_FormatNumber(Rs1("This_Cnt"))
+	  	  	This_Dedu = Convert_FormatNumber(Rs1("This_Dedu"))
+	  	  	Dedu_Last_Cnt = Convert_FormatNumber(Rs1("Last_Cnt"))
+	  	  	Last_Dedu = Convert_FormatNumber(Rs1("Last_Dedu"))
+	  	  Else
+	  	  	Dedu_Item_Name = ""
+	  	  	Dedu_Emp_Cnt = ""
+	  	  	Dedu = ""
+	  	  	Dedu_This_Cnt = ""
+	  	  	This_Dedu = ""
+	  	  	Dedu_Last_Cnt = ""
+	  	  	Last_Dedu = ""
+	  	  End If
+	  	  
+		%>
+        <tr> 
+          <td width="103"><%=Dedu_Item_Name%>　</td>
+          <td width="60"><%=Dedu_Emp_Cnt%>　</td>
+          <td width="124"><%=Dedu%>　</td>
+          <td width="63"><%=Dedu_This_Cnt%>　</td>
+          <td width="124"><%=This_Dedu%>　</td>
+          <td width="63"><%=Dedu_Last_Cnt%>　</td>
+          <td width="125"><%=Last_Dedu%>　</td>
+        </tr>
+        <%
+		  Set Rs1 = Nothing
+
+		  If Not(Rs.BOF or Rs.EOF)  Then
+
+			Num = 1
+
+			While Not Rs.EOF
+
+			  If IsNull(Rs("Dedu" & Num)) Then Dedu= 0 Else Dedu= Convert_FormatNumber(Rs("Dedu" & Num)) End If
+			  If IsNull(Rs("This_Dedu" & Num)) Then This_Dedu= 0 Else This_Dedu= Convert_FormatNumber(Rs("This_Dedu" & Num)) End If
+			  If IsNull(Rs("Last_Dedu" & Num)) Then Last_Dedu= 0 Else Last_Dedu= Convert_FormatNumber(Rs("Last_Dedu" & Num)) End If
+		%>
+        <tr> 
+          <td width="103"><%=Rs("Dedu_Item_Name")%>　</td>
+          <td width="60">　</td>
+          <td width="124"><%=Dedu%>　</td>
+          <td width="63">　</td>
+          <td width="124"><%=This_Dedu%>　</td>
+          <td width="63">　</td>
+          <td width="125"><%=Last_Dedu%>　</td>
+        </tr>
+        <%
+			  Num = Num + 1
+
+			  Rs.MoveNext
+			Wend
+
+		  End If
+
+		  Set Rs = Nothing
+		%>
+      </table>
+</body>
+</html>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Pay.xls"
+
+Response.End
+%>

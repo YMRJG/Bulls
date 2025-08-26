@@ -1,0 +1,204 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+
+	idx = Request("idx")
+
+	If Process = "" Then
+		Process = Request("Process")
+	End If
+
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+	Path1 = SERVER.MapPath("\upload")
+
+	If idx = "" Then
+		idx = UploadForm("idx")
+	End If
+
+	If Process = "" Then
+		Process = UploadForm("Process")
+	End If
+
+	No = UploadForm("No")(1)
+	Title = UploadForm("Title")(1)
+	groupdocno = UploadForm("groupdocno")
+
+	If groupdocno="" Then
+		groupdocno=No
+	End If
+
+	signCnt = UploadForm("signCnt")(1)
+	useYN = UploadForm("useYN")(1)
+	Contents = UploadForm("Contents")(1)
+	Contents = Replace(Contents,"'","`")
+	Fileattach = UploadForm("afile")(1)
+
+
+'************************************파일 업로드******************************************
+	Dim upd_clone, FileNameTemp_clone, AddFileNameTemp_clone
+
+	upd="F:\Dong_App\bullsSales\upload\"
+	Path1 = "F:\Dong_App\bullsSales\upload\"
+	Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+					
+	If Fso.FolderExists(Path1) = "False" Then
+		Fso.CreateFolder(Path1)
+	End If
+  
+	Set theFields = UploadForm("afile")(1)
+
+	if theFields.FileExists then
+		afile = theFields.RawFileName
+		FileSize = theFields.Length / 1024
+
+		if InStrRev(afile, ".") <> 0 then
+			FileOnly = Left(afile, InStrRev(afile, ".") - 1)
+			ExtOnly  = Mid(afile, InStrRev(afile, "."))
+		else
+			FileOnly = afile
+			ExtOnly  = ""
+		end If
+		
+		If Ucase(Process) <> "DELETE" Then
+			If afile <> "" Then
+				If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".ppt" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".csv" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".psd" or Lcase(ExtOnly) = ".zip" or Lcase(ExtOnly) = ".rar" or Lcase(ExtOnly) = ".alz" or Lcase(ExtOnly) = ".pst" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".txt" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".pptx" or Lcase(ExtOnly) = ".docx" or Lcase(ExtOnly) = ".xlsb" or Lcase(ExtOnly) = ".xlt") Then
+					response.write "<script language='javascript'>"
+					response.write "alert('등록할 수 없는 확장자명입니다.');"
+		'			response.write "history.back();"
+					response.write "</script>"
+					response.end
+				End If
+			End If  
+		End If
+		
+		Path2 = Path1 & "\" & afile
+	  
+		if FS.FileExists(Path2) then
+			RCount = 2
+			Do While (1)
+				Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+
+				If Not FS.FileExists(Path2) Then Exit Do
+					RCount = RCount + 1
+			Loop
+			afile = FileOnly & "[" & RCount & "]" & ExtOnly
+		end If
+			
+		if FileSize > MAX_SIZE Then
+			Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+		else  
+			theFields.Save Path2
+			'Response.Write Path2 & " 저장완료"
+			'response.end
+		end if
+	end if
+
+'************************************  각 프로세스별 작업  ******************************************	
+	Select Case UCase(Process)
+
+		Case "INSERT"
+	
+			WriteDate = Now()
+			
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_t_doc"
+			sDef = sDef & " ("
+			sDef = sDef & " 			 cmpCd "
+			sDef = sDef & " 			,No "
+			sDef = sDef & " 			,Title "
+			sDef = sDef & " 			,groupdocno "
+			sDef = sDef & " 			,signCnt "
+			sDef = sDef & " 			,Contents "
+			sDef = sDef & " 			,FileName "
+			'sDef = sDef & " 			,regDate "
+			sDef = sDef & "				,regId "
+			sDef = sDef & "				,useYN "			
+			sDef = sDef & " ) Values("
+			sDef = sDef & " 		 '" & session("cmpCd") & "'"
+			sDef = sDef & " 		,'" & No & "'"
+			sDef = sDef & " 		,'" & Title & "'"
+			sDef = sDef & " 		,'" & groupdocno & "'"
+			sDef = sDef & " 		,'" & signCnt & "'"
+			sDef = sDef & " 		,'" & Contents & "'"
+			sDef = sDef & " 		,'" & afile & "'"
+	'		sDef = sDef & " 		,'"& getdate() &"'"
+			sDef = sDef & " 		,'"& session("userid") &"'"			
+			sDef = sDef & " 		,'Y'"			
+			sDef = sDef & " 		)"
+			'Response.write sDef
+			'Response.end
+			Dbcon.Execute(sDef)
+
+%>
+			<script language="javascript">
+				alert("계약서를 등록하였습니다.");
+				document.location="contract_list.kmf?<%=MainParam%>"
+			</script>
+<%
+		Case "UPDATE"
+		
+			sDef = ""
+			sDef = sDef & " Update tbl_t_doc Set"
+		
+			If Fileattach <> "" Then
+				sDef = sDef & " 		FileName='"&FileName&"',"
+			End If
+			
+			sDef = sDef & " 			Title = '" & Title & "', "
+			sDef = sDef & " 			groupdocno = '" & groupdocno & "', "
+			sDef = sDef & " 			signCnt = '" & signCnt & "', "
+			sDef = sDef & " 			Contents= '" & Contents & "',"			
+			sDef = sDef & " 			regId= '" & session("userid") & "',"		
+			sDef = sDef & " 			useYN= '" & useYN & "'"		
+			sDef = sDef & " Where"
+			sDef = sDef & " 			idx = '"& idx & "'"
+
+			Dbcon.Execute(sDef)
+
+			Dbcon.Close
+			Set Dbcon = nothing
+%>
+		<script language="javascript">
+			alert("자료를 수정하였습니다.");
+			document.location="contract_list.kmf?<%=MainParam%>"
+		</script>
+<%		
+		Case "DELETE"
+
+			sDef = ""
+			sDef = sDef & " Update tbl_t_doc Set "
+			sDef = sDef & " 					Del_Gubun = 'A002' "
+			sDef = sDef & " Where idx = '" & idx & "'"
+			Dbcon.Execute(sDef)
+
+			Dbcon.Close
+			Set Dbcon = nothing
+%>	
+			<script language="javascript">
+				alert("자료를 삭제하였습니다.");
+				document.location="contract_list.kmf?<%=MainParam%>"
+			</script>
+<%
+	End Select
+%>
+<html>
+<head>
+<title>::급여센터::</title>
+</head>
+<body oncontextmenu='return false' ondragstart='return false' onselectstart='return false' >
+</body>
+</html>

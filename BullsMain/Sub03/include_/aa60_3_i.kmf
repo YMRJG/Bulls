@@ -1,0 +1,111 @@
+<%
+bsYr = Request("bsYr")
+%>
+<script language="javascript">
+function SaveExcel1() {
+
+	bsDt = document.sform.bsDt.value;
+
+	if (bsDt == "") {
+		alert("기준년월을 입력하십시오");
+		document.sform.bsDt.focus();
+		return;
+	}
+	
+	ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/down/Sub03/Excel/aa03.kmf?bsDt="+ bsDt + "&Ref=" + window.location;
+	open(ur,"popup","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>4대보험 신고 엑셀받기 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">4대보험</a></li>
+        <li class="active">4대보험 신고 엑셀받기</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60_1.kmf">국민연금/건강보험 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="aa60_2.kmf">고용/산재보험 엑셀받기</a></span></li>
+					<li class="current"><span><a class="tab" href="aa60_3.kmf">4대보험 신고 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="aa60_4.kmf">4대보험 보수총액 신고 엑셀받기</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+					<form name="sform" method="post" action="aa60_1.kmf">
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<tbody>
+						<tr> 
+							<th colspan = "2">4대보험 신고 엑셀받기</td>
+                      	</tr>
+						<tr> 
+							<th class="text-center" width = "40%"> 기준년월</td><td> <input size="8" class=input_s_50 id="bsDt" name="bsDt" maxlength="7" onkeypress="IsNumber();" onkeyup="return Convert_Yymm(this);">&nbsp;<input type="button" id="btn_bsDt" value="" /></td>
+						</tr>
+					</table>
+					</div>
+					<div class="list_header mt20">
+						<span class="pull-right"><button type="button" class="btn_sky_s ml10" onclick="javascript:SaveExcel1();"><i class="icon-download2" style="vertical-align:-2px; color:#fff"></i>엑셀받기</button></span>   
+					</div>
+					</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsDt').monthpicker(options);
+
+	$('#btn_bsDt').bind('click', function () {
+		$('#bsDt').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsDt {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

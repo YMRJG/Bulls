@@ -1,0 +1,85 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+cmpCd = session("cmpCd")
+empCd= session("empCd")
+sbNm=request("sbNm")
+sbContent=request("sbContent")
+sb_sDate=request("sb_sDate")
+sb_eDate=request("sb_eDate")
+idx=request("iidx")
+orderby=request("orderby")
+Process=request("Process")
+%>
+<form name="form" action="aaF15.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+</form>
+<%
+If Process="SAVE" then
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from tbl_t_sangbul "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and idx = '"& idx &"'"
+
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+
+		sDef = ""
+		sDef = sDef & " insert into tbl_t_sangbul (cmpCd, empCd, sbNm, sbContent, sb_sDate, sb_eDate, useYn,orderby "
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& sbNm &"'"
+		sDef = sDef & " 				    ,'"& sbContent &"'"
+		sDef = sDef & " 				    ,'"& sb_sDate &"'"
+		sDef = sDef & " 				    ,'"& sb_eDate &"'"
+		sDef = sDef & " 				    ,'Y'"
+		sDef = sDef & " 				    ,'"& orderby &"'"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		DbCon.Execute (sDef)
+
+Else
+	sDef = ""
+	sDef = sDef & " Update tbl_t_sangbul Set "
+
+	sDef = sDef & "	 sbNm  =  '"&sbNm&"' "
+	sDef = sDef & "	 ,sbContent  =  '"&sbContent&"' "
+	sDef = sDef & "	 ,sb_sDate  =  '"&sb_sDate&"' "
+	sDef = sDef & "	 ,sb_eDate  =  '"&sb_eDate&"' "
+	sDef = sDef & "	 ,orderby  =  '"&orderby&"' "
+	sDef = sDef & " Where"
+	sDef = sDef & " idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+End If
+'Response.write sDef
+'Response.end
+
+
+%>
+
+<script type="text/javascript">
+alert("정상 등록 되었습니다.");
+form.submit();
+</script>
+<%
+Else
+sDef = ""
+sDef = sDef & " delete " 
+sDef = sDef & " from tbl_t_sangbul "
+sDef = sDef & " where idx = '"& idx &"'"
+DbCon.Execute (sDef)
+%>
+
+<script type="text/javascript">
+alert("정상 삭제 되었습니다.");
+form.submit();
+</script>
+<%End if%>

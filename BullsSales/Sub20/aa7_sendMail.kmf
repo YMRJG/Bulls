@@ -1,0 +1,277 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+
+<%
+empCd = request("empCd")
+all = request("all")
+chk = request("chk")
+schk = split(chk,",")
+
+cmpCd = session("cmpCd")
+If cmpCd="C200" Then
+rurl="aa7_ing_list.kmf"
+else
+rurl="aa7_list.kmf"
+End if
+
+%>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko" lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
+
+
+<title>페이쇼</title>
+
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<!--[if lt IE 9]>
+<script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+<![endif]-->
+<!--#include file="aesLibrary.asp"-->
+</head>
+<style Type="text/css">
+tbody {font-size:9pt}
+</style>
+<body topmargin="10" leftmargin="10" bgcolor="#074E7b">
+<center>
+<table style="border-collapse: collapse" border="0" width="285" height="260" >
+	
+	<tr>
+		<td height="260" bgcolor="#FFFFFF" style="border:solid 2px #EBEBEB" width="405" align="center">
+<%
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			 A.empCd				"
+		sDef = sDef & "			, A.nmKrn				"
+		sDef = sDef & "			, A.idNmb1				"
+		sDef = sDef & "			, A.idNmb2				"
+		sDef = sDef & "			,A.Email"
+		sDef = sDef & "			,A.Work_State"
+		sDef = sDef & "			,A.pwd"
+		sDef = sDef & "			,A.Retire_Date"
+		sDef = sDef & "			,b.cmpNm"
+		sDef = sDef & " From "
+		sDef = sDef & "    				tbl_t_contract C "
+		sDef = sDef & " Left outer join tbl_t_baab A on C.cmpCd = A.cmpCd and C.empCd=A.empCd"
+		sDef = sDef & " Left outer join tbl_m_haab B on C.cmpCd = B.cmpCd "
+		sDef = sDef & "	Where "
+		sDef = sDef & "			C.cmpCd = '"& cmpCd &"' "
+		If empCd <> "" Then
+			sDef = sDef & "		and C.empCd = '"& empCd &"' "
+		ElseIf chk <> "" Then
+			sDef = sDef & "and ("
+			for i=0 to ubound(schk)
+				If (i > 0 and i <= ubound(schk)) Then
+					sDef= sDef & " or "
+				End if
+				sDef = sDef & "		c.docid = '"& Trim(schk(i)) &"' "				
+			Next
+			sDef = sDef & ")"
+		ElseIf all <> "" then
+				sDef = sDef			
+		End if
+'Response.write sDef
+'Response.end
+		Set 	payshowRs =  Dbcon.Execute(sDef)
+
+'If empCd <> "" Then '개별보내기
+
+			If (payshowRs.BOF and payshowRs.EOF) Then
+			
+%>
+				<script language="javascript">
+					alert("입력하신 정보가 등록된 인사정보와 일치하지 않습니다. \n'찾기' 를 이용하시거나, 인사(급여)담당자에게 문의하시기 바랍니다.")
+					location.href=<%=rurl%>;
+				</script>				
+<%
+				Response.End 
+			Else
+
+				If payshowRs("Email") = ""  Then 
+%>
+					<script language="javascript">
+						alert("등록된 이메일 정보가 없습니다. \n인사(급여)담당자에게 문의하시기 바랍니다. ");
+						location.href=<%=rurl%>;
+					</script>
+<%			
+					Response.end 
+				End If 	
+
+
+			End If
+
+
+'End if	
+%>
+<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+<%
+
+	Const cdoSendUsingMethod = "http://schemas.microsoft.com/cdo/configuration/sendusing" 
+	Const cdoSendUsingPort = 2 
+	Const cdoSMTPServer = "http://schemas.microsoft.com/cdo/configuration/smtpserver" 
+	Const cdoSMTPServerPort = "http://schemas.microsoft.com/cdo/configuration/smtpserverport" 
+	Const cdoSMTPConnectionTimeout = "http://schemas.microsoft.com/cdo/configuration/smtpconnectiontimeout" 
+	Const cdoSMTPAccountName = "http://schemas.microsoft.com/cdo/configuration/smtpaccountname" 
+	Const cdoSMTPAuthenticate = "http://schemas.microsoft.com/cdo/configuration/smtpauthenticate" 
+	Const cdoBasic = 1 
+	Const cdoSendUserName = "http://schemas.microsoft.com/cdo/configuration/sendusername" 
+	Const cdoSendPassword = "http://schemas.microsoft.com/cdo/configuration/sendpassword" 
+	Const cdoSendUsingPickup = "http://schemas.microsoft.com/cdo/configuration/smtpserverpickupdirectory"
+
+	 
+
+	Dim objConfig ' As CDO.Configuration 
+	Dim objMessage ' As CDO.Message 
+	Dim Fields ' As ADODB.Fields ' Get a handle on the config object and it's fields 
+
+
+
+Do Until payshowRs.eof Or payshowRs.bof
+
+		If payshowRs("Email") <> "" and payshowRs("nmKrn") <> "" Then
+	
+				cmpNm = payshowRs("cmpNm")
+				empCd = payshowRs("empCd")
+				nmKrn = payshowRs("nmKrn")
+				idNmb1 = payshowRs("idNmb1")
+				idNmb2 = payshowRs("idNmb2")
+				Payshow_Pword = payshowRs("pwd")
+				pwd = payshowRs("pwd")
+				Work_State = payshowRs("Work_State")
+				Retire_Date = payshowRs("Retire_Date")
+				Email = payshowRs("Email")
+
+				en_nmKrn = nmKrn
+				en_idNmb1 = AESEncrypt(idNmb1,"dkagh")
+				en_idNmb2 = AESEncrypt(idNmb2,"dkagh")
+				en_Pay_Pass = AESEncrypt(pwd,"dkagh")
+				'url="http://mvp.uniquepay.co.kr/sso.kmf?cmpCd=" & cmpCd & "&empCd=" & empCd & "&en_idNmb1=" & en_idNmb1 & "&en_idNmb2=" & en_idNmb2 & "&en_Pay_Pass=" & en_Pay_Pass
+
+				'url="<a href='http://mvp.uniquepay.co.kr/sso.kmf?cmpCd=" & cmpCd & "&empCd=" & empCd & "&en_idNmb1=" & en_idNmb1 & "&en_idNmb2=" & en_idNmb2 & "&en_Pay_Pass=" & en_Pay_Pass & "'>전자근로계약 바로가기</a>"
+				'url1="http://s.uniquepay.co.kr/sso.kmf?cmpCd=" & cmpCd & "&en_nmKrn=" & en_nmKrn & "&en_idNmb1=" & en_idNmb1 & "&en_Pay_Pass=" & en_Pay_Pass
+				If cmpCd="PO02" Then
+				url="http://riiid.uniquepay.co.kr"
+				else
+				url="http://goto.uniquepay.co.kr"
+				End if
+
+   '메일 내용
+	pwstr =  cmpNM &"의"& nmKrn & "님 안녕하세요?<br><br>"
+
+	pwstr=pwstr & "아래는 귀하의 전자근로계약 접속 사이트 입니다.<br><br>" & vbCrLf
+
+	pwstr=pwstr & url  & "<br><br>" 
+
+
+	pwstr=pwstr & "접속하시어 서명하신후 PDF문서로 저장하시기 바랍니다. <br><br>"
+	
+'	msg = cmpNM & "의 " &nmKrn& "님 안녕하세요?"
+'				msg = msg & "귀하의 전자근로계약 접속 URL은 "
+'				msg = msg & url
+'				msg = msg & "이며" 
+'				msg = msg & "접속하시어 서명하신후 PDF문서로 저장하시기 바랍니다."
+'
+	femail = "유니크페이<help@uniqcompany.co.kr>" '보내는 사람
+	temail = payshowRs("Email") ' 받는사람
+
+	Set objConfig = Server.CreateObject("CDO.Configuration") 
+
+	Set Fields = objConfig.Fields ' Set config fields we care about 
+
+
+With Fields 
+  .Item(cdoSendUsingMethod) = cdoSendUsingPort 
+  .Item(cdoSMTPServer) = "smtp.cafe24.com"
+  .Item(cdoSMTPServerPort) = 587 
+  .Item(cdoSMTPAuthenticate) = cdoBasic 
+  .Item(cdoSendUserName) = "help@uniqcompany.co.kr"
+  .Item(cdoSendPassword) = "unique12"
+ ' .Item(cdoSendUsingPickup) = Path1
+.Update 
+End With 
+
+ 
+
+Set objMessage = Server.CreateObject("CDO.Message") 
+
+Set objMessage.Configuration = objConfig 
+
+ 
+
+With objMessage 
+.BodyPart.Charset = "UTF-8"
+.To = temail'"batman@gotham.com" 
+.From = femail'"superman@crypton.net" 
+.Subject = "전자근로계약서 안내 메일 입니다"
+.HTMLBody = pwstr
+'If AttachFile <> "" Then
+'  .AddAttachment Uploadform.DefaultPath & "/" & AttachFile
+'End If
+.Send 
+End With 
+
+'카운터 업데이트
+		vSql = "Update tbl_t_contract set mailCnt = isnull(mailCnt,0)+1"
+		vSql = vSql & " where cmpCd='"&session("cmpCd")&"' and empCd = '" & payshowRs("empCd") & "'"
+		Dbcon.execute vSql
+
+'보낸로그
+		sDef = ""
+		sDef = sDef & " Insert Into tbl_t_send (cmpCd, empCd, yymm, sendID, contents, gubun) Values"
+		sDef = sDef & "						("
+		sDef = sDef & "					'" & session("cmpCd") & "',"
+		sDef = sDef & "					'" & payshowRs("empCd") & "',"
+		sDef = sDef & "					Left(Convert(Varchar(20),GetDate(),120),7),"
+		sDef = sDef & "					'" & session("userId") & "',"
+		sDef = sDef & "					'" & msg & "',"
+		sDef = sDef & "					'mail'"
+		sDef = sDef & "						)"
+		'Response.write sDef
+		'Response.end
+		Dbcon.execute sDef
+'보낸로그
+''Response.Write "Success"
+
+ 
+
+Set Fields = Nothing 
+Set objMessage = Nothing 
+Set objConfig = Nothing 
+End If
+payshowRs.movenext
+Loop
+
+%>
+<script>
+ 				alert("정상적으로 발송 되었습니다");
+				location.href="<%=rurl%>";
+
+</script>
+				
+<%
+'		'############################################# Email 발송 끝 #############################################	
+'		End If
+
+payshowRs.close
+Set payshowRs = nothing
+Set Dbcon = Nothing
+	
+%>
+		</td>
+	</tr>
+	</table>
+</center>
+</body>
+</html>

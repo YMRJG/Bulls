@@ -1,0 +1,292 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+userId = UCase(chkRequest(Request("userId"),"x"))
+userPw = chkRequest(Request("userPw"),"x")
+If userId="108872" Then'강희
+userId="C107000"
+dprCd="A000"
+End if
+
+If userId="800284" Then'정하옥
+userId="C107001"
+dprCd="A001"
+End if
+
+If userId="108917" Then'임은희
+userId="C107002"
+dprCd="A002"
+End if
+If userId="108927" Then'김수진
+userId="C107003"
+dprCd="A003"
+End if
+'If userId="108927" Then
+'userId="C107032"
+'dprCd="A032"
+'End if
+If userId="108224" Then
+userId="C107006"
+dprCd="A006"
+End if
+If userId="109149" Then
+userId="C107007"
+dprCd="A007"
+End if
+If userId="109024" Then
+userId="C107008"
+dprCd="A008"
+End if
+If userId="109212" Then
+userId="C107009"
+dprCd="A009"
+End if
+'If userId="108890" Then'퇴사함
+If userId="109330" Then'김윤정 변경 2023-04-05 수정시 tbl_m_jaab 에서 empcd도 수정 해야됨
+userId="C107010"
+dprCd="A010"
+End if
+If userId="109195" Then
+userId="C107011"
+dprCd="A011"
+End if
+'If userId="108472" Then
+'userId="C107012"
+'dprCd="A012"
+'End if
+If userId="109321" Then
+userId="C107013"
+dprCd="A013"
+End if
+'If userId="109080" Then
+If userId="109272" Then
+
+userId="C107014"
+dprCd="A014"
+End if
+'If userId="109272" Then
+'userId="C107015"
+'dprCd="A015"
+'End if
+
+
+If userId="800351" Then'승근필
+userId="C107033"
+dprCd="A033"
+End if
+
+If userId="800312" Then'한미해
+userId="C107039"
+dprCd="A039"
+End if
+
+If userId="109347" Then
+userId="C107037"
+dprCd="A037"
+End if
+
+If userId="109091" Then
+userId="C107038"
+dprCd="A038"
+End if
+If userId="800336" Then
+userId="C107061"
+dprCd="A061"
+End if
+'If userId="C107006" Then
+'userId="C107006"
+'dprCd="A006"
+'End if
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 cmpCd	"
+		sDef = sDef & " 		 ,isnull(empCd,'') as empCd	"
+		sDef = sDef & " 		 ,'슈퍼관리자' as nmKrn	"
+		sDef = sDef & " 		 ,userId	"
+		sDef = sDef & " 		 ,userPass	"
+		sDef = sDef & " 		 ,ISNULL(userNm,'')	AS userNm	"
+		sDef = sDef & " 		 ,ISNULL(userEmail,'')	AS userEmail	"
+		sDef = sDef & " 		 ,ISNULL(userYn,'')	AS userYn	"
+		sDef = sDef & " 		 ,ISNULL(power,'')	AS power	"
+		sDef = sDef & " 		 ,ISNULL(idLev,'')	AS idLev	"
+		sDef = sDef & " 		 ,''	AS dprNm	"
+		sDef = sDef & " 		 ,''	AS fctNm	"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_m_jaab "
+		sDef = sDef & "	Where 	1=1 "
+		sDef = sDef & "		and cmpCd = 'C107' "
+		sDef = sDef & "		and (userId = '"& userId &"' or empCd='"&userId&"')"
+		sDef = sDef & "		and userPass = '"& userPw &"' "
+'		sDef = sDef & "	union all "
+'		sDef = sDef & " Select "
+'		sDef = sDef & " 		 a.cmpCd	"
+'		sDef = sDef & " 		 ,a.empCd	"
+'		sDef = sDef & " 		 ,a.nmKrn	"
+'		sDef = sDef & " 		 ,replace(a.hand_phone,'-','') as hp	"
+'		sDef = sDef & " 		 ,a.pwd	"
+'		sDef = sDef & " 		 ,ISNULL(a.nmKrn,'')	AS userNm	"
+'		sDef = sDef & " 		 ,ISNULL(a.email,'')	AS userEmail	"
+'		sDef = sDef & " 		 ,'Y'	AS userYn	"
+'		sDef = sDef & " 		 ,'N'	AS power	"
+'		sDef = sDef & " 		 ,'A002'	AS idLev	"
+'		sDef = sDef & " 		 ,d.dprNm	AS dprNm	"
+'		sDef = sDef & " 		 ,c.fctNm	AS fctNm	"
+'		sDef = sDef & " 		 ,c.fctCd	AS fctCd	"
+'		sDef = sDef & " From "
+'		sDef = sDef & "			tbl_t_baab a "
+'		sDef = sDef & "			inner join tbl_m_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd"
+'		sDef = sDef & "			left outer join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+'		sDef = sDef & "			left outer join tbl_m_haac c on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd"
+'		sDef = sDef & "	Where 	1=1 "
+'		sDef = sDef & "		and a.cmpCd='C107' "
+'		sDef = sDef & "		and replace(a.hand_phone,'-','') = '"& Replace(userId,"-","") &"' "
+'		sDef = sDef & "		and a.pwd = '"& userPw &"' and a.jikmu='A001'"
+ 
+		'Set Rs = Dbcon.Execute(sDef)
+'Response.write sDef
+'Response.end
+
+		Set Rs = Dbcon.Execute(sDef)
+		
+		If Not (Rs.BOF and Rs.EOF) Then
+		
+			Session("cmpCd") = UCase(Rs("cmpCd"))
+			If Rs("empCd")="" then
+			'	Session("empCd") = Rs("userId")
+				Session("loginempCd") = Rs("userId")
+			Else
+			'	Session("empCd") = Rs("empCd")
+				Session("loginempCd") = Rs("empCd")
+			End If
+			
+			If Len(userId)="7" And Left(userId,4)="C107" And right(userId,3) > "004" then
+				Session("dprCd") = "A" & Mid(userId,5,3)
+				Else
+				Session("dprCd")=""
+			End If
+	dprCd = session("dprCd")
+
+	
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write "AAAA" & Session("dprCd")
+'Response.End
+End if
+	
+	
+	Select Case dprCd
+	Case "A032"'크린랩
+	session("fctCd")="A004"
+	Case "A033"'휘슬러
+	session("fctCd")="A002"
+	Case "A037"'제스프리
+	session("fctCd")="A003"
+	Case "A038"'뉴트리원
+	session("fctCd")="A005"
+	Case else
+	session("fctCd")="A011"
+	End Select
+
+sDef=""
+sDef=sDef&" select * from tbl_m_haad where cmpCd='C107' and dprCd='"&dprCd&"'"
+
+Set dRs=dbcon.execute(sDef)
+If Not(dRs.eof and dRs.bof) Then
+session("dprNm")=dRs("dprNm")
+End If
+dRs.close
+Set dRs=nothing
+			Session("empCd") = Rs("empCd")
+			Session("userId") = Rs("userId")
+
+If session("userId")="C107000" Then
+session("dprNm")="강희님"
+session("dprCd")=""
+End if
+If session("userId")="C107001" Then
+session("dprNm")="정하옥님"
+session("dprCd")=""
+End if
+If session("userId")="C107002" Then
+session("dprNm")="임은희님"
+session("dprCd")=""
+End if
+If session("userId")="C107003" Then
+session("dprNm")="김수진님"
+session("dprCd")=""
+End If
+'If session("userId")="C107033" Then
+'session("dprNm")="한미해님"
+'session("dprCd")=""
+'End If
+If session("userId")="C107061" Then
+session("dprNm")="김미자님"
+session("dprCd")=""
+End If
+If session("userId")="C107039" Then
+session("dprNm")="한미해님"
+session("dprCd")=""
+End If
+
+session("login_id")=userId
+session("login_name")=Rs("userNm")
+
+			Session("userPass") = Rs("userPass")
+			Session("userNm") = Rs("userNm")
+			Session("userEmail") = Rs("userEmail")
+			Session("userYn") = Rs("userYn")
+			Session("power") = Rs("power")
+			Session("dprLevel") = Rs("power")
+			Session("idLev") = Rs("idLev")
+			'Session("dprNm") = Rs("dprNm")
+			Session("nmKrn") = Rs("nmKrn")
+
+			'If Len(userId)=7 And Left(userid,4)="C107" then
+			'Session("fctCd") = "A" & right(userid,3)
+			'Else
+			'Session("fctCd")=""
+			'End if
+'Response.write session("fctCd")
+'Response.end
+			Ip = Request("REMOTE_ADDR")
+			SvIp = Request.ServerVariables("LOCAL_ADDR")
+
+			'------------- 로그정보 넣기
+
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_s_loginlog("
+			sDef = sDef & "						cmpCd,		empCd,			nmKrn,			Log_Date,	User_Ip, Server_Ip)"
+			sDef = sDef & "				Values("
+			sDef = sDef & "						'"& Session("cmpCd") &"','"& Session("userId") &"','"& Session("userNm") &"',GetDate(),'"& ip &"','dwo')"
+
+			Dbcon.Execute(sDef)
+%>
+
+
+<html>
+	<head>
+	<script language="javascript" src="/Script/sysPubScript.js"></script>
+	</head>
+	<body>
+		
+			<!--<form name="form" action="/main.kmf" method="post" target="_parent">-->
+			<form name="form" action="/Sub00/aa10.kmf" method="post" target="_parent">
+			<input type="hidden" name="TargetGubun" value="<%=TargetGubun%>">
+			</form>
+	</body>
+</html>
+		
+<script langauge="javascript">
+	document.form.submit();
+</script>
+
+<%
+Else
+%>
+<script Language="javascript">
+alert("아이디및비밀번호를 확인 하여 주시기 바랍니다1.");
+history.back();
+</script>
+<% End If %>
+

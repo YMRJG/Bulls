@@ -1,0 +1,653 @@
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+%>
+
+<%
+
+	Function dayofweek(str)
+		
+		If replace(mid(str,6,2),"0","") ="2" Or replace(mid(str,6,2),"0","") ="4" Or replace(mid(str,6,2),"0","") ="6" Or _
+		   replace(mid(str,6,2),"0","") ="9" Or replace(mid(str,6,2),"0","") ="11" Then
+			
+			If right(str,2)="31" Then
+				dayofweek = ""
+			Else
+				If Not Isnumeric(str) Then str1 = weekDay(str)
+
+				Select Case cInt(str1)
+					Case 1 : str1 = "<font color='red'>일요일</font>"
+					Case 2 : str1 = "월요일"
+					Case 3 : str1 = "화요일"
+					Case 4 : str1 = "수요일"
+					Case 5 : str1 = "목요일"
+					Case 6 : str1 = "금요일"
+					Case 7 : str1 = "<font color='red'>토요일</font>"
+				End Select
+
+				dayofweek = str1	
+
+			End If
+		Else
+
+			If Not Isnumeric(str) Then str1 = weekDay(str)
+
+			Select Case cInt(str1)
+				Case 1 : str1 = "<font color='red'>일요일</font>"
+				Case 2 : str1 = "월요일"
+				Case 3 : str1 = "화요일"
+				Case 4 : str1 = "수요일"
+				Case 5 : str1 = "목요일"
+				Case 6 : str1 = "금요일"
+				Case 7 : str1 = "<font color='red'>토요일</font>"
+			End Select
+
+			dayofweek = str1
+		End if
+	End Function
+
+ 
+	prvYymm = chkRequest(Request("prvYymm"),"x") 
+	
+	nY = Year(Now())
+	nM = Month(Now())
+
+	If Len(nM) = 1 Then 
+		nM = "0" & nM
+	End If 
+ 
+	empCd=session("empCd")
+ 
+	'################################### 기본정보 쿼리 #########################################
+	sDef = ""
+	sDef = sDef & " select "
+	sDef = sDef & "  idx, cmpcd, empcd, yyyy, mm, tmoney, day16, dtime16, otime16, ntime16, day17, dtime17, otime17, ntime17 "
+	sDef = sDef & "	  , day18, dtime18, otime18, ntime18, day19, dtime19, otime19, ntime19, day20, dtime20, otime20, ntime20 "
+	sDef = sDef & "	  , day21, dtime21, otime21, ntime21, day22, dtime22, otime22, ntime22, day23, dtime23, otime23, ntime23 "
+	sDef = sDef & "	  , day24, dtime24, otime24, ntime24, day25, dtime25, otime25, ntime25, day26, dtime26, otime26, ntime26 "
+	sDef = sDef & "	  , day27, dtime27, otime27, ntime27, day28, dtime28, otime28, ntime28, day29, dtime29, otime29, ntime29 "
+	sDef = sDef & "	  , day30, dtime30, otime30, ntime30, day31, dtime31, otime31, ntime31, day1, dtime1, otime1, ntime1 "
+	sDef = sDef & "	  , day2, dtime2, otime2, ntime2, day3, dtime3, otime3, ntime3, day4, dtime4, otime4, ntime4 "
+	sDef = sDef & "	  , day5, dtime5, otime5, ntime5, day6, dtime6, otime6, ntime6, day7, dtime7, otime7, ntime7 "
+	sDef = sDef & "	  , day8, dtime8, otime8, ntime8, day9, dtime9, otime9, ntime9, day10, dtime10, otime10, ntime10 "
+	sDef = sDef & "	  , day11, dtime11, otime11, ntime11, day12, dtime12, otime12, ntime12, day13, dtime13, otime13, ntime13 "
+	sDef = sDef & "	  , day14, dtime14, otime14, ntime14, day15, dtime15, otime15, ntime15 "
+	sDef = sDef & "	  , wdtsum, wotsum, wntsum, hdtsum, hotsum, hntsum, holiday, wrker, wrkTime "
+	sDef = sDef & " from Payroll.dbo.tbl_t_wTime "
+ 
+	If prvYymm = "" Then 
+		sDef = sDef & " where yyyy = '" & nY & "' "
+		sDef = sDef & "	 and mm = '" & nM & "' "
+	Else
+		sDef = sDef & " where yyyy = '" & left(prvYymm , 4 ) & "' "
+		sDef = sDef & "	 and mm = '" & right(prvYymm , 2 ) & "' "
+	End If
+	
+	sDef = sDef & "	 and cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "	 and empCd = '" & empCd & "' "
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	weekweek= dayofweek(eduDate)
+ 
+	If Rs.EOF or Rs.BOF Then
+		mm = ""
+	else
+		cmpcd = Trim(Rs("cmpcd"))
+		empcd = Trim(Rs("empcd"))
+		yyyy = Trim(Rs("yyyy"))
+		mm = Trim(Rs("mm"))
+		tmoney = Trim(Rs("tmoney"))
+		day16 = Trim(Rs("day16"))
+		dtime16 = Trim(Rs("dtime16"))
+		otime16 = Trim(Rs("otime16"))
+		ntime16 = Trim(Rs("ntime16"))
+		day17 = Trim(Rs("day17"))
+		dtime17 = Trim(Rs("dtime17"))
+		otime17 = Trim(Rs("otime17"))
+		ntime17 = Trim(Rs("ntime17"))
+		day18 = Trim(Rs("day18"))
+		dtime18 = Trim(Rs("dtime18"))
+		otime18 = Trim(Rs("otime18"))
+		ntime18 = Trim(Rs("ntime18"))
+		day19 = Trim(Rs("day19"))
+		dtime19 = Trim(Rs("dtime19"))
+		otime19 = Trim(Rs("otime19"))
+		ntime19 = Trim(Rs("ntime19"))
+		day20 = Trim(Rs("day20"))
+		dtime20 = Trim(Rs("dtime20"))
+		otime20 = Trim(Rs("otime20"))
+		ntime20 = Trim(Rs("ntime20"))
+		day21 = Trim(Rs("day21"))
+		dtime21 = Trim(Rs("dtime21"))
+		otime21 = Trim(Rs("otime21"))
+		ntime21 = Trim(Rs("ntime21"))
+		day22 = Trim(Rs("day22"))
+		dtime22 = Trim(Rs("dtime22"))
+		otime22 = Trim(Rs("otime22"))
+		ntime22 = Trim(Rs("ntime22"))
+		day23 = Trim(Rs("day23"))
+		dtime23 = Trim(Rs("dtime23"))
+		otime23 = Trim(Rs("otime23"))
+		ntime23 = Trim(Rs("ntime23"))
+		day24 = Trim(Rs("day24"))
+		dtime24 = Trim(Rs("dtime24"))
+		otime24 = Trim(Rs("otime24"))
+		ntime24 = Trim(Rs("ntime24"))
+		day25 = Trim(Rs("day25"))
+		dtime25 = Trim(Rs("dtime25"))
+		otime25 = Trim(Rs("otime25"))
+		ntime25 = Trim(Rs("ntime25"))
+		day26 = Trim(Rs("day26"))
+		dtime26 = Trim(Rs("dtime26"))
+		otime26 = Trim(Rs("otime26"))
+		ntime26 = Trim(Rs("ntime26"))
+		day27 = Trim(Rs("day27"))
+		dtime27 = Trim(Rs("dtime27"))
+		otime27 = Trim(Rs("otime27"))
+		ntime27 = Trim(Rs("ntime27"))
+		day28 = Trim(Rs("day28"))
+		dtime28 = Trim(Rs("dtime28"))
+		otime28 = Trim(Rs("otime28"))
+		ntime28 = Trim(Rs("ntime28"))
+		day29 = Trim(Rs("day29"))
+		dtime29 = Trim(Rs("dtime29"))
+		otime29 = Trim(Rs("otime29"))
+		ntime29 = Trim(Rs("ntime29"))
+		day30 = Trim(Rs("day30"))
+		dtime30 = Trim(Rs("dtime30"))
+		otime30 = Trim(Rs("otime30"))
+		ntime30 = Trim(Rs("ntime30"))
+		day31 = Trim(Rs("day31"))
+		dtime31 = Trim(Rs("dtime31"))
+		otime31 = Trim(Rs("otime31"))
+		ntime31 = Trim(Rs("ntime31"))
+		day1 = Trim(Rs("day1"))
+		dtime1 = Trim(Rs("dtime1"))
+		otime1 = Trim(Rs("otime1"))
+		ntime1 = Trim(Rs("ntime1"))
+		day2 = Trim(Rs("day2"))
+		dtime2 = Trim(Rs("dtime2"))
+		otime2 = Trim(Rs("otime2"))
+		ntime2 = Trim(Rs("ntime2"))
+		day3 = Trim(Rs("day3"))
+		dtime3 = Trim(Rs("dtime3"))
+		otime3 = Trim(Rs("otime3"))
+		ntime3 = Trim(Rs("ntime3"))
+		day4 = Trim(Rs("day4"))
+		dtime4 = Trim(Rs("dtime4"))
+		otime4 = Trim(Rs("otime4"))
+		ntime4 = Trim(Rs("ntime4"))
+		day5 = Trim(Rs("day5"))
+		dtime5 = Trim(Rs("dtime5"))
+		otime5 = Trim(Rs("otime5"))
+		ntime5 = Trim(Rs("ntime5"))
+		day6 = Trim(Rs("day6"))
+		dtime6 = Trim(Rs("dtime6"))
+		otime6 = Trim(Rs("otime6"))
+		ntime6 = Trim(Rs("ntime6"))
+		day7 = Trim(Rs("day7"))
+		dtime7 = Trim(Rs("dtime7"))
+		otime7 = Trim(Rs("otime7"))
+		ntime7 = Trim(Rs("ntime7"))
+		day8 = Trim(Rs("day8"))
+		dtime8 = Trim(Rs("dtime8"))
+		otime8 = Trim(Rs("otime8"))
+		ntime8 = Trim(Rs("ntime8"))
+		day9 = Trim(Rs("day9"))
+		dtime9 = Trim(Rs("dtime9"))
+		otime9 = Trim(Rs("otime9"))
+		ntime9 = Trim(Rs("ntime9"))
+		day10 = Trim(Rs("day10"))
+		dtime10 = Trim(Rs("dtime10"))
+		otime10 = Trim(Rs("otime10"))
+		ntime10 = Trim(Rs("ntime10"))
+		day11 = Trim(Rs("day11"))
+		dtime11 = Trim(Rs("dtime11"))
+		otime11 = Trim(Rs("otime11"))
+		ntime11 = Trim(Rs("ntime11"))
+		day12 = Trim(Rs("day12"))
+		dtime12 = Trim(Rs("dtime12"))
+		otime12 = Trim(Rs("otime12"))
+		ntime12 = Trim(Rs("ntime12"))
+		day13 = Trim(Rs("day13"))
+		dtime13 = Trim(Rs("dtime13"))
+		otime13 = Trim(Rs("otime13"))
+		ntime13 = Trim(Rs("ntime13"))
+		day14 = Trim(Rs("day14"))
+		dtime14 = Trim(Rs("dtime14"))
+		otime14 = Trim(Rs("otime14"))
+		ntime14 = Trim(Rs("ntime14"))
+		day15 = Trim(Rs("day15"))
+		dtime15 = Trim(Rs("dtime15"))
+		otime15 = Trim(Rs("otime15"))
+		ntime15 = Trim(Rs("ntime15"))
+		wdtsum = Trim(Rs("wdtsum"))
+		wotsum = Trim(Rs("wotsum"))
+		wntsum = Trim(Rs("wntsum"))
+		hdtsum = Trim(Rs("hdtsum"))
+		hotsum = Trim(Rs("hotsum"))
+		hntsum = Trim(Rs("hntsum"))
+		holiday = Trim(Rs("holiday"))
+		wrker = Trim(Rs("wrker"))
+		wrkTime = Trim(Rs("wrkTime"))
+
+		preM = mm - 1
+
+		
+	End IF
+
+	
+Rs.Close
+	Set Rs = Nothing
+ 
+	      
+%> 
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+		<h1>근태관리 </h1>  
+		 
+		<ol class="breadcrumb">
+			<li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+			<li><a href="#">인사</a></li>
+			<li class="active">근태관리</li>
+		</ol>
+		</section>
+    <section class="content">	
+<%'===================================================================================================================%>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="box">
+					<div class="box-body">
+						<!--검색-->
+						<div class="well">
+							<form class="form-inline" name="form" method="post" action="aa60.exp">
+								<div class="form-group">
+									<label for="prvYymm">근태년월:</label>
+									<input type="text" class="form-control" id="prvYymm" placeholder="근태년월" name="prvYymm" value="<%=prvYymm%>">
+								</div>						 
+								<button type="submit" class="btn bg-navy" onClick="javascript:Check_Search(form,'aa60.exp');">조회</button>
+							</form>
+						</div>
+							<% If mm = "" Then %>
+								<table>
+									<tr>
+										<td>해당월에 자료가 존재 하지 않습니다.</td>
+									</tr>
+								</table>
+							<% Else 
+									tmpDate = Left(Now(),5)
+									If Len(Trim(preM)) = 1 Then
+										tmpPreM = "0" & preM
+									Else
+										tmpPreM = preM
+									End If
+									tmpDate = tmpDate & tmpPreM &"-"
+									
+									tmpDate2 = Left(dateadd("m",1,tmpDate&"01"),5)
+									If Len(Trim(mm)) = 1 Then
+										tmpmm = "0" & mm
+									Else
+										tmpmm = mm
+									End If
+									tmpDate2 = tmpDate2 & tmpmm &"-"
+
+									'Response.write tmpDate &"^"& tmpDate2 &"^"&  replace(mid(tmpDate,6,2),"0","")
+							%>
+							<!--
+								<table>
+									<tr>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day16%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day17%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day18%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day19%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day20%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day21%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day22%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day23%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day24%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day25%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day26%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day27%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day28%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day29%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day30%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=preM%>월<%=day31%>일</th>
+									 </tr>
+									 <tr>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day16)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day17)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day18)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day19)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day20)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day21)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day22)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day23)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day24)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day25)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day26)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day27)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day28)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day29)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day30)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate & day31)%></td>
+									</tr>
+									<tr>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+									</tr>
+									<tr>
+										<td class="well well-sm no-shadow text_bold"><%=dtime16%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime16%></td>									
+										<td class="well well-sm no-shadow text_bold"><%=ntime16%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime17%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime17%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime17%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime18%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime18%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime18%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime19%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime19%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime19%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime20%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime20%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime20%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime21%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime21%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime21%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime22%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime22%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime22%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime23%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime23%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime23%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime24%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime24%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime24%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime25%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime25%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime25%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime26%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime26%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime26%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime27%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime27%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime27%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime28%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime28%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime28%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime29%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime29%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime29%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime30%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime30%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime30%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime31%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime31%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime31%></td>
+									</tr>
+								</table>
+									<br>
+								<table>
+									<tr>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day1%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day2%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day3%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day4%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day5%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day6%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day7%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day8%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day9%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day10%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day11%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day12%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day13%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day14%>일</th>
+										<th class="well well-sm no-shadow text_bold" colspan = "3"><%=mm%>월<%=day15%>일</th>
+									</tr>
+									<tr>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day1)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day2)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day3)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day4)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day5)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day6)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day7)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day8)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day9)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day10)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day11)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day12)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day13)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day14)%></td>
+										<td class="well well-sm no-shadow text_bold" colspan = "3"><%=dayofweek(tmpDate2 & day15)%></td>								
+									</tr>
+									<tr>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>
+										<th class="well well-sm no-shadow text_bold">주간</th>
+										<th class="well well-sm no-shadow text_bold">잔업</th>
+										<th class="well well-sm no-shadow text_bold">심야</th>								 
+									</tr>
+									<tr> 
+										<td class="well well-sm no-shadow text_bold"><%=dtime1%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime1%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime1%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime2%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime2%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime2%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime3%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime3%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime3%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime4%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime4%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime4%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime5%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime5%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime5%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime6%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime6%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime6%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime7%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime7%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime7%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime8%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime8%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime8%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime9%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime9%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime9%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime10%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime10%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime10%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime11%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime11%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime11%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime12%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime12%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime12%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime13%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime13%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime13%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime14%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime14%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime14%></td>
+										<td class="well well-sm no-shadow text_bold"><%=dtime15%></td>
+										<td class="well well-sm no-shadow text_bold"><%=otime15%></td>
+										<td class="well well-sm no-shadow text_bold"><%=ntime15%></td>										
+									</tr>
+								</table>
+									<br>
+									-->
+								<table  class="table table-border">
+									<tr>
+										<th class="well well-sm no-shadow text_bold"colspan = "6"><div align="center"><%=mm%>월 임금</div></th>
+										<th class="well well-sm no-shadow text_bold"rowspan = "3"><div align="center">주휴</div></th>
+									</tr>
+									<tr>
+										<th class="well well-sm no-shadow text_bold"colspan = "3"><div align="center">주간근로</div></th>
+										<th class="well well-sm no-shadow text_bold"colspan = "3"><div align="center">야간근로</div></th>
+									</tr>
+									<tr>
+										<th class="well well-sm no-shadow text_bold"><div align="center">일반</div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center">연장</div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center">심야</div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center">일반</div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center">연장</div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center">심야</div></th>
+									</tr>
+									<tr>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=wdtsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=wotsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=wntsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=hdtsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=hotsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=hntsum%></div></th>
+										<th class="well well-sm no-shadow text_bold"><div align="center"><%=holiday%></div></th>
+									</tr>
+								</table>
+							<% End If %>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer;
+border:0;
+height:24px;
+}
+	</style>
+<!--내용-->
+	 
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

@@ -1,0 +1,336 @@
+<%
+PrintType = chkRequest(Request("PrintType"),"x")
+Rcpt_Gubun = chkRequest(Request("Rcpt_Gubun"),"x")
+idTaxTypeFrom = chkRequest(Request("idTaxTypeFrom"),"x")
+fctCd_From = chkRequest(Request("fctCd_From"),"x")
+idTaxType_To = chkRequest(Request("idTaxType_To"),"x")
+fctCd_To = chkRequest(Request("fctCd_To"),"x")
+Target_All = chkRequest(Request("Target_All"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+idNmb = chkRequest(Request("idNmb"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+If empCd <> "" Then
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "		idNmb1 + '-' + idNmb2 As idNmb "
+	sDef = sDef & " From "
+	sDef = sDef & "		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & "		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		And empCd = '" & empCd & "'"
+
+	Set Rs = Dbcon.Execute(sDef)
+	
+	idNmb = Rs("idNmb")
+
+End If
+
+If PrintType = "1" Or PrintType = "3" Then 
+	Change_Gubun = "A001"
+ElseIf PrintType = "2" Then 	
+	Change_Gubun = "A002"
+ElseIf PrintType = "4" Then
+	Change_Gubun = "A003"
+Else
+	Change_Gubun = "A001"	
+End If
+
+'Response.Write "Search_idNmb :" & Search_idNmb & "<br>"
+'Response.Write "PrintType :" & PrintType & "<br>"
+
+'/********************** 출력구분별 메인쿼리 시작**********************/
+
+Select Case PrintType
+
+
+	'/--------- 기타소득 기준년월 ----------/
+	Case "1"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 Distinct left(bsYymm,4) as bsYymm "
+		sDef = sDef & " From 	 tbl_t_ccbb "
+		sDef = sDef & " Where 	 1=1	"
+		sDef = sDef & " And		 cmpCd = '"& cmpCd &"'"
+		If idNmb <> "" Then 		
+			sDef = sDef & " And 	 Case When IsNull(TRADE_PERSON_SECTION,'') = 'A100' Then REGI_NO						"
+			sDef = sDef & "  		 	  When IsNull(TRADE_PERSON_SECTION,'') = 'A200' Then COMMON.DBO.F_GET_DECRYPT_JUMINNO(idNmb1+'-'+idNmb2,'A010')		"
+			sDef = sDef & "          End = '"& idNmb &"'		"
+		End If 					
+'		sDef = sDef & " And		 fctCd Between '"& fctCd_From &"' and '"& fctCd_To &"'"
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A001'	"		 
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		Left(bsYymm,4) desc"
+
+	'/--------- 사업소득 기준년월 ----------/
+	Case "2"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 Distinct left(bsYymm,4) as bsYymm "
+		sDef = sDef & " From 	 tbl_t_ccbc "
+		sDef = sDef & " Where 	1=1	"	
+		sDef = sDef & " And		cmpCd = '"& cmpCd &"'"
+'		sDef = sDef & " And		fctCd Between '"& fctCd_From &"' and '"& fctCd_To &"'"
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A001'	"		
+		If idNmb <> "" Then 
+			sDef = sDef & " And		COMMON.DBO.F_GET_DECRYPT_JUMINNO(idNmb1+'-'+idNmb2,'A010') = '"& idNmb &"'	"
+		End If 	
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		Left(bsYymm,4) desc"		
+
+	'/--------- 비거주자 기타,사업소득 ----------/
+	Case "3"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 Distinct left(bsYymm,4) as bsYymm "
+		sDef = sDef & " From 	 tbl_t_ccbb "
+		sDef = sDef & " Where 	 1=1	"
+		sDef = sDef & " And		 cmpCd = '"& cmpCd &"'"
+		If idNmb <> "" Then 
+			sDef = sDef & " And 	 Case When IsNull(TRADE_PERSON_SECTION,'') = 'A100' Then REGI_NO						"
+			sDef = sDef & "  		 	  When IsNull(TRADE_PERSON_SECTION,'') = 'A200' Then COMMON.DBO.F_GET_DECRYPT_JUMINNO(idNmb1+'-'+idNmb2,'A010')		"
+			sDef = sDef & "          End = '"& idNmb &"'	"
+		End If 														
+'		sDef = sDef & " And		 fctCd Between '"& fctCd_From &"' and '"& fctCd_To &"'"
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A002'	"		 
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		Left(bsYymm,4) desc"
+		
+	'/--------- 이자/배당소득 기준년월 ----------/
+	Case "4"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 Distinct left(bsYymm,4) as bsYymm "
+		sDef = sDef & " From 	 TB2213 "
+		sDef = sDef & " Where 	1=1	"	
+		sDef = sDef & " And		cmpCd = '"& cmpCd &"'"
+'		sDef = sDef & " And		fctCd Between '"& fctCd_From &"' and '"& fctCd_To &"'"
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A001'	"		
+		If idNmb <> "" Then 
+			sDef = sDef & " And		COMMON.DBO.F_GET_DECRYPT_JUMINNO(BRACKETS_ID_NO,'A010') = '"& idNmb &"'	"				
+		End If 	
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		Left(bsYymm,4) desc"		
+
+
+	case Else	
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		'' as bsYymm "
+		
+
+End Select
+
+Set Rs = Dbcon.Execute(sDef)
+
+
+'/********************** 출력구분별 메인쿼리 끝**********************/
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+
+function CalcuPrint() {
+
+	var sOPT;
+	var conMsg  = "";
+	var Print_Str = "";
+	var Report_Lev = "";
+	var bsYymm = "";
+	var Print_From = "";
+	var Print_To = "";
+//	var idNmb = "<%=Search_idNmb%>";
+//	alert(idNmb);
+	var idNmb = document.form.idNmb.value;
+	/*
+	if (idNmb == "") {
+		alert("소득자를 선택하여 주십시요.");  
+		return; 
+	}	 
+*/
+	if (document.form.Rcpt_Gubun[0].checked == true){
+	 	Rcpt_Gubun= "A002"		//소득자보관용
+	} else if (document.form.Rcpt_Gubun[1].checked == true){
+	 	Rcpt_Gubun= "A003"		//발행자보관용
+	}
+	
+	
+	 if (document.form.PrintType[0].checked) {
+	
+	
+		sOPT ="거주자의 기타소득 원천징수영수증 "
+		
+		strRpx = "Tax_0014_A003.rpx"
+		strUrl = ""
+		strUrl = "Tax_0014_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&idNmb=" + idNmb;
+//		strUrl = "Tax_0014_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd_From=" + Print_From + "&fctCd_To=" + Print_To + "&idNmb=" + idNmb;
+
+
+	} else if (document.form.PrintType[1].checked) {
+	
+		sOPT ="거주자의 사업소득 원천징수영수증 "
+		
+		strRpx = "Tax_0015_A003.rpx"
+		strUrl = ""
+		strUrl = "Tax_0015_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&idNmb=" + idNmb;		
+//		strUrl = "Tax_0015_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd_From=" + Print_From + "&fctCd_To=" + Print_To + "&idNmb=" + idNmb;
+
+	} else if (document.form.PrintType[2].checked) {
+	
+		
+		sOPT ="비거주자의 사업, 기타소득 원천징수영수증 "
+		
+		strRpx = "Tax_0016_A003.rpx"
+		strUrl = ""
+		strUrl = "Tax_0016_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&idNmb=" + idNmb;		
+//		strUrl = "Tax_0016_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd_From=" + Print_From + "&fctCd_To=" + Print_To + "&idNmb=" + idNmb;
+	
+	} else if (document.form.PrintType[3].checked) {
+	
+		
+		sOPT ="이자/배당소득 지급명세서 "
+		
+		strRpx = "Tax_0017_A003.rpx"
+		strUrl = ""
+		strUrl = "Tax_0017_A003.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.form.bsYymm.value  +"&Rcpt_Gubun=" + Rcpt_Gubun + "&idNmb=" + idNmb;
+		
+	}
+
+	conMsg = "" + sOPT + "을(를) 미리보기 하시겠습니까?"
+
+	if (confirm(conMsg)) {   
+	
+		var hostip = "<%=Request.ServerVariables("HTTP_HOST")%>";
+		
+		var hostpath = location.pathname;
+		hostpath = hostpath.substring(0,hostpath.lastIndexOf("/")+1);
+	
+		var srv = "http://" + hostip + "/Print" + hostpath.substring(0,6) +"/";
+
+		reportform.rpx.value = strRpx;
+		reportform.xmlurl.value = strUrl;
+		reportform.srv.value = srv;
+
+		//alert(strRpx);
+		//alert(strUrl);
+
+		window.open ("/Common_Files/sysViewerControl_New.asp","_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');		
+
+	}
+}
+
+function TypeCheck() {
+	form.nmKrn.value = "";
+	form.idNmb.value = "";
+
+	form.submit();
+}
+
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기타/사업/이자배당집계표 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">기타/사업/이자배당집계표</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa51.kmf">신고서</a></span></li>
+					<li class=""><span><a class="tab" href="aa52.kmf">납부고지서</a></span></li>
+					<li class="current"><span><a class="tab" href="aa53.kmf">기타/사업/이자배당집계표</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<h2 class="page-header">*기타/사업/이자배당 연간집계</h2>		
+
+				<form Name="form" method="post" action="aa53.kmf">
+						<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:11%;">
+								<col style="width:39%;">
+								<col style="width:11%;">
+								<col style="width:39%;">
+							</colgroup>
+							<tbody>	
+							<tr> 
+								<th>출력구분</td>
+								<td colspan="3"> 
+								<input type="radio" name="PrintType" value="1" OnClick="TypeCheck(1)" <%If PrintType = "1" Then Response.Write "Checked" End If%>>거주자 기타소득
+								<input type="radio" name="PrintType" value="2" OnClick="TypeCheck(2)" <%If PrintType = "2" Then Response.Write "Checked" End If%>>거주자 사업소득
+									<input type="radio" name="PrintType" value="3" OnClick="TypeCheck(3)" <%If PrintType = "3" Then Response.Write "Checked" End If%>> 비거주자 사업, 기타소득
+									<input type="radio" name="PrintType" value="4" OnClick="TypeCheck(4)" <%If PrintType = "4" Then Response.Write "Checked" End If%>>이자/배당소득</td>
+							</tr>
+							<tr> 
+								<th>소득자</td>
+								<td colspan = "3">&nbsp;
+									<input type = "hidden" name="empCd" value="<%=empCd%>">
+									<input type = "text" size="20" class="form-control" style="border-color:#ACACAC;"name="nmKrn" value="<%=nmKrn%>" readonly>
+									<input TYPE = "hidden" size="20" class=textboxx name="idNmb" value="<%=idNmb%>">
+								</td>
+							</tr>
+							<tr> 
+								<th>귀속년도</td>
+								<td colspan = "3"> &nbsp;
+									<Select name="bsYymm" class="form-control">
+									<%
+									If Rs.EOF and Rs.BOF Then
+									%>
+											<Option value=""></option>
+									<%
+									Else 
+										While Not Rs.EOF	%>
+											<Option value="<%=Rs("bsYymm")%>"><%=Rs("bsYymm")%></option>
+									<%	Rs.MoveNext
+										wEnd
+									End If			
+									Set Rs = Nothing
+									%>
+									</select>
+								</td>
+							</tr>	
+							<tr> 
+								<th height="32">영수구분</td>
+								<td colspan="3" height="32"> 
+									<input type="radio" name="Rcpt_Gubun" value="A002" checked>소득자 보관용 
+									<input type="radio" name="Rcpt_Gubun" value="A003">발행자 보관용 
+									<!--(* 기타소득/사업소득 원천징수영수증만 해당)-->
+								</td>
+							</tr>
+						</table>
+					</div>
+					<br>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="javascript:CalcuPrint();">출력</button>
+					</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

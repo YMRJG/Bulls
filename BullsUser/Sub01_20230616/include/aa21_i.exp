@@ -1,0 +1,668 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+bsYymm = Request("bsYymm")
+If bsYymm = "" Then
+bsYymm = Left(Date(),7)
+End If
+
+cmpCd = Session("cmpCD")
+empCd = Session("empCD")
+holyType = Request("holyType")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " takeCnt,useCnt,remainCnt						as	remainCnt "
+	sDef = sDef & " From tbl_m_yearcnt "
+	sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And empCd = '" & empCd & "'"
+'Response.write sDef
+'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Rs.EOF and Rs.BOF Then
+
+	Response.write "<script language='javascript'>"
+	''''Response.write "	alert('현재 연차가 생성되지 않았습니다. 관리자에게 문의해 주세요.'); "
+	''''Response.write " history.back(); "
+	Response.write "</script> "
+	takeCnt = 0
+	useCnt = 0
+	remainCnt = 0
+
+	Else
+	takeCnt = Rs("takeCnt")
+	useCnt = Rs("useCnt")
+	remainCnt = Rs("remainCnt")
+	End If
+	Rs.close
+	Set Rs = nothing
+%>
+
+<script language="JavaScript">
+
+	function ChgValue(){
+		form.submit();
+		return;
+	}
+
+	function Row_Save(){
+		var remainCnt = "<%=remainCnt%>"
+		
+var gType = document.form.gType.value;
+
+switch (gType) {
+    case "휴가":
+		if (document.form.holyType.value=="")
+		{
+			alert("휴가 종류를 선택해 주셔야 합니다.");
+			document.form.holyType.focus();
+			return;
+		}
+
+		if (document.form.startDt.value=="")
+		{
+			alert("휴가 시작일을 입력 하세요!");
+			document.form.startDt.focus();
+			return;
+		}
+
+		if (document.form.endDt.value=="")
+		{
+			alert("휴가 종료일을 입력 하세요!");
+			document.form.endDt.focus();
+			return;
+		}
+
+		if (document.form.endDt.value < document.form.startDt.value)
+		{
+			alert("휴가일을 다시 확인 바랍니다!");
+			document.form.startDt.focus();
+			return;
+		}
+
+		if (document.form.contents.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.contents.focus();
+			return;
+		}
+        break; // 생략가능
+    case "휴반":
+		if (document.form.holyType2.value=="")
+		{
+			alert("휴가 종류를 선택해 주셔야 합니다.");
+			document.form.holyType2.focus();
+			return;
+		}
+
+		if (document.form.startDt2.value=="")
+		{
+			alert("휴가 시작일을 입력 하세요!");
+			document.form.startDt2.focus();
+			return;
+		}
+
+		if (document.form.endDt2.value=="")
+		{
+			alert("휴가 종료일을 입력 하세요!");
+			document.form.endDt2.focus();
+			return;
+		}
+
+		if (document.form.contents2.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.contents2.focus();
+			return;
+		}
+        break; // 생략가능
+    case "시외":
+		if (document.form.startDt3.value=="")
+		{
+			alert("일자를 입력 하세요!");
+			document.form.startDt3.focus();
+			return;
+		}
+
+		if (document.form.sHM.value=="")
+		{
+			alert("시작시간을 입력 하세요!");
+			document.form.sHM.focus();
+			return;
+		}
+
+		if (document.form.eHM.value=="")
+		{
+			alert("종료시간을 입력 하세요!");
+			document.form.eHM.focus();
+			return;
+		}
+
+		if (document.form.contents3.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.contents3.focus();
+			return;
+		}
+        break; // 생략가능
+    case "휴직":
+		if (document.form.holyType4.value=="")
+		{
+			alert("휴직 종류를 선택해 주셔야 합니다.");
+			document.form.holyType4.focus();
+			return;
+		}
+
+		if (document.form.startDt4.value=="")
+		{
+			alert("휴직 시작일을 입력 하세요!");
+			document.form.startDt4.focus();
+			return;
+		}
+
+		if (document.form.endDt4.value=="")
+		{
+			alert("휴직 종료일을 입력 하세요!");
+			document.form.endDt4.focus();
+			return;
+		}
+
+		if (document.form.contents4.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.contents4.focus();
+			return;
+		}
+        break; // 생략가능
+
+    case "복직":
+		if (document.form.startDt5.value=="")
+		{
+			alert("일자를 입력 하세요!");
+			document.form.startDt5.focus();
+			return;
+		}
+
+		if (document.form.contents5.value=="")
+		{
+			alert("내용을 입력해 주셔야 합니다.");
+			document.form.contents5.focus();
+			return;
+		}
+        break; // 생략가능
+    default:
+alert("근태종류를 입력해 주셔야 합니다.");
+        return false;
+}
+if (gType=="시외")
+{
+//alert(document.form.sHM.value.substring(3,5));
+if (document.form.sHM.value.substring(3,5)=="00" || document.form.sHM.value.substring(3,5)=="30" )
+{
+} else {
+alert("분단위를 30분 단위로 입력 바랍니다.");
+document.form.sHM.focus();
+return false;
+}
+if (document.form.eHM.value.substring(3,5)=="00" || document.form.eHM.value.substring(3,5)=="30" )
+{
+} else {
+alert("분단위를 30분 단위로 입력 바랍니다.");
+document.form.eHM.focus();
+return false;
+}
+}
+
+//alert("ok");
+//return false;
+		////if (remainCnt <=1)
+		////{
+			////if(confirm("사용가능한 연차가 없습니다. 그래도 신청 하시겠습니까?"))
+			////{	
+				form.action = "aa21_ok.exp"
+				form.submit();
+				return;
+			////}else{
+			////	alert("휴가신청이 취소되셨습니다.")
+			////	history.back();
+			////}
+		////}
+
+
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+function chgMenu(val) {
+	if (val=="휴가")
+	{
+		$("#tbl1").show();
+		$("#tbl2").hide();
+		$("#tbl3").hide();
+		$("#tbl4").hide();
+		$("#tbl5").hide();
+	} else if (val=="휴반")
+	{
+		$("#tbl2").show();
+		$("#tbl1").hide();
+		$("#tbl3").hide();
+		$("#tbl4").hide();
+		$("#tbl5").hide();
+	} else if (val=="시외")
+	{
+		$("#tbl3").show();
+		$("#tbl1").hide();
+		$("#tbl2").hide();
+		$("#tbl4").hide();
+		$("#tbl5").hide();
+	} else if (val=="휴직")
+	{
+		$("#tbl4").show();
+		$("#tbl1").hide();
+		$("#tbl2").hide();
+		$("#tbl3").hide();
+		$("#tbl5").hide();
+	} else if (val=="복직")
+	{
+		$("#tbl5").show();
+		$("#tbl2").hide();
+		$("#tbl3").hide();
+		$("#tbl4").hide();
+		$("#tbl1").hide();
+	}
+}
+/*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+
+$( function() {
+
+    $( "#startDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt" ));
+
+    $( "#endDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt" ));
+
+    $( "#startDt2" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt2" ));
+
+    $( "#endDt2" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt2" ));
+    $( "#startDt3" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true,
+		beforeShow : function(input,inst){
+			var offset = $(input).offset();
+			var height = $(input).height();
+			window.setTimeout(function () {
+				$(inst.dpDiv).css({ top: (offset.top + height) + 'px', left:offset.left + 'px' })
+			}, 1);
+		}       
+    });
+    setDatepickerToday($( "#startDt3" ));
+
+    $( "#endDt3" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt3" ));
+    $( "#startDt4" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt4" ));
+
+    $( "#endDt4" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt4" ));
+    $( "#startDt5" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt5" ));
+
+    $( "#endDt5" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  format: 'yyyy-mm-dd',
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt5" ));
+});
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h4>근태신청(휴가,시간외근무,휴직,복직))</h4>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태관리</a></li>
+        <li class="active">근태 신청</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<form name='form' action = "aa21.exp" method = 'post'>
+<input type='hidden' name='cmpCd' value='<%=cmpCd%>'/>
+<input type='hidden' name='empCd' value='<%=empCd%>'/>
+			<table class="table table-border">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+				</colgroup>
+				<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">근태종류</th>
+			<td colspan='3'>
+			<select name ='gType' id ='gType' class="form-control" onChange="chgMenu(this.value);">
+	
+						<option value = "">근태 종류를 선택 하세요!!</option>
+						<option value = "휴가" <%If gType = "휴가" Then Response.write "selected" End If %>>휴가</option>
+						<option value = "휴반" <%If gType = "휴반" Then Response.write "selected" End If %>>휴가반납</option>
+						<option value = "시외" <%If gType = "시외" Then Response.write "selected" End If %>>시간외근무</option>
+						<option value = "휴직" <%If gType = "휴직" Then Response.write "selected" End If %>>휴직</option>
+						<option value = "복직" <%If gType = "복직" Then Response.write "selected" End If %>>복직</option>
+
+			</select>
+			</td>
+		</tr>
+				</tbody>
+		</table>
+		<!--휴가 테이블-->
+		<table class="table table-border" id="tbl1" style="display:none;">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+				</colgroup>
+				<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴가기간</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:100px;" id="startDt" name='startDt'  value="<%=startDt%>" autocomplete="off"/> ~
+			
+			<input class="form-control1" style="width:100px;"  id="endDt" name='endDt'  value="<%=endDt%>" autocomplete="off"/>
+			</td>
+			<th class="well well-sm no-shadow text_bold">잔여연차</th>
+			<td><%=remainCnt%></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴가종류</th>
+			<td colspan='3'>
+			<select name ='holyType' class="form-control">
+				<%
+					sDef = ""
+					sDef = " Select "
+					sDef = sDef & " smlCd "
+					sDef = sDef & " ,smlNm "
+					sDef = sDef & " From tbl_m_hada "
+					sDef = sDef & " Where cmpCd = 'C107' "
+					sDef = sDef & " And lrgCd = 'holyType' "
+					
+					Set Rs1 = dbcon.execute(sDef)
+
+			If Not(Rs1.Eof And Rs1.Bof) Then
+				While Not Rs1.Eof
+				%>
+						<option value = "<%=Rs1("smlCd")%>" <%If holyType = Rs1("smlCd") Then Response.write "selected" End If %>><%=Rs1("smlNm")%></option>
+				<%
+					Rs1.moveNext
+						Wend
+					End If
+
+					
+					Rs1.close
+					Set Rs1 = Nothing
+				%>
+			</select>
+			</td>
+		</tr>
+					<tr>
+						<th class="well well-sm no-shadow text_bold">내역</th>
+						<td colspan='3'><textarea  placeholder="내역을 입력해주세요" name="contents" id="contents" rows="10" cols="100" class="form-control"></textarea></td>
+					</tr>
+				</tbody>
+
+			</table>
+<!--휴가 ##########################################################################################################################################-->
+<!--휴가 반납##########################################################################################################################################-->
+	<table class="table table-border" id="tbl2" style="display:none;">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+					<col style="width:25%">
+				</colgroup>
+				<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴가기간</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:100px;" id="startDt2" name='startDt2'  value="<%=startDt%>" autocomplete="off"/> ~
+			
+			<input class="form-control1" style="width:100px;"  id="endDt2" name='endDt2'  value="<%=endDt%>" autocomplete="off"/>
+			</td>
+			<th class="well well-sm no-shadow text_bold">잔여연차</th>
+			<td><%=remainCnt%></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴가반납종류</th>
+			<td colspan='3'>
+			<select name ='holyType2' class="form-control">
+				<%
+					sDef = ""
+					sDef = " Select "
+					sDef = sDef & " smlCd "
+					sDef = sDef & " ,smlNm "
+					sDef = sDef & " From tbl_m_hada "
+					sDef = sDef & " Where cmpCd = 'C107' "
+					sDef = sDef & " And lrgCd = 'holyType' "
+					
+					Set Rs1 = dbcon.execute(sDef)
+
+			If Not(Rs1.Eof And Rs1.Bof) Then
+				While Not Rs1.Eof
+				%>
+						<option value = "<%=Rs1("smlCd")%>" <%If holyType = Rs1("smlCd") Then Response.write "selected" End If %>><%=Rs1("smlNm")%></option>
+				<%
+					Rs1.moveNext
+						Wend
+					End If
+
+					
+					Rs1.close
+					Set Rs1 = Nothing
+				%>
+			</select>
+			</td>
+		</tr>
+
+					<tr>
+						<th class="well well-sm no-shadow text_bold">내역</th>
+						<td colspan='3'><textarea  placeholder="내역을 입력해주세요" name="contents2" id="contents2" rows="10" cols="100" class="form-control"></textarea></td>
+					</tr>
+				</tbody>
+
+			</table>
+<!--휴가 반납##########################################################################################################################################-->
+<!--시간외근무##########################################################################################################################################-->
+
+	<table class="table table-border" id="tbl3" style="display:none;">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:75%">
+				</colgroup>
+				<tbody>
+
+		<tr>
+			<td height="80px"></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">일자</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:100px;" id="startDt3" name='startDt3'  value="<%=startDt%>" autocomplete="off"/> 
+			</td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">시간</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:80px;" id="sHM" name='sHM'  value="<%=sHM%>" data-inputmask='"mask": "99:99"' data-mask > ~ <input class="form-control1" style="width:80px;" id="eHM" name='eHM'  value="<%=eHM%>"  data-inputmask='"mask": "99:99"' data-mask > (예 : 18:30 , 22:00 ) ( 주의: 분단위는 30분 단위로 입력 바랍니다.)
+			</td>
+		</tr>
+
+					<tr>
+						<th class="well well-sm no-shadow text_bold">내역</th>
+						<td><textarea  placeholder="내역을 입력해주세요" name="contents3" id="contents3" rows="10" cols="100" class="form-control"></textarea></td>
+					</tr>
+				</tbody>
+
+			</table>
+<!--시간외근무##########################################################################################################################################-->
+<!--휴직##########################################################################################################################################-->
+	<table class="table table-border" id="tbl4" style="display:none;">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:75%">
+				</colgroup>
+				<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴직종류</th>
+			<td>
+			<select name ='holyType4' class="form-control">
+	
+						<option value = "">휴직 종류를 선택 하세요!!</option>
+						<option value = "일반" <%If hjikType = "일반" Then Response.write "selected" End If %>>일반</option>
+						<option value = "상병" <%If hjikType = "상병" Then Response.write "selected" End If %>>상병</option>
+						<option value = "육아" <%If hjikType = "육아" Then Response.write "selected" End If %>>육아</option>
+						<option value = "기타" <%If hjikType = "기타" Then Response.write "selected" End If %>>기타</option>
+
+			</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">기간</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:100px;" id="startDt4" name='startDt4'  value="<%=startDt%>" autocomplete="off"/> ~
+			
+			<input class="form-control1" style="width:100px;"  id="endDt4" name='endDt4'  value="<%=endDt%>" autocomplete="off"/>
+			</td>
+		</tr>
+
+					<tr>
+						<th class="well well-sm no-shadow text_bold">내역</th>
+						<td><textarea  placeholder="내역을 입력해주세요" name="contents4" id="contents4" rows="10" cols="100" class="form-control"></textarea></td>
+					</tr>
+				</tbody>
+
+			</table>
+<!--휴직##########################################################################################################################################-->
+<!--복직##########################################################################################################################################-->
+	<table class="table table-border" id="tbl5" style="display:none;">
+				<colgroup>
+					<col style="width:25%">
+					<col style="width:75%">
+				</colgroup>
+				<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">복직일자</th>
+			<td style="float:left;">
+			<input class="form-control1" style="width:100px;" id="startDt5" name='startDt5'  value="<%=startDt%>" autocomplete="off"/> 
+			</td>
+		</tr>
+
+					<tr>
+						<th class="well well-sm no-shadow text_bold">내역</th>
+						<td><textarea  placeholder="내역을 입력해주세요" name="contents5" id="contents5" rows="10" cols="100" class="form-control"></textarea></td>
+					</tr>
+				</tbody>
+
+			</table>
+<!--휴직##########################################################################################################################################-->
+
+</form>
+			</div><!--box-body-->
+			<div class='box-footer'>
+				<button type="button" class="btn bg-navy btn-sm pull-right" onclick="javascript:Row_Save();"> 신청하기</button></a>
+			</div>
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

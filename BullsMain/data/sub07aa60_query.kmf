@@ -1,0 +1,39 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			*,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_m_hada A "
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' and lrgCd='store' "
+'sDef = sDef & " Order by A.smlCd asc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					smlCd="<a href='#' onclick=javascript:Item_Select('"&Rs("smlCd")&"');>"&Rs("smlCd")&"</a>"
+					smlNm=Rs("smlNm")
+%>
+    [
+      "<%=smlCd%>",
+      "<%=smlNm%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

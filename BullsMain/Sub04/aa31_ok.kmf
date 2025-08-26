@@ -1,0 +1,33 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+bsYymm = chkRequest(Request("bsYymm"),"x")
+bsDt = chkRequest(Request("bsDt"),"Date")
+Calcu_Gubun = chkRequest(Request("Calcu_Gubun"),"x")
+Retire_Gubun = chkRequest(Request("Retire_Gubun"),"x")
+
+'/****************** 메인 쿼리 ******************/
+
+sDef = ""
+sDef = sDef & "Exec sp_faag"
+sDef = sDef & " 				    '"& cmpCd 	&"'"
+sDef = sDef & " 				   ,'"& bsYymm 	&"'"
+sDef = sDef & " 				   ,'"& bsDt 	&"'"
+sDef = sDef & " 				   ,'"& Calcu_Gubun	&"'"
+sDef = sDef & " 				   ,'"& Retire_Gubun &"'"
+sDef = sDef & " 				   ,'"& User_ID 	&"'"
+
+'Response.write sDef
+'Response.end
+'sp_faag 'C200' ,'2021-01' ,'2021-01-31' ,'A001' ,'' ,''
+Dbcon.Execute (sDef)
+
+
+%>
+<script language="javascript">
+	location.href="aa32.kmf?bsYymm=<%=bsYymm%>";
+</script>

@@ -1,0 +1,587 @@
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		* "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Rs.EOF or Rs.BOF Then
+	cmpNm = ""
+	Regi_No = ""
+	Boss_Name = ""
+	bsnCnd = ""
+	evn = ""
+	sct = ""
+	Build_Day = ""
+	Com_Tel = ""
+	artPrsNmb = ""
+	pstCd = ""
+	Boss_Addr = ""
+	boss_idNmb1 = ""
+	boss_idNmb2= ""
+	User_Nm = ""
+	User_Email = ""
+	User_Tel = ""
+	Start_Day = ""
+	Boss_Tel = ""
+	Pay_Use = ""
+	bossPstCd = ""
+	Address = ""
+	Print_FNum = ""
+	prvDt = ""
+	TaxYn = ""
+	Informality_Pay_Yn = ""
+	charge_Nm = ""
+	charge_Dpr_Nm = ""
+	Charge_Tel = ""
+
+	Com_Nm_Eng = ""
+	Com_Addr_Eng = ""
+	Boss_Nm_Eng = ""
+
+	pblCvlSrvOtp = ""
+
+	YEAR_Payshow_OPEN_DATE = ""
+	Submit_Term = ""
+	Check_Term = ""
+	YearAcc_Open_Year = ""
+	FeedBack = ""
+	Result_Open = ""
+	YearEdit_OpenDate = ""
+
+	Serv_Type = ""
+	filename = ""
+	cmnCdYn = ""
+	jik_in_pic = ""
+	cmpGngHour = ""
+	cmpQtngHour = ""
+	flcNhi = ""
+Else
+	cmpNm = Rs("cmpNm")
+	Regi_No = Rs("Regi_No")
+	Boss_Name = Rs("Boss_Name")
+	bsnCnd = Rs("bsnCnd")
+	evn = Rs("evn")
+	sct = Rs("sct")
+	Build_Day = Rs("Build_Day")
+	Com_Tel = Rs("Com_Tel")
+	artPrsNmb = Rs("artPrsNmb")
+	pstCd = Rs("pstCd")
+	Boss_Addr = Rs("Boss_Addr")
+	boss_idNmb1 = Left(Rs("bossIdNmb"),6)
+	boss_idNmb2 = Right(Rs("bossIdNmb"),7)
+	User_Nm = Rs("User_Nm")
+	User_Email = Rs("User_Email")
+	User_Tel = Rs("User_Tel")
+	Start_Day = Rs("Start_Day")
+	Boss_Tel = Rs("Boss_Tel")
+	Pay_Use = Rs("Pay_Use")
+	bossPstCd = Rs("bossPstCd")
+	Address = Rs("Address")
+	Print_FNum = Rs("Print_FNum")
+	prvDt = Rs("prvDt")
+	TaxYn = Rs("TaxYn")
+	Informality_Pay_Yn = Rs("Informality_Pay_Yn")
+	charge_Nm = Rs("charge_Nm")
+	charge_Dpr_Nm = Rs("charge_Dpr_Nm")
+	Charge_Tel = Rs("Charge_Tel")
+
+	Com_Nm_Eng = Rs("Com_Nm_Eng")
+	Com_Addr_Eng = Rs("Com_Addr_Eng")
+	Boss_Nm_Eng = Rs("Boss_Nm_Eng")
+
+	pblCvlSrvOtp = Rs("pblCvlSrvOtp")
+
+	YEAR_Payshow_OPEN_DATE = Rs("YEAR_Payshow_OPEN_DATE")
+	Submit_Term = Rs("Submit_Term")
+	Check_Term = Rs("Check_Term")
+	YearAcc_Open_Year = Rs("YearAcc_Open_Year")
+	FeedBack = Rs("FeedBack")
+	Result_Open = Rs("Result_Open")
+	YearEdit_OpenDate = Rs("YearEdit_OpenDate")
+	group_main = Rs("group_main")
+	group_code = Rs("group_code")
+
+	Serv_Type = Rs("Serv_Type")
+	filename = Rs("filename")
+	cmnCdYn = Rs("cmnCdYn")
+	jik_in_pic = Rs("jik_in_pic")
+	cmpGngHour = Rs("cmpGngHour")
+	cmpQtngHour = Rs("cmpQtngHour")
+	flcNhi = Rs("flcNhi")
+
+End If
+
+Rs.Close
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+function Row_Save() {
+
+	var boss_idNmb1 = document.sform.boss_idNmb1.value;
+	var boss_idNmb2 = document.sform.boss_idNmb2.value;
+
+	if ((boss_idNmb1 == "")||(boss_idNmb2 == "")) {
+
+		alert("대표자 주민등록번호는 필수입력 사항입니다. ");
+		document.sform.boss_idNmb1.focus();
+		return;
+	}
+
+	if(confirm("저장 하시겠습니까?")) {
+		sform.encoding = "multipart/form-data"
+		sform.action = "aa10_ok.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+
+
+function SearchPost(pstCd, Address) {
+	window.open("../Common_Files/SearchPost.html?pstCd="+pstCd+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+}
+
+function checkBossJumin_No(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.boss_idNmb1.value.length == 6) {
+			el.boss_idNmb2.focus();
+		}
+	}
+
+	return;
+}
+
+function Send(gubun){
+
+	if ( gubun == "PayShow" ) {
+
+		var returnValue = confirm("(전체)PayShow 등록내역을 가져오겠습니까?");
+
+		if (returnValue == true ) {
+			document.location = "YearGet_iPayView.asp?cmpCd=<%=cmpCd%>&Base_Year=2013&Emp_No=";
+		} else {
+			return false;
+		}
+	}
+
+}
+
+function Old_Print(){
+
+	var cmpCd = document.sform.cmpCd.value;
+
+	if(confirm("종전근무지 등록내역을 미리보기 하시겠습니까?")){
+
+	window.open("ReportViewer_2008.asp?cmpCd="+cmpCd+"&Print_Gubun=A002","_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+
+	}
+
+}
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 
+		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+
+	} 
+ 
+function goPopup(zip_name, address_name){ 
+
+	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+} 
+
+
+$(function () {
+	 //Date picker
+    $('#Build_Day').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+	 //Date picker
+    $('#Start_Day').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+  })
+
+</script>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>회사정보 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">회사정보</li>
+      </ol>
+   </section>
+
+	<form name="sform" action="aa10.kmf" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+									
+				<div class="right_content"> 
+				<input type ="hidden" name = "Pay_Use" value = "<%=Pay_Use%>">
+				<input type="hidden" name="Serv_Type" value="<%=Serv_Type%>">
+
+				<h2 class="page-header">*기본사항</h2>
+				 
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+						</colgroup>
+						<tbody>
+						  <tr align="center">
+							 <th>회사코드</td>
+							 <td>
+								<input size="8" class="form-control" name="cmpCd" maxlength="4" value="<%=cmpCd%>" <%If cmpCd <> "" Then Response.Write "readonly" End If%>>
+							 </td>
+							 <th>회 사 명</td>
+							 <td>
+								<input size="13" class="form-control" name="cmpNm" value="<%=cmpNm%>" readonly>
+							 </td>
+							 <th>개업일(설립일)</td>
+							 <td>
+								<div class="form-group">
+								 <div class="input-group date">
+									<div class="input-group-addon">
+									  <i class="fa fa-calendar"></i>
+									</div>
+									<input type="text" class="form-control" name="Build_Day" id="Build_Day" maxlength="10" value="<%=Build_Day%>" onkeypress="IsNumber();" onClick="return CheckSelect(this);" onKeyUp="return Convert_Date(this)">
+								 </div>
+								 <!-- /.input group -->
+							  </div>
+							  <!-- /.form group -->
+							 </td>
+						  </tr>
+						  <tr align="center">
+							 <th>법인등록번호</td>
+							 <td>
+								<input size="16" class="form-control" name="artPrsNmb" maxlength="14" value="<%=artPrsNmb%>" >
+							 </td>
+							 <th>사업자등록번호</td>
+							 <td>
+								<input size="15" class="form-control" name="Regi_No" maxlength="12" value="<%=Regi_No%>" onkeyup="return Check_Regi(this);" onkeypress="IsNumber();">
+							 </td>
+							 <th>대표전화</td>
+							 <td>
+								<input size="14" class="form-control" name="Com_Tel" maxlength="14" value="<%=Com_Tel%>"></td>
+						  </tr>
+						  <tr align="center">
+							 <th>업 태</td>
+							 <td>
+								<input size="14" class="form-control" name="bsnCnd" maxlength="20" value="<%=bsnCnd%>">
+							 </td>
+							 <th>종 목</td>
+							 <td>
+								<input size="14" class="form-control" name="evn" maxlength="20" value="<%=evn%>">
+							 </td>
+							 <th></td>
+							 <td></td>
+						  </tr>
+						  <tr align="center">
+							 <th>우편번호</td>
+							 <td>
+								<input ID="pstCd" size="8" class=input_s_60 name="pstCd" maxlength="7" value="<%=pstCd%>">
+								<a href="javascript:void();" Onclick="goPopup('pstCd','Address');"><button type="submit" class="btn btn-default">검색</button></a>
+							 </td>
+							 <th>주 소</td>
+							 <td bgcolor=white colspan="3" align="left">
+								<input ID="Address" size="45" class="form-control" name="Address" value="<%=Address%>">
+							 </td>
+						  </tr>
+						  <tr align="center">
+							 <th>영문회사명</td>
+							 <td colspan="5"><input size="39" class="form-control" name="Com_Nm_Eng" value="<%=Com_Nm_Eng%>"></td>
+						  </tr>
+						  <tr align="center">
+							 <th>영문주소</td>
+							 <td colspan="5"><input size="78" class="form-control" name="Com_Addr_Eng" value="<%=Com_Addr_Eng%>"></td>
+						  </tr>
+
+						  <tr align="center">
+							 <th>급여지급일</td>
+							 <td>
+								<input size="8" class="form-control"name="prvDt" maxlength="5" value="<%=prvDt%>">
+							 </td>
+							 <th>계약체결일</td>
+							 <td>
+								<div class="form-group">
+								 <div class="input-group date">
+									<div class="input-group-addon">
+									  <i class="fa fa-calendar"></i>
+									</div>
+									<input type="text" class="form-control" name="Start_Day" id="Start_Day" maxlength="10" value="<%=Start_Day%>" readonly>
+								 </div>
+								 <!-- /.input group -->
+							  </div>
+							  <!-- /.form group -->
+							 </td>
+							 <th>건강보험 변동계산</td>
+							 <td>
+						변동<input type ='radio' name='flcNhi' value='Y' <% If flcNhi = "Y" Then Response.write "checked" End If %>/>&nbsp;고정<input type ='radio' name='flcNhi' value='N'<%If flcNhi = "N" Then Response.write "checked" End if%>/>
+								</td>
+						  </tr>
+						  <tr align="center">
+							 <th>업 종</td>
+							 <td>
+								<select name="sct" class="form-control">
+								  <option selected></option>
+								  <%
+									sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & " 		smlCd,"
+								sDef = sDef & "			smlNm"
+								sDef = sDef & " From "
+								sDef = sDef & " 		tbl_m_hada "
+								sDef = sDef & " Where "
+								sDef = sDef & "			cmpCd = 'Pubc'"
+								sDef = sDef & " 	and	lrgCd = 'sct'"
+								sDef = sDef & " Order By"
+								sDef = sDef & "			smlCd"
+
+								Set Rs1 = Dbcon.Execute(sDef)
+
+								While Not Rs1.EOF
+								%>
+								<option value="<%=Rs1("smlCd")%>" <%If Rs1("smlCd") = sct Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+								<%
+									Rs1.MoveNext
+								Wend
+
+								Set Rs1 = Nothing
+								%>
+								</select>
+							 </td>
+							 <th>모회사여부</td>
+							 <td><input type="checkbox" name="group_main" <%If group_main="Y" then%>checked<%End if%> value="Y"> 모회사</td>
+							 <th>그룹회사</td>
+							 <td>
+							<select name="group_code" class="form-control">
+								<option value="">없음</option>
+								  <%
+									sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & " 		cmpCd,"
+								sDef = sDef & "			cmpNm"
+								sDef = sDef & " From "
+								sDef = sDef & " 		tbl_m_haab "
+								sDef = sDef & " Where "
+								sDef = sDef & "			group_main='Y'"
+								sDef = sDef & " Order By"
+								sDef = sDef & "			cmpCd"
+
+								Set Rs1 = Dbcon.Execute(sDef)
+
+								While Not Rs1.EOF
+								%>
+								<option value="<%=Rs1("cmpCd")%>" <%If Rs1("cmpCd") = group_code Then Response.Write "selected" End If%>><%=Rs1("cmpNm")%></option>
+								<%
+									Rs1.MoveNext
+								Wend
+
+								Set Rs1 = Nothing
+								%>
+							</select>
+						  </td>
+						  </tr>
+						  <tr align="center">
+							<th>회사직인</th>
+							<td colspan="3"><input type="file" class="form-control" name="filename"></td>
+							<th><%If filename <> "" then%><img src="/upload/<%=cmpCd%>/<%=filename%>" width="50"><%=Left(filename,12)%><%End if%></th>
+							<th><%If filename <> "" then%><img src="showimg.kmf?cmpCd=<%=cmpCd%>" width="75"><%End if%></th>
+						</tr>
+						  <tr align="center">
+							<th>코드관리구분</th>
+							<td class="text-left"><input type="radio" class="input_s_30" name="cmnCdYn" value="공통" <%If cmnCdYn="공통" then%>checked<%End if%>>공통 <input type="radio" class="input_s_30" name="cmnCdYn" value="자체" <%If cmnCdYn="자체" then%>checked<%End if%>>자체 </td>
+							<th>회사 출근 시간</th>
+							<td class="text-left"><input type= 'text' class="form-control" name = 'cmpGngHour' value = "<%=cmpGngHour%>"/></td>
+							<th>회사 퇴근 시간</th>
+							<td class="text-left"><input type ='text' class="form-control" name ='cmpQtngHour' value = "<%=cmpQtngHour%>"/></td>
+						</tr>
+						</table>
+					 </div>
+					 <br>
+  				   <h2 class="page-header">*대표자</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+						<tr align="center">
+							 <th>대표자명</td>
+							 <td>
+								<input size="12" class="form-control" name="Boss_Name" value="<%=Boss_Name%>" maxlength="20">
+							 </td>
+							 <th>주민등록번호</td>
+							 <td>
+								<input size="8" class=input_s_30 name="boss_idNmb1" maxlength="6" value="<%=boss_idNmb1%>" onKeyUp="javascript:checkBossJumin_No(form);">
+								- <input size="8" class=input_s_30 name="boss_idNmb2" maxlength="7" value="<%=boss_idNmb2%>">
+							 </td>
+							 <th>전화번호</td>
+							 <td>
+								<input size="14" class="form-control" name="Boss_Tel" maxlength="13" value="<%=Boss_Tel%>">
+							 </td>
+						  </tr>
+						  <tr align="center">
+							 <th>우편번호</td>
+							 <td>
+								<input ID="pstCd1" size="8" class=input_s_60 name="bossPstCd" maxlength="7" value="<%=bossPstCd%>">
+								<button type="submit" class="btn btn-default" onclick="javascript:goPopup('pstCd1','Address1');">검색</button>
+							 </td>
+							 <th>주 소</td>
+							 <td colspan="3">
+								<input ID="Address1" size="55" class="form-control" name="Boss_Addr" value="<%=Boss_Addr%>">
+							 </td>
+						  </tr>
+
+						  <tr align="center">
+							 <th>영문대표자명</td>
+							 <td colspan="5">
+								<input size="33" class="form-control" name="Boss_Nm_Eng" value="<%=Boss_Nm_Eng%>">
+							 </td>
+						  </tr>
+						</table>
+					  </div>
+					  <br>
+					  <h2 class="page-header">*담당자</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+						<tr align="center">
+							 <th>담당자명</td>
+							 <td><input size="12" class="form-control" name="User_Nm" value="<%=User_Nm%>"></td>
+							 <th>담당자전화</td>
+							 <td><input size="15" class="form-control" name="User_Tel" maxlength="14" value="<%=User_Tel%>"></td>
+							 <th>담당자 Email</td>
+							 <td><input size="22" class="form-control" name="User_Email" value="<%=User_Email%>"></td>
+						  </tr>
+						  <tr align="center">
+							 <th>출력물시작번호</td>
+							 <td> <input size="12" class="form-control" name="Print_FNum" maxlength="12" value="<%=Print_FNum%>"></td>
+							 <th>약식급여명세서</td>
+							 <td>
+								<select name="Informality_Pay_Yn" style="width:100;" class="form-control">
+								  <option selected></option>
+								  <option value="Y" <% If Informality_Pay_Yn = "Y" Then %> Selected <% End If %>>Y</option>
+								  <option value="N" <% If Informality_Pay_Yn = "N" Then %> Selected <% End If %>>N</option>
+								</select></td>
+
+							 <th>인사출력물발행자</td>
+							 <td><input size="22" class="form-control" name="pblCvlSrvOtp" value="<%=pblCvlSrvOtp%>"></td>
+						  </tr>
+						  </table>
+					</div>
+					<br>
+					<h2 class="page-header">*세무담당자</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+						<tr align="center">
+							 <th>담당자명</td>
+							 <td>
+								<input size="12" class="form-control" name="charge_Nm" value="<%=charge_Nm%>">
+							 </td>
+							 <th>담당자전화</td>
+							 <td>
+								<input size="15" class="form-control" name="Charge_Tel" maxlength="14" value="<%=Charge_Tel%>">
+							 </td>
+							 <th>담당자부서</td>
+							 <td>
+								<input size="22" class="form-control" name="charge_Dpr_Nm" value="<%=charge_Dpr_Nm%>">
+							 </td>
+						  </tr>
+						  </table>
+					</div>
+					<br>
+					<h2 class="page-header">*주민세,사업소세 신고</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:24%;">
+							<col style="width:76%;">
+						</colgroup>
+						<tbody>
+						<tr align="center">
+							 <th width="120">신고기준</td>
+							 <td>
+								<select Name = "TaxYn" class="form-control">
+								  <option value="A001" <% If TaxYn = "A001" Then Response.Write "Selected" End If%>>① 사업장구분</option>
+								<option value="A002" <% If TaxYn = "A002" Then Response.Write "Selected" End If%>>② 부서구분</option>
+								</select>
+							 </td>
+						  </tr>
+						</table>
+					 </div>
+					<br>
+					</div>
+				</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

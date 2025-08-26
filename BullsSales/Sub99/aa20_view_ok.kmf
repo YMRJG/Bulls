@@ -1,0 +1,50 @@
+<!--#include virtual="/Payrollinc/dbcon.asp"-->
+<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+
+	empCd=Trim(request("empCd"))
+	midx=Trim(request("midx"))		'공지사항 번호
+	pcity=Trim(request("pcity"))
+	proc=Trim(request("proc"))
+	ridx=Trim(request("ridx"))		'댓글 번호
+
+If session("empCd") = "" Then
+%>
+<script>
+	alert("다시 로그인해 주세요");
+	//location.href="https://rt.uniquepay.co.kr/?pcity=<%=pcity%>";
+</script>
+<%
+End If
+	page=Trim(request("page"))
+	rcontent=LetCheckWord(Trim(request("rcontent")))
+  
+If proc = "save" Then
+	vSql = ""
+   vSql = vSql & "INSERT INTO tbl_t_notice (midx,cmpCd,empCd,rcontent) VALUES "
+   vSql = vSql & "(" & midx & " "
+   vSql = vSql & ",'" & cmpCd & "'"
+   vSql = vSql & ",'" & empCd & "'"
+   vSql = vSql & ",'" & rcontent & "')"
+ElseIf proc = "del" Then
+	vSql = ""
+   vSql = vSql & " Delete from tbl_t_notice where empCd='"&session("empCd")&"' and idx='"&ridx&"' "
+End If
+
+'   Response.write vSql
+'   Response.end
+   Dbcon.Execute vSql
+
+%>
+<form name="form" method="post" action="aa20_view.kmf">
+	<input type="hidden" name="page" value="<%=page%>">
+	<input type="hidden" name="idx" value="<%=midx%>">
+	<input type="hidden" name="pcity" value="dongwoo">
+</form>
+<script>
+	document.form.submit();
+</script>

@@ -1,0 +1,193 @@
+<% 
+empCd = chkRequest(Request("empCd"),"x")
+bsDt = chkRequest(Request("bsDt"),"Date")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+If bsDt <> "" Then
+
+	sDef  =""
+	sDef = sDef & " Exec sp_faca '"& cmpCd &"',"
+	sDef = sDef & "				'"& empCd &"',"
+	sDef = sDef & "				'"& bsDt &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+
+End If
+%>
+<script language="javascript">
+function SendIt_Enter(){
+	if(event.keyCode==13) {
+		if (form.bsDt.value == ""){
+			alert("퇴직예정일을 입력해주세요");
+			return;
+			form.bsDt.focus();
+		}
+		form.submit();
+	}	
+}
+
+function SendIt(){
+	if (form.bsDt.value == ""){
+		alert("퇴직예정일을 입력해주세요");
+		return;
+		form.bsDt.focus();
+	}
+	form.submit();
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+    $( "#bsDt" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>개인별퇴직추계 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">개인별퇴직추계</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+				<input type = "hidden" name="Empdd" value="only">
+				<form name="form" method="post" action = "aa34.kmf">
+				<input type="hidden" name="blank" value="N">
+
+				<div class="searchbox">
+				<ul>	
+					<li><span>■ 사원번호</span> <input size="10" class=input_s_30 name="empCd" value="<%=empCd%>" Readonly>&nbsp;</li> 
+					<li><span>■ 성명</span> <input size="10" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" Readonly>&nbsp;</li> 
+					<li><span>■ 퇴직예정일</span> <input size="12" class=input_s_30 maxlength="10" class=textboxx name="bsDt" id="bsDt" value="<%=bsDt%>"  onkeyup="return Convert_Date(this);" onkeypress="javascript:SendIt_Enter();">&nbsp;</li> 
+				</ul>
+				</div>
+				<br>
+				<h2 class="page-header">*개인별 퇴직추계</h2>
+
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:28%">
+						</colgroup>
+						<thead>
+							<tr> 
+								<th>입사일자</td>
+								<th>기산일자</td>
+								<th>근속기간</td>
+								<th>3개월 급여</td>
+								<th>3개월 상여</td>
+								<th>3개월 연월차</td>
+								<th>평균임금</td>
+								<th>퇴직금</td>
+								<th>퇴직전환금</td>
+							</tr>
+						</thead>
+						<%	
+						If bsDt <> "" Then		
+							If Not (Rs.EOF and Rs.BOF) Then%>
+							<tr align="center"> 
+								<td><%=Rs("Real_Enter_Date")%></td>
+								<td><%=Rs("Enter_Date")%></td>
+								<td><%=Rs("Type_Date")%></td>
+								<td><%=Convert_FormatNumber(Rs("Pay_Total"))%></td>
+								<td><%=Convert_FormatNumber(Rs("Bonus_Total"))%></td>
+								<td><%=Convert_FormatNumber(Rs("Yyam_Total"))%></td>
+								<td><%=Convert_FormatNumber(Rs("Avg_Amt"))%></td>
+								<td><%=Convert_FormatNumber(Rs("Gpay"))%></td>
+								<td><%=Convert_FormatNumber(Rs("Retire_Convert_Amt"))%></td>
+							</tr>
+							<% If Rs("ChHistory") = "Y" Then %>
+								<tr>
+									<td colspan="9" align="center"><font color="#0000FF">* 퇴직월 급여계산이 미시행되어 이전월까지 추정액입니다.</font></td>
+								</tr>
+						<%		End If
+								Set Rs = Nothing
+							End If
+						Else %>
+							<tr>
+								<td colspan="9" align="center">해당 조건에 대한 추계액 자료가 없습니다.</td>
+							</tr>
+						<%
+						End If %>
+						</table>
+				</form>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

@@ -1,0 +1,78 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " select a.cmpCd,a.scmpCd ,max(b.scmpNm) as scmpNm,count(*) over() as cnt, "
+	sDef = sDef & "	max(bunryu.smlNm) as bunryuNm,"
+	sDef = sDef & "	max(jigum.smlNm) as jigumNm,"
+	sDef = sDef & "	max(channel.smlNm) as channelNm"
+	sDef = sDef & " from tbl_t_damdang a "
+	sDef = sDef & " inner Join tbl_m_haah b On a.cmpCd=b.cmpCd And a.scmpCd=b.scmpCd "
+	sDef = sDef & "	left outer join tbl_m_hada bunryu on b.cmpCd=bunryu.cmpCd and bunryu.lrgCd='bunryu' and b.bunryu=bunryu.smlCd"
+	sDef = sDef & "	left outer join tbl_m_hada jigum on b.cmpCd=jigum.cmpCd and jigum.lrgCd='jigum' and b.jigum=jigum.smlCd"
+	sDef = sDef & "	left outer join tbl_m_hada channel on b.cmpCd=channel.cmpCd and channel.lrgCd='channel' and b.channel=channel.smlCd"
+	sDef = sDef & " where a.cmpCd='C107'"
+	sDef = sDef & " group by a.cmpCd,a.scmpCd "
+	sDef = sDef & " order by a.scmpCd "
+
+'Response.write sDef
+'Response.end
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+   vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+				  scmpCd=oRs("scmpCd")
+				  scmpNm=oRs("scmpNm")
+				  bunryuNm=oRs("bunryuNm")
+				  channelNm=oRs("channelNm")
+				 ' scmpNm=oRs("scmpNm")
+				  sDef=""
+				  sDef=sDef&" select a.empCd,b.nmKrn "
+				  sDef=sDef&" from tbl_t_damdang a "
+				  sDef=sDef&" inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+				  sDef=sDef&" where a.cmpCd='C107' and a.scmpCd='"&scmpCd&"'"
+
+				  Set Rs = dbcon.execute(sDef)
+				  i=0
+				  Do Until Rs.eof
+				  If i=0 then
+				  a=Rs("nmKrn")
+				  Else
+				  a=a&","&Rs("nmKrn")
+				  End if
+				  Rs.movenext
+				  i=i+1
+				  Loop
+				  Rs.close
+				  Set Rs = nothing
+
+
+					   
+	%>
+
+    [
+
+	  "<%=scmpCd%>",
+	  "<%=scmpNm%>",
+	  "<%=bunryuNm%>",
+	  "<%=channelNm%>",
+	  "<%=a%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

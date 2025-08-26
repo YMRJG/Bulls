@@ -1,0 +1,518 @@
+<%
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+Item_sqnNmb = chkRequest(Request("Item_sqnNmb"),"9")
+
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			Top 1"
+sDef = sDef & " 		Item_sqnNmb,"
+sDef = sDef & " 		Item_Name,"
+sDef = sDef & " 		Dedu_Type,"
+sDef = sDef & " 		Fraction_Type,"
+sDef = sDef & " 		Fraction_Proc,"
+sDef = sDef & "			Cal_Expr,"
+sDef = sDef & "			Donation_Type"
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_m_hacb"
+sDef = sDef & " Where"
+sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "		and Item_sqnNmb = '" & Item_sqnNmb & "'"
+		
+Set Rs = Dbcon.Execute (sDef)
+		
+If Not (Rs.EOF or Rs.BOF) Then
+	Item_sqnNmb = Rs("Item_sqnNmb")
+	Item_Name = Rs("Item_Name")
+	Dedu_Type = Rs("Dedu_Type")
+	Fraction_Type = Rs("Fraction_Type")
+	Fraction_Proc = Rs("Fraction_Proc")
+	Cal_Expr = Rs("Cal_Expr")
+	Donation_Type = Rs("Donation_Type")
+	Process = "Save"
+Else
+	Item_sqnNmb = ""
+	Item_Name = ""
+	Dedu_Type = ""
+	Fraction_Type = ""
+	Fraction_Proc = ""
+	Cal_Expr = ""
+	Donation_Type = ""
+	Process = "Insert"
+End If
+		
+Set Rs = Nothing
+		
+If Item_sqnNmb = "" Then
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			IsNull(Max(Item_sqnNmb),0) + 1"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_m_hacb"
+	sDef = sDef & "	Where"
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+		
+	Set Rs = Dbcon.Execute (sDef)
+			
+	Item_sqnNmb = Rs(0)
+	
+	Set Rs = Nothing
+End If		
+%>
+<script language="javascript">
+function input_txt(in_txt){
+	var Expr = sform.Item_sqnNmb.value;
+	
+	if(Expr == "1" || Expr == "2" || Expr == "3" || Expr == "4"){
+
+	}
+
+	if (in_txt == "<-") {
+		in_str = document.sform.Cal_Expr.value;
+		in_str = in_str.substring(0,in_str.length - 1);
+		document.sform.Cal_Expr.value = in_str;
+	} else if (in_txt == "Del"){
+		document.sform.Cal_Expr.value = "";
+	} else {		
+		in_str = document.sform.Cal_Expr.value;
+		in_str = in_str + in_txt;
+		document.sform.Cal_Expr.value = in_str;
+	}
+return;
+}
+
+function Row_Save(){
+	if(sform.Item_sqnNmb.value == "") {
+		alert("순번는 필수선택 항목입니다.");
+		sform.Item_sqnNmb.focus();
+		return;
+	}
+	
+	if(sform.Item_Name.value == "") {
+		alert("공제항목은 필수입력 항목입니다.");
+		sform.Item_Name.focus();
+		return;
+	}
+
+	if(sform.Dedu_Type.value == "") {
+		alert("공제기준은 필수선택 항목입니다.");
+		sform.Dedu_Type.focus();
+		return;
+	}
+
+	if(confirm("순번 " + sform.Item_sqnNmb.value + "번을 저장 하시겠습니까?")) {
+<% If Dedu_Type = "A001" Then %>		
+		sform.Item_sqnNmb.disabled = false;
+		sform.Item_Name.disabled = false;
+		sform.Dedu_Type.disabled = false;
+		sform.Donation_Type.disabled = false;
+<% End If %>		
+		sform.action = "aa41_ok.kmf";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Row_Delete(){
+	if(confirm("삭제 하시겠습니까?")){
+<% If Dedu_Type = "A001" Then %>		
+		sform.Item_sqnNmb.disabled = false;
+		sform.Item_Name.disabled = false;
+		sform.Dedu_Type.disabled = false;
+		sform.Donation_Type.disabled = false;
+<% End If %>
+		sform.Process.value = "Delete";
+		sform.action = "aa41_ok.kmf";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Go_List(){
+	sform.action = "aa41.kmf";
+	sform.submit();
+}
+
+function Expr_Check() {
+	var Expr = sform.Item_sqnNmb.value;
+	
+	if(Expr == "1" || Expr == "2" || Expr == "3" || Expr == "4"){
+
+		sform.Cal_Expr.disabled = false;
+	} else {
+		sform.Cal_Expr.disabled = false;
+	}
+	return;
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>공제항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">공제항목설정</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa43.kmf">월별공제항목</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa41_detail.kmf" method="post">
+				<br>
+				<h2 class="page-header">*공제항목설정</h2>					
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:7%">
+							<col style="width:16%">
+							<col style="width:15%">
+							<col style="width:16%">
+							<col style="width:16%">
+							<col style="width:16%">
+							<col style="width:9%">
+						</colgroup>
+						<thead>
+						<tr class="text-center" bgcolor="e4e4e4"> 
+							 <td width="7%"><span style="font-weight: 400">순번</span></span></td>
+							 <td width="16%"><span style="font-weight: 400">공제명칭</span></span></td>
+							 <td width="15%"><span style="font-weight: 400">공제기준</span></span></td>
+							 <td width="16%"> 단수(단위)</span></td>
+							 <td width="16%"><span style="font-weight: 400">단수(처리)</span></td>
+							 <td width="16%"><span style="font-weight: 400">연말정산 구분</span></td>
+							 <td width="9%">　</td>
+						  </tr>
+						<tr>
+							 <td width="7%"> 
+								<select name="Item_sqnNmb" class=select_s<% If Dedu_Type = "A001" Then %> disabled<% End If %> onchange="javascript:Expr_Check()">
+								<option value=""></option>
+							<%
+							i = 1
+							While i <= 30
+							%>
+							<option value="<%=i%>" <%If Item_sqnNmb = i Then Response.Write "selected" End If %>><%=i%></option>
+							<%
+							i = i + 1
+							Wend
+							%>
+								</select></td>
+							 <td width="16%"> 
+							 <input class="input_s" name="Item_Name" value="<%=Item_Name%>" size="16"<% If Dedu_Type = "A001" Then %> disabled<% End If %>></td>
+							 <td width="15%">  
+							 <select name="Dedu_Type" class=select_s<% If Dedu_Type = "A001" Then %> disabledd<% End If %>>
+						  <option value=""></option>
+						  <%
+						  sDef = ""
+						  sDef = sDef & " Select "
+						  sDef = sDef & "			smlCd,smlNm "
+						  sDef = sDef & " From "
+						  sDef = sDef & "			tbl_m_hada "
+						  sDef = sDef & " Where "
+						  sDef = sDef & "			lrgCd='Dedu_Type'"
+						  sDef = sDef & "		and cmpCd='Pubc'"
+					 
+						  Set Rs1 = Dbcon.Execute (sDef)
+
+						  If Not (Rs1.EOF or Rs1.BOF) Then
+					 
+							While Not Rs1.EOF
+						  %>
+						  <option value="<%=Rs1("smlCd")%>" <%If Dedu_Type = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+						  <%
+							Rs1.MoveNext
+							Wend
+					 
+						  End If
+
+							Set Rs1 = Nothing
+						  %>
+						  </select></td>
+						  <td width="16%">  
+							<select name="Fraction_Type" class=select_s <%If Item_sqnNmb = "1" or Item_sqnNmb = "2" or Item_sqnNmb = "3" or Item_sqnNmb = "4" Then Response.Write "disabled" End If%>>
+							<option value=""></option>
+							<%
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & "			smlCd,"
+							sDef = sDef & "			smlNm"
+							sDef = sDef & " From "
+							sDef = sDef & "			tbl_m_hada"
+							sDef = sDef & "	Where"
+							sDef = sDef & "			cmpCd = 'Pubc'"
+							sDef = sDef & "		and	lrgCd = 'Fraction_Type'"
+						
+							Set Rs1 = Dbcon.Execute(sDef)
+						
+							If Not Rs1.BOF or Not Rs1.EOF Then
+						
+								While Not Rs1.EOF
+							%>
+								<option value="<%=Rs1("smlCd")%>" <% If Fraction_Type = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+							<%
+								Rs1.MoveNext
+								Wend
+
+							End If
+						
+							Set Rs1 = Nothing
+							%>
+								</select></td>
+							 <td width="16%"> 
+							<select name="Fraction_Proc" class=select_s <%If Item_sqnNmb = "1" or Item_sqnNmb = "2" or Item_sqnNmb = "3" or Item_sqnNmb = "4" Then Response.Write "disabled" End If%>>
+							<%
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & "			smlCd,"
+							sDef = sDef & "			smlNm"
+							sDef = sDef & " From "
+							sDef = sDef & "			tbl_m_hada"
+							sDef = sDef & "	Where"
+							sDef = sDef & "			cmpCd = 'Pubc'"
+							sDef = sDef & "		and	lrgCd = 'Fraction_Proc'"
+
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							If Not Rs1.BOF or Not Rs1.EOF Then
+
+								While Not Rs1.EOF
+							%>
+								<option value="<%=Rs1("smlCd")%>" <% If Fraction_Proc = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+							<%
+								Rs1.MoveNext
+								Wend
+
+							End If
+						
+							Set Rs1 = Nothing
+							%>
+								</select></td>
+							 <td width="16%">
+								<select  name="Donation_Type" class=select_s<% If Dedu_Type = "A001" Then %> disabled<% End If %>>
+								<option value=""></option>
+							  <%
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & "			smlCd,"
+							sDef = sDef & "			smlNm"
+							sDef = sDef & " From "
+							sDef = sDef & "			tbl_m_hada"
+							sDef = sDef & "	Where"
+							sDef = sDef & "			cmpCd = 'Pubc'"
+							sDef = sDef & "		and	lrgCd = 'Donation_Type'"
+
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							If Not Rs1.BOF or Not Rs1.EOF Then
+
+								While Not Rs1.EOF
+							%>
+								<option value="<%=Rs1("smlCd")%>" <% If Donation_Type = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+							<%
+								Rs1.MoveNext
+								Wend
+
+							End If
+						
+							Set Rs1 = Nothing
+							%>
+							 </select>
+							 </td>  
+							 <td width="9%"> 
+								　</td>
+						  </tr>
+						  </table>
+					</div>
+				<br>
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:3%;">
+						<col style="width:7%;">
+						<col style="width:90%;">
+					</colgroup>
+					<tbody>
+					<tr>
+						 <td width="10%" colspan="2">산 식 입 력</td>
+						 <td width="90%">
+						 <input class="input_s" name="Cal_Expr" value="<%=Cal_Expr%>" size="97" style="color: #000000; background-color: #ffffff"></td>
+					  </tr>
+					  <tr> 
+						 <td width="3%" rowspan="5" class="text-center" valign="middle"> 입<br>력<br>구<br>분</td>
+						 <td width="7%" class="text-center">숫&nbsp; 자</td>
+						 <td width="90%">
+					  &nbsp;
+					  <a href="javascript:input_txt('1')">[ 1 ]</a>&nbsp;
+					  <a href="javascript:input_txt('2')">[ 2 ]</a>&nbsp;
+					  <a href="javascript:input_txt('3')">[ 3 ]</a>&nbsp;
+					  <a href="javascript:input_txt('4')">[ 4 ]</a>&nbsp;
+					  <a href="javascript:input_txt('5')">[ 5 ]</a>&nbsp;
+					  <a href="javascript:input_txt('6')">[ 6 ]</a>&nbsp;
+					  <a href="javascript:input_txt('7')">[ 7 ]</a>&nbsp;
+					  <a href="javascript:input_txt('8')">[ 8 ]</a>&nbsp;
+					  <a href="javascript:input_txt('9')">[ 9 ]</a>&nbsp;
+					  <a href="javascript:input_txt('0')">[ 0 ]</a>&nbsp;
+					  <a href="javascript:input_txt('.')">[ . ]</a>
+					  </tr>
+					  <tr> 
+						 <td width="10%" class="text-center">지급액</td>
+						 <td width="90%">
+						 &nbsp;
+						 <a href="javascript:input_txt('지급1')">[지급1]</a>
+						 <a href="javascript:input_txt('지급2')">[지급2]</a>
+						 <a href="javascript:input_txt('지급3')">[지급3]</a>
+						 <a href="javascript:input_txt('지급4')">[지급4]</a>
+						 <a href="javascript:input_txt('지급5')">[지급5]</a>
+						 <a href="javascript:input_txt('지급6')">[지급6]</a>
+						 <a href="javascript:input_txt('지급7')">[지급7]</a>
+						 <a href="javascript:input_txt('지급8')">[지급8]</a>
+						 <a href="javascript:input_txt('지급9')">[지급9]</a>
+						 <a href="javascript:input_txt('지급10')">[지급10]</a>
+						 <a href="javascript:input_txt('지급11')">[지급11]</a>
+						 <a href="javascript:input_txt('지급12')">[지급12]</a><br>
+						 &nbsp;
+						 <a href="javascript:input_txt('지급13')">[지급13]</a>
+						 <a href="javascript:input_txt('지급14')">[지급14]</a>
+						 <a href="javascript:input_txt('지급15')">[지급15]</a>
+						 <a href="javascript:input_txt('지급16')">[지급16]</a>
+						 <a href="javascript:input_txt('지급17')">[지급17]</a>
+						 <a href="javascript:input_txt('지급18')">[지급18]</a>
+						 <a href="javascript:input_txt('지급19')">[지급19]</a>
+						 <a href="javascript:input_txt('지급20')">[지급20]</a>
+						 <a href="javascript:input_txt('지급21')">[지급21]</a>
+						 <a href="javascript:input_txt('지급22')">[지급22]</a>
+						 <a href="javascript:input_txt('지급23')">[지급23]</a><br>
+						 &nbsp;
+						 <a href="javascript:input_txt('지급24')">[지급24]</a>
+						 <a href="javascript:input_txt('지급25')">[지급25]</a>
+						 <a href="javascript:input_txt('지급26')">[지급26]</a>
+						 <a href="javascript:input_txt('지급27')">[지급27]</a>
+						 <a href="javascript:input_txt('지급28')">[지급28]</a>
+						 <a href="javascript:input_txt('지급29')">[지급29]</a>
+						 <a href="javascript:input_txt('지급30')">[지급30]</a>
+						 <a href="javascript:input_txt('지급총액')">[지급총액]</a><br>
+						&nbsp;
+						 <a href="javascript:input_txt('{기본급_월}')">[{기본급_월}]</a>
+						 <a href="javascript:input_txt('{기본급_일}')">[{기본급_일}]</a>
+						 <a href="javascript:input_txt('{기본급_시}')">[{기본급_시}]
+						 <a href="javascript:input_txt('통상시급')">[통상시급]</a></a>
+						 </td>  
+					  </tr>
+					  <tr> 
+						 <td width="10%" class="text-center">공제액</td>
+						 <td width="90%">
+						 &nbsp;
+						 <a href="javascript:input_txt('공제1')">[공제1]</a>
+						 <a href="javascript:input_txt('공제2')">[공제2]</a>
+						 <a href="javascript:input_txt('공제3')">[공제3]</a>
+						 <a href="javascript:input_txt('공제4')">[공제4]</a>
+						 <a href="javascript:input_txt('공제5')">[공제5]</a>
+						 <a href="javascript:input_txt('공제6')">[공제6]</a>
+						 <a href="javascript:input_txt('공제7')">[공제7]</a>
+						 <a href="javascript:input_txt('공제8')">[공제8]</a>
+						 <a href="javascript:input_txt('공제9')">[공제9]</a>
+						 <a href="javascript:input_txt('공제10')">[공제10]</a>
+						 <a href="javascript:input_txt('공제11')">[공제11]</a>
+						 <a href="javascript:input_txt('공제12')">[공제12]</a><br>
+						 &nbsp;
+						 <a href="javascript:input_txt('공제13')">[공제13]</a>
+						 <a href="javascript:input_txt('공제14')">[공제14]</a>
+						 <a href="javascript:input_txt('공제15')">[공제15]</a>
+						 <a href="javascript:input_txt('공제16')">[공제16]</a>
+						 <a href="javascript:input_txt('공제17')">[공제17]</a>
+						 <a href="javascript:input_txt('공제18')">[공제18]</a>
+						 <a href="javascript:input_txt('공제19')">[공제19]</a>
+						 <a href="javascript:input_txt('공제20')">[공제20]</a>
+						 <a href="javascript:input_txt('공제21')">[공제21]</a>
+						 <a href="javascript:input_txt('공제22')">[공제22]</a>
+						 <a href="javascript:input_txt('공제23')">[공제23]</a><br>
+						 &nbsp;
+						 <a href="javascript:input_txt('공제24')">[공제24]</a>
+						 <a href="javascript:input_txt('공제25')">[공제25]</a>
+						 <a href="javascript:input_txt('공제26')">[공제26]</a>
+						 <a href="javascript:input_txt('공제27')">[공제27]</a>
+						 <a href="javascript:input_txt('공제28')">[공제28]</a>
+						 <a href="javascript:input_txt('공제29')">[공제29]</a>
+						 <a href="javascript:input_txt('공제30')">[공제30]</a>
+					  </td>
+					  </tr>
+					  <tr> 
+						 <td width="10%" class="text-center">근&nbsp; 태</td>
+						 <td width="90%">
+					  &nbsp;
+					  <a href="javascript:input_txt('연장')">[연장]</a>
+					  <a href="javascript:input_txt('심야')">[심야]</a>
+					  <a href="javascript:input_txt('휴일근로')">[휴일근로]</a>
+					  <a href="javascript:input_txt('휴일연장')">[휴일연장]</a>
+					  <a href="javascript:input_txt('주휴')">[주휴]</a>
+					  <a href="javascript:input_txt('감조퇴')">[감조퇴]</a>
+					  <a href="javascript:input_txt('결근')">[결근]</a>
+					  <a href="javascript:input_txt('월차')">[월차]</a>
+					  <a href="javascript:input_txt('연차')">[연차]</a>
+					  <a href="javascript:input_txt('생리')">[생리]</a>
+					  <a href="javascript:input_txt('기타')">[기타]</a>
+					  <a href="javascript:input_txt('지급연차')">[지급연차]</a>
+					  </td>
+					</tr>
+					  <tr>
+						 <td width="10%" class="text-center">연산자</td>
+						 <td width="90%">
+					  &nbsp;
+					  <a href="javascript:input_txt('(')">[ ( ]</a>
+					  <a href="javascript:input_txt(')')">[ ) ]</a>
+					  <a href="javascript:input_txt('+')">[ + ]</a>
+					  <a href="javascript:input_txt('-')">[ - ]</a>
+					  <a href="javascript:input_txt('*')">[ * ]</a>
+					  <a href="javascript:input_txt('/')">[ / ]</a>
+					  <a href="javascript:input_txt('Del')">[Del]</a>
+					  <a href="javascript:input_txt('<-')">[Back]</a>
+						</td>
+					  </tr>
+					  </table>
+					</div>
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+
+					<div class="box-footer" align="right">
+						<% If Display_Yn = "Y" Then %>   
+							<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-success" onclick="javascript:Go_List();">목록</button>
+						<% End If %>
+					</div>	
+				  </form>
+				</div>
+				
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->

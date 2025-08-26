@@ -1,0 +1,297 @@
+<% 
+Search_Gubun = chkRequest(Request("Search_Gubun"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+sYymm = chkRequest(Request("sYymm"),"x")
+eYymm = chkRequest(Request("eYymm"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+If Search_Gubun = "" Then
+	Search_Gubun = "Jik_We"
+End If
+
+If prvYymm = "" Then
+	prvYymm = Left(Now(),7)
+End If
+
+sDef = ""
+sDef = sDef & " Select empCd,nmKrn "
+sDef = sDef & " From tbl_t_baab "
+sDef = sDef & "	Where cmpCd = '" & session("cmpCd") & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+'Response.write sdef
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+Set Rs1 = Nothing
+
+%>
+<script language="JavaScript">
+/*
+function ExcelDown(no) {
+	
+	ur = "http://<%=Request.ServerVariables("HTTP_HOST")%>/Print/Mnu02/Excel/Pay_0009.asp?prvYymm=<%=prvYymm%>&CheckNum="+ no + "&Ref=" + window.location
+	open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+}
+*/
+
+function ExcelDown(no) {
+	var frm = document.form;
+	frm.action="ab06_excelDown.kmf?cmpCd="+ "<%=cmpCd%>" + "&prvYymm=" + "<%=prvYymm%>" + "&sqnNmb=" + "<%=sqnNmb%>";
+	frm.submit();
+}
+
+function SearchIt() {
+	form.submit();
+}
+
+
+function Seq_Change() {
+	if(form.empCd.value == "") {
+		alert("사원번호가 없습니다");
+		form.empCd.focus();
+		return;
+	}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>연도별급여현황(개인별) </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">연도별급여현황(개인별)</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="ab01.kmf">급여변동인원</a></span></li>
+					<li class=""><span><a class="tab" href="ab02.kmf">급여증감현황</a></span></li>
+					<li class=""><span><a class="tab" href="ab03.kmf">월별급여현황</a></span></li>
+					<li class=""><span><a class="tab" href="ab04.kmf">개인별급여변동</a></span></li>
+					<li class=""><span><a class="tab" href="ab05.kmf">항목별급여변동</a></span></li>
+					<li class=""><span><a class="tab" href="ab06.kmf">연도별급여현황</a></span></li>
+					<li class="current"><span><a class="tab" href="ab07.kmf">연도별급여현황(개인별)</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name = "form" action = "ab07.kmf" method="post">
+					<div class="searchbox">
+						<ul>	
+							<li><span>■ 사원번호</span> <input class="input_s_30" id="empCd" name="empCd" size="10" maxlength="10" value="<%=empCd%>" ReadOnly>&nbsp;
+									 <input class="input_s_30" name="nmKrn" size="10" value="<%=nmKrn%>" ReadOnly>&nbsp;
+							</li> 
+							<li><span>■ 기간</span>       
+								<input class="input_s_15" name="sYymm" id="sYymm" value="<%=sYymm%>" size="7" maxlength="7" >&nbsp;<input type="button" id="btn_sYymm" value="" /> ~
+								<input class="input_s_15" name="eYymm" id="eYymm" value="<%=eYymm%>" size="7" maxlength="7" >&nbsp;<input type="button" id="btn_eYymm" value="" /> 
+								<button type="submit" class="btn btn-default" onclick="javascript:Check_Search(form,'ab07.kmf');">조회</button>
+							</li> 
+						</ul>
+					</div>
+				</form>
+
+				<h2 class="page-header">*년도별 급여현황</h2>	
+				<div class="left_list mt20">
+					<table>
+						<%
+						sDef = ""
+						sDef = sDef & " Select cmpCd, sqnnmb, empCd, nmKrn, prvYymm, sqnNmb, IsNull(prvTotal,0) as prvTotal ," 
+						sDef = sDef & " 		  IsNull(Etc_TF_Amt,0) + IsNull(Ngt_Wrk_TF_Amt,0) + IsNull(Frgn_TF_Amt,0) + IsNull(Frgn_Wrk_TF_Amt,0) + IsNull(RD_TF_AMT,0) + IsNull(NO_RETURN_TF_Amt,0) + IsNull(UPBRING_TF_Amt,0) as All_TF_Amt,"
+						sDef = sDef & "        IsNull(deduAmt1,0) as deduAmt1, IsNull(deduAmt2,0) as deduAmt2, IsNull(deduAmt3,0) as deduAmt3, " 
+						sDef = sDef & "		  IsNull(deduAmt4,0) as deduAmt4, IsNull(deduAmt5,0) deduAmt5, IsNull(deduAmt6,0) as deduAmt6 "
+						sDef = sDef & "   from tbl_t_cbab "
+						sDef = sDef & "  where cmpcd = '"&cmpcd&"' "
+						sDef = sDef & "    and empcd = '"&empcd&"' "
+						sDef = sDef & "	 and prvyymm  between '"& sYymm &"' and '"& eYymm &"' "
+				'Response.write sdef
+						Set Rs = Dbcon.Execute(sDef)
+				%>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+							<col style="width:8%">
+						</colgroup>
+				  <thead>
+					  <tr> 
+						 <th>지급년월</td>
+						 <th>급/상여구분</td>
+						 <th>지급총액</td>
+						 <th>비과세총액</td>
+						 <th>소득세</td>
+						 <th>자방소득세</td>
+						 <th>국민연금</td>
+						 <th>건강보험</td>
+						 <th>고용보험</td>
+						 <th>요양보험</td>
+					  </tr>
+				  </thead>
+				  <tbody>
+				  <%
+					If Rs.eof then
+				  %>	
+						<tr> 
+						 <td colspan="10" align="center">자료가 없습니다.</td>
+					  </tr>
+				  <%
+					Else
+						SumprvTotal = 0
+						SumAll_TF_Amt = 0
+						SumdeduAmt1 = 0
+						SumdeduAmt2 = 0
+						SumdeduAmt3 = 0
+						SumdeduAmt4 = 0
+						SumdeduAmt5 = 0
+						SumdeduAmt6 = 0
+				 
+						While Not Rs.EOF
+					  %>
+						  <tr> 
+							 <td><%=Right(Rs("prvYymm"),2)%>월</td>
+							 <td>
+								 <%
+									sDef = ""
+									sDef = sDef & " Select smlCd,smlNm "
+									sDef = sDef & "	From tbl_m_hada"
+									sDef = sDef & "	Where lrgCd = 'sqnNmb'"
+									sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+									sDef = sDef & "		and smlCd = '"& Trim(Rs("sqnnmb")) &"'"
+									sDef = sDef & " Order By smlCd"
+
+									Set Rs1 = dbCon.Execute (sDef)
+									Response.write Rs1("smlNm")
+								%>
+							 </td>
+							 <td><%=Convert_FormatNumber(Rs("prvTotal"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("All_TF_Amt"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt1"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt2"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt3"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt4"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt5"))%>　</td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt6"))%>　</td>
+						  </tr>
+					  <%
+							SumprvTotal = Cdbl(SumprvTotal) + Cdbl(Rs("prvTotal"))
+							SumAll_TF_Amt = Cdbl(SumAll_TF_Amt) + Cdbl(Rs("All_TF_Amt"))
+							SumdeduAmt1 = Cdbl(SumdeduAmt1) + Cdbl(Rs("deduAmt1"))
+							SumdeduAmt2 = Cdbl(SumdeduAmt2) + Cdbl(Rs("deduAmt2"))
+							SumdeduAmt3 = Cdbl(SumdeduAmt3) + Cdbl(Rs("deduAmt3"))
+							SumdeduAmt4 = Cdbl(SumdeduAmt4) + Cdbl(Rs("deduAmt4"))
+							SumdeduAmt5 = Cdbl(SumdeduAmt5) + Cdbl(Rs("deduAmt5"))
+							SumdeduAmt6 = Cdbl(SumdeduAmt6) + Cdbl(Rs("deduAmt6"))
+						Rs.MoveNext
+						Wend 
+					End If
+				%>
+					 <tr> 
+						 <th colspan="2">합계</td>
+						 <th><%=Convert_FormatNumber(SumprvTotal)%>　</td>
+						 <th><%=Convert_FormatNumber(SumAll_TF_Amt)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt1)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt2)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt3)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt4)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt5)%>　</td>
+						 <th><%=Convert_FormatNumber(SumdeduAmt6)%>　</td>
+					  </tr>
+				<%
+				Set Rs = Nothing
+				%>
+
+				</table>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+   var startYear = currentYear-10;
+   var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+   };
+   $('#sYymm').monthpicker(options);
+
+	 var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+   };
+   $('#eYymm').monthpicker(options);
+
+   $('#btn_sYymm').bind('click', function () {
+      $('#sYymm').monthpicker('show');
+   });
+
+	$('#btn_eYymm').bind('click', function () {
+      $('#eYymm').monthpicker('show');
+   });
+
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_sYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_eYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+
+</div>

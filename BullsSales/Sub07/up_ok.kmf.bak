@@ -1,0 +1,246 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+
+<%
+
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+
+Response.buffer = true
+Response.Expires = 0
+Server.ScriptTimeOut = 10000 
+Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 100
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+Dim ExcelCon   : Set ExcelCon = Server.CreateObject("ADODB.Connection")
+Dim strExcCon, ExcelRs, SQL, subSQL
+Dim arrInsertSQL()
+
+
+cmpCd = Trim(session("cmpCd"))
+Fileattach = UploadForm("file")(1)
+Process = UploadForm("Process")
+'Response.write "aa" & Fileattach
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+	
+Path1 = SERVER.MapPath("\upload")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If 
+
+Set theFields = UploadForm("file")(1)
+
+Rcount=0
+
+IF theFields.FileExists then
+    filename1 = theFields.RawFileName
+
+    if InStrRev(filename1, ".") <> 0 then
+      FileOnly = Left(filename1, InStrRev(filename1, ".") - 1)
+      ExtOnly  = Mid(filename1, InStrRev(filename1, "."))
+    else
+      FileOnly = filename1
+      ExtOnly  = ""
+    end If
+
+	File_NameTemp = Path1 & "\" & filename1
+
+    Path2 = Path1 & "\"  & FileOnly & ExtOnly
+
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+		File_NameTemp = Path2
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+    end If
+
+	If RCount >= 2 then
+		filename1= FileOnly & "[" & RCount & "]" & ExtOnly
+	Else
+		filename1= FileOnly & ExtOnly
+	End if
+    
+    theFields.Save Path2
+
+End If
+'파일 물리적 올리기 끝==================================================================================================================
+'테스트
+'Path2 = "D:\WebSite\reserveday_sample.xlsx"
+'Response.write "aa" & Path2
+'Response.end
+If ExtOnly = ".xlsx" Then
+    strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & Path2 &"';Extended Properties='Excel 12.0 Xml;HDR=Yes;IMEX=1'"
+Else
+    strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & Path2 & "';Extended Properties='Excel 8.0;'"
+End If
+ 
+'Response.write "aa" & strExcCon
+'Response.end
+ExcelCon.Open strExcCon
+
+set rs = Server.CreateObject("ADODB.RecordSet")
+SQL = "SELECT * FROM [Sheet1$] "
+rs.Open SQL, ExcelCon, 3, 3
+If Not(rs.eof And Rs.bof) Then
+'response.write "dd" & vLoop & ":" & rs(0) & "<br>"
+bufRs1=""
+vLoop=0
+k=0
+
+Dim arrExamNm(20)
+Dim arrResultValue(10000,20)
+Dim arrResultValueNm(10000,20)
+'rs.movefirst
+Do until rs.eof Or rs.eof
+
+'Response.end
+'Response.write "aa" & vLoop & "<br>"
+	If vLoop = 0 Then'제목
+
+		If Trim(rs(0)) <> "scmpCd" Then 
+		%>
+	<script language="javascript">
+		alert("양식이 올바르지 않습니다.");
+		document.location = "aa50.kmf";
+	</script>
+		<%
+		End If 
+
+		For i=0 To 200
+		If rs(i)<>"end" then
+			k=k+1
+			arrexamNm(i)=Trim(rs(i))
+			'Response.write rs(i) & "<br>"
+		Else
+			Exit for
+		End if
+		Next
+	End if
+
+If vLoop > 0  Then  'vLoop = 1 이었던것 0 보다 큰 것으로 바꿈 다중 결과 저장  
+
+							For i=0 To k
+									arrResultValue(vLoop,i)=rs(i)
+									If arrexamNm(i) = "area" Then
+										sDef="select * from tbl_m_hada where cmpCd='C107' and lrgCd='area' and smlNm='"&Trim(rs(i))&"'"
+										Set fRs = dbcon.execute(sDef)
+										If Not(fRs.eof And fRs.bof) Then
+											arrResultValue(vLoop,i)=fRs("smlCd")
+										Else
+										
+										End If
+										fRs.close
+										Set fRs = nothing
+									End if
+									If arrexamNm(i) = "bunryu" Then
+										sDef="select * from tbl_m_hada where cmpCd='C107' and lrgCd='bunryu' and smlNm='"&Trim(rs(i))&"'"
+										Set fRs = dbcon.execute(sDef)
+										If Not(fRs.eof And fRs.bof) Then
+											arrResultValue(vLoop,i)=fRs("smlCd")
+										Else
+										
+										End If
+										fRs.close
+										Set fRs = nothing
+									End if
+									If arrexamNm(i) = "jigum" Then
+										sDef="select * from tbl_m_hada where cmpCd='C107' and lrgCd='jigum' and smlNm='"&Trim(rs(i))&"'"
+										Set fRs = dbcon.execute(sDef)
+										If Not(fRs.eof And fRs.bof) Then
+											arrResultValue(vLoop,i)=fRs("smlCd")
+										Else
+										
+										End If
+										fRs.close
+										Set fRs = nothing
+									End if
+									If arrexamNm(i) = "channel" Then
+									arrResultValueNm(vLoop,i)=arrResultValue(vLoop,i)
+										sDef="select * from tbl_m_hada where cmpCd='C107' and lrgCd='channel' and smlNm='"&Trim(rs(i))&"'"
+										Set fRs = dbcon.execute(sDef)
+										If Not(fRs.eof And fRs.bof) Then
+											arrResultValue(vLoop,i)=fRs("smlCd")
+										Else
+										
+										End If
+										fRs.close
+										Set fRs = nothing
+									End if
+									If arrexamNm(i) = "store" Then
+									arrResultValueNm(vLoop,i)=arrResultValue(vLoop,i)
+										sDef="select * from tbl_m_hada where cmpCd='C107' and lrgCd='store' and smlNm='"&Trim(rs(i))&"'"
+										Set fRs = dbcon.execute(sDef)
+										If Not(fRs.eof And fRs.bof) Then
+											arrResultValue(vLoop,i)=fRs("smlCd")
+										Else
+										
+										End If
+										fRs.close
+										Set fRs = nothing
+									End if
+
+							Next
+
+'							For j=0 To k
+								'결과 insert
+										vSql=""
+										vSql=vSql&"select * from tbl_m_haah where scmpCd ='"&arrResultValue(vLoop,0)&"' " 
+
+										Set ooRs = dbcon.execute(vSql)
+
+										If ooRs.eof or ooRs.bof Then
+											'sql = "" 
+											'sql = sql &" update tbl_m_haah "
+											'sql = sql &" set memo = '"&arrResultValue(vLoop,j)&"' "
+											'sql = sql &" where reservIdx ='"&arrResultValue(vLoop,0)&"' and exmCd ='HHHH' " 								
+											'dbcon.execute(sql)
+										'Else
+										
+											vSql=""
+											vSql=vSql&"Insert Into tbl_m_haah"
+											vSql=vSql&"(cmpCd,scmpCd,scmpNm,area,bunryu,jigum,spNm,mgNm,channel,store,sido,gugun,scmpZip,scmpAddr,gotoMethod,wrker,wrkTime,regDate)"
+											vSql=vSql&"Values"
+											vSql=vSql&"('C107','"&arrResultValue(vLoop,0)&"','"&arrResultValueNm(vLoop,6)&arrResultValueNm(vLoop,7)&"','"&arrResultValue(vLoop,1)&"','"&arrResultValue(vLoop,2)&"','"&arrResultValue(vLoop,3)&"','"&arrResultValue(vLoop,4)&"','"&arrResultValue(vLoop,5)&"','"&arrResultValue(vLoop,6)&"','"&arrResultValue(vLoop,7)&"','"&arrResultValue(vLoop,8)&"','"&arrResultValue(vLoop,9)&"','','"&arrResultValue(vLoop,10)&"','"&arrResultValue(vLoop,11)&"','"&session("userId")&"',Convert(Varchar(20),GetDate(),120),Convert(Varchar(20),GetDate(),120))"											
+											'Response.write vSql
+											'Response.end
+											dbcon.execute(vSql)
+										End If 
+
+'							Next
+							
+									
+End if'Vloop = 1
+
+	 vLoop=vLoop+1
+     rs.movenext
+Loop
+
+End If
+
+'Response.end
+Dbcon.Close
+Set Dbcon = Nothing
+%>
+<script language="javascript">
+alert("정상적으로 저장되었습니다.");
+document.location = "aa50.kmf";
+</script>
+
+<!--</body>
+</html>-->

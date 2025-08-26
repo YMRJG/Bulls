@@ -1,0 +1,289 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/uniqueInc/clsCheckWord.inc"-->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+
+   dim vSql, SQLString
+   dim number, myref, mystep, myref_step, newstep, newref_step
+   dim name, email, Subject, content, pwd, ForumID, qnaCatID
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+   
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+
+
+		Path1 = SERVER.MapPath("\upload")
+
+		'순번
+		'순번
+	idx=UploadForm("idx")
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+	mode=UploadForm("mode")
+	boardCd=UploadForm("boardCd")
+		'순번
+		'순번
+
+		vSql = ""
+		vSql = vSql & " Select "
+		vSql = vSql & "			 Max(Num) as MaxNum"
+		vSql = vSql & "			,Max(Ref) as MaxRef"
+		vSql = vSql & "			,Max(idx) as Maxidx"
+		If cmpcd = "C143" Then
+			vSql = vSql & " From payroll.dbo.tbl_t_iabd "
+		Else
+			vSql = vSql & " From tbl_t_iabd "
+		End if
+		vSql = vSql & " Where "
+		vSql = vSql & "			1=1 "
+
+		Set Rs = Dbcon.Execute(vSql)
+
+		If IsNull(Rs("Maxidx")) Then
+			iMaxidx = 1
+		Else
+			iMaxidx = Rs("Maxidx") + 1
+		End If
+		
+		Set Rs = Nothing		
+
+		If cmpcd = "C143" Then	
+	      vSql = "Select MAX(idx) from payroll.dbo.tbl_t_iabd where cmpCd = '"&Session("cmpCd")&"'"
+		Else
+			vSql = "Select MAX(idx) from tbl_t_iabd where cmpCd = '"&Session("cmpCd")&"'"
+		End if
+   
+		Set Rs = Dbcon.Execute (vSql)
+	   If IsNULL(Rs(0)) Then
+		   number = 1
+	   else 
+		   number = Rs(0) + 1
+	   End If
+
+   if UploadForm("mode") = "1" then '답변쓰기
+      myref = UploadForm("ref")
+      newstep = 1
+   else '새글쓰기
+      myref = number
+      newstep = 0
+   end if
+
+   nmKrn = LetCheckWord(Trim(UploadForm("nmKrn")(1)))
+   Subject = LetCheckWord(Trim(UploadForm("Subject")(1)))
+   Content = LetCheckWord(Trim(UploadForm("Content1")(1)))
+'Response.write "**" & Path1 & "<br>"
+'Response.write "**" & Trim(UploadForm("Subject")(1)) & "<br>"
+'Response.end
+
+	nFile = FileAdd(UploadForm("qfilename")(1))
+	nFile1 = FileAdd(UploadForm("qfilename1")(1))
+	nFile2 = FileAdd(UploadForm("qfilename2")(1))
+
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+  Set theFields = File 'UploadForm("qFileName")(1)
+
+  if theFields.FileExists then
+    qFileName = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(qFileName, ".") <> 0 then
+      FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+      ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+    else
+      FileOnly = qFileName
+      ExtOnly  = ""
+    end if
+  
+    Path2 = Path1 & "\" & qFileName
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  qFilename = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+ Response.Write Path2 & " 저장완료<br>"
+      theFields.Save Path2
+
+	  'response.end
+    end if
+  end if
+ If UploadForm("mode") = "0" Then'문의 처음 쓸때
+	idx=iMaxidx
+	email=session("Email")
+	empCd=session("empCd")
+ else'답변달때
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+ End If
+'파일끝
+	FileAdd = qFileName
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+		vSql = "INSERT INTO tbl_t_iabd (idx,cmpCd,empCd,nmKrn,qForumID,email,Subject,Ref,Step,ref_step,Num,Hit,Content,submit_date, qFileName,qFileName1,qFileName2,Notice_Yn,gidx) VALUES "
+		vSql = vSql & "(" & iMaxidx & " "
+		vSql = vSql & ",'" & cmpCd & "'"
+		vSql = vSql & ",'" & empCd & "'"
+		vSql = vSql & ",'" & nmKrn & "'"
+		vSql = vSql & ",'" & ForumID & "'"
+		vSql = vSql & ",'" & email & "'"
+		vSql = vSql & ",'" & Subject & "'"
+		vSql = vSql & ",'" & myref & "'"
+		vSql = vSql & ",'" & newstep & "'"
+		vSql = vSql & ",'" & newref_step & "'"
+		vSql = vSql & ",'" & number & "'" 
+		vSql = vSql & ",'" & 1 & "'"
+		vSql = vSql & ",'" & Content & "'"
+		vSql = vSql & ",'" & Date() & "'"
+		vSql = vSql & ",'" & nFile & "' " 
+		vSql = vSql & ",'" & nFile1 & "' " 
+		vSql = vSql & ",'" & nFile2 & "' " 
+		vSql = vSql & ",'N'"
+		vSql = vSql & ",'" & idx & "' ) "
+
+'Response.write vSql
+'Response.end
+   Dbcon.Execute vSql
+
+   'oRs.Close 
+   'oDb.close
+   'Set oRs = Nothing
+   'Set oDb = Nothing
+'******************메일보내기*****************************************************
+				myHTML = "<html>"
+				myHTML = myHTML & "<head>"
+				myHTML = myHTML & "<title>유니크페이 문의</title>"
+				myHTML = myHTML & "<STYLE TYPE='text/css'>" & Chr(13)
+				myHTML = myHTML & "<!--" & Chr(13)
+				myHTML = myHTML & "BODY {font-size: 9pt;font-family: 굴림;font-weight: bold;}" & Chr(13)
+				myHTML = myHTML & "th	{font-size: 9pt;font-weight: bold;font-family: 굴림;}" & Chr(13)
+				myHTML = myHTML & "A:link {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "A:visited {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "A:active {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "TD  {font-size: 9pt;font-family: 돋움;}" & Chr(13)
+				myHTML = myHTML & "font {font-size:9pt}" & Chr(13)
+				myHTML = myHTML & ".head {font-size:12pt;color:darkred;font-weight:bold}" & Chr(13)
+				myHTML = myHTML & ".bold {font-family: 굴림,돋움,tahoma,verdana; font-size: 9pt; line-height: 14pt; font-weight:bold}" & Chr(13)
+				myHTML = myHTML & "-->" & Chr(13)
+				myHTML = myHTML & "</STYLE>" & Chr(13)
+				myHTML = myHTML & "</head>"
+				myHTML = myHTML & "<body leftmargin='0' topmargin='0' marginwidth='0' marginheight='0'>"
+				myHTML = myHTML & "<table width='100%'>"
+				myHTML = myHTML & "<tr bgcolor='ffffff'>"
+				myHTML = myHTML & "<td valign=middle class=bold bgcolor=ffffff>고객문의</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td height=1 bgcolor=bbbbbb></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr bgcolor='ffffff'>"
+				myHTML = myHTML & "<td valign=middle class=bold bgcolor=EBEBEB>&nbsp;제목 :  " & Subject & "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"	
+				myHTML = myHTML & "<td height=1 bgcolor=CFCFCF></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td valign=top bgcolor='ffffff'><br>" & cmpCd &" 질문자 이름 " & nmKrn & "/"& empCd &  "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<td valign=top bgcolor='ffffff'><br>" & Content & "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td height=4></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "</table>"
+				myHTML = myHTML & "</body>"
+				myHTML = myHTML & "</html>"
+		
+				'/**********************************메일관련소스************************************/
+	femail = "동우씨엠<help@uniqcompany.co.kr>;"'보내는 사람
+	temail = "유니크페이<cu5@uniqcompany.co.kr>;유준상<ymrjg@uniqcompany.co.kr>;"  ' 받는사람
+'
+Const cdoSendUsingMethod = "http://schemas.microsoft.com/cdo/configuration/sendusing" 
+Const cdoSendUsingPort = 2 
+Const cdoSMTPServer = "http://schemas.microsoft.com/cdo/configuration/smtpserver" 
+Const cdoSMTPServerPort = "http://schemas.microsoft.com/cdo/configuration/smtpserverport" 
+Const cdoSMTPConnectionTimeout = "http://schemas.microsoft.com/cdo/configuration/smtpconnectiontimeout" 
+Const cdoSMTPAccountName = "http://schemas.microsoft.com/cdo/configuration/smtpaccountname" 
+Const cdoSMTPAuthenticate = "http://schemas.microsoft.com/cdo/configuration/smtpauthenticate" 
+Const cdoBasic = 1 
+Const cdoSendUserName = "http://schemas.microsoft.com/cdo/configuration/sendusername" 
+Const cdoSendPassword = "http://schemas.microsoft.com/cdo/configuration/sendpassword" 
+Const cdoSendUsingPickup = "http://schemas.microsoft.com/cdo/configuration/smtpserverpickupdirectory"
+
+ 
+
+Dim objConfig ' As CDO.Configuration 
+Dim objMessage ' As CDO.Message 
+Dim Fields ' As ADODB.Fields ' Get a handle on the config object and it's fields 
+
+
+Set objConfig = Server.CreateObject("CDO.Configuration") 
+
+Set Fields = objConfig.Fields ' Set config fields we care about 
+
+
+With Fields 
+  .Item(cdoSendUsingMethod) = cdoSendUsingPort 
+  .Item(cdoSMTPServer) = "smtp.cafe24.com"
+  .Item(cdoSMTPServerPort) = 587 
+  .Item(cdoSMTPAuthenticate) = cdoBasic 
+  .Item(cdoSendUserName) = "help@uniqcompany.co.kr"
+  .Item(cdoSendPassword) = "unique12"
+  .Item(cdoSendUsingPickup) = Path1
+.Update 
+End With 
+
+ 
+
+Set objMessage = Server.CreateObject("CDO.Message") 
+
+Set objMessage.Configuration = objConfig 
+
+ 
+If cmpCd = "C143" then
+
+Else
+	With objMessage 
+	.To = temail'"batman@gotham.com" 
+	.From = femail'"superman@crypton.net" 
+	.Subject = "[경기도평생교육진흥원]1:1 고객문의가 등록되었습니다"
+	.HTMLBody = myHTML
+	'If AttachFile <> "" Then
+	'  .AddAttachment Uploadform.DefaultPath & "/" & AttachFile
+	'End If
+	If UploadForm("mode") = "0" Then
+	'.Send 
+	End if
+	End With 
+End if
+ 
+''Response.Write "Success"
+
+Set Fields = Nothing 
+Set objMessage = Nothing 
+Set objConfig = Nothing 
+'***********************************메일 보내기 끝***********************************************
+   if UploadForm("mode") = "0" then 
+       Response.Redirect "aa10.exp?lmenu=0&ForumID=" &  Trim(UploadForm("ForumID")) & "&boardCd=" & boardCd
+   elseif UploadForm("mode") = "1" then
+       Response.Redirect "su10.exp?lmenu=0&GoToPage=" & UploadForm("GoToPage")  & "&ForumID=" &  Trim(UploadForm("ForumID")) & "&boardCd=" & boardCd
+   end if    
+%>
+

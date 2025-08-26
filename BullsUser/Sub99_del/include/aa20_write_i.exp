@@ -1,0 +1,233 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+
+   Dim Mode
+   If Request("Mode") <> "" then
+       Mode = Request("Mode")
+   else
+       Mode = "0"
+   end if    
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end If
+   ForumID=request("ForumID")
+
+
+				if Mode = "1" then
+					 dim oDb, oRs, vSql, vSubj, vContent, vName
+					 vSql = "SELECT * FROM faq"
+					vSql = vSql & " where qID = " & Cint(request("qid")) 
+
+					Set oDb = Server.CreateObject("ADODB.Connection")
+					oDb.Open application("DB_STR")
+					Set oRs = Server.CreateObject("ADODB.Recordset")
+					oRs.Open vSql, oDb
+
+					vname = Trim(oRs("qName"))
+					vSubj = GetCheckWord(Trim(oRs("qSubj")))
+					vContent = GetCheckWord(Trim(oRs("qContent")))
+					vContent = Replace(vContent, chr(10), "&gt;")
+				end if	
+
+
+%>
+<Script Language = "Javascript">
+
+</script>
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>자주묻는질문(FAQ) </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연말정산작업</a></li>
+        <li class="active">자주묻는질문</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+			<form  action="aa20_write_ok.exp" method="post" name="writeinform">
+			<input type="hidden" name="mode" value="insert">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="name" value="<%=session("name")%>">
+			<input type="hidden" name="email" value="<%=session("email")%>">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="qID"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+					<table  class="table table-bordered">
+						<colgroup>
+							<col width="18%">
+							<col width="*">
+						</colgroup>
+						<tr>
+							<th><label for="nickname"> 닉네임</label></th>
+							<td>
+									<input type="text" class="form-control" id="nickname" name="nickname" maxlength="50" disabled value="<%=session("K_Name")%>">
+							</td>
+						</tr>
+						<tr>
+							<th><label for="subject"> 분류</label></th>
+							<td>
+								<div class="form-group">
+								  <select class="form-control" name="ForumID" id="ForumID">
+									<option value="">분류선택</option>
+									<option value="A001">종합소득공제</option>
+									<option value="A002">그밖의소득공제</option>
+									<option value="A003">세액감면</option>
+									<option value="A004">세액공제</option>
+								  </select>
+								</div>
+
+							</td>
+						</tr>
+
+
+						<tr>
+							<th><label for="subject"> 제목</label></th>
+							<td>
+									<input type="text" id="subject" name="subject" maxlength="200" class="form-control">
+							</td>
+						</tr>
+
+						<tr height=22>
+	
+							<th><label for="content1"> 내용</label></th>
+	
+							<td>
+								<div class="box-body pad">
+								<textarea name="editor1" id="editor1" rows="10" cols="80" style="width: 100%; height: 200px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd;"></textarea>
+								</div>
+							</td>
+						  </tr>
+
+						<!--<tr>
+							<th><label for="qfilename"><span class="blank"></span>파일첨부(회사로고)</label></th>
+							<td>
+								<div class="mbrUploadTpl">
+									<input type="file" name="qfilename" id="qfilename">
+																		<p class="assist">(<em>3MB</em> 이내의 doc, docx, hwp, ppt, pptx, xls, xlsx, pdf, zip, jpg, gif 가능)</p>
+
+								</div>
+							</td>
+						</tr>-->
+					</table>
+					</form>
+<!--내용-->
+			</div><!--box-body-->
+				<div class="box-footer clearfix">
+					<div class="btn-group">
+						<button type="button"  class="btn btn-flat bg-navy btn-sm" onclick="javascript:check_val();">등록하기</button>
+						<button type="button"  class="btn btn-flat bg-default btn-sm" onclick="location.href='/Customer_C/CC_Main.asp?Customer_C_Oem_No=1';"><span>취소하기</span></button>
+					</div>
+				</div>
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.writeinform;
+
+
+	if (form.subject.value == "") {
+		alert("제목을 반드시 입력해야 합니다.");
+		form.subject.focus();
+		return;
+	}
+	//oEditors.getById["editor1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+
+
+	form.submit();
+}	
+//-->
+</script>

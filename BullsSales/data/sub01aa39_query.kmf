@@ -1,0 +1,69 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 a.empCd as empCd, a.nmKrn as nmKrn, a.idNmb1 as idNmb1, a.idNmb2 as idNmb2 " 
+	sDef = sDef & " 		,  a.Transfer_Date as Transfer_Date, a.dprcd as dprcd "
+	sDef = sDef & " 		, ( select dprNm from tbl_m_haad where cmpCd = '" & session("cmpCd") & "' and dprCd = a.dprCd ) as dprNm " 
+	sDef = sDef & " 		, a.fctCd as fctCd "
+	sDef = sDef & " 		,  h.fctNm "
+	sDef = sDef & " 		, a.Enter_Date as Enter_Date, a.reenter_date as  reenter_date "
+	sDef = sDef & " 		, a.Retire_Date as Retire_Date, a.Address as Address, a.WorkType as WorkType "
+	sDef = sDef & " 		, ( select smlNm from tbl_m_hada where lrgCd = 'WorkType' and smlCd = a.WorkType ) as WorkTypeNm "
+	sDef = sDef & " 		, Case When left(A.idNmb2,1) in ('1','3','5') Then '남'"
+	sDef = sDef & " 		 	  When left(A.idNmb2,1) in ('2','4','6') Then '여'"
+	sDef = sDef & " 		 	  Else '' End as Gender, count(*) over() as cnt "
+	sDef = sDef & " From tbl_t_baab a"
+	sDef = sDef & " 		 	  left outer join tbl_d_haac h on a.cmpCd = h.cmpCd and a.dprCd = h.dprCd and a.fctCd = h.fctCd "
+	sDef = sDef & " Where A.cmpCd = '" & session("cmpCd") & "' "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			dprNm=Rs("dprNm")
+			fctNm=Rs("fctNm")
+			WorkTypeNm=Rs("WorkTypeNm")
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			Gender=Rs("Gender")
+			idNmb1=Rs("idNmb1")
+			idNmb2=Rs("idNmb2")
+			idNmb = idNmb1 & " - " & idNmb2
+			Address=Rs("Address")
+			enter_date=Rs("enter_date")
+			reenter_date = Rs("reenter_date")
+			retire_date=Rs("retire_date")
+			Transfer_Date = Rs("Transfer_Date")
+%>
+		 [
+			"<%=dprNm%>",
+			"<%=fctNm%>",
+			"<%=WorkTypeNm%>",
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=Gender%>",
+			"<%=idNmb%>",
+			"<%=Address%>",
+			"<%=enter_date%>",
+			"<%=reenter_date%>",
+			"<%=retire_date%>",
+			"<%=Transfer_Date%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

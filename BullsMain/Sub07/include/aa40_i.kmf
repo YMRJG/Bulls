@@ -1,0 +1,209 @@
+<script language="javascript">
+function Row_New(f) {
+	if(confirm("부서을 신규 입력하시겠습니까?")) {
+		sform.dprCd.value = "";
+		//sform.fctCd.value = "";
+		sform.divCd.value = f;
+		sform.action = "aa40_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(dprCd,fctCd,divCd) {
+	sform.dprCd.value = dprCd;
+	sform.fctCd.value = fctCd;
+	sform.divCd.value = divCd;
+	sform.action = "aa40_detail.kmf";
+	sform.submit();
+}
+</script>
+<style>
+
+.left_side::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+</style>
+<%
+cusCd=request("cusCd")
+schcusNm=request("schcusNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>부서관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">부서관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa40.kmf" method="post">
+   <input type="hidden" name="cusCd" id="cusCd" value="">
+	<input type="hidden" name="divCd" value="<%=divCd%>">
+	<input type="hidden" name="dprCd" value="<%=Right(dprCd,4)%>">
+
+   <section class="content">
+ 
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive" style="width:90%; margin:0 auto;">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+	<table class="table table-bordered">
+		<caption>부서코드</caption>
+		<colgroup>
+			<col style="width:17%">
+			<col style="width:16%">
+			<col style="width:16%">
+			<col style="width:17%">
+			<col style="width:17%">
+			<col style="width:17%">
+		</colgroup>
+		<thead>
+			<tr>
+				<th>사업장</th>
+				<th>부서코드</th>
+				<th>부서명</th>
+				<th>부서유형</th>
+				<th>생성일</th>
+				<th>만료일</th>
+			</tr>
+		</thead>
+	</table>
+</div>
+			<div class="box-body table-responsive left_side" style="height:65%;overflow:scroll;width:90%; margin:0 auto;">
+	<table class="table table-bordered">
+		<caption>부서코드</caption>
+		<colgroup>
+			<col style="width:17%">
+			<col style="width:16%">
+			<col style="width:16%">
+			<col style="width:17%">
+			<col style="width:17%">
+			<col style="width:17%">
+		</colgroup>
+	<tbody>
+		<%
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			A.dprCd,"
+		sDef = sDef & "			A.dprNm,"
+		sDef = sDef & "			A.dprLevel,"
+		sDef = sDef & "			A.Create_Date,"
+		sDef = sDef & "			A.Expire_Date,"
+		sDef = sDef & "			B.smlNm		as idTax_Type,"
+		sDef = sDef & "			C.fctNm"
+		sDef = sDef & "	From"
+		sDef = sDef & "			tbl_m_haad A"
+		sDef = sDef & "			Left Outer Join tbl_m_hada B	On	A.cmpCd = B.cmpCd and	A.idTax_Type = B.smlCd and	B.lrgCd = 'idTax_Type'"
+		sDef = sDef & "			Left Outer Join tbl_m_haac C	On	A.cmpCd = C.cmpCd	and	A.fctCd = C.fctCd"
+		sDef = sDef & " Where"
+		sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		While Not Rs.EOF
+		Select Case Rs("dprLevel")
+		Case "1"
+		dprLevelNm="본사"
+		Case "2"
+		dprLevelNm="할인점"
+		Case "3"
+		dprLevelNm="대리점"
+		Case else
+		dprLevelNm=""
+        End select
+		%>
+		<tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("dprCd")%>');">
+			<td class="text-center"><%=Rs("fctNm")%></td>
+			<td class="text-center"><%=Rs("dprCd")%></td>
+			<td class="text-center"><%=Rs("dprNm")%></td>
+			<td class="text-center"><%=dprLevelNm%></td>
+			<td class="text-center"><%=Rs("Create_Date")%></td>
+			<td class="text-center"><%=Rs("Expire_Date")%></td>
+		</tr>
+		<%
+		Rs.MoveNext
+		Wend
+
+		Set Rs = Nothing
+		%>
+	</tbody>
+	</table>
+	<input type="hidden" name="dprCd" value="">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#cusCd11").select2({
+		
+			ajax: {
+			  url: '/data/select2_cusCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "법인을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+  $(function () {
+    $('#sub07aa40').DataTable({
+        "ajax": "/data/sub07aa40_query.kmf?cusCd=<%=cusCd%>&schcusNm=<%=schcusNm%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

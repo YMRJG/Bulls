@@ -1,0 +1,203 @@
+<%
+sn = request.servervariables("script_name")
+ip = request.servervariables("remote_addr")
+userId=UCase(session("userId"))
+sDef=""
+sDef=sDef&" select * from tbl_m_haab where cmpCd='"&session("cmpCd")&"'"
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+cmpNm=Rs("cmpNm")
+End If
+Rs.close
+Set Rs = Nothing
+
+%>
+
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+
+        <div class="form-group">
+			<select Name = "cmpCd"  class="form-control">
+								<option><%=cmpNm%></option>
+			</select>
+        </div>
+		<ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+<%
+If session("idLev")="A002" then
+	sDef=""
+	sDef=sDef&" select * "
+	sDef=sDef&" from tbl_m_hada a "
+	sDef=sDef&" inner join ("
+	sDef=sDef&"		select cmpCd,empCd,lrgCd "
+	sDef=sDef&"			from tbl_t_menu "
+	sDef=sDef&"			where cmpCd='"&cmpCd&"' and empCd='"&session("loginempCd")&"' and useYn='Y' "
+	sDef=sDef&"			group by cmpCd,empCd,lrgCd"
+	sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.smlCd=b.lrgCd"
+	sDef=sDef&" where a.cmpCd='"&cmpCd&"'"
+	sDef=sDef&" and a.lrgCd='menu'"
+	sDef=sDef&" order by smlCd"
+Else
+	sDef=""
+	sDef=sDef&" select * from tbl_m_hada"
+	sDef=sDef&" where cmpCd='"&cmpCd&"'"
+	sDef=sDef&" and lrgCd='menu'"
+
+	sDef=sDef&" order by smlCd"
+End if
+
+Set Rs = dbcon.execute(sDef)
+'Response.write sDef
+'Response.end
+Do Until Rs.eof'대메뉴
+%>
+        <li class="treeview <%If  InStr(UCase(sn),"/"&Rs("Ref_Key1")&"/") > 0 Then%>active<%End IF%>">
+         
+            <a href="#"><%=Rs("Ref_Key5")%> <span><%=Rs("smlNm")%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+<%
+
+If session("idLev") <> "A002" then
+sDef=""
+sDef=sDef&" select * from tbl_m_menu"
+sDef=sDef&" where cmpCd='"&cmpCd&"'"
+sDef=sDef&" and lrgCd='"&Rs("smlCd")&"'"
+sDef=sDef&" and depth='1'"
+sDef=sDef&" and useYn='Y'"
+
+sDef=sDef&" order by orderby"
+
+'sDef=sDef&" select a.cmpCd,a.lrgCd,a.midCd,max(b.mnuCd) as mnuCd,max(b.mnuNm) as mnuNm,max(b.folder) as folder,max(b.pgNm) as pgNm from tbl_t_menu a "
+'sDef=sDef&" inner join tbl_m_menu b on a.cmpCd=b.cmpCd and a.mnuIdx=b.idx"
+'sDef=sDef&"  where a.cmpCd='"&cmpCd&"'"
+'sDef=sDef&"  and a.lrgCd='"&Rs("smlCd")&"'"
+'sDef=sDef&"  and a.empCd='"&session("loginempCd")&"'"
+'sDef=sDef&"  group by a.cmpCd,a.lrgCd,a.midCd"
+'Response.write sDef
+else
+sDef=""
+'sDef=sDef&" select a.cmpCd,a.lrgCd,b.midCd,max(b.folder) as folder,min(b.pgNm) as pgNm ,max(b.mnuNm) as mnuNm ,max(c.mnuCd) as mnuCd "
+sDef=sDef&" select a.cmpCd,a.lrgCd,b.midCd,b.folder,b.pgNm ,B.mnuNm ,B.mnuCd "
+sDef=sDef&" from tbl_t_menu a  "
+sDef=sDef&" inner join tbl_m_menu b on a.cmpCd=b.cmpCd and a.mnuIdx=b.idx "
+sDef=sDef&" left outer join tbl_m_menu c on a.cmpCd=b.cmpCd and b.midCd=c.mnuCd "
+sDef=sDef&"  where a.cmpCd='"&cmpCd&"'"
+sDef=sDef&"  and a.lrgCd='"&Rs("smlCd")&"'"
+sDef=sDef&"  and a.empCd='"&session("loginempCd")&"'"
+'sDef=sDef&" and c.useYn='Y'"
+'sDef=sDef&"  group by a.cmpCd,a.lrgCd,b.midCd "
+'sDef=sDef&"  order by max(b.orderby) "
+sDef=sDef&"  order by b.orderby "
+End If
+'Response.write sDef
+'Response.end
+Set iRs = dbcon.execute(sDef)
+
+Do Until iRs.eof'depth 1 메뉴
+
+sDef=""
+sDef=sDef&" select * from tbl_m_menu where cmpCd='"&cmpCd&"'"
+sDef=sDef&" and lrgCd='"&Rs("smlCd")&"'"
+sDef=sDef&" and depth='2'"
+sDef=sDef&" and midCd='"&iRs("mnuCd")&"'"
+sDef=sDef&" and '/'+folder+'/'+pgNm = '"&sn&"'"
+sDef=sDef&" and useYn='Y'"
+'Response.write sDef & "<br>"
+'Response.end
+Set iiRs = dbcon.execute(sDef)
+sss=""
+If Not(iiRs.eof And iiRs.bof) then
+	sss="active"
+Else
+	If  InStr(UCase(sn),"/"&UCase(iRs("folder"))&"/"&UCase(iRs("pgNm"))) > 0 Then
+	sss="active"
+	End if
+End If
+iiRs.close
+
+'If InStr(UCase(sn),"/SUB09/AA34") > 0 And UCase(iRs("folder"))="SUB09" And UCase(iRs("pgNm"))="AA82.KMF" Then
+'sss="active"
+'End if
+'If InStr(UCase(sn),"/SUB09/AA32") > 0 And UCase(iRs("folder"))="SUB09" And UCase(iRs("pgNm"))="AA82.KMF" Then
+'sss="active"
+'End if
+'If  InStr(UCase(sn),"/"&f&"/"&p) > 0 Then
+'sss="active"
+'End if
+If iRs("mnuNm")="연말정산" Then
+%>
+            <li class="<%=sss%>"><a href='http://admin.uniquepay.co.kr' target='_blank'><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%></a></li>
+<%
+elseIf iRs("mnuNm")="사직원" Then
+	If request.servervariables("REMOTE_ADDR")=session("ip") then
+	%>
+			   <li class="<%=sss%>"><a href='/<%=iRs("folder")%>/<%=iRs("pgNm")%>'><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%></a></li>
+	<%
+	else%>
+			   <li class="<%=sss%>"><a href='#' onclick="alert('준비중입니다');"><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%>(준비중)</a></li>
+	<%
+	End if
+elseIf iRs("mnuNm")="자체계약서등록" Then
+	If request.servervariables("REMOTE_ADDR")=session("ip") then
+	%>
+			   <li class="<%=sss%>"><a href='/<%=iRs("folder")%>/<%=iRs("pgNm")%>'><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%></a></li>
+	<%
+	End if
+else
+%>
+            <li class="<%=sss%>"><a href='/<%=iRs("folder")%>/<%=iRs("pgNm")%>'><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%></a></li>
+<%
+End if
+iRs.movenext
+Loop
+iRs.close
+%>
+		  </ul>
+          
+        </li>
+<%
+Rs.movenext
+Loop
+'Response.end
+Rs.close
+Set Rs = nothing
+%>
+
+<%If session("idLev")="A002" then %>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>기타</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <!--<li class="<%=s9920%>"><a href="/Sub99/aa20.kmf"><i class="glyphicon glyphicon-menu-right"></i> 공지사항</a></li>-->
+            <li class="<%=s9910%>"><a href="/logout.html"><i class="glyphicon glyphicon-menu-right"></i> 로그아웃</a></li>
+          </ul>
+        </li>
+<%End if%> 
+<%If ip=session("ip") then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span><%=sn%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의 관리</a></li>
+          </ul>
+        </li>
+<%End if%>
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

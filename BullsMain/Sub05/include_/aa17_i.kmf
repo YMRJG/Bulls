@@ -1,0 +1,798 @@
+<%
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+Function InnerCombo(arg1,arg2,arg3)
+
+        sDef = ""
+        sDef = sDef & " SELECT 	 A.smlCd AS CODE"
+        sDef = sDef & "			,A.smlNm AS NAME"
+        sDef = sDef & "	   		,CASE WHEN A.smlCd = '"& arg3 &"' THEN 'Selected' ELSE '' END AS COMBO_METHOD"
+   	    sDef = sDef & " FROM	 tbl_m_hada A"
+        sDef = sDef & " WHERE	1 = 1 "
+        sDef = sDef & "			AND cmpCd   = '"& arg1 &"'"
+        sDef = sDef & "			AND lrgCd = '"& arg2 &"'"
+        	
+       	Set Rs1 = Dbcon.Execute(sDef)
+
+		If Not (Rs1.EOF and Rs1.BOF) Then
+
+	       	While Not Rs1.EOF
+				       	
+		       	Response.Write chr(13) & "<option value='" & Rs1("CODE") & "' " & Rs1("COMBO_METHOD") & "> " & Rs1("NAME") & "</option>"
+		       	Rs1.MoveNext
+			Wend
+        	
+		End If
+
+       	Rs1.close 
+
+End Function 
+
+Search_nmKrn	= chkRequest(Request("Search_nmKrn"),"x")
+Search_idNmb = chkRequest(Request("Search_idNmb"),"x")
+Search_bsYymm= chkRequest(Request("Search_bsYymm"),"x")
+Search_fctCd	= chkRequest(Request("Search_fctCd"),"x")
+Search_prvDt = chkRequest(Request("Search_prvDt"),"x")
+Search_Tax_Return_Yymm= chkRequest(Request("Search_Tax_Return_Yymm"),"x")
+
+Default_Daily_Paid = "N"
+Default_Tax_Rate = "6"
+Default_inoutYn3 = "A001"
+Default_Work_Days = ""
+
+rDef = ""
+rDef = rDef & "	(	SELECT 	 A.cmpCd             "
+rDef = rDef & "				,A.IDX                  "
+rDef = rDef & "				,A.fctCd             "
+rDef = rDef & "				,A.bsYymm            "
+rDef = rDef & "				,A.prvDt           "
+rDef = rDef & "				,A.nmKrn               "
+rDef = rDef & "				,A.inoutYn3         "
+rDef = rDef & "				,A.idNmb			    "
+rDef = rDef & "				,A.ADDRESS			    "
+rDef = rDef & "				,A.prvTotal          "
+rDef = rDef & "				,A.TAX_RATE             "
+rDef = rDef & "				,isnull(A.DECI_INCOME,0) as DECI_INCOME           "
+rDef = rDef & "				,isnull(A.Deci_Jumin,0) as Deci_Jumin            "
+rDef = rDef & "				,ISNULL(A.NP_TF_AMT,0)  AS NP_TF_AMT	"
+rDef = rDef & "				,ISNULL(A.NHI_TF_AMT,0) AS NHI_TF_AMT	"
+rDef = rDef & "				,ISNULL(A.empins_TF_AMT,0)	AS empins_TF_AMT	"
+rDef = rDef & "				,ISNULL(A.ETC_TF_AMT,0)	AS ETC_TF_AMT	"
+rDef = rDef & "				,A.DAILY_PAID           "
+rDef = rDef & "				,A.WORK_DAYS            "
+rDef = rDef & "				,A.TAX_RETURN_YYMM      "
+rDef = rDef & "				,A.PRINT_YN             "
+rDef = rDef & "				,A.UserEmpCd          "
+rDef = rDef & "				,A.UserDprCd       "
+rDef = rDef & "				,A.obligationCmpNm  "
+rDef = rDef & "				,A.obligationRegiNo   "
+rDef = rDef & "				,A.obligationArtPrs "
+rDef = rDef & "				,A.obligationBossNm "
+rDef = rDef & "				,A.obligationCmpAddr  "
+rDef = rDef & "				,A.obligationCmpTel	"
+rDef = rDef & "				,A.PHONE_NUMBER			"
+rDef = rDef & "		FROM	tbl_t_cbag	A				"
+rDef = rDef & "		WHERE	1=1                     "
+rDef = rDef & "			AND A.cmpCd = ''"& cmpCd &"''"
+rDef = rDef & "			AND Not (A.Daily_Paid = ''Y'')"
+
+If ( Search_fctCd <> "" and Search_fctCd <> "*") Then
+	rDef = rDef & "		AND A.fctCd = ''" & Search_fctCd &"''"
+End if 
+
+If ( Search_bsYymm <> "" and Search_bsYymm <> "*") Then
+	rDef = rDef & "		AND A.bsYymm =''"& Search_bsYymm &"''"
+End if 
+
+If ( Search_idNmb <> "" and Search_idNmb <> "*") Then
+	rDef = rDef & "		AND ( A.idNmb LIKE ''%" & Search_idNmb &"%''"
+	rDef = rDef & "			OR A.idNmb LIKE ''%" & Replace(Search_idNmb,"-","") &"%'')"
+End if 
+
+If ( Search_nmKrn <> "" and Search_nmKrn <> "*") Then
+	rDef = rDef & "		AND A.nmKrn LIKE ''%" & Replace(Search_nmKrn,"-","") &"%''"
+End if 
+
+If ( Search_prvDt <> "" and Search_prvDt <> "*") Then
+	rDef = rDef & "		AND A.prvDt LIKE ''" & Search_prvDt &"%''"
+End if 
+rDef = rDef & "	) A"
+
+
+PageSize = 10	
+
+sDef = ""
+sDef = sDef & " EXEC sp_paging  "	
+sDef = sDef & "					 'A.*'"					
+sDef = sDef & "					,'A.IDX'"				
+sDef = sDef & "					,'"& rDef & "'"			
+sDef = sDef & "					," & Page 				
+sDef = sDef & "					," & PageSize			
+sDef = sDef & "					,1"						
+sDef = sDef & "					,1"						
+sDef = sDef & "					,''"					
+sDef = sDef & "					,'A.IDX DESC'"			
+sDef = sDef & "					,''"					
+
+if session("user_id")="jjinwoo" then
+	response.write sDef
+	response.end
+end If
+
+Set Rs = Dbcon.Execute (sDef)
+
+
+%>
+<script language="javascript">
+
+function RowInsert(Getform) {
+
+	if (Getform.fctCd.value == "") {
+		alert("사업장을 입력하십시오.");
+		Getform.fctCd.focus();
+		return;
+	}
+
+	if (Getform.bsYymm.value == "" || Getform.bsYymm.value.length != 7) {
+		alert("귀속년월을 입력하십시오.");
+		Getform.bsYymm.focus();
+		return;
+	}
+
+	if (Getform.prvDt.value == "" || Getform.prvDt.value.length != 7) {
+		alert("지급년월을 입력하십시오.");
+		Getform.prvDt.focus();
+		return;
+	}
+	
+
+	if (Getform.idNmb.value == "") {
+		alert("주민번호를 입력하십시오.");
+		Getform.idNmb.focus();
+		return;
+	}
+
+	if (Getform.nmKrn.value == "") {
+		alert("성명을 입력하십시오.");
+		Getform.nmKrn.focus();
+		return;
+	}
+
+	if (Getform.Work_Days.value <= 0 || Getform.Work_Days.value == "" ) {
+		alert("월지급내역은 근무일수 0일 이상이어야 합니다.");
+		Getform.Work_Days.focus();	
+		return;
+	}
+
+	
+	var Register_Num = Getform.idNmb.value.replace("-","");
+
+	if (Getform.inoutYn3.value == "A002") {
+
+		if(!Check_Frgn_Register_Num(Register_Num)){
+				alert("외국인등록번호에 오류가 있습니다. 다시 확인하십시오.");
+				Getform.idNmb.focus();
+				return false;
+			}
+	} else {	
+
+		if(!Check_Register_Num(Register_Num)){
+			alert("주민등록번호를 바르게 적어 주십시오.");
+			Getform.idNmb.focus();
+			return false;
+		}	
+	}
+	
+	Msg = "저장 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Insert";
+		Getform.action = "aa17_ok.kmf?Page=<%=Page%>";
+		Getform.submit();
+		return;
+	}
+
+}
+
+function RowUpdate(Getform) {
+
+	if (Getform.fctCd.value == "") {
+		alert("사업장을 입력하십시오.");
+		Getform.fctCd.focus();
+		return;
+	}
+
+	if (Getform.bsYymm.value == "" || Getform.bsYymm.value.length != 7) {
+		alert("귀속년월을 입력하십시오.");
+		Getform.bsYymm.focus();
+		return;
+	}
+
+	if (Getform.prvDt.value == "" || Getform.prvDt.value.length != 7) {
+		alert("지급년월을 입력하십시오.");
+		Getform.prvDt.focus();
+		return;
+	}
+
+	if (Getform.idNmb.value == "") {
+		alert("주민번호를 입력하십시오.");
+		Getform.idNmb.focus();
+		return;
+	}
+	
+	if (Getform.nmKrn.value == "") {
+		alert("성명을 입력하십시오.");
+		Getform.nmKrn.focus();
+		return;
+	}
+
+	if (Getform.Work_Days.value <= 0 || Getform.Work_Days.value == "" ) {
+		alert("월지급내역은 근무일수 0일 이상이어야 합니다.");
+		Getform.Work_Days.focus();	
+		return;
+	}
+	
+	var Register_Num = Getform.idNmb.value.replace("-","");
+
+	if (Getform.inoutYn3.value == "A002") {
+		if(!Check_Frgn_Register_Num(Register_Num)){
+				alert("외국인등록번호에 오류가 있습니다. 다시 확인하십시오.");
+				Getform.idNmb.focus();
+				return false;
+			}
+	} else {	
+		if(!Check_Register_Num(Register_Num)){
+			alert("주민등록번호를 바르게 적어 주십시오.");
+			Getform.idNmb.focus();
+			return false;
+		}	
+	}
+	
+	Msg = "수정 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Update";
+		Getform.action = "aa17_ok.kmf?Page=<%=Page%>";
+		Getform.submit();
+		return;
+	}
+}
+
+function RowDelete(Getform) {
+
+	Msg = "삭제 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Delete";
+		Getform.action = "aa17_ok.kmf?Page=<%=Page%>";
+		Getform.submit();
+		return;
+	}
+}
+
+function day_laborer_tax(pay,work_day,basic_rate){
+
+	var credit_rate = new Number('45');
+
+	var limit = new Number('100000');
+
+	var daily_pay =  Math.floor((pay/work_day) - limit);
+	var tax ;
+
+	if ( eval(daily_pay) > 0) {
+
+		tax = Math.floor(daily_pay * (basic_rate/1000) * (credit_rate/100) * work_day)*10;
+	}
+
+	if (isNaN(tax) || tax == null){
+		tax = 0;	
+	} 
+	
+	return tax ;
+} 
+
+
+function Caculation(Getform,Gubun){
+	var Income,Jumin ;
+	var Tax_Rate = new Number(StrToNum(Getform.Tax_Rate.value));
+	var prvTotal = new Number(StrToNum(Getform.prvTotal.value));
+	var Work_Days = new Number(StrToNum(Getform.Work_Days.value));
+	var Deci_Income = new Number(StrToNum(Getform.Deci_Income.value));
+	var ETC_TF_AMT = new Number(StrToNum(Getform.ETC_TF_AMT.value));
+	var pay = prvTotal - ETC_TF_AMT;
+
+	var prvTotal_str = new String(prvTotal);
+	Getform.prvTotal.value = Convert_float(prvTotal_str);
+
+	if (Work_Days <= 0) {
+		alert("월지급내역은 근무일수 0일 이상이어야 합니다.");
+		Getform.Work_Days.focus();	
+		return;
+	}
+	if (Gubun=='1'){
+
+		Income = day_laborer_tax(pay,Work_Days,Tax_Rate);
+		Jumin = Math.floor(Income/100)*10;
+		
+	} else if (Gubun=='2'){
+		Income = Math.floor(Deci_Income);
+		Jumin = Math.floor(Income/100)*10;
+	}
+
+
+	if (Income <= 1000){
+		Income = 0;
+		Jumin = 0;
+	}
+	var Income_str = new String(Income);
+	var Jumin_str = new String(Jumin);
+
+	Getform.Deci_Income.value = Convert_float(Income_str);
+	Getform.Deci_Jumin.value = Convert_float(Jumin_str);	
+}
+
+
+
+function Prev_Page(Page){
+	if (Page < 1) {
+		sform.Page.value = 1;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(sform.TotalPage.value)){
+		sform.Page.value = sform.TotalPage.value;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+
+function Go_Page(Page){
+	sform.Page.value = Page;
+	sform.submit();
+}
+
+function Data_Convert(){
+
+	if (Dataform.bsYymm.value == "" || Dataform.bsYymm.value.length != 7) {
+		alert("귀속년월을 입력하십시오.");
+		Dataform.bsYymm.focus();
+		return;
+	}
+	
+	
+	Msg = " 대상년월 : " + Dataform.bsYymm.value + "의 일용직 히스토리 데이타 가져오기 하시겠습니까?";
+	if (confirm(Msg)) {
+		Dataform.Process.value = "DATA_CONVERT";
+		Dataform.action = "aa17_ok.kmf?Page=<%=Page%>";
+		Dataform.submit();
+		return;
+	}
+}	
+
+function SetBasicData(el){
+	eform.bsYymm.value = el.Search_bsYymm.value;
+	eform.prvDt.value = el.Search_prvDt.value;
+	eform.idNmb.value = el.Search_idNmb.value;
+	document.iform_Set.tform.idNmb.value = el.Search_idNmb.value;
+	document.iform_Set.tform.Daily_Paid.value = eform.Daily_Paid.value;
+	document.iform_Set.tform.submit();
+}
+
+function Set_iform(){
+	document.iform_Set.location = "aa17_search.kmf";
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>월지급내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">월지급내역</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa17.kmf">월지급내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa18.kmf">일지급내역</a></span></li>
+					<li class=""><span><a class="tab" href="E_Submit.kmf">전산매체작성</a></span></li>
+					<li class=""><span><a class="tab" href="aa19.kmf">지급조서</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">기타근로소득</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form name="sform" action="aa17.kmf" method="post">
+						<input type="hidden" name="Daily_Paid" value="<%=Default_Daily_Paid%>">
+						<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+						<input type="hidden" name="Page" value="<%=Page%>">	
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 신고구분</span> 
+						<Select	name="Search_fctCd" class="select_s_38">
+							<Option Selected Value = "">전체</option>
+								<%
+							  sDef = ""
+							  sDef = sDef & " SELECT	fctCd 	,fctNm "
+							 sDef = sDef & " FROM	tbl_m_haac"
+							  sDef = sDef & " WHERE	1=1 "
+							  sDef = sDef & "		AND cmpCd = '"& cmpCd &"'"
+					
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							While Not Rs1.EOF
+							%>
+								<Option value="<%=Rs1("fctCd")%>" <% If Search_fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+							<%
+							Rs1.MoveNext
+							Wend
+					
+							Set Rs1= Nothing
+							%>
+						</Select>&nbsp;</li> 
+						<li><span>■ 귀속년월</span> <input  maxlength="7" class="input_s_30" name="Search_bsYymm" id="Search_bsYymm" Onkeyup="javascript:Convert_Yymm(this);" value="<%=Search_bsYymm%>" onkeypress="javascript:Check_Enter(sform,'aa17.kmf?Page=1');">&nbsp;<input type="button" id="btn_Search_bsYymm" value="" /></li>
+						<li><span>■ 지급년월</span> <input  maxlength="10" class="input_s_30" name="Search_prvDt" id="Search_prvDt" Onkeyup="javascript:Convert_Yymm(this);" value="<%=Search_prvDt%>" onkeypress="javascript:Check_Enter(this.form,'aa17.kmf?Page=1');">&nbsp;<input type="button" id="btn_Search_prvDt" value="" /></li> 
+					</ul><br>
+					<ul>
+						<li><span>■ 주민번호</span> <input class="input_s_30" name="Search_idNmb"  maxlength="20" onKeyUp="return Check_Id(this);" value="<%=Search_idNmb%>" ondblclick="javascript:SetBasicData(this.form);">&nbsp;</li> 
+						<li><span>■ 성명</span> <input class="input_s_30" name="Search_nmKrn" value="<%=Search_nmKrn%>" onkeypress="javascript:Check_Enter(this.form,'aa17.kmf?Page=1');"> 
+							<button type="submit" class="btn btn-default" onclick="javascript:Check_Search(sform,'aa17.kmf');">조회</button>
+						</li> 
+					</ul>
+					</div>
+
+					</form>
+					<br>
+					<form name="Dataform" action="aa17_ok.kmf" method="post">
+					<input type="hidden" name="Daily_Paid" value="<%=Default_Daily_Paid%>">
+					<input type="hidden" name="Tax_Rate" value="<%=Default_Tax_Rate%>">
+					<input type="hidden" name="Process" value="">
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사업장</span> 
+							<Select	name="fctCd" class="select_s_40">
+								<Option Selected Value = "">전체</option>
+									<%
+								  sDef = ""
+								  sDef = sDef & " SELECT	fctCd 	,fctNm "
+								 sDef = sDef & " FROM	tbl_m_haac"
+								  sDef = sDef & " WHERE	1=1 "
+								  sDef = sDef & "		AND cmpCd = '"& cmpCd &"'"
+						
+								Set Rs1 = Dbcon.Execute(sDef)
+
+								While Not Rs1.EOF
+								%>
+									<Option value="<%=Rs1("fctCd")%>"><%=Rs1("fctNm")%></option>
+								<%
+								Rs1.MoveNext
+								Wend
+						
+								Set Rs1= Nothing
+								%>
+							</Select>&nbsp;</li> 
+						<li><span>■ 귀속년월</span> <input  maxlength="7" class="input_s_18" name="bsYymm" id="bsYymm" Onkeyup="javascript:Convert_Yymm(this);" value="" >&nbsp;<input type="button" id="btn_bsYymm" value="" />
+							<button type="submit" class="btn btn-default" onclick="javascript:Data_Convert();">자료가져오기</button>
+						</li> 
+					</ul>
+					</div>
+					</form>
+					<div class="list_header mt20">
+						<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+						<span class="s2 text_bold text_blue f15" style="margin-top:5px">월지급내역</span>   
+					</div>
+
+							<div class="left_list mt20">
+								<table>
+									<caption>사번</caption>
+									<colgroup>
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+										<col style="width:5.88%">
+									</colgroup>
+									<thead>
+									<tr> 
+										 <th style="letter-spacing: -1;line-height:12pt;">사업장</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">귀속<br>년월</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">지급<br>년월</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">주민번호</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">성명</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">내/외국인</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">주소</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">전화번호</td>
+										 <th style="letter-spacing: -1;line-height:12pt;" >근무<br>일수</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">지급액</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">소득세</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">지방<br>소득세</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">국민<br>연금</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">건강<br>보험</td>
+										 <th style="letter-spacing: -1;line-height:12pt;">고용<br>보험</td>		
+										<th style="letter-spacing: -1;line-height:12pt;">비과세</td>								    				    				    
+										 <th></td>
+								</tr>
+								<%
+								If Not (Rs.EOF and Rs.BOF) Then
+									i = 0
+									While Not Rs.EOF 
+								%>
+								<form name="form<%=i%>" action="aa17_ok.kmf" method="post">
+								<input type="hidden" name="Daily_Paid" value="<%=Rs("DAILY_PAID")%>">
+								<input type="hidden" name="Tax_Rate" value="<%=Rs("TAX_RATE")%>">
+								<input type="hidden" name="Idx" value="<%=Rs("IDX")%>">
+								<input type="hidden" name="fctCd_Hidden" value="<%=Rs("fctCd")%>">			
+								<input type="hidden" name="Process" value="">
+								<tr>
+									<td class="text-center">
+										<Select	name="fctCd" class="select_s">
+											<%
+											  sDef = ""
+											  sDef = sDef & " SELECT 	A.fctCd ,A.fctNm "
+											 sDef = sDef & " FROM	tbl_m_haac A"
+											  sDef = sDef & " WHERE	1 = 1 "
+											  sDef = sDef & "			AND cmpCd = '"& cmpCd &"'"
+									
+											Set Rs1 = Dbcon.Execute(sDef)
+											%>
+												<Option Value = ""></option>
+											<%
+											While Not Rs1.EOF
+											%>
+												<Option value="<%=Rs1("fctCd")%>" <% If Rs("fctCd") = Rs1("fctCd") Then %> Selected <% End If %>><%=Rs1("fctNm")%></option>
+											<%
+												Rs1.MoveNext
+											Wend
+									
+											Rs1.Close 
+											%>
+										</Select>
+									</td>
+									<td class="text-center"> 
+									<input type="text" name="bsYymm" maxlength="7" Onkeyup="javascript:Convert_Yymm(this);" style="border: 0px" class="input_s" value="<%=Rs("bsYymm")%>" readonly></td>
+									<td class="text-center"> 
+									<input type="text" name="prvDt" maxlength="7" Onkeyup="javascript:Convert_Yymm(this);" style="border: 0px" class="input_s" value="<%=Rs("prvDt")%>"></td>
+									<td class="text-center"> <input type="text" name="idNmb"  class="input_s" maxlength="14" value="<%=Rs("idNmb")%>" onKeyUp="return Check_Id(this);" readonly></td>
+									<td class="text-center"> <input type="text" name="nmKrn" class="input_s" maxlength="35" value="<%=Rs("nmKrn")%>"></td>
+									<td class="text-center">
+										<select name="inoutYn3" class="select_s">
+												<option Selected value= ""></option>
+												<% Call InnerCombo("Pubc","102",Rs("inoutYn3")) %>
+										</select>
+									</td>
+									<td class="text-center"><input type="text" name="Address"  class="input_s" maxlength="150" value="<%=Rs("ADDRESS")%>"></td>
+									<td class="text-center"><input type="text" name="Phone_Number"  class="input_s" maxlength="15" value="<%=Rs("PHONE_NUMBER")%>"></td>
+									<td class="text-center"><input type="text" name="Work_Days" class="input_s" style="border:0px;text-align:center; " maxlength="13" value="<%=FormatNumber(Rs("WORK_DAYS"),0)%>" ></td>
+									<td class="text-center"><input type="text" name="prvTotal" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("prvTotal"),0)%>" onfocus="javascript:this.select();" onblur="javascript:Caculation(document.form<%=i%>,'1');" onpropertychange = "javascript:Convert_float(this.value);"></td>
+									<td class="text-center">
+									<input type="text" name="Deci_Income" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("DECI_INCOME"),0)%>" onfocus="javascript:this.select();" onpropertychange = "javascript:Convert_float(this.value);"></td>
+									<td class="text-center">
+									<input type="text" name="Deci_Jumin" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("Deci_Jumin"),0)%>" onfocus="javascript:this.select();" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="NP_TF_AMT" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("NP_TF_AMT"),0)%>" onfocus="javascript:this.select();" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="NHI_TF_AMT" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("NHI_TF_AMT"),0)%>" onfocus="javascript:this.select();" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="empins_TF_AMT" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("empins_TF_AMT"),0)%>" onfocus="javascript:this.select();" onpropertychange = "javascript:Convert_float(this.value);" ></td>												
+									<td class="text-center">
+									<input type="text" name="ETC_TF_AMT" class="input_s" maxlength="13" value="<%=FormatNumber(Rs("ETC_TF_AMT"),0)%>" onfocus="javascript:this.select();" onblur="javascript:Caculation(document.form<%=i%>,'1');" onpropertychange = "javascript:Convert_float(this.value);" ></td>																
+									<td class="text-center" >
+										<div class="box-footer" align="right">	   
+											<button type="button" class="btn btn-success" onclick="javascript:RowUpdate(document.form<%=i%>);">저장</button>
+											<button type="button" class="btn btn-danger" onclick="javascript:RowDelete(document.form<%=i%>);">삭제</button>
+										</div>
+								</tr>
+								</form>
+								<%		Rs.MoveNext 
+										i= i + 1
+									wEnd
+								
+									Set Rs = Rs.NextRecordSet
+
+									TotalPage = Rs("PageCount")				
+										
+									Rs.Close
+									Set Rs = Nothing
+								End If %>
+								<form name="eform" action="aa17_ok.kmf" method="post">
+								<input type="hidden" name="Daily_Paid" value="<%=Default_Daily_Paid%>">
+								<input type="hidden" name="Tax_Rate" value="<%=Default_Tax_Rate%>">
+								<input type="hidden" name="Process" value="">
+								<tr>
+									<td class="text-center">
+										<select	name="fctCd" class="select_s">
+											<%
+											  sDef = ""
+											  sDef = sDef & " SELECT 	A.fctCd ,A.fctNm "
+											 sDef = sDef & " FROM	tbl_m_haac A"
+											  sDef = sDef & " WHERE	1 = 1 "
+											  sDef = sDef & "			AND cmpCd = '"& cmpCd &"'"
+									
+											Set Rs1 = Dbcon.Execute(sDef)
+											%>
+												<Option Selected Value = ""></option>
+											<%
+											While Not Rs1.EOF
+											%>
+												<Option value="<%=Rs1("fctCd")%>"><%=Rs1("fctNm")%></option>
+											<%
+												Rs1.MoveNext
+											Wend
+									
+											Rs1.Close 
+											%>
+										</Select>
+									</td>
+									<td class="text-center">
+									<input type="text" name="bsYymm" maxlength="7" Onkeyup="javascript:Convert_Yymm(this);" style="border: 0px" class="input_s"></td>
+									<td class="text-center">
+									<input type="text" name="prvDt" maxlength="7" Onkeyup="javascript:Convert_Yymm(this);" style="border: 0px" class="input_s"></td>
+									<td class="text-center"><input type="text" name="idNmb"  class="input_s" maxlength="14" onKeyUp="return Check_Id(this);"></td>
+									<td class="text-center"><input type="text" name="nmKrn" class="input_s" maxlength="35"></td>
+									<td class="text-center">
+										<select name="inoutYn3" class="select_s">
+											<option value= ""></option>
+											<% Call InnerCombo("AAAA","102",Default_inoutYn3) %>
+										</select>
+									</td>
+									<td class="text-center">
+									<input type="text" name="Address"  class="input_s" maxlength="150"></td>
+									<td class="text-center"><input type="text" name="Phone_Number"  class="input_s" maxlength="15" value=""></td>
+									<td class="text-center"><input type="text" name="Work_Days" class="input_s" style="border:0px;text-align:center; " maxlength="13" value="<%=Default_Work_Days%>" ></td>
+									<td class="text-center"><input type="text" name="prvTotal" class="input_s" maxlength="13" onfocus="javascript:this.select();" onblur="javascript:Caculation(this.form,'1');" onpropertychange = "javascript:Convert_float(this.value);"></td>
+									<td class="text-center">
+									<input type="text" name="Deci_Income" class="input_s" maxlength="13" onpropertychange = "javascript:Convert_float(this.value);"></td>
+									<td class="text-center">
+									<input type="text" name="Deci_Jumin" class="input_s" maxlength="13" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="NP_TF_AMT" class="input_s" maxlength="13" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="NHI_TF_AMT" class="input_s" maxlength="13" onpropertychange = "javascript:Convert_float(this.value);" ></td>
+									<td class="text-center">
+									<input type="text" name="empins_TF_AMT" class="input_s" maxlength="13" onpropertychange = "javascript:Convert_float(this.value);" ></td>												
+									<td class="text-center">
+									<input type="text" name="ETC_TF_AMT" class="input_s" maxlength="13" onblur="javascript:Caculation(this.form,'1');" onpropertychange = "javascript:Convert_float(this.value);" ></td>																
+									<td class="text-center" >
+										<div class="box-footer" align="right">	   
+											<button type="button" class="btn btn-success" onclick="javascript:RowInsert(document.eform);">저장</button>
+										</div>
+									</td>
+								</tr>
+								</form>
+							</table>
+					</div>
+
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<% If Cint(Page) > 1 Then %>
+								<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_idNmb1=<%=Search_idNmb1%>&Search_idNmb2=<%=Search_idNmb2%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=fctCd%>&Search_nmKrn=<%=Search_nmKrn%>"><i class="ic">‹</i></a></span>
+							<% End if%>
+						</span>
+
+						<span class="pages">
+							<% If TotalPage > 0 Then %>
+									<span class="m on"><a href="#"><%=Page%></a></span> /
+									<span class="m"><a href="#"><%=TotalPage%></a></span>
+							<% End if%>
+						</span>
+
+						<span class="control">
+							 <% If Cint(Page) < TotalPage Then %>
+								<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_idNmb1=<%=Search_idNmb1%>&Search_idNmb2=<%=Search_idNmb2%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=fctCd%>&Search_nmKrn=<%=Search_nmKrn%>"><i class="ic">›</i></a></span>
+							<% End if%>
+						</span>
+					</div>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+    var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Search_bsYymm').monthpicker(options);
+
+   $('#btn_Search_bsYymm').bind('click', function () {
+      $('#Search_bsYymm').monthpicker('show');
+   });
+
+    $('#Search_prvDt').monthpicker(options);
+
+   $('#btn_Search_prvDt').bind('click', function () {
+      $('#Search_prvDt').monthpicker('show');
+   });
+
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Search_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_Search_prvDt {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+

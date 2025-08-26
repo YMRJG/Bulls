@@ -1,0 +1,212 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 %>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+</head>
+<%
+empCd = Trim(request("empCd"))
+nmKrn = Trim(request("nmKrn"))
+popYn = Trim(Request("popYn"))
+Search_Scmp = Trim(Request("Search_Scmp"))
+
+wrkToday = Request("wrkToday")
+If wrkToday = "" Then
+wrkToday = Date()
+End If
+wrkToday1 = Request("wrkToday1")
+If wrkToday1 = "" Then
+wrkToday1 = Date()
+End If
+dept = Request("dept")
+
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.empCd					as	empCd1 "
+	sDef = sDef & " ,a.cmpCd				as	cmpCd "
+	sDef = sDef & " ,a.nmKrn				as	strNm "
+	sDef = sDef & " ,isnull(c.gngHour,'')	as	gngHour "
+	sDef = sDef & " ,isnull(c.qtngTime,'')	as	qtngTime "
+	sDef = sDef & " ,isnull(c.gngOut,'')	as	gngOut "
+	sDef = sDef & " ,isnull(c.rtrn,'')		as	rtrn "
+	sDef = sDef & " ,isnull(c.wrkToday,'')	as	wrkToday "
+	sDef = sDef & " ,b.cmpGngHour			as	cmpGngHour "
+	sDef = sDef & " ,b.cmpQtngHour			as	cmpQtngHour "
+	sDef = sDef & " ,e.scmpNm				as	scmpNm "
+	sDef = sDef & " ,e.scmpCd				as	scmpCd "
+	sDef = sDef & " , datediff(minute,isnull(gnghour,''),isnull(qtngTime,'')) as	wrkTime "
+'	sDef = sDef & " , Case When datediff(hour,isnull(gngOut,''),isnull(rtrn,'')) <> '' then datediff(hour,isnull(gngOut,''),isnull(qtngTime,''))  else '' end as	outTime "
+	sDef = sDef & " ,C.crtMng				as		crtMng "
+	sDef = sDef & " ,da.smlNm				as		jobGrpNM, c.bigo, "
+	sDef = sDef & "  A.GELE, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'GELE' and smlCd = A.GELE ) as GELENM, "
+	sDef = sDef & "  A.CHANNEL, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'CHANNEL' and smlCd = A.CHANNEL) as CHANNELNM, "
+	sDef = sDef & "  A.SAUP, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'SAUP' and smlCd = A.SAUP) as SAUPNM, "
+	sDef = sDef & "  A.JIJUM, (select smlNm from tbl_m_hada where cmpCd = A.cmpCd and lrgCd = 'JIJUM' and smlCd = A.JIJUM) as JIJUMNM "
+	sDef = sDef & " From tbl_t_baab a "
+	sDef = sDef & " Left Outer Join absnAndTrdn c on a.cmpCd = c.cmpCd and a.empCd = c.empCd "
+	sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+	sDef = sDef & " Left Outer Join tbl_m_haae e on a.cmpCd = e.cmpCd and c.scmpCd=e.scmpCd "
+	sDef = sDef & "	Left Outer Join tbl_m_hada da On	A.cmpCd = da.cmpCd and	da.lrgCd = 'jobGrp' and A.jobGrp=da.smlCd"
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And c.wrkToday between '"& wrkToday &"' and '"& wrkToday1 &"'"' and len(a.empCd)='7'"
+	'sDef = sDef & " And (isnull(c.gngHour,'') <> '')"' or isnull(c.qtngTime,'')<>'')"
+
+	If Not (Search_Scmp = "")   Then
+		sDef = sDef & "	and	A.scmpCd like '%"& Search_Scmp &"%'"
+	End If
+	If empCd <> "" Then
+	sDef = sDef & " And a.empCd = '"& empCd &"'"
+	End If
+	sDef = sDef & " order by c.wrkToday desc,c.gngHour desc;"
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+%>
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+	<tr height=18 style='height:13.5pt'>
+         <th>　</td>
+			<th>거래처</th>
+			<th>채널</th>
+			<th>사업장</th>
+			<th>출근일</th>
+			<th>사원번호</th>
+			<th>성명</th>
+			<th>출근</th>
+			<th>퇴근</th>
+			<th>메모</th>
+	</tr>
+	<%
+	i=1
+	While Not Rs.EOF
+			wrkTime=Rs("wrkTime")
+			If wrkTime < 0 then
+				wrkTime = 0
+				wrkHour = 0
+				wrkMin = 0
+			else
+				wrkHour = Fix(wrkTime / 60)
+				'Response.write "aa" & wrkHour
+				If CInt(wrkHour) >= 4 Then
+					wrkHour = CInt(wrkHour) -1
+				End if
+				wrkMin = CInt(wrkTime Mod 60)
+				If wrkMin > 30 Then
+					wrkHour = CInt(wrkHour) + 1
+				End if
+			End if
+			totHour = totHour + wrkHour
+	%>
+	<tr height=18 style='height:13.5pt;'>
+         <th><%=i%></td>
+			<td><%=Rs("GELENM")%></td>
+			<td><%=Rs("CHANNELNM")%></td>
+			<td><%=Rs("SAUPNM")%></td>
+			<td x:str><%=Rs("wrkToday")%></td>
+			<td><%=Rs("empCd1")%></td>
+			<td><%=Rs("strNm")%></td>
+			<td x:str><%=Rs("gngHour")%></td>
+			<td x:str><%=Rs("qtngTime")%></td>
+			<td><%=Rs("bigo")%></td>
+	</tr>
+	<%
+	i=i+1
+	Rs.MoveNext
+	Wend
+
+Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=gotoList_" & session.sessionId & ".xls"
+
+Response.End
+%>
+</table>
+</body>

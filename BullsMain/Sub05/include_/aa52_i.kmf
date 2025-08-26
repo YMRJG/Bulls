@@ -1,0 +1,350 @@
+<%
+PrintType = chkRequest(Request("PrintType"),"x")
+idTaxType = chkRequest(Request("idTaxType"),"x")
+fctCd = chkRequest(Request("fctCd"),"x")
+If PrintType = "" Then PrintType = "1" End If
+If fctCd = "" Then fctCd = "ALL" End If
+If idTaxType = "" Then idTaxType = "ALL" End If
+
+
+'/*** 회사별 지방세 신고구분 (사업장/주민세코드별 가져오기) ***/
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF And Rs.BOF) Then
+	taxYn = Rs(0)
+Else
+	taxYn = "A001"
+End If
+
+'/********************** 출력구분별 메인쿼리 시작**********************/
+
+Select Case PrintType
+
+	'/--------- 퇴직금 내역서 기준년월 ----------/
+	Case "1"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		fctCd	,PrintDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbeb "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	fctCd = '"& fctCd &"'"
+
+	'/--------- 주민세 특별징수계산서 ----------/
+	Case "2"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		idTaxType	,PrintDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbed "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	idTaxType = '"& idTaxType &"'"
+
+	'/--------- 근로소득 원천징수 영수증 기준년월 ----------/
+	Case "3"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		idTaxType	,PrintDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbef "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	idTaxType = '"& idTaxType &"'"
+				
+End Select
+
+Set Rs = Dbcon.Execute(sDef)
+
+
+'/********************** 출력구분별 메인쿼리 끝**********************/
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+function CalcuPrint() {
+
+	var sOPT;
+	var conMsg  = "";
+
+	if (document.sform.PrintType[0].checked) {
+	
+		if (document.sform.Tax_Sub.value== ""){
+			alert("세목을 선택해주세요");
+			document.sform.Tax_Sub.focus();
+			return;
+		}
+		sOPT ="소득세"
+		strRpx = "Tax_0021.rpx"
+		strUrl = ""
+		strUrl = "Tax_0021.asp?cmpCd=<%=cmpCd%>&Tax_Sub=" + document.sform.Tax_Sub.value + "&PrintDt=" + document.sform.PrintDt.value + "&fctCd=" + document.sform.fctCd.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Ref=" + window.location;
+	} else if (document.sform.PrintType[1].checked) {
+	
+		sOPT ="지방소득세 특별징수 납입서"
+		strRpx = "Tax_0022.rpx"
+		strUrl = ""
+		strUrl = "Tax_0022.asp?cmpCd=<%=cmpCd%>&PrintDt=" + document.sform.PrintDt.value + "&idTaxType=" + document.sform.idTaxType.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Ref=" + window.location;
+
+	}  else if (document.sform.PrintType[2].checked) {
+		
+		sOPT ="사업소세 신고서"
+		
+		strRpx = "Tax_0023.rpx"
+		strUrl = ""
+		strUrl = "Tax_0023	.asp?cmpCd=<%=cmpCd%>&PrintDt=" + document.sform.PrintDt.value + "&idTaxType=" + document.sform.idTaxType.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Ref=" + window.location; 
+
+	}
+	conMsg = "" + sOPT + "을 미리보기 하시겠습니까?"
+
+	if (confirm(conMsg)) {
+		//alert(strUrl);
+		ViewerReport(strRpx,strUrl);
+	
+	}
+
+}
+
+function TypeCheck(num) {
+	sform.submit();
+}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+    
+    $( "#Print_Front_Date" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true   
+    });
+
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-hemdatepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>납부고지서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">납부고지서</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa51.kmf">신고서</a></span></li>
+					<li class="current"><span><a class="tab" href="aa52.kmf">납부고지서</a></span></li>
+					<li class=""><span><a class="tab" href="aa53.kmf">기타/사업/이자배당집계표</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+									
+				<form Name="sform" method="post" action="aa52.kmf">
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:11%;">
+						<col style="width:39%;">
+						<col style="width:11%;">
+						<col style="width:39%;">
+					</colgroup>
+					<tbody>
+					<tr> 
+						<%	If PrintType = "1" Then	%>                                                                                                                                      
+						<th>사업장구분</td>
+						<td>&nbsp;
+								<Select	name="fctCd" OnChange= "form.submit();" class="form-control">                                                                                     
+							<%                                                                                                                                                              
+									  sDef = ""                                                                                                                                               
+									  sDef = sDef & " Select "                                                                                                                                
+									  sDef = sDef & "			fctCd	,fctNm"                                                                                                          
+									 sDef = sDef & " From "                                                                                                                                  
+									sDef = sDef & "			tbl_m_haac"                                                                                                          
+									  sDef = sDef & " Where "                                                                                                                                 
+									  sDef = sDef & "			cmpCd = '"& cmpCd &"'"                                                                                                    
+																																																												 
+									Set Rs1 = Dbcon.Execute(sDef)                                                                                                                           
+									%>                                                                                                                                                      
+										<Option Selected Value = "ALL">전체</option>                                                                                                        
+									<%                                                                                                                                                      
+									While Not Rs1.EOF                                                                                                                                       
+									%>                                                                                                                                                      
+										<Option value="<%=Rs1("fctCd")%>" <% If fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>               
+									<%                                                                                                                                                      
+									Rs1.MoveNext                                                                                                                                            
+									Wend                                                                                                                                                    
+																																																												 
+									Set Rs1= Nothing %>                                                                                                                                     
+								</select>                                                                                                                                                   
+						<%	'/***************** 주민세/사업소세의 주민세 구분 ********************/                                                                                         
+							Else                                                                                                                                                             
+									If taxYn = "A001" Then                                                                                                                                
+						 %>                                                                                                                                                                 
+						<th>지방세구분</td>
+						<td>&nbsp;
+								<Select name="idTaxType"  OnChange= "sform.submit();" class="form-control">                                                                                                 
+									<option value=""></option>                                                                                                                              
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>                                                 
+									<%                                                                                                                                                      
+									  sDef = ""                                                                                                                                               
+									  sDef = sDef & " Select "                                                                                                                                
+									  sDef = sDef & "			fctCd ,fctNm"                                                                                                             
+									 sDef = sDef & " From "                                                                                                                                  
+									sDef = sDef & "			tbl_m_haac"                                                                                                          
+									  sDef = sDef & " Where "                                                                                                                                 
+									  sDef = sDef & "			cmpCd = '"& cmpCd &"'"                                                                                                    
+																																																												 
+									Set Rs1 = Dbcon.Execute(sDef)                                                                                                                           
+																																																											
+									While Not Rs1.EOF                                                                                                                                       
+									%>                                                                                                                                                      
+										<Option value="<%=Rs1("fctCd")%>" <% If idTaxType = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>         
+									<%                                                                                                                                                      
+										Rs1.MoveNext                                                                                                                                        
+									wEnd                                                                                                                                                    
+																																																											
+									Set Rs1 = Nothing                                                                                                                                       
+									%>                                                                                                                                                      
+								</select>                                                                                                                                                   
+							<% Else %>                                                                                                                                                  
+								<Select name="idTaxType" OnChange= "sform.submit();" class="form-control">                                                                                                  
+									<option value=""></option>                                                                                                                              
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>                                                 
+									<%                                                                                                                                                      
+									sDef = ""                                                                                                                                               
+									sDef = sDef & " Select "                                                                                                                                
+									sDef = sDef & "			smlCd,smlNm "                                                                                                         
+									sDef = sDef & " From "                                                                                                                                  
+									sDef = sDef & "			tbl_m_hada"                                                                                                          
+									sDef = sDef & " Where "                                                                                                                                 
+									sDef = SDef & "			cmpCd = '"& cmpCd &"' "                                                                                                   
+									sDef = sDef & "		And lrgCd = 'idTaxType'"                                                                                                  
+									Set Rs1 = Dbcon.Execute(sDef)                                                                                                                           
+																																																														
+									While Not Rs1.EOF                                                                                                                                       
+									%>                                                                                                                                                      
+									<option value="<%=Rs1("smlCd")%>" <% If Rs1("smlCd") = idTaxType Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+									<%                                                                                                                                                      
+										Rs1.MoveNext                                                                                                                                        
+									wEnd                                                                                                                                                    
+																																																											
+									Set Rs1 = Nothing                                                                                                                                       
+									%>                                                                                                                                                      
+								</select>                                                                                                                                                   
+							<% 	End If                                                                                                                                                      
+							End If %>                                                                                                                                                       </td>
+						<th>세&nbsp;&nbsp;&nbsp; 목</td>
+						<td>&nbsp;
+							<Select name="Tax_Sub" <% If PrintType <> "1" Then Response.Write "disabled" End If %>class="form-control">
+								<option value=""></option>
+								<option value="11">이자소득</option>
+								<option value="12">배당소득</option>
+								<option value="13">사업소득</option>
+								<option value="14">갑종근로소득</option>
+								<option value="16">기타소득</option>
+								<option value="21">퇴직소득</option>
+								<option value="31">법인원천</option>
+							</select></td>
+					</tr>
+					<tr> 
+						<th>제출일자</td>
+						<td> 
+							&nbsp; <Select name="PrintDt" class="form-control">
+							<%	If Rs.EOF and Rs.BOF Then	%>
+									<Option value="">해당 제출일자에 저장된 데이타가없습니다.</option>
+							<%	Else 
+										While Not Rs.EOF	%>
+											<Option value="<%=Rs("PrintDt")%>"><%=Rs("PrintDt")%></option>
+							<%				Rs.MoveNext
+										wEnd
+								End If			
+							Set Rs = Nothing
+							%>
+						</td>
+						<th>납부일자</td>
+						<td>&nbsp; 
+							<input size="10" class=input_s_40 name="Print_Front_Date" id="Print_Front_Date"> (* 미기재시 제출일자로 
+							 표기)</td>
+					</tr>
+					<tr> 
+						<th>출력구분</td>
+						<td bgcolor=white colspan="3" align="left" width="89%"> 
+						<input type="radio" name="PrintType" value="1" OnClick="javascript:TypeCheck(1)" <%If PrintType = "1" Then Response.Write "Checked" End If%>> 
+							 소득세 
+						<input type="radio" name="PrintType" value="2" OnClick="javascript:TypeCheck(2)" <%If PrintType = "2" Then Response.Write "Checked" End If%>> 
+							 지방소득세 
+						<input type="radio" name="PrintType" value="3" OnClick="javascript:TypeCheck(3)" <%If PrintType = "3" Then Response.Write "Checked" End If%>> 
+							 사업소세&nbsp; </td>
+					</tr>
+					</table>
+				</div>
+				<br>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:CalcuPrint();<% Else %>#<% End If %>;">출력</button>
+				</div>	
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

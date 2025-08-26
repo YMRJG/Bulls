@@ -1,0 +1,130 @@
+<% 
+	bsYymm = chkRequest(Request("bsYymm"),"x")
+	Item_SqnNmb = chkRequest(Request("Item_SqnNmb"),"9")
+	Compare_Amt = chkRequest(Request("Compare_Amt"),"9")
+	Item_Seq_Num = chkRequest(Request("Item_Seq_Num"),"x")
+
+	If Item_SqnNmb = 0 Then
+		Item_Seq_Num = 1
+	Else
+		Item_Seq_Num = Item_SqnNmb
+	End If
+
+	If bsYymm = "" Then
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			Max(prvYymm)"
+		sDef = sDef & " From"
+		sDef = sDef & "			tbl_t_cbab"
+		sDef = sDef & "	Where"
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		
+		Set Rs1 = Dbcon.Execute(sDef)
+		
+		If Not Rs1.BOF or Not Rs1.EOF Then
+			bsYymm = Rs1(0)
+		End If
+			
+		Set Rs1 = Nothing
+	End If
+
+	If IsDate(bsYymm) Then
+		bsYymm = bsYymm
+	Else
+		bsYymm = Left(Now(),7)
+	End If
+
+	cnt=1	
+%>
+<script language="JavaScript">
+
+	function Send_It() {
+		if ((window.event.keyCode) == "13") {
+			if (document.sform.bsYymm.value == "") {
+				alert("기준년월을 입력하여 주십시요");
+				document.sform.bsYymm.focus();
+				return;
+			}	
+			sform.submit();
+		}
+	}
+
+	function form_submit() {
+		if (document.sform.bsYymm.value == "") {
+			alert("기준년월을 입력하여 주십시요");
+			document.sform.bsYymm.focus();
+			return;
+		}	
+		sform.submit();
+	}
+
+	function Check_bsYymm(el) {
+		if(event.keyCode == 13) {
+			if(el.value.length == 7) {
+				sform.submit();
+			}
+		}
+		if (document.body==null) return true;
+			if (document.body.createTextRange==null) return true;
+
+		 var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if ((key >= "0") && (key <= "9")) {
+			return;
+		} else {
+			return false;
+		}
+	}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>개인별급여변동 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">개인별급여변동</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub02ab04" class="table table-striped">
+					<thead>
+						<tr>
+							<th>사원번호</th>
+							<th>성명</th>
+							<th>총차액</th>
+							<th>비교기준금액</th>					
+							<th>입사일</th>					
+							<th>퇴사일</th>					
+						</tr>
+					</thead>
+					</table>	
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub02ab04').DataTable({
+        "ajax": "/data/sub02ab04_query.kmf?cmpcd=<%=cmpcd%>&bsYymm=<%=bsYymm%>&Item_SqnNmb=<%=Item_SqnNmb%>&Compare_Amt=<%=Compare_Amt%>&Item_Seq_Num=<%=Item_Seq_Num%>"
+    })
+  })
+</script>

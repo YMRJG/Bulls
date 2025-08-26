@@ -1,0 +1,184 @@
+<%
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_Date = chkRequest(Request("Retire_Date"),"x")
+wrkState_S = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf (empCd = "" or empCd = "*") Then
+	nmKrn = ""	
+End If
+
+
+%>
+<script language="javascript">
+
+function Row_Select(Getform,empCd,nmKrn,bsYr) {
+	
+	Detail.location.href = "include/aa41_detail_i.kmf?bsYr=" + bsYr + "&empCd=" + empCd;
+
+}
+
+function resultPay(){
+	alert(document.form.payEmpCd.value);
+}
+
+</script>
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>건강보험 정산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">4대보험</a></li>
+        <li class="active">건강보험 정산</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form  action = "aaF41.kmf" name = "Nform">
+					<input type = "hidden" name="Empdd" value="only">
+					<input type='hidden' name='wrkstate_S' value='<%=wrkState_S%>'/>
+					<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+					<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+					<input type="hidden" name="blank" value="N">
+					<% If Page = 1 Then %>
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사원번호</span> <input class=input_s_50 name="empCd" value="<%=empCd%>" Onkeyup = "return Check_Enter(form,'aaF41.kmf');"></li> 
+						<li><span>■ 성명</span> <input class=input_s_50 name="nmKrn" value="<%=nmKrn%>" Readonly></li> 
+						<li><span>■ 퇴사년월</span> <input class=input_s_50 id="Retire_Date" name="Retire_Date" value="<%=Retire_Date%>" >&nbsp;<input type="button" id="btn_Retire_Date" value="" /></li> &nbsp;
+						<li><button type="submit" class="btn btn-info" onclick="javascript:Check_Search(form,'aaF41.kmf');">검색</button></li> 
+					</ul>
+					</div>
+
+					</form>
+
+					<% End If %>
+							
+							<div class="tb_list11">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:100%;">
+								</colgroup>
+								<tbody>
+								<tr> 
+									<td valign="top"> 
+										<iframe name="list" src="include/aa41_list_i.kmf?Page=<%=Page%>&empCd=<%=empCd%>&retire_date=<%=retire_date%>" width="100%" frameborder="0" scrolling="no"  height="480px"></iframe>
+									</td>
+								</tr>
+								<tr>
+									<td valign="top">
+										<iframe name="Detail" src="include/aa41_Detail_i.kmf" width="100%" frameborder="0" scrolling="no"  height="600px"></iframe>
+									</td>
+								</tr>
+							</table>
+						</div>
+					</div>
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Retire_Date').monthpicker(options);
+
+   $('#btn_Retire_Date').bind('click', function () {
+      $('#Retire_Date').monthpicker('show');
+   });
+
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvDt').monthpicker(options);
+
+   $('#btn_prvDt').bind('click', function () {
+      $('#prvDt').monthpicker('show');
+   });
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Retire_Date {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_prvDt {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

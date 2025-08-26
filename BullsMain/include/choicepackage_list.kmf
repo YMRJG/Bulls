@@ -1,0 +1,71 @@
+<!--#include virtual="/UniqueInc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<script language="javascript">
+// 사원선택
+
+function Select_PACKAGE(pckCd,pckNm) {
+	//alert(exmNm);
+	
+		$('#opckCd').val(pckCd);
+		$('#opckNm').val(pckNm);
+}
+</script>
+<%
+hosCd = session("hosCd")
+cntid=request("cntid")
+cntnm=request("cntnm")
+'Response.write "**" & request("cntid") & "**" & request("cntnm")
+'Response.end
+
+%>
+
+<div class="left_side">
+
+	<!--<div class="co_name">
+    	<h2>회사명 : <%'=cmpNm%></h2>    
+    </div>-->
+<!--form 태그 시작 -->
+<form name="xform" action="<%=request.servervariables("script_name")%>" method="post">
+<input type="hidden" name="cntid" value="<%=cntid%>">
+<input type="hidden" name="cntnm" value="<%=cntnm%>">
+
+    
+<!--list begin -->
+<div style="width:800px; margin:0 auto"> 
+<div class="left_list mt20">
+<table width="800px" id="choicepackage" class="table table-bordered table-striped">
+	<caption>사번</caption>
+		<colgroup>
+		<col style="width:23%;">
+		<col style="width:21%;">
+		<col style="width:39%;">
+		<col style="width:17%;">
+	</colgroup>
+<thead>
+	<tr>
+		<th>패키지코드</th>
+		<th>패키지명</th>
+		<th>항목분류</th>
+		<th>구분</th>
+	</tr>
+</thead>
+</table>
+</div> 
+<!--list end --> 
+
+</div>
+
+</form>
+<script>
+    $('#choicepackage').DataTable({
+
+       "ajax": "/data/choicepackage_query.kmf",
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            //'excel','pdf', 'print'
+		]
+
+    })
+
+</script>

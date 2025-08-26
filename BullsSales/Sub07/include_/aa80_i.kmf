@@ -1,0 +1,277 @@
+<%
+'###########################################################################
+'// 기본설정 > 권한관리
+'// 2020-08-06 이활성
+'// a80_i.kmf
+'// 권한관리
+'###########################################################################
+
+
+pst = Request("pst")
+
+lrgCd = chkRequest(Request("lrgCd"),"x")
+
+'Response.write cmpCd & "<--"
+
+sDef = ""
+sDef = sDef & " Select empCd,nmKrn "
+sDef = sDef & " From tbl_t_baab "
+sDef = sDef & "	Where cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+%>
+<script language="javascript">
+	function Row_Save() {
+		var obj = document.form;
+		var obj2 = document.form2;
+		obj2.rowCnt.value = tblList.rows.length - 1 - obj2.rowCntm.value ;
+//alert(obj2.rowCnt.value);
+//		if(obj.empCd.value == "") {
+//			alert("사원번호 입력은 필수입니다");
+//			obj.empCd.focus();
+//			return;
+//		}
+//
+//		if(obj.nmKrn.value == "") {
+//			alert("성명 입력은 필수입니다");
+//			obj.nmKrn.focus();
+//			return;
+//		}		
+
+
+		if(confirm("권한을 저장하시겠습니까?")) {
+			obj2.action = "aa80_ok.kmf"
+			obj2.submit();
+		}
+		return;
+	}
+
+	function onChangePst() {
+		var obj = document.form;
+		var obj2 = document.form2;
+
+		//대리를 선택하면 인사정보는 쓰기로 셋팅
+		if (obj.pst.value == 'A011')
+		{
+			obj2.Auth0.value = '2';
+			obj2.Auth1.value = '2';
+			obj2.Auth2.value = '2';
+			obj2.Auth3.value = '2';
+			obj2.Auth4.value = '2';
+			obj2.Auth5.value = '2';
+			obj2.Auth6.value = '2';
+			obj2.Auth7.value = '2';
+			obj2.Auth8.value = '2';
+			obj2.Auth9.value = '2';	
+		}
+
+		//과장을 선택하면 인사정보는 쓰기로 셋팅
+		if (obj.pst.value == 'A010')
+		{
+			obj2.Auth0.value = '9';
+			obj2.Auth1.value = '9';
+			obj2.Auth2.value = '9';
+			obj2.Auth3.value = '9';
+			obj2.Auth4.value = '9';
+			obj2.Auth5.value = '9';
+			obj2.Auth6.value = '9';
+			obj2.Auth7.value = '9';
+			obj2.Auth8.value = '9';
+			obj2.Auth9.value = '9';	
+		}
+
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>권한관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">권한관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<h2 class="page-header">*권한관리</h2>
+					<div class="searchbox">
+					<form name="form" method="post" action="aa80.kmf">
+						<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+						<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+						<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+						<ul>	
+							<li><span>■사원번호</span> <input type="text" class="input_text" style="width:100px" id="empCd" name="empCd" value="<%=empCd%>"></li> 
+							<li><span>■ 성명</span> <input type="text" class="input_text" style="width:100px" name="nmKrn" value="<%=nmKrn%>" ReadOnly>
+								<span>■ 직위</span>
+										<select name="pst" onchange="javascript:onChangePst();">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " Where lrgCd='pst' "
+												sdef = sDef & "	and cmpCd = 'Pubc' "
+												'sdef = sDef & "	and cmpCd = '" & cmpCd & "' "
+											
+												Set Rs1 = Dbcon.Execute (sDef)
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If pst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+												Set Rs1 = Nothing
+					%>
+										</select>              
+								<button type="submit" class="btn btn-default" onclick="javascript:form.submit();">조회</button>
+								<button type="submit" class="btn btn-default" onclick="javascript:Row_Save();">저장</button>
+						</ul>
+					</form> 
+
+					</div>
+					<div>
+						<form name="form2" method="post" action="aa80.kmf">
+						<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+						<input type="hidden" name="empCd" value="<%=empCd%>">
+						<input type="hidden" name="rowCnt" value="">
+							<div class="left_list mt20">
+							<table>
+							<tr>
+								<td>
+							<%
+								sDef = ""
+								sDef = sDef & " Select upcode, name, code "
+								sDef = sDef & " from tbl_t_menu "
+								sDef = sDef & " where upcode = '00' "
+								sDef = sDef & " order by code "
+
+								Set Rs = Dbcon.Execute (sDef)
+								i = 0
+								f = 0
+
+								While Not Rs.EOF
+									sDef = ""
+									sDef = sDef & " Select Count(*) as cnt " 
+									sDef = sDef & " from tbl_t_menu "
+									sDef = sDef & " Where cmpCd = '" & cmpCd & "' and upCode = '" & Rs("Code") &"' "
+
+									Set Rs1 = Dbcon.Execute (sDef)
+									Cnt = Rs1("cnt")
+									Rs1.Close
+									Set Rs1 = Nothing
+									
+									If i = 0 then
+							%>
+										<table id="tblList">
+								
+							<%
+									Else
+							%>
+										<tr>
+											<td colspan="3" >&nbsp;<td>	
+										</tr>
+							<%
+										f = f + 1
+									End If 
+							%>		
+											
+												<tr>
+													<th rowspan="<%=Cnt%>" colspan="2" width="150" bgcolor="yellow" align="center" ><b><font size="4">[<%=Rs("name")%>]</font></b></td>
+											
+							<%
+										If empcd <> "" then
+											sDef = ""
+											sDef = sDef & " Select a.*, b.* "
+											sDef = sDef & " from tbl_t_menu a Left Outer join tbl_t_empauth b on a.cmpCd = b.cmpCd and a.upcode = b.upcode and a.code = b.code "
+											sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'  and a.upCode = '" & Rs("Code") &"' "
+											sDef = sDef & "  and b.empCd = '" & empCd & "' "
+										Else
+											sDef = ""
+											sDef = sDef & " Select a.*, 0 as auth "
+											sDef = sDef & " from tbl_t_menu a  "
+											sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'  and a.upCode = '" & Rs("Code") &"' "
+										End if
+										
+										'sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and a.upCode = '" & Rs("Code") &"' "
+										'Response.write sdef
+
+										Set Rs1 = Dbcon.Execute (sDef)
+										k = 0
+										While Not Rs1.EOF
+											If k <> 0 Then
+							%>
+												<tr>
+							<%
+											End if
+							%>	
+															<td width="300">
+																<%=Rs1("name")%>(<%=Rs("code")%><%=Rs1("code")%>)
+															</td>
+															<td>
+																<select  name="Auth<%=i%>">
+																	<option value="0" <%If Rs1("auth") = "0" then%>selected<%End if%>>==권한없음==</option>
+																	<option value="1" <%If Rs1("auth") = "1" then%>selected<%End if%>>읽기</option>
+																	<option value="2" <%If Rs1("auth") = "2" then%>selected<%End if%>>입력</option>
+																	<option value="3" <%If Rs1("auth") = "3" then%>selected<%End if%>>수정</option>
+																	<option value="9" <%If Rs1("auth") = "9" then%>selected<%End if%>>삭제</option>
+																</select>    
+															</td>
+														</tr>
+								<%			k = k + 1
+											i = i + 1
+											Rs1.MoveNext
+										Wend
+										Rs1.Close
+										Set Rs1 = Nothing
+							
+									
+									Rs.MoveNext
+								Wend
+								Rs.Close
+								Set Rs = Nothing
+						
+							%>
+							</table>
+							</div>
+							<input type="hidden" name="rowCntm" value="<%=f%>">	
+						</form>
+					</div> 
+
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>
+					</div>
+					</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

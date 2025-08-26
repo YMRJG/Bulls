@@ -1,0 +1,947 @@
+<%
+	empCd=request("empCd")
+	idx=request("idx")
+	tidx=request("tidx")
+	'If empCd="" Then
+	'empCd="000001"
+	'End if
+	nmKrn=request("nmKrn")
+	idNmb1=request("idNmb1")
+	docno=request("docno")
+	bogoDate=request("bogoDate")
+	If bogoDate="" Then
+	bogoDate=Date()
+	End if
+weekCnt = datepart("WW",Date())	
+
+%>
+<script>
+	//콤마찍기
+	function numberFormat(num) {
+		num = unNumberFormat(num);
+		var pattern = /(-?[0-9]+)([0-9]{3})/;
+		while(pattern.test(num)) {                    
+			num = num.replace(pattern,"$1,$2");
+		}
+		return num;
+	}
+
+	//콤마제거
+	function unNumberFormat(num) {
+		return (num.replace(/\,/g,""));
+	}
+
+	function setswYM() {
+		var frm = document.form;
+		frm.swYY.value=frm.schYM.value.substring(0,4);
+		frm.swMM.value=frm.schYM.value.substring(5,7);
+		document.form.submit();
+	}
+	function goRefresh() {
+		document.form.submit();
+	}
+	function SetYM() {
+		var frm = document.form;
+		frm.schYM.value=frm.swYY.value + '-' + frm.swMM.value ;
+		//frm.swMM.value=frm.schYM.value.substring(5,7);
+		//document.form.submit();
+	}
+
+
+	function addday() {
+		var totday = 0;
+		if ($("#day1").is(':checked')) { totday += 1;};
+		if ($("#day2").is(':checked')) { totday += 1;};
+		if ($("#day3").is(':checked')) { totday += 1;};
+		if ($("#day4").is(':checked')) { totday += 1;};
+		if ($("#day5").is(':checked')) { totday += 1;};
+		if ($("#day6").is(':checked')) { totday += 1;};
+		if ($("#day7").is(':checked')) { totday += 1;};
+		if ($("#day8").is(':checked')) { totday += 1;};
+		if ($("#day9").is(':checked')) { totday += 1;};
+		if ($("#day10").is(':checked')) { totday += 1;};
+		if ($("#day11").is(':checked')) { totday += 1;};
+		if ($("#day12").is(':checked')) { totday += 1;};
+		if ($("#day13").is(':checked')) { totday += 1;};
+		if ($("#day14").is(':checked')) { totday += 1;};
+		if ($("#day15").is(':checked')) { totday += 1;};
+		if ($("#day16").is(':checked')) { totday += 1;};
+		if ($("#day17").is(':checked')) { totday += 1;};
+		if ($("#day18").is(':checked')) { totday += 1;};
+		if ($("#day19").is(':checked')) { totday += 1;};
+		if ($("#day20").is(':checked')) { totday += 1;};
+		if ($("#day21").is(':checked')) { totday += 1;};
+		if ($("#day22").is(':checked')) { totday += 1;};
+		if ($("#day23").is(':checked')) { totday += 1;};
+		if ($("#day24").is(':checked')) { totday += 1;};
+		if ($("#day25").is(':checked')) { totday += 1;};
+		if ($("#day26").is(':checked')) { totday += 1;};
+		if ($("#day27").is(':checked')) { totday += 1;};
+		if ($("#day28").is(':checked')) { totday += 1;};
+		if ($("#day29").is(':checked')) { totday += 1;};
+		if ($("#day30").is(':checked')) { totday += 1;};
+		if ($("#day31").is(':checked')) { totday += 1;};
+	//alert(totday);
+		document.form.totDay.value=totday;
+	}
+
+	function SetNum(obj){
+		if ((event.keyCode<48)||(event.keyCode>57)) {
+		alert("숫자로만 입력해 주십시요");
+		//event.returnValue=false;
+		}
+		val=obj.value;
+		re=/[^0-9]/gi;
+		obj.value=val.replace(re,"");
+		//numberWithCommas(val);
+	}
+
+	function numberWithCommas(x) {
+		return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	}
+
+	function IsNumber() {
+		if ((event.keyCode<48)||(event.keyCode>57)) {
+			alert("숫자로만 입력해 주십시요");
+			event.returnValue=false;
+		}
+	}
+
+	function SendIt() {
+
+
+		if (confirm("설문제출 하시겠습니까?")){
+
+			document.form.action = "aa10_ok.exp";
+			document.form.encoding = "multipart/form-data"
+			document.form.submit();
+		}
+ 
+	}
+
+	function goList() {
+		location.href = "aa10.exp";
+	}
+
+	function Row_Del(val) {
+		if (document.form.empCd.value=="")
+		{
+			alert("근로자를 선택하여 주십시요.");
+			return false;
+		} else {
+			if(val <= 100) 
+			{
+				if(confirm("기존 자료 삭제후 진행 됩니다.\n 다시작성 하시겠습니까?")) {
+
+					document.form.Process.value = "delete";
+
+					form.action = "aa70_ok.kmf";
+					form.encoding = "multipart/form-data"
+					form.submit();
+					return;
+				}
+			} else {
+				//alert("사인완료후에는 수정 및 자료삭제가 불가 합니다.\n 부득히한 경우는 시스템관리자에게 문의 바랍니다.\n테스트는 다시작성이 가능 합니다.");
+				//return false;
+				if(confirm("서명이된 자료입니다.\n기존 자료 삭제후 진행 됩니다.\n 그래도 다시작성 하시겠습니까?")) {
+					document.form.Process.value = "delete";
+
+					form.action = "aa70_ok.kmf";
+					form.encoding = "multipart/form-data"
+					form.submit();
+					return;
+				}
+			}
+			return;
+		}
+	}
+
+	function goSite(){
+		if (document.form.nmKrn.value=="")
+		{
+			alert("근로자를 선택하여 주십시요.");
+			return false;
+		} else {
+			//var strUrl = "http://m.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+			//var strUrl = "http://1.255.226.38:782/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+			var strUrl = "http://s.uniquepay.co.kr/auto.kmf??cmpCd=<%=cmpCd%>&en_nmKrn=<%=en_nmKrn%>&en_idNmb1=<%=en_idNmb1%>&gubun=manager&en_Pay_Pass=<%=en_idNmb1%>";
+
+
+			//strUrl = encodeURIComponent(strUrl)
+			//alert(strUrl);
+			window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+		}
+	}
+
+	function calcumPay(val) {//정규직,촉탁직
+		var frm = document.form;
+		frm.totPayAmt.value=three_com(parseInt(cfNumeric(frm.yPayAmt.value))+parseInt(cfNumeric(frm.mPayAmt.value)));
+	}
+
+	function cfNumeric(sOrg) {
+		var nm;
+		sOrg = sOrg.replace(/,/g,""); 
+		nm = parseFloat(sOrg).toString();
+		return (isNaN(nm)?0:nm);
+	} 
+
+	function three_com(x) {
+		return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	}
+	function setDatepickerToday(datepicker) {
+		var d = new Date();
+		datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+	}
+
+
+	$( function() {
+		$('#bogoDate').change(function() {
+			form.action="aa10_view.exp";
+			form.submit();
+		});
+
+		$( "#bogoDate" ).datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+
+		});
+		
+	});
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script>
+function dateDiffDay() {
+
+	var frm = document.form;
+
+	var swDate = frm.swYY.value + "-" + frm.swMM.value + "-" + frm.swDD.value
+	var ewDate = frm.ewYY.value + "-" + frm.ewMM.value + "-" + frm.ewDD.value
+	
+	var strNo = swDate + ewDate
+
+	var _date1 = moment(swDate, "YYYY-MM-DD");
+	var _date2 = moment(ewDate, "YYYY-MM-DD");
+
+	var datediff = Math.abs(moment.duration(_date1.diff(_date2)).asDays())+1;
+		
+		if (isNaN(datediff) || strNo.length<16 ) {
+			return false;
+		}
+		else {
+			frm.during.value=datediff;
+		}
+		
+	<% If docNo<>"M200" And docNo<>"F200"  then %>
+		if ((frm.during.value >=89) && (frm.during.value <93))
+		{
+			frm.pwhy.value=1;
+		}
+		else if ((frm.during.value >= 180) && (frm.during.value < 184))
+		{
+			frm.pwhy.value=2;
+		}
+		else if ((frm.during.value>=270) && (frm.during.value < 365))
+		{
+			frm.pwhy.value=3;
+		}
+		else if (frm.during.value>=365)
+		{
+			frm.pwhy.value=4;
+		}
+		else{
+			return false;
+		}
+		<% else %>
+				frm.pwhy.value=5;
+		<% End if %>
+		
+}
+
+</script>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+
+	<script type="text/javascript">
+		 
+		 exportFileSave = function()
+		 {	
+			 var _exportStartDate = new Date();
+			 
+				var _params = {PROJECT_NAME:"SIGN_V2",FORM_ID:"contractID<%=no%>",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+				
+				var _ubparams = {};
+				_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+				_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+				_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+				_params.CIRCULATION = "1";					//부수
+				_params.FILE_NAME = "Mview.ubx";
+				_ubparams.cmpCd='<%=cmpCd%>'; //파라미터 
+				_ubparams.empCd='<%=empCd%>'; //파라미터 
+				_ubparams.docno='<%=no%>'; //파라미터
+				_ubparams.docid='<%=docid%>'; //파라미터
+				var _jsonParams = JSON.stringify(_ubparams);
+				_params.UBPARAMS = _jsonParams;
+					
+				var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+
+				 $.ajax({
+			            url:_url,
+			            type:'post',
+			            data:_params,
+			            success:function(data){
+			            	var _date = new Date();
+			            	
+			    			var diff = _date.getTime() - _exportStartDate.getTime();
+			    			var diffSec = Math.floor( diff / 1000% 60 );         
+			    			var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+			    			
+			            	var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+			                var _item = JSON.parse(  decodeURIComponent(data) );
+			                var _data = _item.Data;
+			                // data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+			                //{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+			                $("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+			               
+			                getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+			                console.log(_data.filePath + _data.fileName);
+			                //getDownLoadFile2( _data.filePath + _data.fileName);
+			            }
+			     });
+		 };
+		 
+		// UBIFORNM 다운로드 메소드를 호출하여 저장된 파일을 호출 하도록 하는 샘플
+		getDownLoadFile = function(_path)
+		{
+			var _params = {METHOD_NAME:"downloadFile",CALL:"VIEWER5",FILE_TYPE:"exec"};
+			_params.URL = base64Encode(_path);										// 유비폼 파일 다운로드 URL전달시에는  BASE64인코딩된 문자로 전달해야 서버에서 Decode하여 파일을 로드하기 때문에 Base64Encode 처리 
+			
+				var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";			// 유비폼 URL
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile");
+		};
+		
+		// 샘플로 작성된 파일다운로드 서비스를 호출하여 다운로드 받는 샘플
+		getDownLoadFile2 = function(_path)
+		{
+			var _params = {};
+			_params.URL = encodeURIComponent(_path);
+			console.log('_path');
+				var _url = "http://1.255.226.38:8080/UBIE-FORM/ubiform.do";
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile2");
+		}
+		
+		
+		//  IFRAME에서 받아서 오픈할수 잇도록 서비스 호출  
+		function OpenWindowWithPost(url, params)
+		{
+			console.log("OpenWindowWithPost");
+			// 서버에 전송할 Parameter 처리 
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", url);
+		    
+			for (var i in params)
+			{
+				if (params.hasOwnProperty(i))
+				{
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = i;
+					input.value = params[i];
+					form.appendChild(input);
+				}
+			}
+
+			document.body.appendChild(form);
+			
+			// PDF파일을 받을수 있도록 IFrame를 Form에 Target로 지정
+			form.setAttribute("target", "pdfIframe");					// 생성되어 있는 IFrame의 이름으로 지정
+			
+			// FORM 전송
+			form.submit();
+			
+			// 전송 완료후 Form 제거 
+			document.body.removeChild(form);
+
+			console.log("OpenWindowWithPost");
+		}
+		
+		
+		// BASE64 인코딩 처리 
+		function initBase64() {
+		    enc64List = new Array();
+		    dec64List = new Array();
+		    var i;
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(65 + i);
+		    }
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(97 + i);
+		    }
+		    for (i = 0; i < 10; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(48 + i);
+		    }
+		    enc64List[enc64List.length] = "+";
+		    enc64List[enc64List.length] = "/";
+		    for (i = 0; i < 128; i++) {
+		        dec64List[dec64List.length] = -1;
+		    }
+		    for (i = 0; i < 64; i++) {
+		        dec64List[enc64List[i].charCodeAt(0)] = i;
+		    }
+		}
+		
+		function base64Encode(str) {
+		    initBase64();
+		    var c, d, e, end = 0;
+		    var u, v, w, x;
+		    var ptr = -1;
+		    var input = str.split("");
+		    var output = "";
+		    while(end == 0) {
+		        c = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end = 1) ? 0 : 0);
+		        d = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        e = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        u = enc64List[c >> 2];
+		        v = enc64List[(0x00000003 & c) << 4 | d >> 4];
+		        w = enc64List[(0x0000000F & d) << 2 | e >> 6];
+		        x = enc64List[e & 0x0000003F];
+		        if (end >= 1) {x = "=";}
+		        if (end == 2) {w = "=";}
+		        if (end < 3) {output += u + v + w + x;}
+		    }
+		    var formattedOutput = "";
+		    var lineLength = 76;
+		    while (output.length > lineLength) {
+		     formattedOutput += output.substring(0, lineLength) + "\n";
+		     output = output.substring(lineLength);
+		    }
+		    formattedOutput += output;
+		    return formattedOutput;
+		}
+	</script>
+
+<form name="form" action="aa70.kmf" method="post">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="copyyn" value="<%=copyyn%>">
+<div class="right_side">
+<div class="right_content"> 
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>설문 답변<%=weekcnt%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">설문 관리</a></li>
+        <li class="active">설문 답변</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<input type="hidden" name="empCd" value="<%=session("empCd")%>">
+					<input type="hidden" name="dprCd" value="<%=session("dprCd")%>">
+					<input type="hidden" name="fctCd" value="<%=session("fctCd")%>">
+					<input type="hidden" name="Process" value="Save">
+					<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+					<input type="hidden" name="docno" value="<%=docno%>">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					문서번호 : <input type="text" name="tidx" readonly value="<%=tidx%>">
+
+				<!--button-->
+				<%If Display_Yn="Y" then%>
+				<ul class="btn_area">
+					<%' If Display_Yn = "Y" Then %>
+						<!--<li class="right"><button type="button" class="btn_blue ml10" onclick="javascript:Print1();">출력</button></a></li>-->
+						<%If finishGu<>"Y" then%>
+						<li class="right"><button type="button" class="btn btn-danger" onclick="javascript:Row_Del(<%=signImgLen%>,<%=signImg1Len%>);">삭제&다시작성</button></a></li>
+						<%elseIf finishGu="" then%>
+						<li class="right"><button type="button" class="btn btn-danger" onclick="javascript:Row_Del(<%=signImgLen%>,<%=signImg1Len%>);">삭제&다시작성</button></a></li>
+						<%else%>
+						<li class="right"><button type="button" class="btn btn-danger" onclick="javascript:alert('마감 자료 입니다.관리자에게 문의 바랍니다.');">삭제&다시작성</button></a></li>
+						<%End if%>
+				
+						<%If signImgLen >= 100 or signImg1Len >= 100 then'사인을 한경우%>
+							<li class="right"><button type="button" class="btn btn-success" onclick="javascript:alert('서명완료자료는 수정할 수 없습니다.관리자에게 문의 바랍니다.')">설문저장</button></a></li>
+						<%else%>
+							<%If finishGu<>"Y" then%>
+							<li class="right"><button type="button" class="btn btn-success" onclick="javascript:SendIt();">설문저장</button></a></li>
+							<%elseIf finishGu="" then%>
+							<li class="right"><button type="button" class="btn btn-success" onclick="javascript:SendIt();">설문저장</button></a></li>
+							<%else%>
+							<li class="right"><button type="button" class="btn btn-success" onclick="javascript:alert('마감자료입니다.관리자에게 문의 바랍니다.')">설문저장</button></a></li>
+							<%End If%>
+						<%End if%>
+						<li class="right"><button type="button" class="btn btn-info" onclick="javascript:goList();">목록가기</button></a></li>
+					<%' End If %>
+				</ul>
+				<%End if%>
+				<!--button end-->
+				<%
+				'설문작성 내용 가져오기==================================================================================================
+					sDef = ""
+					sDef = sDef & " Select 	* "
+					sDef = sDef & "	From "
+					sDef = sDef & " 		tbl_t_survey "
+					sDef = sDef & "	Where "
+					sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+					sDef = sDef & "	and	empCd = '"& empCd & "'"
+					sDef = sDef & "	and	docno = '"& docno & "'"
+					'sDef = sDef & "	and	dprCd = '"& dprCd & "'"
+					sDef = sDef & "	and	bogoDate = '"& bogoDate & "'"
+				 'Response.write sDef
+					Set Rs = Dbcon.Execute (sDef)
+					
+					If Not (Rs.EOF or Rs.BOF) Then
+						dprCd=Rs("dprCd")
+						achk1=Rs("achk1")
+						achk2=Rs("achk2")
+						achk3=Rs("achk3")
+						achk4=Rs("achk4")
+						achk5=Rs("achk5")
+						achk6=Rs("achk6")
+						achk7=Rs("achk7")
+						achk8=Rs("achk8")
+						achk9=Rs("achk9")
+						achk10=Rs("achk10")
+						bchk1=Rs("bchk1")
+						bchk2=Rs("bchk2")
+						bchk3=Rs("bchk3")
+						bchk4=Rs("bchk4")
+						bchk5=Rs("bchk5")
+						bchk6=Rs("bchk6")
+						bchk7=Rs("bchk7")
+						bchk8=Rs("bchk8")
+						bchk9=Rs("bchk9")
+						bchk10=Rs("bchk10")
+						rd1=Rs("rd1")
+						rd2=Rs("rd2")
+						rd3=Rs("rd3")
+						rd4=Rs("rd4")
+						rd5=Rs("rd5")
+						rd6=Rs("rd6")
+						rd7=Rs("rd7")
+						rd8=Rs("rd8")
+						rd9=Rs("rd9")
+						rd10=Rs("rd10")
+						txt1=Rs("txt1")
+						txt2=Rs("txt2")
+						txt3=Rs("txt3")
+						txt4=Rs("txt4")
+						txt5=Rs("txt5")
+						txt6=Rs("txt6")
+						txt7=Rs("txt7")
+						txt8=Rs("txt8")
+						txt9=Rs("txt9")
+						txt10=Rs("txt10")
+						txt1_9=Rs("txt1_9")
+						txt2_9=Rs("txt2_9")
+						txt3_9=Rs("txt3_9")
+						txt4_9=Rs("txt4_9")
+						txt5_9=Rs("txt5_9")
+						txt6_9=Rs("txt6_9")
+						txt7_9=Rs("txt7_9")
+						txt8_9=Rs("txt8_9")
+						txt9_9=Rs("txt9_9")
+						txt10_9=Rs("txt10_9")
+						txtarea=Rs("txtarea")
+					End if
+					Rs.Close
+					Set Rs = Nothing
+
+				'설문내용 가져오기==================================================================================================
+					sDef = ""
+					sDef = sDef & " Select 	* "
+					sDef = sDef & "	From "
+					sDef = sDef & " 		tbl_m_survey "
+					sDef = sDef & "	Where "
+					sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+					sDef = sDef & "	and	idx = '"& idx & "'"
+				 'Response.write sDef
+					Set Rs = Dbcon.Execute (sDef)
+					
+					If Not (Rs.EOF or Rs.BOF) Then
+						contents=Rs("contents")
+					End if
+					Rs.Close
+					Set Rs = Nothing
+
+
+					rcontents=Replace(contents,"$$","")
+				 
+					
+						rcontents=Replace(rcontents,"@@bossName@@","<font color=blue>"&bossName&"</font>")
+						rcontents=Replace(rcontents,"@@comAddr@@","<font color=blue>"&comAddr&"</font>")
+						rcontents=Replace(rcontents,"@@upjong@@","<font color=blue>"&upjong&"</font>")
+						rcontents=Replace(rcontents,"@@bubTel@@","<font color=blue>"&bubTel&"</font>")
+						
+						rcontents=Replace(rcontents,"@@docid@@","<font color=red>"&docid&"</font>")
+						rcontents=Replace(rcontents,"@@cmpNm@@","<font color=red>"&cmpnm&"</font>")
+						rcontents=Replace(rcontents,"@@pst@@","<font color=blue>"&pst&"</font>")
+
+						rcontents=Replace(rcontents,"@@empCd@@","<input type='text' id='empCd' name='empCd' size='20' value='"&empCd&"'>")
+						rcontents=Replace(rcontents,"@@nmKrn@@","<input type='text' id='nmkrn' name='nmkrn' size='30' value='"&nmkrn&"'>")
+						rcontents=Replace(rcontents,"@@email@@","<input type='text' id='email' name='email' size='30' value='"&email&"'>")
+						'텍스트
+						rcontents=Replace(rcontents,"@@txt1@@","<input type='text' id='txt1' name='txt1' size='30' value='"&txt1&"'>")
+						rcontents=Replace(rcontents,"@@txt2@@","<input type='text' id='txt2' name='txt2' size='30' value='"&txt2&"'>")
+						rcontents=Replace(rcontents,"@@txt3@@","<input type='text' id='txt3' name='txt3' size='30' value='"&txt3&"'>")
+						rcontents=Replace(rcontents,"@@txt4@@","<input type='text' id='txt4' name='txt4' size='30' value='"&txt4&"'>")
+						rcontents=Replace(rcontents,"@@txt5@@","<input type='text' id='txt5' name='txt5' size='30' value='"&txt5&"'>")
+						rcontents=Replace(rcontents,"@@txt6@@","<input type='text' id='txt6' name='txt6' size='30' value='"&txt6&"'>")
+						rcontents=Replace(rcontents,"@@txt7@@","<input type='text' id='txt7' name='txt7' size='30' value='"&txt7&"'>")
+						rcontents=Replace(rcontents,"@@txt8@@","<input type='text' id='txt8' name='txt8' size='30' value='"&txt8&"'>")
+						rcontents=Replace(rcontents,"@@txt9@@","<input type='text' id='txt9' name='txt9' size='30' value='"&txt9&"'>")
+						rcontents=Replace(rcontents,"@@txt10@@","<input type='text' id='txt10' name='txt10' size='30' value='"&txt10&"'>")
+
+						rcontents=Replace(rcontents,"@@txt1_9@@","<input type='text' id='txt1_9' name='txt1_9' size='30' placeholder='숫자만 입력 가능' value='"&txt1_9&"'>")
+						rcontents=Replace(rcontents,"@@txt2_9@@","<input type='text' id='txt2_9' name='txt2_9' size='30' placeholder='숫자만 입력 가능' value='"&txt2_9&"'>")
+						rcontents=Replace(rcontents,"@@txt3_9@@","<input type='text' id='txt3_9' name='txt3_9' size='30' placeholder='숫자만 입력 가능' value='"&txt3_9&"'>")
+						rcontents=Replace(rcontents,"@@txt4_9@@","<input type='text' id='txt4_9' name='txt4_9' size='30' placeholder='숫자만 입력 가능' value='"&txt4_9&"'>")
+						rcontents=Replace(rcontents,"@@txt5_9@@","<input type='text' id='txt5_9' name='txt5_9' size='30' placeholder='숫자만 입력 가능' value='"&txt5_9&"'>")
+						rcontents=Replace(rcontents,"@@txt6_9@@","<input type='text' id='txt6_9' name='txt6_9' size='30' placeholder='숫자만 입력 가능' value='"&txt6_9&"'>")
+						rcontents=Replace(rcontents,"@@txt7_9@@","<input type='text' id='txt7_9' name='txt7_9' size='30' placeholder='숫자만 입력 가능' value='"&txt7_9&"'>")
+						rcontents=Replace(rcontents,"@@txt8_9@@","<input type='text' id='txt8_9' name='txt8_9' size='30' placeholder='숫자만 입력 가능' value='"&txt8_9&"'>")
+						rcontents=Replace(rcontents,"@@txt9_9@@","<input type='text' id='txt9_9' name='txt9_9' size='30' placeholder='숫자만 입력 가능' value='"&txt9_9&"'>")
+						rcontents=Replace(rcontents,"@@txt10_9@@","<input type='text' id='txt10_9' name='txt10_9' size='30' placeholder='숫자만 입력 가능' value='"&txt10_9&"'>")
+						rcontents=Replace(rcontents,"@@txtarea@@","<textarea name='txtarea' style='width:300px;height:100px;'>"&txtarea&"</textarea>")
+
+rdo1=""
+
+rdo21=""
+rdo22=""
+rdo23=""
+rdo24=""
+rdo25=""
+rdo26=""
+rdo27=""
+rdo28=""
+rdo29=""
+
+rdo31=""
+rdo32=""
+rdo33=""
+rdo34=""
+rdo35=""
+rdo36=""
+rdo37=""
+rdo38=""
+rdo39=""
+
+rdo41=""
+rdo42=""
+rdo43=""
+rdo44=""
+rdo45=""
+rdo46=""
+rdo47=""
+rdo48=""
+rdo49=""
+
+rdo51=""
+rdo52=""
+rdo53=""
+rdo54=""
+rdo55=""
+rdo56=""
+rdo57=""
+rdo58=""
+rdo59=""
+
+rdo61=""
+rdo62=""
+rdo63=""
+rdo64=""
+rdo65=""
+rdo66=""
+rdo67=""
+rdo68=""
+rdo69=""
+
+rdo71=""
+rdo72=""
+rdo73=""
+rdo74=""
+rdo75=""
+rdo76=""
+rdo77=""
+rdo78=""
+rdo79=""
+
+rdo81=""
+rdo82=""
+rdo83=""
+rdo84=""
+rdo85=""
+rdo86=""
+rdo87=""
+rdo88=""
+rdo89=""
+
+rdo91=""
+rdo92=""
+rdo93=""
+rdo94=""
+rdo95=""
+rdo96=""
+rdo97=""
+rdo98=""
+rdo99=""
+
+rdo101=""
+rdo102=""
+rdo103=""
+rdo104=""
+rdo105=""
+rdo106=""
+rdo107=""
+rdo108=""
+rdo109=""
+
+
+						Select Case rd1
+						Case "Y"
+						rdo1 = "checked"
+						End Select
+
+						Select Case rd2
+						Case "1"
+						rdo21 = "checked"
+						Case "2"
+						rdo22 = "checked"
+						End Select
+
+						Select Case rd3
+						Case "1"
+						rdo31 = "checked"
+						Case "2"
+						rdo32 = "checked"
+						Case "3"
+						rdo33 = "checked"
+						Case "4"
+						rdo34 = "checked"
+						Case "5"
+						rdo35 = "checked"
+						Case "6"
+						rdo36 = "checked"
+						Case "7"
+						rdo37 = "checked"
+						End Select
+						Select Case rd4
+						Case "1"
+						rdo41 = "checked"
+						Case "2"
+						rdo42 = "checked"
+						End Select
+						Select Case rd5
+						Case "1"
+						rdo51 = "checked"
+						Case "2"
+						rdo52 = "checked"
+						End Select
+						Select Case rd6
+						Case "1"
+						rdo61 = "checked"
+						Case "2"
+						rdo62 = "checked"
+						End Select
+						Select Case rd7
+						Case "1"
+						rdo71 = "checked"
+						Case "2"
+						rdo72 = "checked"
+						End Select
+						Select Case rd8
+						Case "1"
+						rdo81 = "checked"
+						Case "2"
+						rdo82 = "checked"
+						End Select
+						Select Case rd9
+						Case "1"
+						rdo91 = "checked"
+						Case "2"
+						rdo92 = "checked"
+						End Select
+						Select Case rd10
+						Case "1"
+						rdo101 = "checked"
+						Case "2"
+						rdo102 = "checked"
+						End Select
+						'샘플링 주차
+						rcontents=Replace(rcontents,"@@weekcnt@@",weekcnt)
+						'샘플링 구분
+						rcontents=Replace(rcontents,"@@rd21@@","<input type='radio' id='rdo2' name='rdo2' "&rdo21&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd22@@","<input type='radio' id='rdo2' name='rdo2' "&rdo22&" value='2'>")
+						'샘플링 일자
+						rcontents=Replace(rcontents,"@@rd31@@","<input type='radio' id='rdo3' name='rdo3' "&rdo31&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd32@@","<input type='radio' id='rdo3' name='rdo3' "&rdo32&" value='2'>")
+						rcontents=Replace(rcontents,"@@rd33@@","<input type='radio' id='rdo3' name='rdo3' "&rdo33&" value='3'>")
+						rcontents=Replace(rcontents,"@@rd34@@","<input type='radio' id='rdo3' name='rdo3' "&rdo34&" value='4'>")
+						rcontents=Replace(rcontents,"@@rd35@@","<input type='radio' id='rdo3' name='rdo3' "&rdo35&" value='5'>")
+						rcontents=Replace(rcontents,"@@rd36@@","<input type='radio' id='rdo3' name='rdo3' "&rdo36&" value='6'>")
+						rcontents=Replace(rcontents,"@@rd37@@","<input type='radio' id='rdo3' name='rdo3' "&rdo37&" value='7'>")
+
+						'전단 게제 유무
+						rcontents=Replace(rcontents,"@@rd41@@","<input type='radio' id='rdo4' name='rdo4' "&rdo41&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd42@@","<input type='radio' id='rdo4' name='rdo4' "&rdo42&" value='2'>")
+						'시식 유무
+						rcontents=Replace(rcontents,"@@rd51@@","<input type='radio' id='rdo5' name='rdo5' "&rdo51&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd52@@","<input type='radio' id='rdo5' name='rdo5' "&rdo52&" value='2'>")
+						'타사제품 판매 유무
+						rcontents=Replace(rcontents,"@@rd61@@","<input type='radio' id='rdo6' name='rdo6' "&rdo61&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd62@@","<input type='radio' id='rdo6' name='rdo6' "&rdo62&" value='2'>")
+						'행사자복장
+						rcontents=Replace(rcontents,"@@rd71@@","<input type='radio' id='rdo7' name='rdo7' "&rdo71&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd72@@","<input type='radio' id='rdo7' name='rdo7' "&rdo72&" value='2'>")
+						'핸드피켓을 손에 쥐고 샘플링을 하고 있나요?*
+						rcontents=Replace(rcontents,"@@rd81@@","<input type='radio' id='rdo8' name='rdo8' "&rdo81&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd82@@","<input type='radio' id='rdo8' name='rdo8' "&rdo82&" value='2'>")
+						'시식대는 청결히 관리되고 있나요?*
+						rcontents=Replace(rcontents,"@@rd91@@","<input type='radio' id='rdo9' name='rdo9' "&rdo91&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd92@@","<input type='radio' id='rdo9' name='rdo9' "&rdo92&" value='2'>")
+						'POSM 설치 여부
+						rcontents=Replace(rcontents,"@@rd101@@","<input type='radio' id='rdo10' name='rdo10' "&rdo101&" value='1'>")
+						rcontents=Replace(rcontents,"@@rd102@@","<input type='radio' id='rdo10' name='rdo10' "&rdo102&" value='2'>")
+
+						If UCase(achk1)="Y" Then checked1 = "checked" End if
+						If UCase(achk2)="Y" Then checked2 = "checked" End if
+						If UCase(achk3)="Y" Then checked3 = "checked" End if
+						If UCase(achk4)="Y" Then checked4 = "checked" End if
+						If UCase(achk5)="Y" Then checked5 = "checked" End if
+						If UCase(achk6)="Y" Then checked6 = "checked" End if
+
+						If UCase(bchk1)="Y" Then checked1 = "checked" End if
+						If UCase(bchk2)="Y" Then checked2 = "checked" End if
+						If UCase(bchk3)="Y" Then checked3 = "checked" End if
+						If UCase(bchk4)="Y" Then checked4 = "checked" End if
+						If UCase(bchk5)="Y" Then checked5 = "checked" End if
+						If UCase(bchk6)="Y" Then checked6 = "checked" End if
+
+						rcontents=Replace(rcontents,"@@aallchk@@","<button class='btn btn-info' type='button' onclick='aallchk();'>전체선택</button>")
+						rcontents=Replace(rcontents,"@@achk1@@","<input type='checkbox' id='achk1' name='achk1' "&checked1&" value='Y'>")
+						rcontents=Replace(rcontents,"@@achk2@@","<input type='checkbox' id='achk2' name='achk2' "&checked2&" value='Y'>")
+						rcontents=Replace(rcontents,"@@achk3@@","<input type='checkbox' id='achk3' name='achk3' "&checked3&" value='Y'>")
+						rcontents=Replace(rcontents,"@@achk4@@","<input type='checkbox' id='achk4' name='achk4' "&checked4&" value='Y'>")
+						rcontents=Replace(rcontents,"@@achk5@@","<input type='checkbox' id='achk5' name='achk5' "&checked5&" value='Y'>")
+						rcontents=Replace(rcontents,"@@achk6@@","<input type='checkbox' id='achk6' name='achk6' "&checked6&" value='Y'>")
+
+						rcontents=Replace(rcontents,"@@ballchk@@","<button class='btn btn-info' type='button' onclick='ballchk();'>전체선택</button>")
+						rcontents=Replace(rcontents,"@@bchk1@@","<input type='checkbox' id='bchk1' name='bchk1' "&checked1&" value='Y'>")
+						rcontents=Replace(rcontents,"@@bchk2@@","<input type='checkbox' id='bchk2' name='bchk2' "&checked2&" value='Y'>")
+						rcontents=Replace(rcontents,"@@bchk3@@","<input type='checkbox' id='bchk3' name='bchk3' "&checked3&" value='Y'>")
+						rcontents=Replace(rcontents,"@@bchk4@@","<input type='checkbox' id='bchk4' name='bchk4' "&checked4&" value='Y'>")
+						rcontents=Replace(rcontents,"@@bchk5@@","<input type='checkbox' id='bchk5' name='bchk5' "&checked5&" value='Y'>")
+						rcontents=Replace(rcontents,"@@bchk6@@","<input type='checkbox' id='bchk6' name='bchk6' "&checked6&" value='Y'>")
+
+
+						'rcontents=Replace(rcontents,"@@nmKrn@@","<font color=blue>"&nmKrn&"</font>")
+						'rcontents=Replace(rcontents,"@@email@@","<font color=blue>"&email&"</font>")
+
+
+
+				'설문내용 가져오기==================================================================================================
+				%>
+				<!--table1 기초정보-->
+				<table>
+				<tr>
+					<th style="height:80px;"></th>
+				</tr>
+				<tr>
+					<td>
+
+					샘플링 일자 : <input type="text" name="bogoDate" id="bogoDate" value="<%=bogoDate%>">  <input type="button" id="btn_bogoDate" value="" />
+					</td>
+				</tr>
+				<tr>
+					<th style="height:10px;"></th>
+				</tr>
+				<tr>
+				<td style="padding-left:10%;border:solid 1px #000;">
+			
+				<!--계약내용-->
+				<br>
+				<%=rcontents%>
+				
+				</td>
+				</tr>
+					<tr>
+						<td><button type="button" class="btn btn-block btn-warning btn-lg" onclick="SendIt();">제출하기</button></td>
+					</tr>
+				</table>
+				
+
+				</div>
+				<!--contents end -->
+				</div>
+				</form>
+												
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script>
+ 
+
+	$('#btn_bogoDate').bind('click', function () {
+		$('#bogoDate').datepicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bogoDate {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

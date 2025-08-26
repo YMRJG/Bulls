@@ -1,0 +1,108 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+userId = chkRequest(Request("userId"),"x")
+userPw = chkRequest(Request("userPw"),"x")
+
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 cmpCd	"
+		sDef = sDef & " 		 ,'' as empCd	"
+		sDef = sDef & " 		 ,userId	"
+		sDef = sDef & " 		 ,userPass	"
+		sDef = sDef & " 		 ,ISNULL(userNm,'')	AS userNm	"
+		sDef = sDef & " 		 ,ISNULL(userEmail,'')	AS userEmail	"
+		sDef = sDef & " 		 ,ISNULL(userYn,'')	AS userYn	"
+		sDef = sDef & " 		 ,ISNULL(power,'')	AS power	"
+		sDef = sDef & " 		 ,ISNULL(idLev,'')	AS idLev	"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_m_jaab "
+		sDef = sDef & "	Where 	1=1 "
+		sDef = sDef & "		and cmpCd = 'C107' "
+		sDef = sDef & "		and userId = 'C107' "
+		sDef = sDef & "		and userPass = '"& userPw &"' "'and idLev='A001'"
+		
+ 
+		Set Rs = Dbcon.Execute(sDef)
+'Response.write sDef
+'Response.end
+
+		Set Rs = Dbcon.Execute(sDef)
+		
+		If Not (Rs.BOF and Rs.EOF) Then
+		
+			Session("cmpCd") = UCase(Rs("cmpCd"))
+			If Rs("empCd")="" then
+				Session("empCd") = Rs("userId")
+				Session("loginempCd") = Rs("userId")
+			Else
+				Session("empCd") = Rs("empCd")
+				Session("loginempCd") = Rs("empCd")
+			End If
+			If Len(userId)="7" And Left(userId,4)="C107" then
+				Session("dprCd") = "A" & Mid(userId,5,3)
+				Else
+				Session("dprCd")=""
+			End If
+			'Response.write session("dprCd")
+			'Response.end
+
+			Session("userId") = Rs("userId")
+			Session("userPass") = Rs("userPass")
+			Session("userNm") = Rs("userNm")
+			Session("userEmail") = Rs("userEmail")
+			Session("userYn") = Rs("userYn")
+			Session("power") = Rs("power")
+			Session("idLev") = Rs("idLev")
+If Session("idLev")="A003" Then
+%>
+<script Language="javascript">
+alert("아이디및비밀번호를 확인 하여 주시기 바랍니다1.");
+history.back();
+</script>
+<%
+Response.end
+End if
+			Ip = Request("REMOTE_ADDR")
+			SvIp = Request.ServerVariables("LOCAL_ADDR")
+
+			'------------- 로그정보 넣기
+
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_s_loginlog("
+			sDef = sDef & "						cmpCd,		empCd,			nmKrn,			Log_Date,	User_Ip, Server_Ip)"
+			sDef = sDef & "				Values("
+			sDef = sDef & "						'"& Session("hosCd") &"','"& Session("userId") &"','"& Session("nmKrn") &"',GetDate(),'"& ip &"','dwo')"
+
+			Dbcon.Execute(sDef)
+%>
+
+
+<html>
+	<head>
+	<script language="javascript" src="/Script/sysPubScript.js"></script>
+	</head>
+	<body>
+		
+			<!--<form name="form" action="/main.kmf" method="post" target="_parent">-->
+			<form name="form" action="/Sub00/aa10.kmf" method="post" target="_parent">
+			<input type="hidden" name="TargetGubun" value="<%=TargetGubun%>">
+			</form>
+	</body>
+</html>
+		
+<script langauge="javascript">
+	document.form.submit();
+</script>
+
+<%
+Else
+%>
+<script Language="javascript">
+alert("아이디및비밀번호를 확인 하여 주시기 바랍니다1.");
+history.back();
+</script>
+<% End If %>
+

@@ -1,0 +1,345 @@
+<%
+sqnNmb = MyIf(Request("sqnNmb"),"","A001",Request("sqnNmb"))
+prvYymm = chkRequest(Request("prvYymm"),"x")
+
+If prvYymm = "" Then
+	sDef = ""
+	sDef = sDef & "	Select"
+	sDef = sDef & "			IsNull(Max(prvYymm),Convert(Varchar(7),GetDate(),120)) as prvYymm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_habc"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	prvYymm = Rs(0)
+	
+	Set Rs = Nothing
+End If
+
+sDef = ""
+sDef = sDef & "	Select"
+sDef = sDef & "			smlNm"
+sDef = sDef & "	From"
+sDef = sDef & "			tbl_m_hada"
+sDef = sDef & "	Where"
+sDef = sDef & "			cmpCd = 'Pubc'"
+sDef = sDef & "		and	lrgCd = 'sqnNmb'"
+sDef = sDef & "		and	smlCd = '" & sqnNmb & "'"
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not(Rs.EOF or Rs.BOF) Then
+	prv_Name = Rs(0)
+Else
+	prv_Name = ""
+End If
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+function Row_New() {
+	if(confirm("신규 입력하시겠습니까?")) {
+		sform.Item_sqnNmb.value = "";
+		sform.action = "aa34_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(Item_sqnNmb) {
+	sform.Item_sqnNmb.value = Item_sqnNmb;
+	sform.action = "aa34_detail.kmf";
+	sform.submit();
+}
+
+function Data_Copy(){
+	if(sform.prvYymm.value == sform.Dest_prvYymm.value && sform.sqnNmb.value == sform.Dest_sqnNmb.value) {
+		alert("동일한 년월에 동일한 급상여 구분으로는 복사 하실수 없습니다.");
+		return;
+	}
+
+	if(confirm("지급항목 설정을 복사 하시겠습니까?")) {
+		location.href = "aa34_copy.kmf?prvYymm=" + sform.prvYymm.value + "&Dest_prvYymm=" + sform.Dest_prvYymm.value + "&Dest_sqnNmb=" + sform.Dest_sqnNmb.value + "&sqnNmb=" + sform.sqnNmb.value;
+	}
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지급항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">지급항목설정</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class="current"><span><a class="tab" href="aa34.kmf">월별지급항목</a></span></li>
+					<li class=""><span><a class="tab" href="aa32.kmf">과업수당</a></span></li>
+					<li class=""><span><a class="tab" href="aa33.kmf">수습율설정</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa34.kmf" method="post">
+				<div class="searchbox">
+				<ul>	
+					<li><span>■ 기준년월</span>  
+						<input  name="prvYymm" value="<%=prvYymm%>" onkeypress="javascript:Check_Enter(document.sform,'aa34.kmf');" onkeyup="javascript:return Convert_Yymm(this);" maxlength="7">&nbsp;</li>
+					<li><span>■ 적용구분</span> 
+						<select name="sqnNmb" onchange="javascript:sform.submit();">
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		smlCd,"
+						sDef = sDef & " 		smlNm"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hada"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = 'Pubc'"
+						sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("smlCd")%>" <%if Rs1("smlCd") = sqnNmb Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+						<%
+							  Rs1.Movenext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select>&nbsp;</li> 
+					</ul>
+				</div>		
+				<br>
+				<h2 class="page-header">*월별지급항목</h2>
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:5%">
+								<col style="width:12%">
+								<col style="width:12%">
+								<col style="width:5%">
+								<col style="width:4%">
+								<col style="width:5%">
+								<col style="width:6%">
+								<col style="width:6%">
+								<col style="width:4%">
+								<col style="width:4%">
+								<col style="width:11%">
+								<col style="width:6%">
+								<col style="width:7%">
+								<col style="width:4%">
+								<col style="width:4%">
+								<col style="width:4%">
+							</colgroup>
+							<thead>
+							<tr> 
+								 <th>지급<br>순번</span></td>
+								 <th>지급명칭</span> </td>
+								 <th>지급기준</span></td>
+								 <th>호봉</td>
+								 <th>통상<br>급여</span></td>
+								 <th>3개월<br>급여</span></td>
+								 <th>12개월<br>상여</span></td>
+								 <th>12개월<br>연월차</span></td>
+								 <th>월<br>정액</span></td>
+								 <th>비<br>급여</span></td>
+								 <th>비과세구분</span></td>
+								 <th>단수<br>(단위)</span></td>
+								 <th>단수<br>(처리)</span></td>
+								 <th>일할<br>계산</span></td>
+								 <th>고용<br>보험</span></td>
+								 <th>산식<br>입력</span></td>
+							  </tr>
+							<%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		A.Item_sqnNmb,"
+							sDef = sDef & " 		A.Item_Name,"
+							sDef = sDef & " 		B.smlNm		as prv_Type_Name,"
+							sDef = sDef & " 		A.payStp_Check,"
+							sDef = sDef & " 		A.cmrInt_Check,"
+							sDef = sDef & " 		A.Avg_Check1,"
+							sDef = sDef & " 		A.Avg_Check2,"
+							sDef = sDef & " 		A.Avg_Check3,"
+							sDef = sDef & " 		A.Fixamt_Check,"
+							sDef = sDef & " 		A.Nopay_Check,"
+							sDef = sDef & " 		E.TF_Nm			as TF_CODE,"
+							sDef = sDef & " 		C.smlNm		as Fraction_Type,"
+							sDef = sDef & " 		D.smlNm		as Fraction_Proc,"
+							sDef = sDef & " 		A.Per_Check,"
+							sDef = sDef & " 		A.empins_check,"
+							sDef = sDef & "			Case When A.Cal_Expr <> '' Then 'Y' Else 'N' End as Cal_Expr"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_habc A"
+							sDef = sDef & "			Left Outer Join tbl_m_hada B"
+							sDef = sDef & "		On	B.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.prv_Type = B.smlCd"
+							sDef = sDef & "		and	B.lrgCd = 'prv_Type'"
+							sDef = sDef & "			Left Outer Join tbl_m_hada C"
+							sDef = sDef & "		On	C.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Fraction_Type = C.smlCd"
+							sDef = sDef & "		and	C.lrgCd = 'Fraction_Type'"		
+							sDef = sDef & "			Left Outer Join tbl_m_hada D"
+							sDef = sDef & "		On	D.cmpCd = 'Pubc'"
+							sDef = sDef & "		and	A.Fraction_Proc = D.smlCd"
+							sDef = sDef & "		and	D.lrgCd = 'Fraction_Proc'"
+							sDef = sDef & "			Left Outer Join tbl_m_hadc E"
+							sDef = sDef & "		On	A.TF_CODE = E.TF_CODE"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+							sDef = sDef & "		and	A.prvYymm = '" & prvYymm & "'"
+							sDef = sDef & " 	and	A.sqnNmb = '" & sqnNmb & "'"
+					'Response.write sdef
+							Set Rs = Dbcon.Execute (sDef)
+							
+							If Not (Rs.EOF or Rs.BOF) Then
+								While Not Rs.EOF
+							%>
+							  <tr bgcolor="ffffff" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("Item_sqnNmb")%>');"> 
+								 <td><%=Rs("Item_sqnNmb")%></td>
+								 <td><%=Rs("Item_Name")%></td>
+								 <td><%=Rs("prv_Type_Name")%></td>
+								 <td><%If Rs("payStp_Check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("cmrInt_Check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Avg_Check1") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Avg_Check2") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Avg_Check3") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Fixamt_Check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Nopay_Check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%=Rs("TF_CODE")%></td>
+								 <td><%=Rs("Fraction_Type")%></td>
+								 <td><%=Rs("Fraction_Proc")%></td>
+								 <td><%If Rs("Per_Check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("empins_check") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+								 <td><%If Rs("Cal_Expr") = "Y" Then%><i class="icon-stop2" style="vertical-align:-2px; color:#000"><%End If%></td>
+							  </tr>
+							<%
+								Rs.MoveNext
+								Wend
+							End If
+							%>
+							  </table>
+						</div>
+
+						<input type="hidden" name="Item_sqnNmb" value="">
+						<% 
+							If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+								Display_Yn = "Y"
+							End if
+						%>
+						<div class="box-footer" align="right">	
+							<li class="right">
+								<input type="hidden" name="Item_sqnNmb" value="">
+								<% If Display_Yn = "Y" Then %>
+									<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New()<% Else %>#<% End If %>;">신규</button>
+								<% End If %>
+							</li>
+						</div>
+						<h2 class="page-header">*비과세설정</h2>
+
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:20%">
+								<col style="width:20%">
+								<col style="width:20%">
+								<col style="width:20%">
+								<col style="width:20%">
+							</colgroup>
+							<thead>
+							  <tr> 
+								 <th>비과세명</td>
+								 <th>비과세분류</td>
+								 <th>한도구분</td>
+								 <th>단위</td>
+								 <th>비과세한도</td>
+							  </tr>
+							<%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		B.smlNm		as TF_Type,"
+							sDef = sDef & " 		A.TF_Nm,"
+							sDef = sDef & " 		C.smlNm		as TF_Limit_Type,"
+							sDef = sDef & " 		D.smlNm		as TF_Unit,"
+							sDef = sDef & " 		TF_Limit"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_hadc A"
+							sDef = sDef & " 		Left Outer Join tbl_m_hada B"
+							sDef = sDef & " 	On	B.cmpCd = 'Pubc'"
+							sDef = sDef & " 	and	A.TF_Type = B.smlCd"
+							sDef = sDef & " 	and	B.lrgCd = 'TF_Type'"
+							sDef = sDef & " 		Left Outer Join tbl_m_hada C"
+							sDef = sDef & " 	On	C.cmpCd = 'Pubc'"
+							sDef = sDef & " 	and	A.TF_Limit_Type = C.smlCd"
+							sDef = sDef & " 	and	C.lrgCd = 'TF_Limit_Type'"
+							sDef = sDef & " 		Left Outer Join tbl_m_hada D"
+							sDef = sDef & " 	On	D.cmpCd = 'Pubc'"
+							sDef = sDef & " 	and	A.TF_Unit = D.smlCd"
+							sDef = sDef & " 	and	D.lrgCd = 'TF_Unit'"
+
+							Set Rs = Dbcon.Execute (sDef)
+
+							While Not Rs.EOF
+							%>
+							  <tr> 
+								 <td><%=Rs("TF_Type")%></td>
+								 <td><%=Rs("TF_Nm")%></td>
+								 <td><%=Rs("TF_Limit_Type")%></td>
+								 <td><%=Rs("TF_Unit")%></td>
+								 <td><%=Rs("TF_Limit")%></td>
+							  </tr>
+							  <%
+								 Rs.MoveNext
+								Wend
+							  
+							  Set Rs = Nothing
+							  %>
+							  </table>
+						  </div>
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--########################################################################################################-->
+</div>

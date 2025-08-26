@@ -1,0 +1,40 @@
+<%
+
+'자사동향제품
+	sDef = ""
+	sDef = sDef & " Select a.* "
+	sDef = sDef & " From "
+	sDef = sDef & " 			tbl_t_board a "
+	sDef = sDef & " 			left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+	sDef = sDef & " Where "
+	sDef = sDef & " 			a.cmpCd = '"&session("cmpCd")&"'"
+	If sempCd<>"" Then
+	sDef = sDef & " and (A.empCd='"&sempCd&"' or A.nmKrn='"&snmKrn&"' ) "
+	End if
+	If FromDate<>"" And ToDate="" Then
+	sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+	End if
+	If FromDate<>"" And ToDate<>"" Then
+	sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+	End If
+	
+	If session("idLev")="A003" Then
+		sDef = sDef & " 		And a.dprCd = '"&session("dprCd")&"'"
+	Else
+		If sdprCd<>"" Then
+		sDef = sDef & " 		And a.dprCd = '"&sdprCd&"'"
+		End if
+	End If
+	
+	If sscmpCd<>"" Then
+	sDef = sDef & " and (A.scmpCd='"&sscmpCd&"' or A.scmpNm like '%"&sscmpCd&"%' ) "
+	End if
+
+	'sDef = sDef & " 		And prvYymm ='2022-06'"
+	sDef = sDef & " Order by bogoDate asc; "
+
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+
+%>

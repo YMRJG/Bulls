@@ -1,0 +1,363 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+wkrState = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="JavaScript">
+
+function Row_New() {
+
+	if(document.form2.Relation.value==""){
+		alert('관계 입력은 필수입니다');
+		form2.Relation.focus();
+		return;
+	}
+
+	if (document.form.empCd.value=="") {
+		alert("사원번호 입력은 필수입니다");
+		document.form.empCd.focus();
+		return;	
+	}
+	if (document.form2.idNmb1.value==""||document.form2.idNmb2.value=="") {
+		alert("주민등록번호 입력은 필수입니다");
+		document.form2.idNmb1.focus();
+		return;	
+	} 
+	
+	if (JuminID_Check(document.form2.idNmb1.value,document.form2.idNmb2.value) == false && document.form2.Foreigner.checked == false){
+			alert("올바른 주민번호를 입력해주세요");
+			document.form2.idNmb1.focus();
+			return;	
+	}
+
+	if (form2.Basic.checked == true){
+		form2.Basic.value = "Y"
+	}
+
+	if (form2.dsbPrsCd.checked == true){
+		form2.dsbPrsCd.value = "Y"
+	}
+
+	document.form2.Process.value="Save"
+	document.form2.empCd.value=document.form.empCd.value;
+	document.form2.submit();
+}
+
+function Row_Delete(Getform){
+ 		
+ 	ans=confirm("삭제하시겠습니까?");	
+  	if(ans==true){
+  	 	Getform.Process.value = "Delete"; 	
+	 	Getform.submit();
+	 	return;
+ 	 } 
+ }
+
+function Row_Save(Getform){
+
+	if(Getform.Relation.value==""){
+		alert('관계 입력은 필수입니다');
+		Getform.Relation.focus();
+		return;
+	}
+
+ 	if(Getform.empCd.value==""){
+		alert("사원번호 입력은 필수입니다");
+		Getform.empCd.focus();
+	
+	}
+	if (Getform.idNmb1.value==""||Getform.idNmb2.value=="") {
+		alert("주민등록번호 입력은 필수입니다");
+		Getform.idNmb1.focus();
+		return;	
+	}
+	
+	if (JuminID_Check(Getform.idNmb1.value,Getform.idNmb2.value) == false && Getform.Foreigner.checked == false){
+			alert("올바른 주민번호를 입력해주세요");
+			Getform.idNmb1.focus();
+			return;	
+	}
+
+	
+  	Getform.Process.value = "Save"; 
+ 	Getform.submit();
+ 	return;
+} 	  
+
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>가족사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">가족사항</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+			<form name="form" action="aa15.exp" method="post">
+			<input type="hidden" name="Page" value="<%=Page%>">
+			<input type="hidden" name="blank" value="N">
+			<input type="hidden" name="Max_empCd" value="<%=MAX_empCd%>">
+			<input type="hidden" name="Group_Code" value="<%=GROUP_CODE%>">
+			<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+			<input type='hidden' name='nmkrn_s' value='<%=nmkrn_s%>'/>
+			<input type='hidden' name='dprCd_S' value='<%=dprCd_s%>'/>
+			<input type="hidden" name="New_Check" value="">
+			<input type="hidden" name="Process" value="<%=Process%>">
+			<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+			<input type="hidden" name="dprCdtxt">
+			</form>
+            <div class="box-body table-responsive">
+<!--탭-->
+			  <div class="nav-tabs-custom">
+				<ul class="nav nav-tabs">
+				  <li><a href="aa10.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">인사정보</a></li>
+				  <li class="active"><a href="aa15.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">가족사항</a></li>
+				  <li><a href="aa16.exp?wrkState_S=<%=wkrstate_S%>&dprCd_S=<%=dprCd_s%>&nmKrn_S=<%=nmKrn_S%>&page=<%=page%>">파견사업관리대장</a></li>
+				</ul>
+			  </div>
+<!--탭-->
+	<!--검색-->
+			<div class="well">
+			  <form class="form-inline" name="form" method="post" action="aa15.exp">
+				<div class="form-group">
+				  <label for="empCd">사원번호:</label>
+				  <input type="email" class="form-control" id="empCd" placeholder="사번 입력" name="empCd">
+				</div>
+				<div class="form-group">
+				  <label for="nmKrn">성 명:</label>
+				  <input type="password" class="form-control" id="nmKrn" placeholder="성명 입력" name="nmKrn">
+				</div>
+				<button type="submit" class="btn bg-navy">조회</button>
+			  </form>
+			</div>
+	<!--검색-->
+
+<!--내용-->
+				<table  class="table table-bordered">
+					<colgroup>
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:16%">
+						<col style="width:9%">
+						<col style="width:3%">
+						<col style="width:18%">
+						<col style="width:3%">
+						<col style="width:15%">
+
+				</colgroup>
+					<tr>
+						<th class="well well-sm no-shadow text-center">관계</th>
+						<th class="well well-sm no-shadow text-center">성명</th>
+						<th class="well well-sm no-shadow text-center">주민번호</th>
+						<th class="well well-sm no-shadow text-center">직업</th>
+						<th class="well well-sm no-shadow text-center">소득세<br>적용</th>
+						<th class="well well-sm no-shadow text-center">장애코드</th>
+						<th class="well well-sm no-shadow text-center">외국인</th>
+						<th class="well well-sm no-shadow text-center">&nbsp;</th>
+					</tr>
+			<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			* "
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_t_babd "
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & " 	and empCd = '" & empCd & "'"
+						sDef = sDef & " Order By "
+						sDef = sDef & "			Relation"
+				
+						Set Rs = Dbcon.Execute(sDef)
+				
+						If Not (Rs.EOF or Rs.BOF) Then
+				
+							RowCnt = 1
+				
+							While Not Rs.EOF
+						
+								Num = Rs("Num")
+								Relation = Rs("Relation")
+								nmKrn = Rs("nmKrn")
+								idNmb = Rs("idNmb")
+								Job = Rs("Job")
+								Basic = Rs("Basic")
+								dsbPrsCd = Rs("dsbPrsCd")
+								Foreigner = Rs("Foreigner")
+								Note = Rs("Note")
+								idNmb2 = Right(idNmb,7)
+								idNmb = Left(idNmb,6)
+			%>
+				
+				<form name="Row<%=RowCnt%>" action="aa15_Ok.exp" method="post">
+				<input type="hidden" name="Process" value="">
+				<input type="hidden" name="Num" value="<%=Num%>">
+				<input type="hidden" name="empCd" value="<%=empCd%>">
+					<tr>
+						<td>
+							
+							<select Name="Relation" class="form-control">
+								<option></option>
+								<%
+								sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & "			smlCd,smlNm "
+								sDef = sDef & " From "
+								sDef = sDef & "			tbl_m_hada "
+								sDef = sDef & " Where "
+								sDef = sDef & "			lrgCd='Rela_Gubun_YearAcc'"
+								sDef = sDef & "		and cmpCd = 'Pubc'"
+								sDef = sDef & "		and smlCd <> 'A000'"
+							
+								Set Rs1 = Dbcon.Execute(sDef)
+				
+								While Not Rs1.EOF
+								%>
+									<option value="<%=Rs1("smlCd")%>" <% If Relation = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Rs1("smlNm")%></option>
+								<%
+									Rs1.MoveNext
+								Wend
+									
+								Set Rs1 = Nothing %>
+						</select> 
+						</td>
+						<td><input type="text" class="form-control" name="nmKrn" value="<%=nmKrn%>"></td>
+						<td>
+							<div class="form-group row">
+							 <div class="col-xs-3">
+								<input type="text" class="form-control"  name="idNmb1" value="<%=idNmb%>" onKeyUp="javascript:checkidNmb(Row<%=RowCnt%>);">
+							  </div>
+							  <div class="col-xs-3">
+								<input type="text" class="form-control" name="idNmb2" value="<%=idNmb2%>">
+							  </div>
+							</div>
+						</td>
+						<td><input type="text" class="form-control" name="Job" value="<%=Job%>"></td>
+						<td><input type="checkbox" class="flat-red" name = "Basic" value="Y" <%If Basic = "Y" Then Response.Write "Checked" End If%>></td>
+						<td>
+							<select name="dsbPrsCd" class="form-control">
+							<option value="" <%If dsbPrsCd="" then%>selected<%End if%>>해당사항없음</option>
+							<option value="A002" <%If dsbPrsCd="A002" then%>selected<%End if%>>장애인복지법에 따른 장애인</option>
+							<option value="A003" <%If dsbPrsCd="A003" then%>selected<%End if%>>국가유공자등 상이자 및 근로능력없는자</option>
+							<option value="A004" <%If dsbPrsCd="A004" then%>selected<%End if%>>항시치료를 요하는 중증환자</option>
+							</select>
+						</td>
+						<td><input type="checkbox" class="flat-red" name="Foreigner" value="Y" <%If Rs("Foreigner") = "Y" Then %>checked <%End If%>></td>
+						<td>
+							<button type="button"  class="btn bg-olive margin" onclick="javascript:Row_Save(Row<%=RowCnt%>);">수정</button> 
+							<button type="button"  class="btn bg-olive margin" onclick="javascript:Row_Delete(Row<%=RowCnt%>);">삭제</button></td>
+					</tr>
+					</form>
+					<%
+							Rs.MoveNext
+							RowCnt = RowCnt + 1
+				
+						Wend	
+				
+						End If
+					
+						Set Rs = Nothing
+						%>
+
+					<form name = "form2" action="aa15_Ok.exp" method="post">
+					<input type="hidden" name="Process" value="">
+					<input type="hidden" name="Num" value="">
+					<input type="hidden" name="empCd" value="<%=empCd%>">
+					<tr>
+						<td>
+							<select Name="Relation" class="form-control">
+								<option></option>
+								<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			smlCd,smlNm "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_hada "
+									sDef = sDef & " Where "
+									sDef = sDef & "			lrgCd='Rela_Gubun_YearAcc'"
+									sDef = sDef & "		and cmpCd = 'Pubc'"
+									sDef = sDef & "		and smlCd <> 'A000'"						
+						
+									Set Rs1 = Dbcon.Execute(sDef)
+				
+									While Not Rs1.EOF%>
+										<option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>
+								<%
+										Rs1.MoveNext
+									Wend
+									Set Rs1 = Nothing%>
+						</select>
+						</td>
+						<td><input type="text" class="form-control" name="nmKrn"></td>
+						<td>
+							<div class="form-group row">
+							 <div class="col-xs-6">
+								<input type="text" class="form-control"  name="idNmb1" value="<%=idNmb%>" onKeyUp="javascript:checkidNmb(Row<%=RowCnt%>);">
+							  </div>
+							  <div class="col-xs-6">
+								<input type="text" class="form-control" name="idNmb2" value="<%=idNmb2%>">
+							  </div>
+							</div>
+						</td>
+						<td><input type="text" class="form-control" name="Job" maxlength="20"></td>
+						<td><input type="checkbox" class="flat-red" name = "Basic" value="Y"></td>
+						<td>
+							<select name="dsbPrsCd" class="form-control">
+							<option value="">해당사항없음</option>
+							<option value="A002">장애인복지법에 따른 장애인</option>
+							<option value="A003">국가유공자등 상이자 및 근로능력없는자</option>
+							<option value="A004">항시치료를 요하는 중증환자</option>
+							</select>
+						</td>
+						<td><input type="checkbox" class="flat-red" name="Foreigner" value="Y"></td>
+						<td><button type="button"  class="btn bg-olive margin text-center" onclick="javascript:Row_New();">저장</button></td>
+					</tr>
+				</form>
+				</table>
+<!--내용-->
+			</div> <!-- /.box-body -->
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

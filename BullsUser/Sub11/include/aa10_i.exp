@@ -1,0 +1,313 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+	BBs_Check = Request("BBs_Check")
+
+	If Request("Page") = "" Then 
+		Page = 1  '넘어온 페이지 값이 없으면 현재 페이지에 1을 넣어준다
+	Else
+		Page = CInt(Request("Page")) '넘어온 페이지 값이 있으면 현재 페이지에 그 값을 사용
+	End if
+
+'**********************************메인쿼리************************************
+
+	sDef=""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		*,convert(varchar(10),regDate,120) as regDate " 
+	sDef = sDef & " From tbl_m_survey A "
+	sDef = sDef & " Where A.cmpCd = '"& cmpCd &"' and useYn='Y' and left(docNo,1)='A'"
+				
+	If Not (SearchKind = "" or SearchString = "") Then
+		sDef = sDef & " 	And " & SearchKind & " like '%" & SearchString & "%'"
+	End If	
+
+	sDef = sDef & " Order by convert(varchar(10),regDate,120) desc, A.idx desc "
+
+	Set Rs = Server.CreateObject("Adodb.Recordset")
+
+	Rs.Open sDef, Dbcon,1
+	Rs.PageSize = 15
+	Last = Rs.PageCount
+
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & " 		cmpNm "
+	sDef = sDef & " From tbl_m_haab "
+	sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+	
+	Set Rs1 = Dbcon.execute(sdef)
+	
+	If Not (Rs1.Eof or Rs1.Bof) Then
+		cmpNm = Rs1("cmpNm")
+	Else
+		cmpNm="aaa"
+	End If
+	
+	Set Rs1 = Nothing
+'**********************************   끝   ************************************
+%>
+<script language="JavaScript">
+	if (!document.layers&&!document.all)
+	event="test"
+
+	function showtip(current,e,text){
+		if (document.all){
+			current.title=text
+		} else if (document.layers) {
+		document.tooltip.document.write('<layer bgColor="white" style="border:1px solid black;font-size:12px;">'+text+'</layer>')
+		document.tooltip.document.close()
+		document.tooltip.left=e.pageX+5
+		document.tooltip.top=e.pageY+5
+		document.tooltip.visibility="show"
+		}
+	}
+
+	function SetChecked()
+	{
+		frm=document.form ;
+		len = frm.elements.length;
+
+		var i=0;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked==true)
+				{
+					frm.elements[i].checked=false;
+				} else {
+					frm.elements[i].checked=true;
+				}
+			}
+		}
+		document.form.elements
+	}
+
+	function hidetip(){
+		if (document.layers)
+		document.tooltip.visibility="hidden"
+	}
+
+	function contract() {	
+		if (document.form.SearchString.value==""){
+			alert("\n키워드를 입력해 주세요.");
+
+			document.form.SearchString.focus();
+			return;
+		}
+		document.form.submit();
+	}
+
+
+
+
+	function contract1() {
+		form.submit();
+	}
+
+	function ReIt() {
+		document.form.submit();
+	}
+
+	function Download(FileName) {
+	//alert(FileName);
+		document.location.href = "../include/Download.exp?cmpCd=<%=cmpCd%>&File_Name=" + FileName;
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>설문등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">설문등록</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="aa10.exp" method="post" >
+					 <div class="searchbox">
+						<ul>	
+							<li>
+								<select style="width:100px" name="SearchKind">
+									<option value="Title" <%=sel6%>>설문명</option>
+									<option value="Contents" <%=sel7%>>내용</option>
+									<option value="No" <%=sel8%>>설문번호</option>
+								</select>
+								<input type="text" class="input_text" style="width:100px" name="SearchString" value="<%=SearchString%>">
+								<button type="submit" class="btn btn-info" onclick="javascript:contract">조회</button>
+							</li>			
+						</ul>
+					</div>
+					<h2 class="page-header">*설문함</h2>
+					<div class="left_list mt20">
+						<table>
+							<caption>설문자료실</caption>
+							<colgroup>
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:30%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:15%">
+							</colgroup>
+							<thead>
+							<tr>
+								<th>번호</th>
+								<th>사용여부</th>
+								<th>설문번호</th>
+								<th>설문명</th>
+								<th>작성여부</th>
+								<th>작성일</th>
+								<th>작성자</th>
+							</tr>
+						</thead>
+						<tbody> 
+		<%
+							If Rs.EOF Then 
+		%>
+								<tr>
+									<td class="text-center" colspan="7">등록된 내용이 없습니다.</td>
+								</tr>
+		<% 
+							Else
+								i = 0
+								Rs.AbsolutePage = Page
+
+								If 	(Page = Last) and Not((Rs.RecordCount Mod Rs.PageSize) = 0) Then
+									Num = (Rs.RecordCount Mod Rs.PageSize)
+								Else
+									Num = (Rs.RecordCount - (Cint(Page)-1)*Rs.PageSize) 
+								End If		
+
+								While Not Rs.EOF and i < Rs.PageSize
+					
+									If i mod 2 = 1 Then
+										ColorStr = "#F3F3F3"
+									Else
+										ColorStr = ""
+									End If
+
+									useYN = Rs("useYN")
+
+									Select Case useYN
+										Case "Y"
+											useYNNM="사용"
+										Case "N"
+											useYNNM="<font color=red>미사용</font>"
+										Case else
+											useYNNM="<font color=red>미사용</font>"
+									End Select
+									sDef=""
+									sDef=sDef&" select * from tbl_t_survey where cmpCd='"&cmpCd&"' and empCd='"&session("empCd")&"' and docno='"&Rs("docNo")&"'"
+									Set eRs=dbcon.execute(sDef)
+									writeYn="미작성"
+									If Not(eRs.eof And eRs.bof) Then
+									tidx=eRs("idx")
+									writeYn="작성완료"
+									End If
+									eRs.close
+									Set eRs=nothing
+		%>
+									<tr>
+										<td class="text-center"><%=Num%></td>
+										<td class="text-center"><%=useYNNM%></td>
+										<td><A HREF="aa10_view.exp?idx=<%=Rs("idx")%>&tidx=<%=tidx%>&Page=<%=Page%>&<%=MainParam%>&<%=SearchParam%>"><%=Rs("docNo")%></a></td>
+										<td><A HREF="aa10_view.exp?idx=<%=Rs("idx")%>&tidx=<%=tidx%>&Page=<%=Page%>&<%=MainParam%>&<%=SearchParam%>"><%=Rs("Title")%></a></td>
+										<td class="text-center"><%=writeYn%></td>
+										<td class="text-center"><%=left(Rs("regDate"),10)%>　</td>
+										<td class="text-center"><%=Rs("regId")%>　</td>
+									</tr>
+		<%
+									Num = Num - 1
+									i = i + 1
+									Rs.MoveNext
+								wEnd 
+							End If
+							Rs.Close
+							Set Rs=Nothing
+		%>	
+							</tbody>
+						</table>
+					</div>
+					
+					<!--paging begin --> 
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<span class="m prev" title="이전 페이지">
+							<% If page > 1 Then %>
+								<a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=page-1%>&amp;totpage=<%=totpage%>&amp;<%=SearchParam%>"><i class="ic">‹</i></a>
+							<%Else %>
+								<a href="#"><i class="ic">‹</i></a>
+							<%End if%>
+							</span>
+						</span>
+						<span class="pages">
+		<%
+							If page/10 = Int(page/10) Then
+								BlockStart = page - 10 + 1
+							Else
+								BlockStart = Int(page/10) * 10 + 1
+							End If
+
+							BlockEnd = BlockStart + 9
+
+							If BlockEnd > Cint(TotPage) Then
+								BlockEnd = Cint(TotPage)
+							End If
+
+							For j = BlockStart to BlockEnd
+
+								If j = CInt(page) Then
+		%>
+									<span class="m on"><a href="#"><%=j%></a></span>
+		<%
+								else
+		%>
+									<span class="m"><a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=j%>&totpage=<%=totpage%>&<%=SearchParam%>" title="<%=j%>2 페이지"><%=j%></a></span>
+		<%
+								End if
+		%>
+		<%
+							Next
+		%>
+						</span>
+						<span class="control">
+							<span class="m next" title="다음 페이지">
+							<% If page < CInt(TotPage) Then %>
+								<a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=page+1%>&amp;totpage=<%=totpage%>&amp;<%=SearchParam%>"><i class="ic">›</i></a>
+							<% Else %>
+								<a href="#"><i class="ic">›</i></a>
+							<% End If %>
+							</span>
+						</span>
+					</div>
+
+		<!--paging end --> 
+
+		</form>
+
+			
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.exp"-->	
+<!--#########################################################################################################-->
+</div>

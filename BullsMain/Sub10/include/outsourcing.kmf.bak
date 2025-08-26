@@ -1,0 +1,195 @@
+		<%
+		sDef="select groupdocid,max(docid) as docid,max(docid1) as docid1,max(docid2) as docid2,max(docid3) as docid3 "
+		sDef = sDef & " from "
+		If groupdocno = "C008" then
+			sDef = sDef & " (select  title,groupdocid"
+			sDef = sDef & " ,case when title like '%근로계약서%' then docid  else '' end as docid"
+			sDef = sDef & " , case when title like '입사서약서%' then docid   else '' end as docid1"
+			sDef = sDef & " , case when title like '개인정보%' then docid   else '' end as docid2"
+			sDef = sDef & " , case when title like '%%' then docid   else '' end as docid3"
+			sDef = sDef & " from tbl_t_doc a "
+			sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and b.docno=a.no and	b.empCd = '"& Rs("empCd") &"' and	b.swYY = '"& Rs("swYY") &"'and	b.swMM = '"& Rs("swMM") &"'"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+			sDef = sDef & " 	and	(isnull(b.groupdocid,'') like '%"&docid&"%')"
+
+			sDef = sDef & " ) k "
+		ElseIf groupdocno = "F008" Then
+			sDef = sDef & " (select  title,groupdocid"
+			sDef = sDef & " ,case when title like '%근로계약서%' then docid  else '' end as docid"
+			sDef = sDef & " , case when title like '파견근로%' then docid   else '' end as docid1"
+			sDef = sDef & " , case when title like '입사서약서%' then docid   else '' end as docid2"
+			sDef = sDef & " , case when title like '개인정보%' then docid   else '' end as docid3"
+			sDef = sDef & " from tbl_t_doc a "
+			sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and b.docno=a.no and	b.empCd = '"& Rs("empCd") &"' and	b.swYY = '"& Rs("swYY") &"'and	b.swMM = '"& Rs("swMM") &"'"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+			sDef = sDef & " 	and	(isnull(b.groupdocid,'') like '%"&docid&"%')"
+
+			sDef = sDef & " ) k "
+		ElseIf groupdocno = "I008" Then
+			sDef = sDef & " (select  title,groupdocid"
+			sDef = sDef & " ,case when title like '%근로계약서%' then docid  else '' end as docid"
+			sDef = sDef & " , case when title like '입사서약서%' then docid   else '' end as docid1"
+			sDef = sDef & " , case when title like '개인정보%' then docid   else '' end as docid2"
+			sDef = sDef & " , case when title like '%%' then docid   else '' end as docid3"
+			sDef = sDef & " from tbl_t_doc a "
+			sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and b.docno=a.no and	b.empCd = '"& Rs("empCd") &"' and	b.swYY = '"& Rs("swYY") &"'and	b.swMM = '"& Rs("swMM") &"'"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+			sDef = sDef & " 	and	(isnull(b.groupdocid,'') like '%"&docid&"%')"
+
+			sDef = sDef & " ) k "
+		Else
+			sDef = sDef & " (select  title,groupdocid"
+			sDef = sDef & " ,case when title like '%근로계약서%' then docid  else '' end as docid"
+			sDef = sDef & " , case when title like '파견근로%' then docid   else '' end as docid1"
+			sDef = sDef & " , case when title like '입사서약서%' then docid   else '' end as docid2"
+			sDef = sDef & " , case when title like '개인정보%' then docid   else '' end as docid3"
+			sDef = sDef & " from tbl_t_doc a "
+			sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and b.docno=a.no and	b.empCd = '"& Rs("empCd") &"' and	b.swYY = '"& Rs("swYY") &"'and	b.swMM = '"& Rs("swMM") &"'"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+			sDef = sDef & " 	and	(isnull(b.groupdocid,'') like '%"&docid&"%')"
+
+			sDef = sDef & " ) k "
+		End if
+		sDef = sDef & " group by groupdocid " '& "<br>"
+		If session("userid") = "ymrjg" Then
+		'Response.write sDef
+		End if
+		Set Rs2 = dbcon.execute(sDef)
+		If Not(Rs2.bof And Rs2.eof) Then
+			docid1=Rs2("docid1")
+			docid2=Rs2("docid2")
+			docid3=Rs2("docid3")
+		else
+			docid1=""
+			docid2=""
+			docid3=""
+		End If
+		Rs2.close
+		Set Rs2 = nothing
+%>
+		<tr>
+			<td class="text-center"><%If chkYN="1" then%><input type="checkbox" name="chk" value="<%=Rs("docid")%>"><%else%>X<%End if%></td>
+			<%If session("Userid")="ymrjg" then%>
+			<td class="text-center"><a href="#"  onclick="javascript:exportFileSaveALL('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>','<%=docid%>','<%=docid1%>','<%=docid2%>','<%=docid3%>');"><%=docid%></a><br>카톡:<%=Rs("smscnt")%>,메일:<%=Rs("mailCnt")%></td>
+			<%else%>
+			<td class="text-center"><a href="#"  onclick="javascript:exportFileSaveALL('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>','<%=docid%>','<%=docid1%>','<%=docid2%>','<%=docid3%>');"><%=docid%></a><br>카톡:<%=Rs("smscnt")%>,메일:<%=Rs("mailCnt")%></td>
+			<%End if%>
+			<td class="text-center"><%=Rs("swYM")%></td>
+			<td class="text-center"><%=Rs("nmKrn")%><br><%=Rs("empCd")%></td>
+			<td class="text-center"><%=Left(Rs("Jumin_No"),6)%></td>
+			<!--<td class="text-center"><%'=Rs("Dept_Name")%></td>-->
+			<td class="text-center"><%=Rs("Enter_Date")%></td>
+			<td class="text-center"><%=Rs("Hand_Phone")%></td>
+			<td class="text-center"><%=Rs("title")%>
+			<%if session("goods")="C008" then%><br>
+				<button type="button" class="btn_blue ml5" onclick="javascript:setView('<%=Rs("empCd")%>','<%=docno%>','<%=Rs("swYM")%>');">부속문서보기</button>
+			<%end if%>
+			</td>
+			<td class="text-center">
+				<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><font color="red"><%If Rs("startDt1") <> "" then%>O<%else%>x<%End if%></font></a><br>
+				<button type="button" class="btn_blue ml5" onclick="javascript:newContract_copy('<%=Rs("empCd")%>','<%=docno%>','<%=groupdocno%>','<%=Rs("swYY")%>','<%=Rs("swMM")%>');">신규</button> 
+			</td>
+			<%If Trim(signCnt)="3" then%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a23")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="2" then%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%else%>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 Or Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%End if%>
+		</tr>
+		<%If session("goods")="C008" then%>
+		<tr>
+			<td colspan="12">
+				<table  id="<%=Rs("empCd")%><%=docno%><%=Rs("swYM")%>" style="display:none;">
+		<colgroup>
+			<col style="width:1%">
+			<col style="width:15%">
+			<col style="width:8%">
+			<col style="width:9%">
+			<col style="width:8%">
+			<col style="width:10%">
+			<col style="width:12%">
+			<col style="width:18%">
+			<col style="width:11%">
+			<col style="width:8%">
+		</colgroup>
+
+
+		<%
+
+		sDef="select * "
+		sDef = sDef & " 		, isnull(B.swYY,'') as startDt1 "
+		sDef = sDef & " 		, case when isnull(B.swYY,'')<>'' then isnull(B.swYY,'')+'-'+isnull(B.swMM,'') else '' end as swYM "
+		sDef = sDef & " 		, isnull(B.signImg,0) as a21 "
+		sDef = sDef & " 		, isnull(B.signImg1,0) as a22 "
+		sDef = sDef & " 		, isnull(B.signImg2,0) as a23 "
+		sDef = sDef & " 		, isnull(a.signCnt,'1') as signCnt "
+		sDef = sDef & " from tbl_t_doc a "
+		sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and b.docno=a.no and	b.empCd = '"& Rs("empCd") &"' and	b.swYY = '"& Rs("swYY") &"'and	b.swMM = '"& Rs("swMM") &"'"
+		sDef = sDef & " Where "
+		sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	and	(isnull(a.groupdocno,'') like '%"&docno&"%' or isnull(a.groupdocno,'')='all')  and a.groupdocno<>a.no"
+
+		sDef=sDef & " order by case "
+		sDef=sDef & " when title like '%근로계약서%' then '1'  "
+		sDef=sDef & " when title like '파견근로%' then '2' "
+		sDef=sDef & " when title like '입사서약서%' then '3' "
+		sDef=sDef & " when title like '개인정보%' then '4' "
+		sDef=sDef & " else '5' end"
+		'Response.write sDef
+		'Response.end
+		Set Rs1 = dbcon.execute(sDef)
+		Do Until Rs1.eof
+		docid=Rs1("docid")
+		docno=Rs1("no")
+		signCnt1=Rs1("signCnt")
+		'Response.write signCnt1 & "<br>"
+			chkYN="0"
+			If Rs("startDt1") <> "" Then
+				If cmpCd="C007" then
+					If Len(Rs1("a21")) <= 100 or Len(Rs1("a22")) <= 100 or Len(Rs1("a23")) <= 100 then
+						chkYN="1"
+					End If
+				else
+					If Len(Rs1("a21")) <= 100 And Len(Rs1("a22")) <= 100 then
+						chkYN="1"
+					End If
+				End if
+			End If
+
+		'Response.write "aa:" & Len(Rs1("a21"))
+		%>
+					<tr style="background-color:#ccc;">
+						<td class="text-center"><%If chkYN="1" then%><input type="checkbox" name="chk" value="<%=Rs("docid")%>"><%else%>X<%End if%></td>
+						<td class="text-center"><a href="#"  onclick="javascript:exportFileSave('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>');"><%=docid%></a></td>
+						<td class="text-center" colspan="4"><%=Rs1("swYM")%></td>
+						<td class="text-center"><%=Rs("Hand_Phone")%></td>
+						<td class="text-center"><%=Rs1("title")%></td>
+						<td class="text-center">
+<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&no=<%=docno%>&groupdocno=<%=groupdocno%>&docid=<%=docid%>&schYM=<%=Rs1("swYM")%>"><font color="red"><%If Rs1("startDt1") <> "" then%>O<%else%>x<%End if%></font></a><br>
+							<button type="button" class="btn_blue ml5" onclick="javascript:newContract('<%=Rs("empCd")%>','<%=docno%>');">신규</button> 
+						</td>
+						<%If Trim(signCnt1)="3" then%>
+						<td class="text-center"><%If Len(Rs1("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs1("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs1("a23")) > 50 then%>o<%else%>x<%End if%></td>
+						<%elseIf Trim(signCnt1)="2" then%>
+						<td class="text-center"><%If Len(Rs1("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs1("a22")) > 50 then%>o<%else%>x<%End if%></td>
+						<%else%>
+						<td class="text-center"><%If Len(Rs1("a21")) > 50 then%>o<%else%>x<%End if%></td>
+						<%End if%>
+
+					</tr>
+			<%
+		Rs1.movenext
+		Loop
+		Rs1.close
+		Set Rs1 = nothing
+			%>
+				</table>
+			</td>
+			
+		</tr>
+		<%End if%>

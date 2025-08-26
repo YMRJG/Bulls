@@ -1,0 +1,619 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+ 
+	Function rndPasswd(intPassLength,aaa)
+		Dim araChars(6) '암호에 사용될 문자들을 저장할 배열 생성
+		araChars(0) = "2"
+		araChars(1) = "3"
+		araChars(2) = "4"
+		araChars(3) = "5"
+		araChars(4) = "6"
+		araChars(5) = "a"
+		araChars(6) = "9"
+		Dim braChars(3) '암호에 사용될 문자들을 저장할 배열 생성
+		braChars(0) = "2"
+		braChars(1) = "3"
+		braChars(2) = "b"
+		braChars(3) = "5"
+
+		Dim strPassword
+		 
+		strPassword = docNo & "-"
+		
+		Randomize
+
+		Do Until Len(strPassword) = intPassLength - 4
+			strPassword = strPassword & araChars(int(rnd()*6))
+		Loop
+
+		strPassword = strPassword & "-"
+		Do Until Len(strPassword) = intPassLength + 1
+			strPassword = strPassword & braChars(int(rnd()*3))
+		Loop
+
+		rndPasswd = strPassword
+	End Function
+
+	Dim docid
+
+	Const MAX_SIZE = 10240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.Codepage = 65001
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+
+	Process = UploadForm("Process")
+	If Process = "" Then
+		Process = "Insert"
+	End If
+	
+	empCd = UploadForm("empCd")(1)
+	nmKrn = UploadForm("nmKrn")(1)
+	docNo = UploadForm("docNo")
+	docid = UploadForm("docid")(1)	
+
+	groupdocno = UploadForm("groupdocno")
+ 
+ 
+	schYM=UploadForm("schYM")
+	swYY=UploadForm("swYY")
+	swMM=UploadForm("swMM")
+	swDD=UploadForm("swDD")
+	ewYY=UploadForm("ewYY")
+	ewMM=UploadForm("ewMM")
+	ewDD=UploadForm("ewDD")
+	work_stateNM=UploadForm("work_stateNM")(1)
+	workPlace=UploadForm("workPlace")(1)
+	jobContent=UploadForm("jobContent")(1)
+	jobContent1=UploadForm("jobContent1")(1)
+	jobContent2=UploadForm("jobContent2")(1)
+
+	If cmpCd="C131" Or cmpCd="C141" Or cmpCd="C142" Then '반가워요 우리모두 화이팅
+		'입사일
+		jobContentN1=UploadForm("jobContentN1")
+		jobContentN2=UploadForm("jobContentN2")
+		jobContentN3=UploadForm("jobContentN3")
+
+		If Len(jobContentN2) = 1 Then
+			jobContentN2 = "0" & jobContentN2
+		End if
+
+		If Len(jobContentN3) = 1 Then
+			jobContentN3 = "0" & jobContentN3
+		End if
+
+		Enter_date = jobContentN1 & "-" & jobContentN2 & "-" & jobContentN3 
+
+		If Trim(Enter_date)  ="--" Then
+			Enter_date = ""
+		End if
+
+		'퇴사일
+		etc2_viewN1=UploadForm("etc2_viewN1")
+		etc2_viewN2=UploadForm("etc2_viewN2")
+		etc2_viewN3=UploadForm("etc2_viewN3")
+
+		If Len(etc2_viewN2) = 1 Then
+			etc2_viewN2 = "0" & etc2_viewN2
+		End if
+
+		If Len(etc2_viewN3) = 1 Then
+			etc2_viewN3 = "0" & etc2_viewN3
+		End if
+
+		Retire_date = etc2_viewN1 & "-" & etc2_viewN2 & "-" & etc2_viewN3 
+		
+		If Trim(Retire_date)  ="--" Then
+			Retire_date = ""
+		End if
+	End if
+
+
+	jobPosition=UploadForm("jobPosition")(1)
+	jobGrade=UploadForm("jobGrade")(1)
+	swHour=UploadForm("swHour")
+	swMin=UploadForm("swMin")
+	ewHour=UploadForm("ewHour")
+	ewMin=UploadForm("ewMin")
+	srHour=UploadForm("srHour")
+	srMin=UploadForm("srMin")
+	erHour=UploadForm("erHour")
+	erMin=UploadForm("erMin")
+
+	eswHour=UploadForm("eswHour")
+	eswMin=UploadForm("eswMin")
+	eewHour=UploadForm("eewHour")
+	eewMin=UploadForm("eewMin")
+	esrHour=UploadForm("esrHour")
+	esrMin=UploadForm("esrMin")
+	eerHour=UploadForm("eerHour")
+	eerMin=UploadForm("eerMin")
+
+	workDay=UploadForm("workDay")(1)
+	holiday=UploadForm("holiday")(1)
+	mPayAmt=UploadForm("mPayAmt")
+	dPayAmt=UploadForm("dPayAmt")
+	hPayAmt=UploadForm("hPayAmt")
+	bonusYN=UploadForm("bonusYN")(1)
+	bonusAmt=UploadForm("bonusAmt")(1)
+	sudangYN=UploadForm("sudangYN")(1)
+	sudangNM1=UploadForm("sudangNM1")(1)
+	sudangAmt1=UploadForm("sudangAmt1")
+	sudangNM2=UploadForm("sudangNM2")(1)
+	sudangAmt2=UploadForm("sudangAmt2")
+	sudangNM3=UploadForm("sudangNM3")(1)
+	sudangAmt3=UploadForm("sudangAmt3")
+	sudangNM4=UploadForm("sudangNM4")(1)
+	sudangAmt4=UploadForm("sudangAmt4")
+	payDayGu=UploadForm("payDayGu")(1)
+	payDay=UploadForm("payDay")(1)
+	payMethod=UploadForm("payMethod")(1)
+	contractYY=UploadForm("contractYY")
+	contractMM=UploadForm("contractMM")
+	contractDD=UploadForm("contractDD")
+	memo1=UploadForm("memo1")(1)
+	memo2=UploadForm("memo2")(1)
+	swHHMMtxt=UploadForm("swHHMMtxt")(1)
+	srHHMMtxt=UploadForm("srHHMMtxt")(1)
+	payAmttxt=UploadForm("payAmttxt")(1)
+	returnMethod=UploadForm("returnMethod")(1)
+	account=UploadForm("account")(1)
+	prePay=UploadForm("prePay")(1)
+	yPayAmt=UploadForm("yPayAmt")(1)
+	during=UploadForm("during")(1)
+	mTimetxt=UploadForm("mTimetxt")(1)
+	etc1=UploadForm("etc1")(1)
+	etc2=UploadForm("etc2")(1)
+	mworkTime=UploadForm("mworkTime")(1)
+
+	'tbl_t_contract_add
+	address1=UploadForm("address1")(1)
+	agnm=UploadForm("agnm")(1)
+	agidNmb1=UploadForm("agidNmb1")(1)
+	agrele=UploadForm("agrele")(1)
+	aghp=UploadForm("aghp")(1)
+	agaddress=UploadForm("agaddress")(1)
+	svnm1=UploadForm("svnm1")(1)
+	svhp1=UploadForm("svhp1")(1)
+	svnm2=UploadForm("svnm2")(1)
+	svhp2=UploadForm("svhp2")(1)
+	chdt=UploadForm("chdt")(1)
+	tel=UploadForm("tel")(1)
+	'불스원용
+	day1=UploadForm("day1")
+	day2=UploadForm("day2")
+	day3=UploadForm("day3")
+	day4=UploadForm("day4")
+	day5=UploadForm("day5")
+	day6=UploadForm("day6")
+	day7=UploadForm("day7")
+	day8=UploadForm("day8")
+	day9=UploadForm("day9")
+	day10=UploadForm("day10")
+	day11=UploadForm("day11")
+	day12=UploadForm("day12")
+	day13=UploadForm("day13")
+	day14=UploadForm("day14")
+	day15=UploadForm("day15")
+	day16=UploadForm("day16")
+	day17=UploadForm("day17")
+	day18=UploadForm("day18")
+	day19=UploadForm("day19")
+	day20=UploadForm("day20")
+	day21=UploadForm("day21")
+	day22=UploadForm("day22")
+	day23=UploadForm("day23")
+	day24=UploadForm("day24")
+	day25=UploadForm("day25")
+	day26=UploadForm("day26")
+	day27=UploadForm("day27")
+	day28=UploadForm("day28")
+	day29=UploadForm("day29")
+	day30=UploadForm("day30")
+	day31=UploadForm("day31")
+	totDay=UploadForm("totDay")(1)
+	workHour=UploadForm("workHour")(1)
+	weekHour=UploadForm("weekHour")(1)
+	essYN=UploadForm("essYN")(1)
+	choYN=UploadForm("choYN")(1)
+	allYN=UploadForm("allYN")(1)
+	'파견취지
+	pcmpNm=UploadForm("pcmpNm")(1)
+	pperson=UploadForm("pperson")(1)
+	pwhy=UploadForm("pwhy")(1)
+	pnm=UploadForm("pnm")(1)
+	pjik=UploadForm("pjik")(1)
+	spYY=UploadForm("spYY")(1)
+	spMM=UploadForm("spMM")(1)
+	spDD=UploadForm("spDD")(1)
+	pbuse1=UploadForm("pbuse1")(1)
+	pjik1=UploadForm("pjik1")(1)
+	pnm1=UploadForm("pnm1")(1)
+	pbuse2=UploadForm("pbuse2")(1)
+	pjik2=UploadForm("pjik2")(1)
+	pnm2=UploadForm("pnm2")(1)
+	peat=UploadForm("peat")(1)
+	peat1=UploadForm("peat1")(1)
+	peat2=UploadForm("peat2")(1)
+	peat3=UploadForm("peat3")(1)
+	phouse=UploadForm("phouse")(1)
+	
+	email = UploadForm("email")(1)
+	hp = UploadForm("hp")(1)
+	frHH = UploadForm("frHH")(1)
+	frMM = UploadForm("frMM")(1)
+	toHH = UploadForm("toHH")(1)
+	toMM = UploadForm("toMM")(1)
+	resTtime = UploadForm("resTtime")(1)
+	resFhh = UploadForm("resFhh")(1)
+	resFmm = UploadForm("resFmm")(1)
+	resThh = UploadForm("resThh")(1)
+	resTmm = UploadForm("resTmm")(1)
+	wWday1 = UploadForm("wWday1")(1)
+	wWday2 = UploadForm("wWday2")(1)
+	ressCnt = UploadForm("ressCnt")(1)
+	worksigub = UploadForm("worksigub")(1)
+	paddress = UploadForm("paddress")(1)
+	reason=UploadForm("reason")(1)
+
+	eyYn = UploadForm("eyYn")(1)
+	workYn = UploadForm("workYn")(1)
+	npsYn = UploadForm("npsYn")(1)
+	healthYn = UploadForm("healthYn")(1)
+
+	swWeek1=UploadForm("swWeek1")(1)
+	swTime1=UploadForm("swTime1")(1)
+	swHour1=UploadForm("swHour1")(1)
+	swMin1=UploadForm("swMin1")(1)
+	ewHour1=UploadForm("ewHour1")(1)
+	ewMin1=UploadForm("ewMin1")(1)
+	srHour1=UploadForm("srHour1")(1)
+	srMin1=UploadForm("srMin1")(1)
+	erHour1=UploadForm("erHour1")(1)
+	erMin1=UploadForm("erMin1")(1)
+
+	swWeek2=UploadForm("swWeek2")(1)
+	swTime2=UploadForm("swTime2")(1)
+	swHour2=UploadForm("swHour2")(1)
+	swMin2=UploadForm("swMin2")(1)
+	ewHour2=UploadForm("ewHour2")(1)
+	ewMin2=UploadForm("ewMin2")(1)
+	srHour2=UploadForm("srHour2")(1)
+	srMin2=UploadForm("srMin2")(1)
+	erHour2=UploadForm("erHour2")(1)
+	erMin2=UploadForm("erMin2")(1)
+	
+	swWeek3=UploadForm("swWeek3")(1)
+	swTime3=UploadForm("swTime3")(1)
+	swHour3=UploadForm("swHour3")(1)
+	swMin3=UploadForm("swMin3")(1)
+	ewHour3=UploadForm("ewHour3")(1)
+	ewMin3=UploadForm("ewMin3")(1)
+	srHour3=UploadForm("srHour3")(1)
+	srMin3=UploadForm("srMin3")(1)
+	erHour3=UploadForm("erHour3")(1)
+	erMin3=UploadForm("erMin3")(1)
+
+	swWeek4=UploadForm("swWeek4")(1)
+	swTime4=UploadForm("swTime4")(1)
+	swHour4=UploadForm("swHour4")(1)
+	swMin4=UploadForm("swMin4")(1)
+	ewHour4=UploadForm("ewHour4")(1)
+	ewMin4=UploadForm("ewMin4")(1)
+	srHour4=UploadForm("srHour4")(1)
+	srMin4=UploadForm("srMin4")(1)
+	erHour4=UploadForm("erHour4")(1)
+	erMin4=UploadForm("erMin4")(1)
+
+	swWeek5=UploadForm("swWeek5")(1)
+	swTime5=UploadForm("swTime5")(1)
+	swHour5=UploadForm("swHour5")(1)
+	swMin5=UploadForm("swMin5")(1)
+	ewHour5=UploadForm("ewHour5")(1)
+	ewMin5=UploadForm("ewMin5")(1)
+	srHour5=UploadForm("srHour5")(1)
+	srMin5=UploadForm("srMin5")(1)
+	erHour5=UploadForm("erHour5")(1)
+	erMin5=UploadForm("erMin5")(1)
+
+	swWeek6=UploadForm("swWeek6")(1)
+	swTime6=UploadForm("swTime6")(1)
+	swHour6=UploadForm("swHour6")(1)
+	swMin6=UploadForm("swMin6")(1)
+	ewHour6=UploadForm("ewHour6")(1)
+	ewMin6=UploadForm("ewMin6")(1)
+	srHour6=UploadForm("srHour6")(1)
+	srMin6=UploadForm("srMin6")(1)
+	erHour6=UploadForm("erHour6")(1)
+	erMin6=UploadForm("erMin6")(1)
+	
+	addPercent=UploadForm("addPercent")(1)
+
+	gnmKrn=UploadForm("gnmKrn")(1)
+	gbirth=UploadForm("gbirth")(1)
+	gAddress=UploadForm("gAddress")(1)
+	ghp=UploadForm("ghp")(1)
+	grelation=UploadForm("grelation")(1)
+
+	etcNm2=UploadForm("etcNm2")(1)
+	etcSudang2=UploadForm("etcSudang2")(1)
+	etcNm3=UploadForm("etcNm3")(1)
+	etcSudang3=UploadForm("etcSudang3")(1)
+	etcNm4=UploadForm("etcNm4")(1)
+	etcSudang4=UploadForm("etcSudang4")(1)
+	etcNm5=UploadForm("etcNm5")(1)
+	etcSudang5=UploadForm("etcSudang5")(1)
+	etcNm6=UploadForm("etcNm6")(1)
+	etcSudang6=UploadForm("etcSudang6")(1)
+	useFYy=UploadForm("useFYy")(1)
+	useFMm=UploadForm("useFMm")(1)
+	useFDd=UploadForm("useFDd")(1)
+	useTYy=UploadForm("useTYy")(1)
+	useTMm=UploadForm("useTMm")(1)
+	useTDd=UploadForm("useTDd")(1)
+	useMonth=UploadForm("useMonth")(1)
+
+bubCd=UploadForm("bubCd")(1)
+
+	If Trim(reason) ="" Then
+		reason = "일신상의"
+	End if
+
+'===========================================합격통보
+kakaoPass = UploadForm("kakaoPass")(1)
+hand_phone = UploadForm("hand_phone")(1)
+nmKrn = UploadForm("nmKrn")(1)
+empCd = UploadForm("empCd")(1)
+fctCd = UploadForm("fctCd")(1)
+dprCd = UploadForm("dprCd")(1)
+psf = UploadForm("psf")(1)
+pst = UploadForm("pst")(1)
+rank = UploadForm("rank")(1)
+ofcRsp = UploadForm("ofcRsp")(1)
+jikgun = UploadForm("jikgun")(1)
+enter_date = UploadForm("enter_date")(1)
+docno="C107"
+swYY=Left(enter_date,4)
+swMM=Mid(enter_date,6,2)
+swDD=right(enter_date,2)
+
+	sDef = ""
+	sDef = sDef & " Exec sp_Tbltbaab_C107 "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & empCd & "'"
+	sDef = sDef & "					,'" & fctCd & "'"
+	sDef = sDef & "					,'" & dprCd & "'"
+	sDef = sDef & "					,'" & nmKrn & "'"
+	sDef = sDef & "					,'" & Hand_Phone & "'"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,'" & pst & "'"
+	sDef = sDef & "					,'" & jikmu & "'"
+	sDef = sDef & "					,'" & upmu & "'"
+	sDef = sDef & "					,'A004'"'대기 A003 수습
+	sDef = sDef & "					,'" & Enter_Date & "'"
+	sDef = sDef & "					,'" & Retire_Date & "'"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,''"
+	sDef = sDef & "					,'면접제의 시스템에서 자동 등록'"
+	sDef = sDef & "					,'" & session("nmKrn") & "'"
+	sDef = sDef & "					,''"
+
+	sDef = sDef & "					,'" & Session("userId") & "'"
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+
+	sDef = sDef & "					,'C107'"
+	sDef = sDef & "					,'Save'"
+'Response.write sDef
+'Response.end
+	Dbcon.Execute (sDef)
+'===========================================합격통보
+
+	If Process = "delete" Then'다시작성
+		sDef = " delete From "
+		sDef = sDef & "			tbl_t_contract "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+		sDef = sDef & "		and docid = '" & docid & "'"
+
+		Dbcon.Execute (sDef)
+
+		sDef = " delete From "
+		sDef = sDef & "			tbl_t_contract_add "
+		sDef = sDef & " Where "
+		sDef = sDef & "			1=1"
+		sDef = sDef & "		and docid = '" & docid & "'"
+
+		Dbcon.Execute (sDef)
+		If Trim(UCase(groupdocno)) = Trim(UCase(cmpCd)) then
+			sDef = " delete From "
+			sDef = sDef & "			tbl_t_contract_common "
+			sDef = sDef & " Where "
+			sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+			sDef = sDef & "		and empCd = '" & empCd & "'"
+			sDef = sDef & "		and swYY = '" & swYY & "'"
+			sDef = sDef & "		and swMM = '" & swMM & "'"
+
+			'	Dbcon.Execute (sDef)
+			End if
+%>
+			<script language="javascript">
+				alert("삭제되었습니다.다시작성하십시오.");
+				location.href="aa70.kmf?empCd=<%=empCd%>&nmKrn=<%=nmKrn%>&no=<%=docno%>&docno=<%=docno%>&groupdocno=<%=groupdocno%>";
+			</script>	
+<%
+			Response.End
+	End If
+		
+	If Process = "Insert" Or Process = "Save" Or Process = "Save1" Then
+		sDef = " Select "
+		sDef = sDef & "			docid,empCd "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_contract "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+		sDef = sDef & "		and docno = '" & docno & "'"
+		sDef = sDef & "		and swYY = '" & swYY & "'"
+		sDef = sDef & "		and swMM = '" & swMM & "'"
+		'Response.write sDef
+		'Response.end
+		Set Rs = Dbcon.Execute (sDef)
+	
+		If Not (Rs.Eof Or Rs.Bof) Then
+
+			result=1
+
+%>
+	<!--#include file="include/aa70_update_inc.kmf"-->
+<%
+	Else
+
+	'=======================================================================
+		result=1
+		'한우물요청 2018-10-01 유준상
+		'근로계약서만 작성하면 입사서약서,개인정보동의서,파견취지(일부)도 같이 생성이 되도록 조치
+		'또한 임직원 사이트에서 한화면에서 페이지넘기기로 서명 완료 예정 각각 저장버튼이 있으며 docid 관련 정리가 되어야 함
+		
+		If Trim(UCase(groupdocno)) = Trim(UCase(docno)) then'해당 문서가 최상위 문서인 경우
+
+			vSql="select * from tbl_t_doc where cmpCd='"&cmpCd&"' and ( groupdocno like '%"&docno&"%' or groupdocno='all')"
+			vSql = vSql & " order by case groupdocno when 'all' then '9' when no then '1' else '2' end"'어미문서부터 반드시 
+
+			Set rrs = dbcon.execute(vSql)
+
+			Do Until rrs.eof
+				
+				docid = rndPasswd(16,cmpCd) '7자리 난수 생성
+				docno=rrs("no")
+
+				If Trim(groupdocno)=Trim(docno) Then
+					groupdocid = docid
+				End If
+%>
+				<!--#include file="include/aa70_insert_inc.kmf"-->
+<%
+				rrs.movenext
+			Loop
+
+			rrs.close
+			Set rrs = nothing
+
+		Else
+				docid = rndPasswd(16,cmpCd) '7자리 난수 생성 groupdocid 미해결2018-10-25
+
+			%>
+			<!--#include file="include/aa70_insert_inc.kmf"-->
+			<%
+		End If
+
+		If Trim(UCase(groupdocno)) = Trim(UCase(docno)) then
+			vSql = "INSERT INTO tbl_t_contract_common "
+			vSql = vSql & "(cmpCd, empCd, swYY, swMM,swDD, ewYY, ewMM,ewDD, workPlace, jobContent, jobContent1, jobContent2, swHour, swMin, ewHour, ewMin, srHour, srMin, erHour, erMin, workDay, holiday, etc1, mPayAmt, yPayAmt, regId, contractYY, contractMM, contractDD) VALUES "
+			vSql = vSql & "('" & cmpCd & "'"
+			vSql = vSql & ",'" & empCd & "'"
+			vSql = vSql & ",'" & swYY & "'"
+			vSql = vSql & ",'" & Add_Zero(swMM) & "'"
+			vSql = vSql & ",'" & Add_Zero(swDD) & "'"
+			vSql = vSql & ",'" & ewYY & "'"
+			vSql = vSql & ",'" & Add_Zero(ewMM) & "'"
+			vSql = vSql & ",'" & Add_Zero(ewDD) & "'"
+			vSql = vSql & ",'" & workPlace & "'"
+			vSql = vSql & ",'" & jobContent & "'"
+			vSql = vSql & ",'" & jobContent1 & "'"
+			vSql = vSql & ",'" & jobContent2 & "'"
+			vSql = vSql & ",'" & Add_Zero(swHour) & "'"
+			vSql = vSql & ",'" & Add_Zero(swMin) & "'"
+			vSql = vSql & ",'" & Add_Zero(ewHour) & "'"
+			vSql = vSql & ",'" & Add_Zero(ewMin) & "'"
+			vSql = vSql & ",'" & Add_Zero(srHour) & "'"
+			vSql = vSql & ",'" & Add_Zero(srMin) & "'"
+			vSql = vSql & ",'" & Add_Zero(erHour) & "'"
+			vSql = vSql & ",'" & Add_Zero(erMin) & "'"
+			vSql = vSql & ",'" & workDay & "'"
+			vSql = vSql & ",'" & holiday & "'"
+			vSql = vSql & ",'" & etc1 & "'"
+			vSql = vSql & ",'" & mPayAmt & "'"
+			vSql = vSql & ",'" & yPayAmt & "'"
+			vSql = vSql & ",'" & session("userid") & "'"
+			vSql = vSql & ",'" & contractYY & "'"
+			vSql = vSql & ",'" & Add_Zero(contractMM) & "'"
+			vSql = vSql & ",'" & Add_Zero(contractDD) & "')"
+
+			'Dbcon.Execute vSql
+
+		End if
+
+'	End if
+	'=======================================================================
+	End If'eof bof
+
+End If'insert
+'Response.end
+'합격통보===========================================
+
+'mPayAmt = UploadForm("mPayAmt")(1)
+'sudangAmt1 = UploadForm("sudangAmt1")(1)
+'sudangAmt2 = UploadForm("sudangAmt2")(1)
+'sudangAmt3 = UploadForm("sudangAmt3")(1)
+'If mPayAmt="" Then
+'mPayAmt=0
+'End if
+'If sudangAmt1="" Then
+'sudangAmt1=0
+'End if
+'If sudangAmt2="" Then
+'sudangAmt2=0
+'End if
+'If sudangAmt3="" Then
+'sudangAmt3=0
+'End if
+
+demandFile = UploadForm("demandFile")(1)
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%If kakaoPass="Y" then%>
+<form name="sform" action="/Sub20/aa20_sendkakao.kmf" method="post">
+<%else%>
+<form name="sform" action="aa70.kmf" method="post">
+<%End if%>
+	<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+	<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+	<input type="hidden" name="schYM" value="<%=schYM%>">
+	<input type="hidden" name="no" value="<%=docno%>">
+	<input type="hidden" name="docno" value="<%=docno%>">
+	<input type="hidden" name="groupdocno" value="<%=groupdocno%>">
+	<input type="hidden" name="docid" value="<%=docid%>">
+	<input type="hidden" name="groupdocid" value="<%=groupdocid%>">
+	<input type="hidden" name="hand_phone" value="<%=hand_phone%>">
+	<input type="hidden" name="fctCd" value="<%=fctCd%>">
+	<input type="hidden" name="dprCd" value="<%=dprCd%>">
+	<input type="hidden" name="psf" value="<%=psf%>">
+	<input type="hidden" name="pst" value="<%=pst%>">
+	<input type="hidden" name="rank" value="<%=rank%>">
+	<input type="hidden" name="ofcRsp" value="<%=ofcRsp%>">
+	<input type="hidden" name="jikgun" value="<%=jikgun%>">
+	<input type="hidden" name="enter_date" value="<%=enter_date%>">
+	<input type="hidden" name="mPayAmt" value="<%=mPayAmt%>">
+	<input type="hidden" name="sudangAmt1" value="<%=sudangAmt1%>">
+	<input type="hidden" name="sudangAmt2" value="<%=sudangAmt2%>">
+	<input type="hidden" name="sudangAmt3" value="<%=sudangAmt3%>">
+	<input type="hidden" name="demandFile" value="<%=demandFile%>">
+</form>
+
+<script language="javascript">
+	alert("저장 되었습니다.");
+	//parent.fixture.document.location.href = "/Common_Files/Emp_List.html";
+	document.sform.submit();
+	//form.submit();
+</script>

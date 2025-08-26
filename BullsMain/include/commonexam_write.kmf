@@ -1,0 +1,256 @@
+<!--#include virtual="/UniqueInc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<script language="javascript">
+// 사원선택
+function Select_EXAM(exmCd,kexmCd) {
+
+$('#kexmCd'+exmCd).val(kexmCd);
+$("#myModal").modal('hide');
+}
+</script>
+<%
+hosCd=session("hosCd")
+exmCd = request("exmCd")
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		* "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_t_exam "
+sDef = sDef & " Where "
+sDef = sDef & " 		hosCd='"&hosCd&"' and exmCd = '" & exmCd & "'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Rs.EOF or Rs.BOF Then
+	exmNm=""
+	exmFullNm=""
+	lrgClass=""
+	smlClass=""
+	exmNm=""
+	exmAmt=""
+	grpAmt=""
+	kexmCd=""
+
+Else
+	exmNm=Rs("exmNm")
+	exmFullNm=Rs("exmFullNm")
+	lrgClass=Rs("lrgClass")
+	smlClass=Rs("smlClass")
+	exmAmt=Rs("exmAmt")
+	grpAmt=Rs("grpAmt")
+	kexmCd=Rs("kexmCd")
+
+End If
+
+Rs.Close
+Set Rs = Nothing
+%>
+<script language="javascript">
+
+function Row_Save(val) {
+
+if (val=='1')//임시저장
+{
+	if(confirm("저장 하시겠습니까?")) {
+		//ssformencoding = "multipart/form-data"
+		$('#Process').val('Save');
+		$('#delGu').val('I');
+		ssform.action = "/include/commonexam_write_ok.kmf";
+		ssform.submit();
+		return;
+	}
+}
+if (val=='3')//삭제
+{
+	if(confirm("삭제 하시겠습니까?")) {
+		//ssformencoding = "multipart/form-data"
+		$('#Process').val('Delete');
+		$('#delGu').val('Y');
+		ssform.action = "/include/commonexam_write_ok.kmf";
+		ssform.submit();
+		return;
+	}
+}
+if (val=='2')//정식저장
+{
+	if ($('#exmCd').val()=='')
+	{
+		alert('검사항목코드는 필수 사항 입니다.');
+		$('#exmCd').focus();
+		return false;
+	}
+	if ($('#exmNm').val()=='')
+	{
+		alert('검사항목명은 필수 사항 입니다.');
+		$('#exmNm').focus();
+		return false;
+	}
+	if ($('#exmFullNm').val()=='')
+	{
+		alert('검사 정식항목명은 필수 사항 입니다.');
+		$('#exmFullNm').focus();
+		return false;
+	}
+	if ($('#lrgClass').val()=='')
+	{
+		alert('항목대분류는 필수 사항 입니다.');
+		$('#lrgClass').focus();
+		return false;
+	}
+
+	if ($('#smlClass').val()=='')
+	{
+		alert('항목중분류는 필수 사항 입니다.');
+		$('#smlClass').focus();
+		return false;
+	}
+
+	if ($('#exmAmt').val()=='')
+	{
+		alert('검진수가는 필수 사항 입니다.');
+		$('#exmAmt').focus();
+		return false;
+	}
+	if ($('#grpAmt').val()=='')
+	{
+		alert('단체수가는 필수 사항 입니다.');
+		$('#grpAmt').focus();
+		return false;
+	}
+
+
+	if(confirm("저장 하시겠습니까?")) {
+		//ssformencoding = "multipart/form-data"
+		$('#delGu').val('N');
+		ssform.action = "/include/commonexam_write_ok.kmf";
+		ssform.submit();
+		return;
+	}
+}
+
+	
+}
+
+function goPage(val){
+	location.href=val;
+}
+
+
+
+</script>
+<div class="left_side">
+
+	<!--<div class="co_name">
+    	<h2>회사명 : <%'=cmpNm%></h2>    
+    </div>-->
+<!--form 태그 시작 -->
+
+
+    
+<!--list begin -->
+<div style="width:800px; margin:0 auto"> 
+<form name="ssform" method="post">
+<input type="hidden" name="Process" id="Process" value="Save">
+<input type="hidden" name="delGu" id="delGu" value="">
+<input type="hidden" name="hosCd" value="<%=hosCd%>">
+	<div class="tb_list">
+	<table>
+		<caption>항목정보</caption>
+		<colgroup>
+			<col style="width:15%;">
+			<col style="width:35%;">
+			<col style="width:15%;">
+			<col style="width:35%;">
+		</colgroup>
+		<tbody>
+        <tr align="center">
+          <th><i class="fa fa-check" style="color:red;"></i>검사항목코드</td>
+          <td colspan="3">
+            <input type="text" class="form-control" name="exmCd" value="<%=exmCd%>" <%If exmCd <> "" Then Response.Write "readonly" End If%>>
+          </td>
+		 </tr>
+		 <tr>
+          <th><i class="fa fa-check" style="color:red;"></i>검사항목명</td>
+          <td>
+            <input type="text" class="form-control" name="exmNm" id="exmNm" value="<%=exmNm%>">
+          </td>
+          <th><i class="fa fa-check" style="color:red;"></i>검사 정식항목명</td>
+          <td>
+            <input type="text" class="form-control" name="exmFullNm" id="exmFullNm" value="<%=exmFullNm%>">
+          </td>
+		</tr>
+
+        <tr align="center">
+          <th><i class="fa fa-check" style="color:red;"></i>대분류</td>
+          <td>
+          <%
+		  sDef=""
+		  sDef=sDef&"select smlCd,smlNm from tbl_m_code where cmpCd='HHHH' and lrgCd='lrg_class'"
+		  %>
+		  <select class="form-control" name="lrgClass" id="lrgClass">
+			<option value=""></option>
+		  <%
+			Set Rs=Dbcon.execute(sDef)
+			Do Until Rs.eof
+		  %>
+		    <option <%If lrgClass=Rs("smlCd") then%>selected<%End if%> value="<%=Rs("smlCd")%>"><%=Rs("smlNm")%></option>
+		  <%
+		    Rs.movenext
+			Loop
+			Rs.close
+			Set Rs = nothing
+		  %>
+          </td>
+          <th><i class="fa fa-check" style="color:red;"></i>구분</td>
+          <td>
+          <%
+		  sDef=""
+		  sDef=sDef&"select smlCd,smlNm from tbl_m_code where cmpCd='HHHH' and lrgCd='sml_class'"
+		  %>
+		  <select class="form-control" name="smlClass" id="smlClass">
+			<option value=""></option>
+		  <%
+			Set Rs=Dbcon.execute(sDef)
+			Do Until Rs.eof
+		  %>
+		    <option <%If smlClass=Rs("smlCd") then%>selected<%End if%> value="<%=Rs("smlCd")%>"><%=Rs("smlNm")%></option>
+		  <%
+		    Rs.movenext
+			Loop
+			Rs.close
+			Set Rs = nothing
+		  %>
+		  </td>
+		</tr>
+        <tr align="center">
+          <th><i class="fa fa-check" style="color:red;"></i>검진수가</td>
+          <td>
+            <input type="text" class="form-control" name="exmAmt" id="exmAmt" value="<%=exmAmt%>" style='IME-MODE:disabled' onKeyup='javascript:OnlyNumber(this.id);'>
+          </td>
+          <th><i class="fa fa-check" style="color:red;"></i>단체수가</td>
+          <td>
+            <input type="text" class="form-control" name="grpAmt" id="grpAmt" value="<%=grpAmt%>" style='IME-MODE:disabled' onKeyup='javascript:OnlyNumber(this.id);'>
+          </td>
+		</tr>
+
+        <tr align="center">
+          <th>정상범위</td>
+          <td>
+            <input type="text" class="form-control" name="range" id="range" value="<%=range%>" placeholder="10ml 이상 75ml 이하">
+          </td>
+          <th></td>
+          <td>
+          </td>
+		</tr>
+
+      </table>
+	 </div>
+	<div>
+
+<button type="button" class="btn btn-success mr15 pull-right" onclick="javascript:Row_Save('2');"><i class="fa fa-check" style="vertical-align:-2px; color:#fff"></i> 저장</button>
+
+	</div>
+<!--list end --> 
+   </form>
+
+</div>

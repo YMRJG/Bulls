@@ -1,0 +1,872 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>인사기록자료</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+<%
+	'If request("process") = "New" then
+	empCd = request("EmpCd")
+	'End If
+	
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& session("cmpCd") & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+
+
+	sDef = ""
+	sDef = sDef & " Select 	Top 1"
+	sDef = sDef & "			empCd,				fctCd,			dprCd as dprCd,"
+	sDef = sDef & "			nmKrn,				nmEng,				First_Name,			Last_Name,					Work_State,"
+	sDef = sDef & "			rank,			payStp,			jobGrp,			pst,				ofcRsp,"
+	sDef = sDef & "			psf,			job,				idNmb1,			idNmb2,			Birth_Date,"
+	sDef = sDef & "			Birth_Date_U,		Marry_Type,			Marry_Date,			Enter_Date,			ReEnter_Date,		Retire_Date,"
+	sDef = sDef & "			Level_Up_Date,		Grade_Date,			Transfer_Date,		Enter_Type,"
+	sDef = sDef & "			Last_Educ,			Zip_Code,			Address,			Hand_Phone,			Tel,				Office_Tel,"
+	sDef = sDef & "			email,				vtr,				Handicap_Type,	Military_Type,	Military_Kind,	Military_sDate,	Military_eDate,	worktype, 	"
+	sDef = sDef & "			Emp_img,area ,Pay_type, work_sigub,	work_num_Type,work_fr_time,work_to_time,recess_time ,Time_Type, scmpCd, scmpNm, major, Spec_Skill,  "
+	sDef = sDef & "	  	   work_time, daywork_time, nightwork_time, Handicap_kind, Handicap_gubun, Handicap_div, BossYN, Hobby ,   "
+	sDef = sDef & "	  	   licenseYn, calculate_Date , retire_reason, foreign_yn, foreign_no, bank_code, bank_no, hobong, bohoonYn, bohoonWhy,SchoolNm ,  "
+	sDef = sDef & "	  	   slevel, GELE, JIJUM, CHANNEL, SAUP, color_blind,psf+pst+ofcRsp as psfpst,group_date "
+	sDef = sDef & "	 From vw_t_baab "
+	sDef = sDef & " Where cmpCd = '"& session("cmpCd") & "' "
+	sDef = sDef & " and empCd = '" & empCd &"' "	
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write sdef 
+End if
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+
+		Process = "Save"
+		empCd = Rs("empCd")	
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		scmpCd = Rs("scmpCd")
+		scmpNm = Rs("scmpNm")
+		nmKrn = Rs("nmKrn")
+		nmEng = Rs("nmEng")
+		First_Name = Rs("First_Name")
+		Last_Name = Rs("Last_Name")
+		Work_State = Rs("Work_State")
+		rank = Rs("rank")
+		payStp = Rs("payStp")
+		jobGrp = Rs("jobGrp")
+		pst = Rs("pst")
+		ofcRsp = Rs("ofcRsp")
+		psf = Rs("psf")
+		job = Rs("job")
+		idNmb1 = Rs("idNmb1")
+		idNmb2 = Rs("idNmb2")
+		Birth_Date = Rs("Birth_Date")
+		Birth_Date_U = Rs("Birth_Date_U")
+		Marry_Type = Rs("Marry_Type")
+		Marry_Date = Rs("Marry_Date")
+		Enter_Date = Rs("Enter_Date")
+		ReEnter_Date = Rs("ReEnter_Date")
+		Retire_Date = Rs("Retire_Date")
+		Level_Up_Date = Rs("Level_Up_Date")
+		Grade_Date = Rs("Grade_Date")
+		Transfer_Date = Rs("Transfer_Date")
+		Enter_Type = Rs("Enter_Type")
+		Last_Educ = Rs("Last_Educ")
+		major = Rs("major")
+		Zip_Code = Rs("Zip_Code")
+		Address = Rs("Address")
+		Hand_Phone = Rs("Hand_Phone")
+		Tel = Rs("Tel")
+		Office_Tel = Rs("Office_Tel")
+		Email = Rs("Email")
+		vtr = Rs("vtr")
+		Handicap_Type = Rs("Handicap_Type")
+		Military_Type = Rs("Military_Type")
+		Military_Kind = Rs("Military_Kind")
+		'sss=""
+		'sss=sss&" select top 1* from tbl_t_contract_file where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and realName='본인사진' order by regDate desc;"
+		'Set pRs=dbcon.execute(sss)
+		'If Not(pRs.eof And pRs.bof) Then
+		'Emp_img = "http://dw.paybell.kr/upload/"&cmpCd&"/"&pRs("filename")
+		'else
+		'Emp_img = ""
+		'End if
+		area = Rs("area")
+
+		Pay_type = Rs("Pay_type")
+		work_sigub = Rs("work_sigub")
+		work_num_Type = Rs("work_num_Type")
+		work_fr_time = Rs("work_fr_time")
+		work_to_time = Rs("work_to_time")
+		recess_time = Rs("recess_time")
+		Time_Type = Rs("Time_Type")
+		Spec_Skill = Rs("Spec_Skill") 
+		worktype = Rs("worktype") 
+		work_time = Rs("work_time") 
+		daywork_time = Rs("daywork_time") 
+		nightwork_time = Rs("nightwork_time") 
+
+		Handicap_kind = Rs("Handicap_kind") 
+		Handicap_gubun = Rs("Handicap_gubun") 
+		Handicap_div = Rs("Handicap_div") 
+		BossYN = Rs("BossYN") 
+		Hobby = Rs("Hobby") 
+		licenseYn = Rs("licenseYn") 
+		calculate_Date = Rs("calculate_Date") 
+		retire_reason = Rs("retire_reason") 
+
+		foreign_yn = Rs("foreign_yn") 
+		foreign_no = Rs("foreign_no") 
+		bank_code = Rs("bank_code") 
+		bank_no = Rs("bank_no") 
+		hobong = Rs("hobong") 
+		slevel = Rs("slevel") 
+		color_blind = Rs("color_blind") 
+		psfpst = Rs("psfpst") 
+		group_date = Rs("group_date") 
+		bohoonYn = Rs("bohoonYn") 
+		bohoonWhy = Rs("bohoonWhy") 
+		Military_sdate = Rs("Military_sdate") 
+		Military_edate = Rs("Military_edate") 
+		schoolNm = Rs("SchoolNm") 
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			dprCd,dprNm "
+		sDef = sDef & "	From "
+		sDef = sDef & "			tbl_m_haad "
+		sDef = sDef & "	Where "
+		sDef = sDef & "		cmpCd = '"&session("cmpCd")&"' and dprCd='"&dprCd&"'"
+		
+		Set Rs1 = Dbcon.Execute(sDef)
+		
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		dprNm=Rs1("dprNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+		
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&session("cmpCd")&"' and lrgCd='psf' and use_Yn='Y' and smlCd='"&psf&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		psfNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&session("cmpCd")&"' and lrgCd='pst' and use_Yn='Y' and smlCd='"&pst&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		pstNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+'근속기간
+If work_state = "A001" then
+						datdif_d = DateDiff("d",enter_date,Date())
+						datdif_m = DateDiff("m",enter_date,Date())'46
+
+						datdif_y = Fix(datdif_m / 12)'
+						mm=CInt(datdif_m)-cint(datdif_y*12)
+End if
+If work_state = "A005" then
+						datdif_d = DateDiff("d",enter_date,retire_date)
+						datdif_m = DateDiff("m",enter_date,retire_date)'46
+
+						datdif_y = Fix(datdif_m / 12)'
+						mm=CInt(datdif_m)-cint(datdif_y*12)
+End if
+		Emp_Img = Rs("Emp_Img")
+		If emp_img = "" then
+			sss=""
+			sss=sss&" select top 1* from tbl_t_contract_file where cmpCd='"&session("cmpCd")&"' and empCd='"&empCd&"' and realName='본인사진' order by regDate desc;"
+			Set pRs=dbcon.execute(sss)
+			If Not(pRs.eof And pRs.bof) Then
+			Emp_img = "/photo/"&session("cmpCd")&"/"&pRs("filename")
+			else
+			Emp_img = ""
+			End If
+        Else
+			Emp_img = Emp_Img
+		End if
+	Else
+
+		empCd = ""
+		
+		fctCd = ""
+		'dprCd = ""
+		nmKrn = ""
+		First_Name = ""
+		Last_Name = ""
+		Work_State = ""
+		rank = ""
+		payStp = ""
+		jobGrp = ""
+		pst = ""
+		ofcRsp = ""
+		psf = ""
+		job = ""
+		idNmb1 = ""
+		idNmb2 = ""
+		Birth_Date = ""
+		Birth_Date_U = ""
+		Marry_Type = ""
+		Marry_Date = ""
+		Enter_Date = ""
+		ReEnter_Date = ""
+		Retire_Date = ""
+		Level_Up_Date = ""
+		Grade_Date = ""
+		Transfer_Date = ""
+		Enter_Type = ""
+		Last_Educ = ""
+		major = ""
+		Zip_Code = ""
+		Address = ""
+		Hand_Phone = ""
+		Tel = ""
+		Office_Tel = ""
+		dprCd = ""
+		vtr = ""
+		Handicap_Type = ""
+		Emp_img = ""
+		area = ""
+		Pay_type = ""
+		work_sigub = ""
+		work_num_Type = ""
+		work_fr_time = ""
+		work_to_time = ""
+		recess_time = ""
+		Time_Type = ""
+		Spec_Skill = ""
+		worktype = ""
+		work_time = ""
+		daywork_time = ""
+		nightwork_time = ""
+		Handicap_kind = ""
+		Handicap_gubun = ""
+		Handicap_div = ""
+		BossYN = ""
+		Hobby = ""
+		licenseYn = ""
+		calculate_Date = ""
+		retire_reason = ""
+		foreign_yn = ""
+		foreign_no = ""
+		bank_code = ""
+		bank_no = ""
+		hobong = ""
+		slevel = ""
+		GELE = ""
+		JIJUM = ""
+		CHANNEL = ""
+		SAUP = ""
+		color_blind = ""
+		psfpst=""
+		Group_Date = ""
+		bohoonYn = ""
+		bohoonWhy = ""
+		schoolNm = ""
+
+	End If
+
+'Response.write  Handicap_Type & "<--" 'GELE & "^" & CHANNEL & "^" & SAUP & "^" & JIJUM
+
+	Rs.Close
+	Set Rs = Nothing
+
+'Response.write "aa" & fctCd
+	If session("idLev")="A003" Then
+		fctCd=session("fctCd")
+	End if
+%>
+
+
+<body link=blue vlink=purple class=xl24>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+							<span class="text-center f13" style="line-height:216px">
+								<img  src="<% If Trim(Emp_img) <> "" Then %>http://bulls.paybell.kr/photo/<%=session("cmpCd")%>/<%=Emp_img%><%Else%>http://bulls.paybell.kr/img/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000;margin-top:30px;width:100;">
+							</span>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+				<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+				
+					  <tr>
+						 <td class=xl24 style="width:45%">사번</th>
+						 <td class=xl24><%=empCd%><input type="hidden" class="form-control" name="empCd" value="<%=empCd%>">
+							<!--<div class="input-group input-group-sm">
+										<input type="text" class="form-control" name="empCd" value="<%=empCd%>" onkeypress="Emp_Search();" >
+										<span class="input-group-btn" >
+										<button type="button"  class="btn btn-info btn-flat" onclick="form.submit();">조회</button>
+										</span>
+							</div>-->
+						 </td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>입사일</th>
+						 <td class=xl24><%=enter_date%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>그룹입사일</th>
+						 <td class=xl24><%=group_date%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>퇴사일</th>
+						 <td class=xl24><%=retire_date%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>근속기간</th>
+						 <td class=xl24><%=datdif_y%>년<%=mm%>개월</td>
+					  </tr>
+					
+				</table>
+<br>
+<br>
+<br>
+						<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+				
+					  <tr>
+						 <td class=xl24>성명</th>
+							<td class=xl24><%=nmKrn%></td>
+						 <td class=xl24>영문</th>
+							<td class=xl24><%=nmEng%></td>
+						 <td class=xl24>주민등록번호</th>
+							<td class=xl24><%=idNmb1%>-<%=idNmb2%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>전화번호</th>
+						 <td class=xl24><%=Hand_Phone%></td>
+						 <td class=xl24>메일주소</th>
+						 <td class=xl24 colspan="3"><%=email%></td>
+					  </tr>
+					  <tr>
+						<td class=xl24>우편번호</th>
+							<td class=xl24><%=Zip_Code%></td>
+							<td class=xl24>주소</th>
+						<td class=xl24 colspan="3"><%=Address%> <%=Address1%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>부서</th>
+						 <td class=xl24><%=dprNm%></td>
+						 <td class=xl24>직급</th>
+						 <td class=xl24><%=psfNm%></td>
+						 <td class=xl24>직책</th>
+						 <td class=xl24><%=pstNm%></td>
+					  </tr>
+					  <%
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&session("cmpCd")&"' and lrgCd='Military_type' and use_Yn='Y' and smlCd='"&Military_type&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		mNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='"&session("cmpCd")&"' and lrgCd='Military_Kind' and use_Yn='Y' and smlCd='"&Military_Kind&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		mkNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+					  %>
+					  <tr>
+						 <td class=xl24>군필여부</th>
+						 <td class=xl24><%=mNm%></td>
+						 <td class=xl24>군별</th>
+						 <td class=xl24><%=mkNm%></td>
+						 <td class=xl24>병역기간</th>
+						 <td class=xl24><%=Military_sdate%>~<%=Military_edate%></td>
+					  </tr>
+					  <%
+		sDef=""
+		sDef=sDef&" select smlCd,smlNm from tbl_m_hada where cmpCd='Pubc' and lrgCd='Last_Educ' and smlCd='"&Last_Educ&"'"
+
+		Set Rs1=dbcon.execute(sDef)	
+
+		If Not (Rs1.EOF or Rs1.BOF) Then
+		Last_EducNm=Rs1("smlNm")
+		
+		End If
+		Rs1.close
+		Set Rs1 = Nothing
+
+					  %>
+					  <tr>
+						 <td class=xl24>최종학력</th>
+						 <td class=xl24><%=Last_EducNm%></td>
+						 <td class=xl24>학교명</th>
+						 <td class=xl24><%=schoolNm%></td>
+						 <td class=xl24>전공</th>
+						 <td class=xl24><%=major%></td>
+					  </tr>
+					  <tr>
+						 <td class=xl24>장애여부</th>
+						 <td class=xl24><%=Handicap_Type%></td>
+						 <td class=xl24>보훈여부</th>
+						 <td class=xl24><%=bohoonYn%></td>
+						 <td class=xl24>보훈사유</th>
+						 <td class=xl24><%=bohoonWhy%></td>
+					  </tr>
+					
+					</table>
+<br>
+<br>
+<br>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+
+			
+				  <tr>
+					 <td class=xl24 colspan="5">경력사항</th>
+				  </tr>
+				  <tr>
+					 <td class=xl24>회사명</th>
+					 <td class=xl24>직위</th>
+					 <td class=xl24>직책</th>
+					 <td class=xl24>업무</th>
+					 <td class=xl24>재직기간</th>
+				  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_career "
+		sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by convert(float,orderby)"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		cdatdif_d=0
+		cdatdif_m=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td class=xl24><%=Rs1("careerNm")%></td>
+					 <td class=xl24><%=Rs1("jikwi")%></td>
+					 <td class=xl24><%=Rs1("yPayAmt")%></td>
+					 <td class=xl24><%=Rs1("upmu")%></td>
+					 <td class=xl24><%=Rs1("career_sDate")%>~<%=Rs1("career_eDate")%></td>
+				  </tr>
+<%
+If Rs1("career_sDate")="" And Rs1("career_eDate")="" Then
+else
+						cdatdif_d = cdatdif_d + DateDiff("d",Rs1("career_sDate"),Rs1("career_eDate"))+1
+						cdatdif_m = cdatdif_m + DateDiff("m",Rs1("career_sDate"),Rs1("career_eDate"))
+'Response.write "aa" & cdatdif_d & "bb" & cdatdif_m & "<br>"
+End if
+
+
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+				  </tr>
+<%
+Next
+						cdatdif_y = Fix(cdatdif_d / 365)'
+						If cdatdif_d > cdatdif_y*365 then
+						cmm=Round((CInt(cdatdif_d)-cint(cdatdif_y*365)) / 30)
+						Else
+						cmm=0
+						End if
+%>
+				  <tr>
+					 <td class=xl24 colspan="2">총 경력</th>
+					 <td class=xl24 colspan="3"><%=cdatdif_y%>년 <%=cmm%>개월 </td>
+			  </tr>
+			
+			</table>
+<br>
+<br>
+<br>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+
+			
+		  <tr>
+			 <td class=xl24 colspan="3">인사발령</th>
+		  </tr>
+		  <tr>
+			 <td class=xl24>명령</th>
+			 <td class=xl24>내용</th>
+			 <td class=xl24>일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_bal "
+		sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by convert(float,orderby)"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td class=xl24><%=Rs1("balNm")%></td>
+					 <td class=xl24><%=Rs1("balContent")%></td>
+					 <td class=xl24><%=Rs1("bal_sDate")%>~<%=Rs1("bal_eDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		
+			</table>
+			<br>
+<br>
+<br>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+
+			
+		  <tr>
+			 <td class=xl24 colspan="3">상벌현황</th>
+		  </tr>
+		  <tr>
+			 <td class=xl24>징계/포상</th>
+			 <td class=xl24>내용</th>
+			 <td class=xl24>일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_sangbul "
+		sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by convert(float,orderby)"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td class=xl24><%=Rs1("sbNm")%></td>
+					 <td class=xl24><%=Rs1("sbContent")%></td>
+					 <td class=xl24><%=Rs1("sb_sDate")%>~<%=Rs1("sb_eDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		
+			</table>
+<br>
+<br>
+<br>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+
+			
+		  <tr>
+			 <td class=xl24 colspan="3">자격사항</th>
+		  </tr>
+		  <tr>
+			 <td class=xl24>자격명</th>
+			 <td class=xl24>취득일자</th>
+			 <td class=xl24>만기일자</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_license "
+		sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by convert(float,orderby)"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td class=xl24><%=Rs1("license")%></td>
+					 <td class=xl24><%=Rs1("getDate")%></td>
+					 <td class=xl24><%=Rs1("expireDate")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		
+			</table>
+<br>
+<br>
+<br>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+			
+		  <tr>
+			 <td class=xl24 colspan="4">휴직내역</th>
+		  </tr>
+		  <tr>
+			 <td class=xl24>사유</th>
+			 <td class=xl24 colspan="2">기간</th>
+			 <td class=xl24>비고</th>
+		  </tr>
+<%
+		sDef=""
+		sDef=sDef&" select * from tbl_t_leave "
+		sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+		sDef=sDef&" and empCd='"&empCd&"'"
+		sDef=sDef&" order by convert(float,orderby)"
+
+		Set Rs1=dbcon.execute(sDef)	
+		vLoop=0
+		Do Until Rs1.eof
+%>
+				  <tr>
+					 
+					 <td class=xl24><%=Rs1("reason")%></td>
+					 <td class=xl24 colspan="2"><%=Rs1("leave_sdate")%> ~ <%=Rs1("leave_edate")%></td>
+					 <td class=xl24><%=Rs1("bigo")%></td>
+				  </tr>
+<%
+		Rs1.moveNext
+		vLoop=vLoop+1
+		Loop
+For i=1 To 3-vLoop
+%>
+				  <tr>
+					 
+					 <td class=xl24>&nbsp;</td>
+					 <td class=xl24 colspan="2">&nbsp;</td>
+					 <td class=xl24>&nbsp;</td>
+				  </tr>
+<%
+Next
+%>
+		
+			</table>
+</body>
+</html>
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=insacard_" & empCd & ".xls"
+
+Response.End
+%>

@@ -1,0 +1,55 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = " "
+	sDef = " Select m.idx, m.cmpCd, m.fctCd, m.dprCd, m.hecha, m.cleanType, m.amt1, m.amt2, m.ton,"
+	sDef = sDef & " m.content, m.memo, m.regDate, m.tmpType, m.gubun, m.regsabun, m.moddate, m.modsabun, h.dprNm, d.fctNm, a.smlNm,  a.smlCd  "
+	sDef = sDef & " ,  count(*) over() as cnt "
+	sDef = sDef & " From	tbl_d_cleanchk m "
+	sDef = sDef & "		left outer join tbl_m_haad h on m.cmpCd = h.cmpCd and m.dprCd = h.dprCd "
+	sDef = sDef & "		left outer join tbl_d_haac d on m.cmpCd = d.cmpCd and m.dprCd = d.dprCd and m.fctCd = d.fctCd "
+	sDef = sDef & "		left outer join tbl_m_hada a on m.cmpCd = a.cmpCd and a.lrgCd = 'Handicap_div' and m.hecha = a.smlCd "
+	sDef = sDef & " Where m.cmpCd = '" & session("cmpCd") & "' and  m.gubun  ='T' "
+
+'Response.write sDef
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   dprNm=oRs("dprNm")
+					   fctNm=oRs("fctNm")
+						smlNm=oRs("smlNm")
+					   AMT1=oRs("AMT1")
+					   content=oRs("content")
+					   memo=oRs("memo")	
+	%>
+
+
+    [
+
+      "<%=dprNm%>",
+		"<%=fctNm%>",
+      "<%=smlNm%>",
+		"<%=smlNm%>",
+      "<%=AMT1%>",
+      "<%=content%>",
+      "<%=memo%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

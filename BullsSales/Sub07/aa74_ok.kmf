@@ -1,0 +1,61 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	'###########################################################################
+	'// 화면명 : 기본설정 > 기초코드중분류
+	'// 최초작성일자 : 2020-11-16
+	'// 화면번호 : aa74_i.kmf
+	'// 설명 : 기초코드 중분류 등록화면
+	'// 작성자 : 박태준
+	'###########################################################################
+	lrgCd = request("lrgCd")
+	lrgNm = request("lrgNm")	
+	empCd = Session("userId")
+	medium_code = request("medium_code")
+	use_yn = request("use_yn")
+
+	sDef = " select "
+	sDef = sDef & "		count(*) as cnt "
+	sDef = sDef & "  from tbl_m_hada_div "
+	sDef = sDef & "  where cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "  and lrgCd = '" & lrgCd & "' "
+ 
+	Set Rs = Dbcon.Execute (sDef)
+
+	cnt = rs("cnt")
+	
+	If cnt > 0 Then
+		process = "update"
+	Else
+		process = "save"
+	End If 
+ 
+	If cnt > 0 Then
+%>
+<script langauge="javascript">
+	alert("기존 중분류가 존재합니다.");
+	location.href="aa74.kmf"
+</script>		
+<%	
+	Else
+		sDef = ""
+		sDef = sDef & " Exec sp_tbldhada_div "
+		sDef = sDef & "					 '" & cmpCd & "'"
+		sDef = sDef & "					,'" & lrgCd & "'"
+		sDef = sDef & "					,'" & lrgNm & "'"
+		sDef = sDef & "					,'" & empCd & "'"
+		sDef = sDef & "					,'" & medium_code & "'"  
+		sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+		sDef = sDef & "					,'" & process & "'"
+ 
+		Dbcon.Execute (sDef)
+
+	End If 
+	 
+%>
+<script langauge="javascript">
+	alert("중분류가 등록되었습니다.");
+	location.href="aa74.kmf"
+</script>		

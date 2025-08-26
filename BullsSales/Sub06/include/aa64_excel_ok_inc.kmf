@@ -1,0 +1,456 @@
+<%
+sdprCd=request("emp_sdprCd")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+FromDate=request("FromDate")
+ToDate=request("ToDate")
+sscmpCd=request("sscmpCd")
+gubun=request("gubun")
+onlypic=request("onlypic")
+channel=request("channel")
+'Response.write "aa" & onlypic
+'Response.end
+	sDef = ""
+	sDef = sDef & " Select a.*,d.dprNm,c.fctNm "
+	sDef = sDef & " From "
+	sDef = sDef & " 			tbl_t_board a "
+	sDef = sDef & " 			left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+	sDef = sDef & " 			left outer join tbl_m_haac c on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd"
+	sDef = sDef & " 			left outer join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+	sDef = sDef & " Where "
+	sDef = sDef & " 			a.cmpCd = '"&session("cmpCd")&"'"
+	If session("idLev")="A003" then
+		sDef = sDef & " 		And a.dprCd = '"&session("dprCd")&"'"
+	else
+	
+		If sdprCd <> "" Then
+			sDef = sDef & " 		And a.dprCd = '"&sdprCd&"'"
+		End If
+	End if
+
+	If sempCd<>"" Then
+	sDef = sDef & " and (A.empCd='"&sempCd&"' or A.nmKrn='"&snmKrn&"' ) "
+	End If
+
+	If channel<>"" Then
+	sDef = sDef & " and isnull(b.channel,'')='"&channel&"' "
+	End if	
+
+	If FromDate<>"" And ToDate="" Then
+	sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+	End if
+	If FromDate<>"" And ToDate<>"" Then
+	sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+	End If
+	
+	If sscmpCd<>"" Then
+	sDef = sDef & " and (A.scmpCd='"&sscmpCd&"' or A.scmpNm like '%"&sscmpCd&"%' ) "
+	End if
+
+	'sDef = sDef & " 		And prvYymm ='2022-06'"
+	sDef = sDef & " Order by bogoDate asc; "
+
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+
+%>
+<body>
+<table  border=1 cellpadding=0 cellspacing=0 width=320 style="display:none;"id ="testTbl">
+	<tr height=18 style='height:13.5pt'>
+
+		<td>부서명 </td>
+		<td>사번 </td>
+		<td>성명 </td>
+		<td>보고일자 </td>
+		<td>업체 </td>
+		<td>매장명 </td>
+		<%If onlypic<>"Y" then%><td>자사동향 </td><%End if%>
+		<td colspan="5" style="width:665px;">자사이미지 </td>
+		<%If onlypic<>"Y" then%><td>타사동향 </td><%End if%>
+		<td colspan="5" style="width:665px;">타사이미지 </td>
+		<%If onlypic<>"Y" then%><td>소비자동향 </td><%End if%>
+		<td colspan="5" style="width:665px;">소비자동향이미지 </td>
+		<%If onlypic<>"Y" then%><td>제안/건의 </td><%End if%>
+		<td colspan="5" style="width:665px;">제안/건의이미지 </td>
+		<%If onlypic<>"Y" then%><td>클레임 </td><%End if%>
+		<td colspan="5" style="width:665px;">클레임이미지 </td>
+	</tr>
+<%
+Do Until Rs.eof
+dprNm=Rs("dprNm")
+scmpNm=Rs("scmpNm")
+jFilename=Rs("jFilename")
+jFilename1=Rs("jFilename1")
+jFilename2=Rs("jFilename2")
+jFilename3=Rs("jFilename3")
+jFilename4=Rs("jFilename4")
+tFilename=Rs("tFilename")
+tFilename1=Rs("tFilename1")
+tFilename2=Rs("tFilename2")
+tFilename3=Rs("tFilename3")
+tFilename4=Rs("tFilename4")
+sFilename=Rs("sFilename")
+sFilename1=Rs("sFilename1")
+sFilename2=Rs("sFilename2")
+sFilename3=Rs("sFilename3")
+sFilename4=Rs("sFilename4")
+pFilename=Rs("pFilename")
+pFilename1=Rs("pFilename1")
+pFilename2=Rs("pFilename2")
+pFilename3=Rs("pFilename3")
+pFilename4=Rs("pFilename4")
+cFilename=Rs("cFilename")
+cFilename1=Rs("cFilename1")
+cFilename2=Rs("cFilename2")
+cFilename3=Rs("cFilename3")
+cFilename4=Rs("cFilename4")
+empCd=Rs("empCd")
+%>
+	<tr height=18 style='height:80pt'>
+		<td><%=Rs("dprNm")%></td>
+		<td><%=Rs("empCd")%></td>
+		<td><%=Rs("nmKrn")%></td>
+		<td><%=Rs("bogoDate")%></td>
+		<td><%=Rs("fctNm")%></td>
+		<td><%=scmpNm%></td>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(Rs("jasa"))%></td><%End if%>
+				<%If jFilename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If jFilename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If jFilename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If jFilename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If jFilename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=jFilename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(Rs("tasa"))%></td><%End if%>
+				<%If tFilename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If tFilename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If tFilename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If tFilename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If tFilename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=tFilename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(Rs("sobija"))%></td><%End if%>
+				<%If sFilename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If sFilename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If sFilename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If sFilename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If sFilename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=sFilename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(Rs("jean"))%></td><%End if%>
+				<%If pFilename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If pFilename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If pFilename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If pFilename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If pFilename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=pFilename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(Rs("claim"))%></td><%End if%>
+				<%If cFilename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If cFilename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If cFilename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If cFilename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If cFilename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=cFilename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+	</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+</table>
+</body>

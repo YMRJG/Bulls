@@ -1,0 +1,169 @@
+<%
+ 
+	empCd=Request("empCd")
+	nmKrn=Request("nmKrn")
+
+'Response.write cmpCd_G &"^"& cmpCd_G & "<--"
+
+%>
+<script language="JavaScript">
+	function fncCommon(_paramStr) {
+		var aesUtil = new AesUtil(128);
+		var _encodeAesStr = aesUtil.encode( _paramStr);
+		//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+		var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+		//alert(_encodeEmpNO);
+		var _url = "http://1.255.226.38:8080/UBIFORM/UView5/index.jsp";
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", "ubiform2"); 
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("","ubiform2","width=1100,height=800");
+
+		if( uview ){
+			form.submit();
+			document.body.removeChild(form);
+		}
+		else{
+			console.log("uview is null");
+		}
+	}
+
+	function fnAesEncrypt(){
+	 
+		var aesUtil = new AesUtil(128);
+		var _encodeEmpNO = aesUtil.encode("201604");
+
+		//alert("Encrypt String : " + _encodeEmpNO);
+	}
+
+	function Row_Save(Getform){
+		Getform.Process.value = "Save"; 
+		Getform.submit();
+		return;
+	} 	  
+
+	function sendaction() {		
+		var cmpCd = document.form.cmpCd.value;
+		var cmpCd_G = document.form.cmpCd_G.value;
+		
+		ur = "http://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub01/Excel/aa14.exp?cmpCd=<%=cmpCd%>&cmpCd_G=<%=cmpCd_G%>&fctCd_G=<%=fctCd_G%>&Ref=" + window.location;
+		open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		return;
+	}
+
+	function Print_Dsp(){
+		if(confirm("근로내역대장을 미리보기 하시겠습니까?")){
+				var _params_enc = {projectName:"UniquePay",formName:"DSP_001",cmpCd:"<%=cmpCd%>",cmpCd_G:"<%=cmpCd_g%>",fctCd_G:"<%=fctCd_g%>"}; 
+				var _paramStr= JSON.stringify(_params_enc);
+				fncCommon(_paramStr);
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa17.exp?cmpcd=" + '<%=cmpcd%>';
+		form.submit();
+		return;
+  }
+
+	function ExcelDown(cmpCd) {
+		var frm = document.exform;
+		frm.action="aa17_excelDown.exp";
+		frm.submit();
+	}
+	//-->
+</script>
+<!--<div class="content-wrapper">-->
+	<section class="content-header">
+      <h1>인사변동내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인사변동내역</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+           <div class="box">
+<!--#include file="tab.kmf"-->	
+<!-- /.box-header -->
+					<div class="searchbox">
+						<form name="form" method="post" action="aaF17.kmf">
+						<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+						<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+						<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+						<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+						<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+						<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+
+						<ul>	
+
+							 <li><span>■사원번호</span> <input type="text" class="input_text" style="width:100px" id="empCd" name="empCd" value="<%=empCd%>"></li> 
+							 <li><span>■ 성명</span> <input type="text" class="input_text" style="width:100px" name="nmKrn" value="<%=nmKrn%>" ReadOnly>
+								<button type="button" class="btn btn-info" onclick="javascript:form.submit();"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 조회</button></li>
+						</ul>
+						</form> 
+					</div>
+	<form name="sform" method="post" id="form" action = "">
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub01aa17" class="table table-striped">
+						<thead>
+							<tr>
+								<th>사번</th>
+								<th>이름</th>
+								<th>입사일</th>
+								<th>퇴사일</th>					
+								<th>생년월일</th>					
+								<th>그룹입사일</th>
+								<th>사업장</th>
+								<th>법인</th>
+								<th>수정사유</th>
+								<th>수정종류</th>
+							</tr>
+							</thead>
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+<!--</div>-->
+<script>
+  $(function () {
+    $('#sub01aa17').DataTable({
+        "ajax": "/data/sub01aa17_query.kmf?empCd=<%=empCd%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

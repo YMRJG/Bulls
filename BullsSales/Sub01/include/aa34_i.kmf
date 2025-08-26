@@ -1,0 +1,156 @@
+<%
+	'###########################################################################
+	'// 인사 > 인원통계 > 가족사항
+	'// 2020-11-11 박태준
+	'// aa34_i.kmf
+	'// 인사정보 가족사항
+	'###########################################################################
+ 
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	schName=request("schName")
+	schidNmb1=request("schidNmb1")
+	schTel=request("schTel")
+	enterYN=request("enterYN")
+
+%>
+<script language="javascript">
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa34.kmf";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.form;
+		frm.action="aa31_excelDown.kmf";
+		frm.submit();
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>가족사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">가족사항</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				 <table id="sub01aa34" class="table table-striped">
+					<thead>
+						<tr>
+							<th>법인</th>
+							<th>사업장</th>
+							<th>사원번호</th>
+							<th>관계</th>					
+							<th>성명</th>					
+							<th>주민번호</th>
+							<th>직업</th>
+							<th>소득세적용여부</th>
+							<th>장애코드</th>					
+							<th>외국인여부</th>					
+						</tr>
+					</thead>
+				</table>
+		
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+  $(function () {
+    $('#sub01aa34').DataTable({
+        "ajax": "/data/sub01aa34_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

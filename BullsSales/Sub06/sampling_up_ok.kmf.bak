@@ -1,0 +1,211 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/sysPubFunction.html" -->
+<%
+Dim HelloDBTYPE, ServerID, UID ,PWD
+Dim Connection_Session,	Dbcon, Rs1
+Dim SERV_TYPE, Base_Year, Seq_No
+
+Response.CharSet="utf-8" 
+Session.codepage="65001" 
+Response.codepage="65001" 
+Response.ContentType="text/html;charset=utf-8" 
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+'Upload_Dir = "D:\Was\Upload\A1_Data\" & cmpCd & "\"
+
+	Const MAX_SIZE = 2048000      '최대 업로드 크기
+   
+'/** 업로드 Form 데이타 **/
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+  				
+
+
+Set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+ UploadForm.CodePage = 65001
+
+'Upload_Dir = "D:\Was\Upload\A1_Data\"
+'Up_Load.Start Upload_Dir
+
+cmpCd = UploadForm("cmpCd")
+userId = UploadForm("userId")
+Table_Name = UploadForm("Table_Name")
+Fileattach = UploadForm("file")
+
+
+Set UpForm = UploadForm("file")
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+Path1 = SERVER.MapPath("\upload\sampling")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If   
+
+Set theFields = UploadForm("file")(1)
+
+'Response.write Ref & "**" & cmpCd & "^^" & U*ser_Id
+'Response.end
+
+
+IF theFields.FileExists then
+    filename = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(filename, ".") <> 0 then
+      FileOnly = Left(filename, InStrRev(filename, ".") - 1)
+      ExtOnly  = Mid(filename, InStrRev(filename, "."))
+    else
+      FileOnly = filename
+      ExtOnly  = ""
+    end If
+
+	File_NameTemp = Path1 & "\" & filename
+
+    'Response.write "**" & File_NameTemp
+	'Response.end
+	If UCASE(ExtOnly) <> ".XLS" Then 
+%>
+	<script language="javascript">
+	alert("확장자는 xls파일만 업로드 하실 수 있습니다.");
+	history.back(-1);
+	</script>
+<%	Response.End	
+	End If
+
+    Path2 = Path1 & "\" & filename
+  
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+		File_NameTemp = Path2
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+      'Response.Write Path2 & " 저장완료"
+	  'response.end
+    end if
+
+	
+		sDef=""
+		sDef = sDef & "[175.126.38.142].upload.dbo.Pr_Insert_tbltzesplan '" & cmpCd & "','" & File_NameTemp & "','" & userId & "'"
+'Response.write sDef
+'Response.end
+		Set Rs = Dbcon.Execute(sDef)
+		
+		
+		If Not (Rs.EOF and Rs.BOF) Then
+			Return_Value = Rs("Return_Value")
+		END IF
+		
+		Rs.Close
+		Set Rs = Nothing
+
+	Set Fso = Nothing
+	Set Rs = Nothing
+	Set Up_Load = Nothing
+	
+	Select Case Return_Value
+		Case "0"
+			%>
+			<script language='javascript'>
+			alert("정상적으로 처리되었습니다");
+			history.back(-1);
+			</script>
+			<%
+		Case "-1"
+			%>
+			<script language='javascript'>
+			alert("데이터 업로드가 되지 않았습니다\n데이터 레이아웃을 확인 하신 후 다시 업로드를 진행하십시오");
+			
+			history.back(-1);
+			</script>
+			<%
+		Case "-3"
+			%>
+			<script language='javascript'>
+			alert("자료구분은 오직 하나여야만 합니다");
+			history.back(-1);
+			</script>
+			<%
+		Case "-4"
+			%>
+			<script language='javascript'>
+			alert("주민등록번호에 오류가 존재합니다. 주민등록번호를 다시 확인하여 주십시오.");
+			history.back(-1);
+			</script>
+			<%			
+		Case "-5"
+			%>
+			<script language='javascript'>
+			alert("올리려는 데이타 중에 중복데이타가 있습니다.");
+			history.back(-1);
+			</script>			
+			<%
+		Case "-6"
+			%>
+			<script language='javascript'>
+			alert("인사기초 데이터를 업로드 하시려면 환경설정 사업장 관리에 사업장코드가 등록되어 있어야 합니다.");
+			history.back(-1);
+			</script>			
+			<%
+		Case "-7"
+			%>
+			<script language='javascript'>
+			alert("데이터에 값이 없는 항목이 있습니다. 확인 후 재처리 해 주십시오.");
+			history.back(-1);
+			</script>
+			<%
+		Case "-8"
+			%>
+			<script language='javascript'>
+			alert("올릴려는 데이타 중에 등록되지 않은 사업장명이 있습니다.");
+			history.back(-1);
+			</script>
+			<%
+		Case "-9"
+			%>
+			<script language='javascript'>
+			alert("올릴려는 데이타 중에 등록되지 않은 부서명이 있습니다.");
+			history.back(-1);
+			</script>
+			<%
+		Case "-10"
+			%>
+			<script language='javascript'>
+			alert("올릴려는 데이타 중에 인사정보가 등록되지 않은 인원이 있습니다.");
+			history.back(-1);
+			</script>
+			<%
+		Case "X"
+			%>
+			<script language='javascript'>
+			alert("<%=Return_Value%>");
+			history.back(-1);
+			</script>
+			<%
+		Case Else
+			%>
+			<script language='javascript'>
+			alert("예외오류 발생<%=Return_Value%>");
+			history.back(-1);
+			</script>
+			<%
+	End Select
+
+End If
+
+Dbcon.Close
+Set Dbcon = Nothing
+%>

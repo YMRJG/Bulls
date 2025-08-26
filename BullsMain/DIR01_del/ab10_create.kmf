@@ -1,0 +1,254 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+Function Ceil(ByVal intParam)
+ Ceil = -(Int(-(intParam)))
+End Function
+
+cmpCd = Session("cmpCd")
+bsDate=Date()
+bsDate=request("bsDate")
+If bsDate="" Then
+bsDate=Date()
+End if
+
+bsYr=request("bsYr")
+If bsYr="" Then
+bsYr=Left(bsDate,4)
+End If
+
+befYr=bsYr-1
+bef0101=befYr & right(bsDate,6)'2022-11-09
+bs0101=bsDate'2023-11-09
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.* "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " left outer join tbl_t_annual_ipsa b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and bsYr='"&bsYr&"' and gubun='start' "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And (a.Work_State = 'A001' or left(isnull(retire_date,''),4) = '"&Left(bsDate,4)&"')"'and enter_date <= '2022-01-01'"'and (isnull(b.cmpCd,'')='' or isnull(b.cnt,0)=0)"' and isnull(enter_date,'') < '2023-01-01'"
+	sDef = sDef & " and a.empCd='800315' "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+vLoop=0
+cnt_1=0
+	Do until Rs.EOF
+			
+		cmpCd=Rs("cmpCd")
+		empCd=Rs("empCd")
+		dprCd=Rs("dprCd")
+		enter_date=Rs("enter_date")'2023-06-21
+		retire_date=Rs("retire_date")'
+		work_state=Rs("work_state")'
+		enter_date1=DateAdd("yyyy",1,enter_date)'2024-06-21
+		'작년 중도입사자
+		cnt=0
+		cnt1=0
+'Response.write "aa" & enter_date & bef0101 & bsDate & retire_date & work_state
+'Response.end
+		If enter_date > bef0101 And enter_date < bsDate And work_state="A001" Then'1년미만 재직자
+
+
+			aa = Right(enter_date,2)'21
+			aaa = Right(enter_date,5)'06-21
+			bb = Right(bsDate,2)'09
+
+			kk=Left(bsDate,8)'2023-08-
+			ee=Right(enter_date,2)'21
+
+			If Right(kk,3) = "02-" And ee > "28"  Then
+			ee="28"
+			ElseIf Right(kk,3) = "04-" And ee > "30" then
+			ee="30"
+			ElseIf Right(kk,3) = "06-" And ee > "30" then
+			ee="30"
+			ElseIf Right(kk,3) = "09-" And ee > "30" then
+			ee="30"
+			ElseIf Right(kk,3) = "11-" And ee > "30" then
+			ee="30"
+			End if
+			m = datediff("m",enter_date,bsDate)
+			d = datediff("d",kk & ee,Date())
+			If CDbl(d) < 0 then
+						dMonth2=datediff("m",enter_date,bsDate)-1
+			Else
+						dMonth2=datediff("m",enter_date,bsDate)
+			End if
+			dMonth1=0
+			cnt = Ceil(dMonth1)+Ceil(dMonth2)
+
+			If enter_date1=bbDay Then ' And bsDate <= bbday Then
+			'1년 미만 1년차
+			cnt_1=15
+			End If
+			'Response.write "2023" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & enter_date & "/" & cnt & "<br>"
+			'Response.end
+'aa2022-06-292022-11-142023-11-142023-02-28A005
+		elseIf enter_date > bef0101 And enter_date < bsDate And retire_date < bsDate  And work_state="A005" Then''1년미만 퇴직자
+
+
+			aa = Right(enter_date,2)'21
+			aaa = Right(enter_date,5)'06-21
+			bb = Right(retire_date,2)'09
+
+
+kk=Left(retire_date,8)'2023-02-
+ee=Right(enter_date,2)'29
+
+If Right(kk,3) = "02-" And ee > "28"  Then
+ee="28"
+ElseIf Right(kk,3) = "04-" And ee > "30" then
+ee="30"
+ElseIf Right(kk,3) = "06-" And ee > "30" then
+ee="30"
+ElseIf Right(kk,3) = "09-" And ee > "30" then
+ee="30"
+ElseIf Right(kk,3) = "11-" And ee > "30" then
+ee="30"
+End If
+
+m = datediff("m",enter_date,retire_date)
+d = datediff("d",kk & ee,retire_date)
+			'Response.write "2999" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & kk & ee  & "/" & m & "/" & d & "<br>"
+			'Response.end
+
+If CDbl(d) < 0 then
+			dMonth2=datediff("m",enter_date,retire_date)-1
+Else
+			dMonth2=datediff("m",enter_date,retire_date)
+End if
+
+			'Else
+			dMonth1=0
+
+			cnt = Ceil(dMonth1)+Ceil(dMonth2)
+
+'Response.write "2022" & "/" & Date() & "/" & kk & ee & "/" & dMonth2 & "/"  & d & "<br>"
+'Response.end
+
+		ElseIf enter_date <= bef0101 And work_state="A005" Then'2년차 이상 퇴사자
+			'nDay=bsDate
+			dDay=datediff("d",enter_date,retire_date)'3년차 부터
+			dMon=datediff("m",enter_date,retire_date)'3년차 부터
+			dYear=Fix(dDay / 365)
+'			Response.write "1999r" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & dYear & "/" & dMon & "/" & dDay & "<br>"
+'			Response.end
+ee=Right(enter_date,2)
+rr=Right(retire_date,2)
+
+Select Case dYear
+Case 20,19
+dd=9
+Case 18,17
+dd=8
+Case 16,15
+dd=7
+Case 14,13
+dd=6
+Case 12,11
+dd=5
+Case 10,9
+dd=4
+Case 8,7
+dd=3
+Case 6,5
+dd=2
+Case 4,3
+dd=1
+Case 2,1
+dd=0
+Case Else
+dd=10
+End Select
+
+If dYear=0 Then
+	If ee > rr then
+	cnt=dmon-1
+	Else
+	cnt=dmon
+	End if
+else
+			cnt=15+dd
+End if
+			'Response.write "1999r" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & dYear & "/" & dMon & "<br>"
+			'Response.end
+		ElseIf enter_date <= bef0101 And work_state="A001" Then'2년차 이상 재직자
+			'nDay=bsDate
+			dDay=datediff("d",enter_date,bsDate)'3년차 부터
+			dMon=datediff("m",enter_date,bsDate)'3년차 부터
+			dYear=Fix(dDay / 365)
+
+Select Case dYear
+Case 20,19
+dd=9
+Case 18,17
+dd=8
+Case 16,15
+dd=7
+Case 14,13
+dd=6
+Case 12,11
+dd=5
+Case 10,9
+dd=4
+Case 8,7
+dd=3
+Case 6,5
+dd=2
+Case 4,3
+dd=1
+Case 2,1
+dd=0
+Case Else
+dd=10
+End Select
+
+			cnt=15+dd
+
+			'Response.write "1999" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & dYear & "/" & dMon  & "/" & dDay & "<br>"
+			'Response.end
+		End If
+		If cnt > 25 Then
+		cnt=25
+		End if
+		calcuDate=bsDate
+		gubun="start"
+		'Response.write "aa" & enter_date & "bb" & dMonth
+		'Response.end
+		'cnt=15
+		yearMethod=Rs("yearMethod")
+		boostYn=Rs("boostYn")
+
+		sDef="if ( select count(*) from tbl_t_annual_ipsa Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"') = 0"
+		sDef=sDef&" Begin "
+		sDef=sDef&" Insert Into tbl_t_annual_ipsa (cmpCd,enter_date, empCd, dprCd, bsYr, calcuDate, gubun, cnt, cnt1,cnt_1, yearMethod, boostYn, memo, regId, regDate) "
+		sDef=sDef&" values('"&cmpCd&"','"&enter_date&"','"&empCd&"','"&dprCd&"','"&bsYr&"','"&calcuDate&"','"&gubun&"','"&cnt&"','"&cnt&"','"&cnt_1&"','"&yearMethod&"','"&boostYn&"','일괄생성','"&Session("userId")&"','"&bsDate&"') "
+		
+		sDef=sDef&" End "
+		sDef=sDef&" else "
+		sDef=sDef&" Begin "
+		sDef=sDef&" update a set cnt='"&cnt&"',cnt1='"&cnt&"',cnt_1='"&cnt_1&"' from tbl_t_annual_ipsa  a Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"' "
+		sDef=sDef&" End "
+
+		Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+vLoop=vLoop+1
+	Loop
+'Response.end
+	Rs.close
+	Set Rs = Nothing
+%>
+<form name="form">
+<input type="hidden" name="empCd" value="<%=request("empCd")%>">
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('"&vLoop&"건 처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='abF10.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

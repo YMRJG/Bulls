@@ -1,0 +1,552 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.expires = 0 
+Response.Buffer = True
+
+Function rndPasswd(intPassLength,aaa)
+      Dim araChars(6) '암호에 사용될 문자들을 저장할 배열 생성
+      araChars(0) = "2"
+      araChars(1) = "3"
+      araChars(2) = "4"
+      araChars(3) = "5"
+      araChars(4) = "6"
+      araChars(5) = "a"
+      araChars(6) = "9"
+      Dim braChars(3) '암호에 사용될 문자들을 저장할 배열 생성
+      braChars(0) = "2"
+      braChars(1) = "3"
+      braChars(2) = "b"
+      braChars(3) = "5"
+
+      Dim strPassword
+If aaa="C009" Then
+      strPassword = "deco-"
+else
+      strPassword = aaa & "-"
+'elseIf aaa="C009" then
+'      strPassword = "deco-"
+'elseIf aaa="C014" then
+'      strPassword = "gill-"
+'else
+'      strPassword = "u001-"
+End if
+	  Randomize
+
+	  Do Until Len(strPassword) = intPassLength - 4
+		strPassword = strPassword & araChars(int(rnd()*6))
+      Loop
+      strPassword = strPassword & "-"
+	  Do Until Len(strPassword) = intPassLength + 1
+		strPassword = strPassword & braChars(int(rnd()*3))
+      Loop
+      
+	  rndPasswd = strPassword
+End Function
+
+Dim docid
+
+'Const MAX_SIZE = 10240      '최대 업로드 크기
+
+'set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+'set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+'UploadForm.Codepage = 65001
+'UploadForm.AbsolutePath = True
+'UploadForm.OverWrite    = True
+
+Process = request("Process")
+If Process = "" Then
+	Process = "Insert"
+End if
+docNo = request("docNo")
+docid = request("docid")
+'Response.write "aa" & docid
+'Response.end
+groupdocno = request("groupdocno")
+retireGu = request("retireGu")
+
+schYMD=request("schYMD")
+swYMD=request("swYMD")
+ewYMD=request("ewYMD")
+'If cmpCd="C007" then
+If Request.ServerVariables("REMOTE_ADDR")=session("ip") then
+'Response.write "aa" & schYM
+'Response.End
+End if
+If Trim(swYMD) = "" then
+swYY=request("swYY")
+swMM=request("swMM")
+swDD=request("swDD")
+Else
+swYY=Left(swYMD,4)
+swMM=right(Left(swYMD,7),2)
+swDD=right(swYMD,2)
+End If
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write "aa" & swYMD &"<br>"
+	'Response.write swYY &"^" & swMM  &"^" & swDD &"<br>"
+	'Response.End 
+End if
+
+If Trim(ewYMD) = "" then
+ewYY=request("ewYY")
+ewMM=request("ewMM")
+ewDD=request("ewDD")
+Else
+ewYY=Left(ewYMD,4)
+ewMM=right(Left(ewYMD,7),2)
+ewDD=right(ewYMD,2)
+End if
+
+
+work_stateNM=request("work_stateNM")
+workPlace=request("workPlace")
+jobContent=request("jobContent")
+HighKrn=request("HighKrn")
+jobContent1=request("jobContent1")
+
+If cmpCd="C010" Then '풀무원
+	'입사일
+	jobContentN1=request("jobContentN1")
+	jobContentN2=request("jobContentN2")
+	jobContentN3=request("jobContentN3")
+
+	If Len(jobContentN2) = 1 Then
+		jobContentN2 = "0" & jobContentN2
+	End if
+
+	If Len(jobContentN3) = 1 Then
+		jobContentN3 = "0" & jobContentN3
+	End if
+
+	Enter_date = jobContentN1 & "-" & jobContentN2 & "-" & jobContentN3 
+
+	If Trim(Enter_date)  ="--" Then
+		Enter_date = ""
+	End if
+
+	'퇴사일
+	etc2_viewN1=request("etc2_viewN1")
+	etc2_viewN2=request("etc2_viewN2")
+	etc2_viewN3=request("etc2_viewN3")
+
+	If Len(etc2_viewN2) = 1 Then
+		etc2_viewN2 = "0" & etc2_viewN2
+	End if
+
+	If Len(etc2_viewN3) = 1 Then
+		etc2_viewN3 = "0" & etc2_viewN3
+	End if
+
+	Retire_date = etc2_viewN1 & etc2_viewN2 & etc2_viewN3 
+	
+	If Trim(Retire_date)  ="--" Then
+		Retire_date = ""
+	End if
+End if
+
+
+If session("userid")="ymrjg" Or  session("userid")="pmark" Or  session("userid")="cu5" then
+	'Response.write Retire_date &"^"& Enter_date  '&"^"& jobContent1 &"^"& jobContent1 &"^"& jobContentN1 &"^"& jobContentN2 &"^"& jobContentN3
+	'Response.End
+End if
+
+
+jobContent2=request("jobContent2")
+jobContent3=request("jobContent3")
+swHour=request("swHour")
+swMin=request("swMin")
+ewHour=request("ewHour")
+ewMin=request("ewMin")
+srHour=request("srHour")
+srMin=request("srMin")
+erHour=request("erHour")
+erMin=request("erMin")
+
+eswHour=request("eswHour")
+eswMin=request("eswMin")
+eewHour=request("eewHour")
+eewMin=request("eewMin")
+esrHour=request("esrHour")
+esrMin=request("esrMin")
+eerHour=request("eerHour")
+eerMin=request("eerMin")
+
+workDay=request("workDay")
+holiday=request("holiday")
+mPayAmt=request("mPayAmt")
+dPayAmt=request("dPayAmt")
+hPayAmt=request("hPayAmt")
+bonusYN=request("bonusYN")
+bonusAmt=request("bonusAmt")
+sudangYN=request("sudangYN")
+sudangNM1=request("sudangNM1")
+sudangAmt1=request("sudangAmt1")
+sudangNM2=request("sudangNM2")
+sudangAmt2=request("sudangAmt2")
+sudangNM3=request("sudangNM3")
+sudangAmt3=request("sudangAmt3")
+sudangNM4=request("sudangNM4")
+sudangAmt4=request("sudangAmt4")
+payDayGu=request("payDayGu")
+payDay=request("payDay")
+payMethod=request("payMethod")
+contractYY=request("contractYY")
+contractMM=request("contractMM")
+contractDD=request("contractDD")
+memo1=request("memo1")
+memo2=request("memo2")
+swHHMMtxt=request("swHHMMtxt")
+srHHMMtxt=request("srHHMMtxt")
+payAmttxt=request("payAmttxt")
+returnMethod=request("returnMethod")
+account=request("account")
+prePay=request("prePay")
+overAmt=request("overAmt")
+yPayAmt=request("yPayAmt")
+during=request("during")
+mTimetxt=request("mTimetxt")
+etc1=request("etc1")
+etc2=Replace(request("etc2"),"-","")
+useMonth=request("useMonth")
+useFYy=request("useFYy")
+useFMm=request("useFMm")
+useFDd=request("useFDd")
+
+'If Len(Retire_date) < 10 Then
+'	Retire_date = etc2 
+'2020-07-29End if
+
+'tbl_t_contract_add
+address1=request("address1")
+agnm=request("agnm")
+agidNmb1=request("agidNmb1")
+agrele=request("agrele")
+aghp=request("aghp")
+agaddress=request("agaddress")
+svnm1=request("svnm1")
+svhp1=request("svhp1")
+svnm2=request("svnm2")
+svhp2=request("svhp2")
+chdt=request("chdt")
+tel=request("tel")
+'불스원용
+day1=request("day1")
+day2=request("day2")
+day3=request("day3")
+day4=request("day4")
+day5=request("day5")
+day6=request("day6")
+day7=request("day7")
+day8=request("day8")
+day9=request("day9")
+day10=request("day10")
+day11=request("day11")
+day12=request("day12")
+day13=request("day13")
+day14=request("day14")
+day15=request("day15")
+day16=request("day16")
+day17=request("day17")
+day18=request("day18")
+day19=request("day19")
+day20=request("day20")
+day21=request("day21")
+day22=request("day22")
+day23=request("day23")
+day24=request("day24")
+day25=request("day25")
+day26=request("day26")
+day27=request("day27")
+day28=request("day28")
+day29=request("day29")
+day30=request("day30")
+day31=request("day31")
+totDay=request("totDay")
+workHour=request("workHour")
+weekHour=request("weekHour")
+monthHour=request("monthHour")
+essYN=request("essYN")
+choYN=request("choYN")
+allYN=request("allYN")
+'파견취지
+pcmpNm=request("pcmpNm")
+pperson=request("pperson")
+pwhy=request("pwhy")
+pnm=request("pnm")
+pjik=request("pjik")
+spYY=request("spYY")
+spMM=request("spMM")
+spDD=request("spDD")
+pbuse1=request("pbuse1")
+pjik1=request("pjik1")
+pnm1=request("pnm1")
+pbuse2=request("pbuse2")
+pjik2=request("pjik2")
+pnm2=request("pnm2")
+peat=request("peat")
+peat1=request("peat1")
+peat2=request("peat2")
+peat3=request("peat3")
+phouse=request("phouse")
+
+realfee=request("realfee")
+cardfee=request("cardfee")
+cashfee=request("cashfee")
+fee=request("fee")
+'불스원
+rate1=request("rate1")
+rate2=request("rate2")
+rate3=request("rate3")
+
+Time1=request("Time1")
+Time2=request("Time2")
+Time3=request("Time3")
+totTime=request("totTime")
+mworkTime = request("mworkTime")
+
+'L010 미사용연차유급휴가
+etcnm2=request("etcnm2") '11월지정일자
+etcnm3=request("etcnm3") '12월지정일자
+etcnm4=request("etcnm4") '10월사용일수
+etcnm5=request("etcnm5") '11월사용일수
+etcnm6=request("etcnm6") '12월사용일수
+addPercent=request("addPercent") '12월사용일수
+
+check1=request("check1")
+check2=request("check2")
+check3=request("check3")
+check4=request("check4")
+check5=request("check5")
+check6=request("check6")
+'goodNm=request("goodNm")
+'Response.write "aa" & goodNm
+'Response.end
+swHour1=request("swHour1")
+swHour2=request("swHour2")
+swHour3=request("swHour3")
+wt1=request("wt1")
+wt2=request("wt2")
+wt3=request("wt3")
+wt4=request("wt4")
+wt5=request("wt6")
+wt6=request("wt7")
+wt7=request("wt8")
+
+If docno="K144" And Process <> "delete" Then
+	'htime=request("htime")
+	'hhtime=request("hhtime")
+	sDef=""
+	sDef=sDef&"select dbo.F_TIMECALCU('"&CLng(Replace(hPayAmt,",",""))&"','"&swHour&"','"&swMin&"','"&ewHour&"','"&ewMin&"','"&srHour&"','"&srMin&"','"&erHour&"','"&erMin&"')"
+	Set cRs = dbcon.execute(sDef)
+	If Not(cRs.eof And cRs.bof) Then
+	dPayAmt = FormatNumber(cRs(0),0)
+	Else
+	dPayAmt=0
+	End if
+'response.write docNo & "aa" & hPayAmt &"<-- <br>" & htime & "AA" & hhtime
+'response.end
+End If
+
+If Process = "delete" Then'다시작성
+	sDef = " delete From "
+	sDef = sDef & "			tbl_t_contract "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and empCd = '" & empCd & "'"
+	If cmpCd="C008" then
+	sDef = sDef & "		and docid = '" & docid & "'"
+	Else
+	sDef = sDef & "		and docid = '" & docid & "'"
+	End if
+	'response.write sDef
+	'response.end
+	Dbcon.Execute (sDef)
+
+	sDef = " delete From "
+	sDef = sDef & "			tbl_t_contract_add "
+	sDef = sDef & " Where "
+	sDef = sDef & "			1=1"
+	sDef = sDef & "		and docid = '" & docid & "'"
+	'response.write sDef
+	'response.end
+	Dbcon.Execute (sDef)
+	If Trim(UCase(groupdocno)) = Trim(UCase(cmpCd)) then
+		sDef = " delete From "
+		sDef = sDef & "			tbl_t_contract_common "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+		sDef = sDef & "		and swYY = '" & swYY & "'"
+		sDef = sDef & "		and swMM = '" & swMM & "'"
+		'response.write sDef
+		'response.end
+	'	Dbcon.Execute (sDef)
+	End if
+
+%>
+		<script language="javascript">
+			alert("삭제되었습니다.다시작성하십시오.");
+			location.href="aaF70.kmf?empCd=<%=empCd%>&nmKrn=<%=nmKrn%>&no=<%=docno%>&docno=<%=docno%>&groupdocno=<%=groupdocno%>";
+		</script>	
+	<%
+		Response.End
+End If
+ 
+If Process = "Insert" Or Process = "Save" Or Process = "Save1" Then
+	sDef = " Select "
+	sDef = sDef & "			docid,empCd "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_contract "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and empCd = '" & empCd & "'"
+	sDef = sDef & "		and docno = '" & docno & "'"
+
+	If cmpCd="C007" And docno="I007" Then
+		sDef = sDef & "		and contractYY = '" & contractYY & "'"
+		sDef = sDef & "		and contractMM = '" & contractMM & "'"
+		sDef = sDef & "		and contractDD = '" & contractDD & "'"
+
+	Else
+		If cmpCd="C015" And ( docno="F015" Or docno="D015" Or docno="E015" Or docno="C015" Or docno="G015"  Or docno="H015" )   Then
+			sDef = sDef & "		and contractYY = '" & contractYY & "'"
+			sDef = sDef & "		and contractMM = '" & contractMM & "'"
+		   sDef = sDef & "		and contractDD = '" & contractDD & "'"
+
+		Else
+			sDef = sDef & "		and swYY = '" & swYY & "'"
+			sDef = sDef & "		and swMM = '" & swMM & "'"
+			sDef = sDef & "		and swDD = '" & swDD & "'"
+		End If
+
+	End If
+
+If   (Request.ServerVariables("REMOTE_ADDR") = session("ip")) or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+   'response.write sDef
+   'response.end
+End if
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	'20200805 이활성 추가 Insert mode시 보우시스템은 중복으로 계약서를 입력할수 있다. 
+	If Not (Rs.Eof Or Rs.Bof) And Process <>"Insert" Then
+		result=1
+
+		%>
+<!--#include file="aa70_update_inc.kmf"-->
+		<%
+
+	Else
+	'=======================================================================
+		result=1
+		'한우물요청 2018-10-01 유준상
+		'근로계약서만 작성하면 입사서약서,개인정보동의서,파견취지(일부)도 같이 생성이 되도록 조치
+		'또한 임직원 사이트에서 한화면에서 페이지넘기기로 서명 완료 예정 각각 저장버튼이 있으며 docid 관련 정리가 되어야 함
+		If session("userid")="ymrjg" then
+		'Response.write Trim(UCase(groupdocno)) & Trim(UCase(docno))
+		'Response.End
+		End If
+
+		If Trim(UCase(groupdocno)) = Trim(UCase(docno)) then'해당 문서가 최상위 문서인 경우
+
+			vSql="select * from tbl_t_doc where cmpCd='"&cmpCd&"' and ( groupdocno like '%"&docno&"%' or groupdocno='all')"
+			vSql = vSql & " order by case groupdocno when 'all' then '9' when no then '1' else '2' end"'어미문서부터 반드시 
+				'Response.write vSql
+				'Response.end
+			Set rrs = dbcon.execute(vSql)
+
+			Do Until rrs.eof
+				
+				''docid = rndPasswd(16,cmpCd) '7자리 난수 생성
+				docid = rndPasswd(16,docNo) '7자리 난수 생성
+
+				'난수중복로직===================================================
+				sDef="select * from tbl_t_contract where docid='"&docid&"'"
+				Set ors = dbcon.execute(sDef)
+				If Not(ors.eof And ors.bof) Then
+					''docid = rndPasswd(16,cmpCd)
+					docid = rndPasswd(16,docNo)
+
+					sDef="select * from tbl_t_contract where docid='"&docid&"'"
+					Set oors = dbcon.execute(sDef)
+					If Not(oors.eof And oors.bof) Then
+						''docid = rndPasswd(16,cmpCd)
+                  docid = rndPasswd(16,docNo)
+ 
+					End If
+					oors.close
+					Set oors = nothing
+				End If
+				ors.close
+				Set ors = Nothing
+
+				'난수중복로직===================================================
+				docno=rrs("no")
+				If Trim(groupdocno)=Trim(docno) Then
+				groupdocid = docid
+				End If
+
+
+				%>
+				<!--#include file="aa70_insert_inc.kmf"-->
+				<%
+			rrs.movenext
+			Loop
+			rrs.close
+			Set rrs = nothing
+
+		Else
+				docid = rndPasswd(16,cmpCd) '7자리 난수 생성 groupdocid 미해결2018-10-25
+				'난수중복로직===================================================
+				sDef="select * from tbl_t_contract where docid='"&docid&"'"
+				Set ors = dbcon.execute(sDef)
+				If Not(ors.eof And ors.bof) Then
+					docid = rndPasswd(16,cmpCd)
+					sDef="select * from tbl_t_contract where docid='"&docid&"'"
+					Set oors = dbcon.execute(sDef)
+					If Not(oors.eof And oors.bof) Then
+						docid = rndPasswd(16,cmpCd)
+					End If
+					oors.close
+					Set oors = nothing
+				End If
+				ors.close
+				Set ors = nothing
+				'난수중복로직===================================================
+ 
+			%>
+			<!--#include file="aa70_insert_inc.kmf"-->
+			<%
+		End If
+
+
+'	End if
+	'=======================================================================
+	End If'eof bof
+
+End If'insert
+'Response.end
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<form name="sform" action="aaF70.kmf" method="post">
+<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="schYMD" value="<%=schYMD%>">
+<input type="hidden" name="no" value="<%=docno%>">
+<input type="hidden" name="docno" value="<%=docno%>">
+<input type="hidden" name="groupdocno" value="<%=groupdocno%>">
+<input type="hidden" name="retireGu" value="<%=retireGu%>">
+<input type="hidden" name="docid" value="<%=docid%>">
+<input type="hidden" name="groupdocid" value="<%=groupdocid%>">
+</form>
+<script language="javascript">
+alert("저장 되었습니다.");
+//parent.fixture.document.location.href = "/Common_Files/Emp_List.html";
+document.sform.submit();
+//form.submit();
+</script>

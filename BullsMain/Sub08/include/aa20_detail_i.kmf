@@ -1,0 +1,465 @@
+<script language="javascript">
+function goPage(val,val1){
+	sform.fctCd.value=val1;
+	sform.action=val;
+	sform.submit();
+}
+function Row_New(f) {
+	if(confirm("대금청구 신규 입력하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = "";
+		//sform.divCd.value = f;
+		sform.action = "aa20_write.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//sform.tbubCd.value = bubCd;
+	sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.kmf";
+	sform.submit();
+}
+</script>
+<script language="javascript">
+
+	var beforeStep = 0;   
+	var b_upper = 0;
+	var b_lower = 0;
+	var b_number = 0;
+	var b_special = 0;
+
+	function fncCommon(_paramStr) {
+		var aesUtil = new AesUtil(128);
+		var _encodeAesStr = aesUtil.encode( _paramStr);
+		var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )};
+		var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index_demo.jsp";
+		var d = new Date();
+		var n = d.getTime();
+		 
+		var name = "UBF_" + n;
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", name); 
+		
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				//alert(param.value);
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("",name,"width=1100,height=800");
+
+		form.submit();
+		document.body.removeChild(form);
+	}													
+
+	function fnAesEncrypt(){
+	 
+		var aesUtil = new AesUtil(128);
+		var _encodeempCd = aesUtil.encode("201604");
+
+	}
+
+	function Print10(val,val1){
+		if(confirm("대금청구서를 미리보기 하시겠습니까?")){
+
+				//alert(123);
+				var _params_enc = {projectName:"DONGWOO",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			//alert(_params_enc);
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+		}
+		return;
+	}
+
+</script>
+<%
+fctCd=request("fctCd")
+'tfctCd=request("tfctCd")
+schfctNm=request("schfctNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>대금청구 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">대금청구</a></li>
+        <li class="active">상세보기</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa20.kmf" method="post">
+   <section class="content">
+
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td>
+									<div class="form-group">
+										 <div class="input-group date">
+											<div class="input-group-addon">
+											  <i class="fa fa-calendar"></i>
+											</div>
+											<input type="text" class="form-control" id="schYM" name="schYM"  value="<%=schYM%>" onChange="javascript:Name_Search()">
+										 </div>
+									  </div>
+							  </td>
+							  <th>사업장명</th>
+							  <td>	<%If fctCd="" then%>
+									<select class="form-control select2" name="fctCd" id="tfctCd"style='width:100%;' onchange="goPage();">
+										
+									</select>
+								<%else%>
+									<select class="form-control select2" name="fctCd" id="tfctCd" style='width:100%;' onchange="goPage();">
+
+								<%
+									sDef="select * from tbl_d_haac where cmpCd='C200' "
+									Set Rs = Dbcon.execute(sDef)
+									If Not(Rs.eof And Rs.bof) Then
+									Do Until Rs.eof
+								%>
+										<option value="<%=Rs("fctCd")%>"<%If fctCd= Rs("fctCd") then%>selected<%End if%>><%=Rs("fctNm")%></option>
+								<%
+									Rs.movenext
+									Loop
+									End If
+									Rs.close
+									Set Rs = nothing
+								%>		  
+									</select>
+								<%End if%>	</td>
+							  <th>분류</th>
+							  <td><input type="text" class="form-control" id="psf" name="psf" value="위탁관리수수료"></td>
+							</tr>
+							<tr align="center">
+							  <th>직종분류</th>
+							  <td>
+										<select name="spsf" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where "
+												sDef = sDef & "			lrgCd='psf' "
+												sDef = sDef & "		and cmpCd = 'C200'"
+												
+												Set Rs1 = Dbcon.Execute (sDef)
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If spsf = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												
+												End If
+												
+												Set Rs1 = Nothing
+					%>
+										</select>   
+							  </td>
+							  <th>직책분류</th>
+							  <td>
+										<select name="spst" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where  lrgCd='pst' "
+												sdef = sDef & "		and cmpCd = 'C200' "
+												sDef = sDef & " order by  medium_code asc " 
+											
+												Set Rs1 = Dbcon.Execute (sDef)
+											
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If spst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+
+												Set Rs1 = Nothing
+					%>
+										</select>   
+							  
+							  </td>
+							  <th>직책순번</th>
+							  <td>
+										<select name="sofcRsp" class="form-control select2">
+											<option value=""></option>
+											<option <%If sofcRsp="1" then%>selected<%End if%> value="1">1</option>
+											<option <%If sofcRsp="2" then%>selected<%End if%> value="2">2</option>
+											<option <%If sofcRsp="3" then%>selected<%End if%> value="3">3</option>
+											<option <%If sofcRsp="4" then%>selected<%End if%> value="4">4</option>
+											<option <%If sofcRsp="5" then%>selected<%End if%> value="5">5</option>
+											<option <%If sofcRsp="6" then%>selected<%End if%> value="6">6</option>
+											<option <%If sofcRsp="7" then%>selected<%End if%> value="7">7</option>
+											<option <%If sofcRsp="8" then%>selected<%End if%> value="8">8</option>
+											<option <%If sofcRsp="9" then%>selected<%End if%> value="9">9</option>
+					
+										</select>        
+							  
+							  </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage();">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+		    
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub08aa20list" class="table table-bordered">
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:14%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:*;">
+							</colgroup>							
+							<thead>
+								<tr>
+									<th>기준년월</th>
+									<th>직종분류</th>
+									<th>직책분류</th>
+									<th>직책순번</th>
+									<th>매칭사원</th>
+									<th>대분류</th>
+									<th>중분류</th>
+									<th>소분류</th>
+									<th>금액</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>1</td>
+									<td>유준산</td>
+									<td>직접인건비</td>
+									<td>인건비</td>
+									<td>기본급</td>
+									<td>1,000,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>1</td>
+									<td>유준산</td>
+									<td>직접인건비</td>
+									<td>인건비</td>
+									<td>특근수당</td>
+									<td>200,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>1</td>
+									<td>유준산</td>
+									<td>직접인건비</td>
+									<td>적립금</td>
+									<td>연차적립금</td>
+									<td>120,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>1</td>
+									<td>유준산</td>
+									<td>직접인건비</td>
+									<td>적립금</td>
+									<td>업무추진비</td>
+									<td>120,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>2</td>
+									<td>강순섭</td>
+									<td>직접인건비</td>
+									<td>인건비</td>
+									<td>기본급</td>
+									<td>1,000,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>2</td>
+									<td>강순섭</td>
+									<td>직접인건비</td>
+									<td>인건비</td>
+									<td>특근수당</td>
+									<td>200,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>2</td>
+									<td>강순섭</td>
+									<td>직접인건비</td>
+									<td>적립금</td>
+									<td>연차적립금</td>
+									<td>120,000</td>
+								</tr>
+								<tr>
+									<td>2021-01</td>
+									<td>관리직</td>
+									<td>소장</td>
+									<td>2</td>
+									<td>강순섭</td>
+									<td>직접인건비</td>
+									<td>적립금</td>
+									<td>업무추진비</td>
+									<td>120,000</td>
+								</tr>
+							</tbody>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-default pull-left" onclick="javascript:goPage('aa20_list.kmf','');">이전화면</button>
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#schYM').monthpicker(options);
+    $('#schSignYM').monthpicker(options);
+
+	$('#btn_schYM').bind('click', function () {
+		$('#schYM').monthpicker('show');
+	});
+
+	$('#btn_schSignYM').bind('click', function () {
+		$('#schSignYM').monthpicker('show');
+	});
+</script>
+<script>
+ 
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

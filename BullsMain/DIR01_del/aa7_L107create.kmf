@@ -1,0 +1,485 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<script language="javascript" runat="server" src="/include/JSON_JS.asp"></script>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css_inno/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+<link href="/css/xls.css" type="text/css" rel="stylesheet" />
+<!--사번검색으로 추가함-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script type="text/javascript" src="/js/json2.js"></script>
+</head>
+<body>
+<!--#include file="aesLibrary.asp"-->
+ 
+<%
+Function GetLastDayOfMonth(year, month)
+    GetLastDayOfMonth = DatePart("d", DateAdd("d", -1, DateSerial(year, month + 1, 1)))
+End Function
+
+Function GetRandomWeekdays(year, month)
+    Dim weekdaysArray(), randomDays(), totalDays, i, randomIndex
+    Dim currentDay, excludeDate1, excludeDate2
+
+    excludeDate0 = DateSerial(2024, 10, 1)
+    excludeDate1 = DateSerial(2024, 10, 3)
+    excludeDate2 = DateSerial(2024, 10, 9)
+    excludeDate3 = DateSerial(2024, 12, 25)
+
+    ' 평일 저장할 배열 초기화
+    ReDim weekdaysArray(-1)
+    ReDim randomDays(-1)
+
+    totalDays = GetLastDayOfMonth(year, month)
+
+    ' 평일만 배열에 추가
+    For i = 1 To totalDays
+        currentDay = DateSerial(year, month, i)
+        If Weekday(currentDay, vbSunday) <> 1 And Weekday(currentDay, vbSunday) <> 7 Then
+            If currentDay <> excludeDate0 And currentDay <> excludeDate1 And currentDay <> excludeDate2 And currentDay <> excludeDate3 Then
+                If UBound(weekdaysArray) = -1 Then
+                    ReDim weekdaysArray(0)
+                Else
+                    ReDim Preserve weekdaysArray(UBound(weekdaysArray) + 1)
+                End If
+                weekdaysArray(UBound(weekdaysArray)) = currentDay
+            End If
+        End If
+    Next
+
+    ' 랜덤으로 4일 선택
+    Randomize
+    Dim selectedIndexes()
+    ReDim selectedIndexes(-1)
+    
+    For i = 1 To 7
+        Do
+            randomIndex = Int((UBound(weekdaysArray) + 1) * Rnd)
+        Loop Until Not IsInArray(randomIndex, selectedIndexes)
+
+        If UBound(randomDays) = -1 Then
+            ReDim randomDays(0)
+        Else
+            ReDim Preserve randomDays(UBound(randomDays) + 1)
+        End If
+        randomDays(UBound(randomDays)) = weekdaysArray(randomIndex)
+
+        If UBound(selectedIndexes) = -1 Then
+            ReDim selectedIndexes(0)
+        Else
+            ReDim Preserve selectedIndexes(UBound(selectedIndexes) + 1)
+        End If
+        selectedIndexes(UBound(selectedIndexes)) = randomIndex
+    Next
+'Response.write "aa" & randomDays(0) & randomDays(1) & randomDays(0)
+'Response.end
+    ' 정렬
+	Dim myArray
+	myArray = Array(Right(randomDays(0),2), Right(randomDays(1),2), Right(randomDays(2),2), Right(randomDays(3),2), Right(randomDays(4),2), Right(randomDays(5),2), Right(randomDays(6),2))
+    myArray = BubbleSort(myArray)
+
+    GetRandomWeekdays = myArray
+End Function
+
+Function BubbleSort(arr)
+    Dim i, j, temp
+    Dim arrLength
+
+    arrLength = UBound(arr) + 1 ' 배열의 길이 계산
+    For i = 0 To arrLength - 2
+        For j = 0 To arrLength - 2 - i
+            ' 숫자로 변환하여 비교
+            If CInt(arr(j)) > CInt(arr(j + 1)) Then
+                ' 값 교환
+                temp = arr(j)
+                arr(j) = arr(j + 1)
+                arr(j + 1) = temp
+            End If
+        Next
+    Next
+
+    BubbleSort = arr ' 정렬된 배열 반환
+End Function
+
+Function IsInArray(value, arr)
+    Dim i
+    IsInArray = False
+    For i = 0 To UBound(arr)
+        If arr(i) = value Then
+            IsInArray = True
+            Exit Function
+        End If
+    Next
+End Function
+
+
+	schYM = request("schYM")
+
+	swYY=Left(schYM,4)
+	swMM=right(schYM,2)
+	'Response.write "aa" & Mid(Date(),6,2)
+	'Response.end
+	If swMM=Mid(Date(),6,2) then
+	swDD=Right(Date(),2)
+	'swMM=swMM+1
+	Else
+	swDD="01"
+	End If
+
+Dim result, day
+
+	chk = request("chk")
+	schk = split(chk,",")
+	cmpCd = session("cmpCd")
+
+	'Response.write "aa" & swYY & swMM & swDD
+	'Response.end
+
+	rurl="aaF7_list.kmf"
+
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			 A.empCd				"
+	sDef = sDef & "			, A.nmKrn				"
+	sDef = sDef & "			, A.idNmb1				"
+	sDef = sDef & "			, A.idNmb2				"
+	sDef = sDef & "			,A.Email"
+	sDef = sDef & "			,A.Work_State"
+	sDef = sDef & "			,A.pwd"
+	sDef = sDef & "			,A.Retire_Date"
+	sDef = sDef & "			,A.Hand_Phone"
+	sDef = sDef & "			,b.cmpNm "
+	sDef = sDef & "			,c.docid "
+	sDef = sDef & "			,d.title "
+	sDef = sDef & " From "
+	sDef = sDef & "    				 tbl_t_baab A "
+	sDef = sDef & " Left outer join tbl_m_haab B on A.cmpCd = B.cmpCd "
+	sDef = sDef & " inner join tbl_t_contract C on A.cmpCd = C.cmpCd and A.empCd=C.empCd and docNo='K107'"
+	sDef = sDef & " inner join tbl_t_doc D on A.cmpCd = D.cmpCd and C.docno=d.no "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			A.cmpCd = '"& cmpCd &"' "
+
+	sDef = sDef & "and ("
+	for i=0 to ubound(schk)
+		If (i > 0 and i <= ubound(schk)) Then
+			sDef= sDef & " or "
+		End if
+		sDef = sDef & "		C.docid = '"& Trim(schk(i)) &"' "				
+	Next
+	sDef = sDef & ")"
+	
+	'Response.write "sDef = " & sDef & "<br>"
+	'Response.end
+
+	Set 	oRs =  Dbcon.Execute(sDef)
+
+	If Not(oRs.BOF and oRs.EOF) Then
+		vLoop=0
+		While Not oRs.eof
+			docid=oRs("docid")
+			newDocid="L107-"&Replace(Date(),"-","")& "-" & oRs("empCd")
+
+
+sDef=""
+sDef=sDef&" select b.takecnt as ewYY,b.useCnt as ewMM,b.remaincnt as ewDD "
+sDef=sDef&" FROM     tbl_t_contract a " 
+sDef=sDef&" left outer join ( " 
+		sDef=sDef&" select a.cmpCd,a.empCd,b.bsYr  " 
+		sDef=sDef&" ,isnull(b.takeCnt,0) as takeCnt " 
+		sDef=sDef&" ,isnull(b.useCnt,0) as useCnt " 
+		sDef=sDef&" ,isnull(b.remainCnt,0) as remainCnt  " 
+		sDef=sDef&" ,datediff(m,a.enter_date,getdate()) as wday  " 
+				sDef=sDef&" from tbl_t_baab a  " 
+				sDef=sDef&" left outer join (select cmpCd,empCd,bsYr  " 
+				sDef=sDef&" ,max(case when gubun='start' then calcnt else 0 end) as takeCnt  " 
+				sDef=sDef&" ,case when max(case when gubun='start' then calcnt1 else 0 end)-sum(case when gubun='use' then calcnt else 0 end) >= 0 " 
+				sDef=sDef&" then " 
+				sDef=sDef&" 0 " 
+				sDef=sDef&" else " 
+				sDef=sDef&" sum(case when gubun='use' then calcnt else 0 end) " 
+				sDef=sDef&" end " 
+				sDef=sDef&" as useCnt " 
+				sDef=sDef&" ,case when max(case when gubun='start' then calcnt1 else 0 end)-sum(case when gubun='use' then calcnt else 0 end) >= 0 " 
+				sDef=sDef&" then " 
+				sDef=sDef&" max(case when gubun='start' then calcnt else 0 end)  " 
+				sDef=sDef&" else " 
+				sDef=sDef&" max(case when gubun='start' then calcnt else 0 end)-sum(case when gubun='use' then calcnt else 0 end)  " 
+				sDef=sDef&" end " 
+				sDef=sDef&" as remainCnt " 
+				sDef=sDef&" from tbl_t_annual where cmpCd='"& cmpCd &"' and bsYr='"&swYY&"' " 
+
+				sDef=sDef&" group by cmpCd,empCd,bsYr " 
+				sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.bsYr='"&swYY&"' " 
+		sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.bsYr='"&swYY&"' " 
+sDef=sDef&" where a.docid='"&docid&"'" 
+'남은 연차 갰수
+Set yRs = dbcon.execute(sDef)
+If Not(yRs.eof And yRs.bof) Then
+rcnt=yRs("ewDD")
+Else
+rcnt=0
+End if
+'Response.write "aa" & rcnt
+'Response.end
+yearMonth = swYY & swMM
+
+' 입력받은 년월을 날짜로 변환 (1일을 붙여서 날짜로 처리)
+currentDate = CDate(Left(yearMonth, 4) & "-" & Mid(yearMonth, 5, 2) & "-01")
+
+' 다음 달 계산 (1개월 추가)
+nextMonth = DateAdd("m", 1, currentDate)
+endOfYear = CDate(swYY & "-12-31")
+' 결과를 년월 형식으로 출력 (YYYYMM)
+nYY = Year(nextMonth) 
+nMM = Right("0" & Month(nextMonth), 2)
+
+'남은 개월수
+monthsLeft = DateDiff("m", nextMonth, endOfYear) + 1 ' 1을 더해서 현재 포함
+'Response.write "aa" & rcnt & "/" & yearMonth & "/" & currentDate & "##" & nextMonth & "/" & monthsLeft
+'Response.end
+
+
+For i=1 To monthsLeft
+
+	' 다음 달 계산 (1개월 추가)
+	nextMonth = DateAdd("m", i, currentDate)
+	' 결과를 년월 형식으로 출력 (YYYYMM)
+	nYY = Year(nextMonth) 
+	nMM = Right("0" & Month(nextMonth), 2)
+
+	result = GetRandomWeekdays(nYY, nMM)
+	'Response.write "aa" & result(0) & result(1) & result(2) & result(3)
+	'Response.end
+	index=1
+	For Each day In result
+	   ' Response.Write right(day,2) & "<br>"'FormatDateTime(day, vbLongDate) & "<br>"
+		Select Case nMM
+		Case "10"
+			If index=1	Then day16 = right(day,2)
+			If index=2	then day17 = right(day,2)
+			If index=3	then day18 = right(day,2)
+			If index=4	then day19 = right(day,2)
+			If index=5	then day20 = right(day,2)
+			If index=6	then day100 = right(day,2)
+			If index=7	then day101 = right(day,2)
+		Case "11"
+			If index=1	then day21 = right(day,2)
+			If index=2	then day22 = right(day,2)
+			If index=3	then day23 = right(day,2)
+			If index=4	then day24 = right(day,2)
+			If index=5	then day25 = right(day,2)
+			If index=6	then day110 = right(day,2)
+			If index=7	then day111 = right(day,2)
+		Case "12"
+			If index=1	then day26 = right(day,2)
+			If index=2	then day27 = right(day,2)
+			If index=3	then day28 = right(day,2)
+			If index=4	then day29 = right(day,2)
+			If index=5	then day30 = right(day,2)
+			If index=6	then day120 = right(day,2)
+			If index=7	then day121 = right(day,2)
+		End select
+		index = index + 1
+	Next
+
+Next
+
+m11 = Round(CDbl(rcnt) / CDbl(monthsLeft))
+
+m12 = Round(CDbl(rcnt) - m11)
+If (CDbl(rcnt) - m11) = 0.5 Then
+m12=1
+End if
+'Response.write "/" & m12
+'Response.end
+If m11 = 1 Then
+day22=""
+day23=""
+day24=""
+day25=""
+day110=""
+day111=""
+End if
+If m11 = 2 Then
+day23=""
+day24=""
+day25=""
+day110=""
+day111=""
+End if
+If m11 = 3 Then
+day24=""
+day25=""
+day110=""
+day111=""
+End if
+If m11 = 4 Then
+day25=""
+day110=""
+day111=""
+End if
+If m11 = 5 Then
+day110=""
+day111=""
+End if
+If m11 = 6 Then
+day111=""
+End if
+
+If m12 = 1 Then
+day27=""
+day28=""
+day29=""
+day30=""
+day120=""
+day121=""
+End if
+If m12 = 2 Then
+day28=""
+day29=""
+day30=""
+day120=""
+day121=""
+End if
+If m12 = 3 Then
+day29=""
+day30=""
+day120=""
+day121=""
+End if
+If m12 = 4 Then
+day30=""
+day120=""
+day121=""
+End if
+If m12 = 5 Then
+day120=""
+day121=""
+End if
+If m12 = 6 Then
+day121=""
+End if
+
+
+'If aa = 1 then
+'Response.write "aa:" & m11 & "<br>"
+'Response.write "bb:" & m12 & "<br>"
+'Response.write "16:" & day16 & "<br>"
+'Response.write "17:" & day17 & "<br>"
+'Response.write "18:" & day18 & "<br>"
+'Response.write "19:" & day19 & "<br>"
+'Response.write "20:" & day20 & "<br>"
+'Response.write "100:" & day100 & "<br>"
+'Response.write "101:" & day101 & "<br>"
+'Response.write "21:" & day21 & "<br>"
+'Response.write "22:" & day22 & "<br>"
+'Response.write "23:" & day23 & "<br>"
+'Response.write "24:" & day24 & "<br>"
+'Response.write "25:" & day25 & "<br>"
+'Response.write "110:" & day110 & "<br>"
+'Response.write "111:" & day111 & "<br>"
+'Response.write "26:" & day26 & "<br>"
+'Response.write "27:" & day27 & "<br>"
+'Response.write "28:" & day28 & "<br>"
+'Response.write "29:" & day29 & "<br>"
+'Response.write "30:" & day30 & "<br>"
+'Response.write "120:" & day120 & "<br>"
+'Response.write "121:" & day121 & "<br>"
+'Response.end
+
+			sDef=""
+			sDef=sDef&" If (Select count(*) From tbl_t_contract Where docid='"&newDocid&"') =0  " 
+				sDef=sDef&" BEGIN " 
+				sDef=sDef&" insert into tbl_t_contract (a.cmpCd,a.docno,a.docid,a.empCd,a.empNm,a.workPlace,a.etc2,a.jobContent1 " 
+				sDef=sDef&" ,a.ewYY,a.ewMM,a.ewDD,a.useFYy,a.useFMm,a.useFDd,a.contractYY,a.contractMM,a.contractDD,a.swYY,a.swMM,a.swDD,regId,regDate)" 
+
+				sDef=sDef&" select a.cmpCd,'L107','"&newDocid&"',a.empCd,empNm,workPlace,etc2,jobContent1 " 
+				sDef=sDef&" ,b.takecnt as ewYY,b.useCnt as ewMM,b.remaincnt as ewDD "
+				sDef=sDef&" ,useFYy,useFMm,useFDd,'"&swYY&"','"&swMM&"','"&swDD&"','"&swYY&"','"&swMM&"','"&swDD&"',regId,convert(varchar(30),getdate(),120) " 
+				sDef=sDef&" FROM     tbl_t_contract a " 
+				sDef=sDef&" left outer join ( " 
+				sDef=sDef&" select a.cmpCd,a.empCd,b.bsYr  " 
+				sDef=sDef&" ,isnull(b.takeCnt,0) as takeCnt " 
+				sDef=sDef&" ,isnull(b.useCnt,0) as useCnt " 
+				sDef=sDef&" ,isnull(b.remainCnt,0) as remainCnt  " 
+				sDef=sDef&" ,datediff(m,a.enter_date,getdate()) as wday  " 
+				sDef=sDef&" from tbl_t_baab a  " 
+								sDef=sDef&" left outer join (select cmpCd,empCd,bsYr  " 
+								sDef=sDef&" ,max(case when gubun='start' then calcnt else 0 end) as takeCnt  " 
+								sDef=sDef&" ,case when max(case when gubun='start' then calcnt1 else 0 end)-sum(case when gubun='use' then calcnt else 0 end) >= 0 " 
+								sDef=sDef&" then " 
+								sDef=sDef&" 0 " 
+								sDef=sDef&" else " 
+								sDef=sDef&" sum(case when gubun='use' then calcnt else 0 end) " 
+								sDef=sDef&" end " 
+								sDef=sDef&" as useCnt " 
+								sDef=sDef&" ,case when max(case when gubun='start' then calcnt1 else 0 end)-sum(case when gubun='use' then calcnt else 0 end) >= 0 " 
+								sDef=sDef&" then " 
+								sDef=sDef&" max(case when gubun='start' then calcnt else 0 end)  " 
+								sDef=sDef&" else " 
+								sDef=sDef&" max(case when gubun='start' then calcnt else 0 end)-sum(case when gubun='use' then calcnt else 0 end)  " 
+								sDef=sDef&" end " 
+								sDef=sDef&" as remainCnt " 
+								sDef=sDef&" from tbl_t_annual where cmpCd='"& cmpCd &"' and bsYr='"&swYY&"' " 
+
+								sDef=sDef&" group by cmpCd,empCd,bsYr " 
+								sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.bsYr='"&swYY&"' " 
+ 				sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.bsYr='"&swYY&"' " 
+				sDef=sDef&" where a.docid='"&docid&"'" 
+				sDef=sDef&" END " 
+'Response.write sDef & "<br>"
+'Response.end
+				Dbcon.execute sDef			
+
+				sDef=""
+
+				sDef=sDef&" If (Select count(*) From tbl_t_contract_add Where docid='"&newDocid&"') =0  "
+				sDef=sDef&" BEGIN "
+				sDef=sDef&" insert into tbl_t_contract_add (cmpCd,docid,day16,day17,day18,day19,day20,day100,day101,day21,day22,day23,day24,day25,day110,day111,day26,day27,day28,day29,day30,day120,day121,wt4,wt5,wt6,wt7) "
+				sDef=sDef&" select '"&cmpCd&"','"&newDocid&"' ,'"&day16&"' ,'"&day17&"' ,'"&day18&"' ,'"&day19&"' ,'"&day20&"'  ,'"&day100&"'  ,'"&day101&"' ,'"&day21&"' ,'"&day22&"' ,'"&day23&"' ,'"&day24&"' ,'"&day25&"'  ,'"&day110&"'  ,'"&day111&"'  ,'"&day26&"' ,'"&day27&"' ,'"&day28&"' ,'"&day29&"' ,'"&day30&"'  ,'"&day120&"'  ,'"&day121&"' ,'' ,'"&m11&"' ,'"&m12&"' ,'"&rcnt&"'  "
+				sDef=sDef&" END "
+
+				Dbcon.execute sDef			
+'보낸로그
+			vLoop=vLoop+1
+			oRs.MoveNext
+			Wend
+	End If
+	oRs.close
+	Set oRs = nothing
+			%>
+</body>
+</html>
+
+<script>
+ 				alert("정상적으로 생성 되었습니다.");
+				location.href="<%=rurl%>";
+
+</script>
+

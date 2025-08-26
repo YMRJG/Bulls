@@ -1,0 +1,170 @@
+<script language="javascript">
+function Row_New(f) {
+	if(confirm("사업장을 신규 입력하시겠습니까?")) {
+		sform.dprCd.value = "";
+		//sform.fctCd.value = "";
+		sform.divCd.value = f;
+		sform.action = "aa30_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(dprCd,fctCd,divCd) {
+	sform.dprCd.value = dprCd;
+	sform.fctCd.value = fctCd;
+	sform.divCd.value = divCd;
+	sform.action = "aa30_detail.kmf";
+	sform.submit();
+}
+</script>
+<%
+cusCd=request("cusCd")
+schcusNm=request("schcusNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업장관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">사업장관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa30.kmf" method="post">
+   <input type="hidden" name="cusCd" id="cusCd" value="">
+	<input type="hidden" name="divCd" value="<%=divCd%>">
+	<input type="hidden" name="dprCd" value="">
+	<input type="hidden" name="fctCd" value="">
+
+   <section class="content">
+ 
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+	<table class="table table-bordered">
+		<caption>사업장관리</caption>
+		<colgroup>
+			<col style="width:20%">
+			<col style="width:20%">
+			<col style="width:20%">
+			<col style="width:20%">
+			<col style="width:20%">
+		</colgroup>
+		<thead>
+			<tr>
+				<th>사업장코드</th>
+				<th>사업장명</th>
+				<th>사업자등록번호</th>
+				<th>대표자</th>
+				<th>지방소득세구분</th>
+			</tr>
+		</thead>
+	<tbody>
+		<%
+			sDef = ""
+			sDef = sDef & " Select"
+			sDef = sDef & "			A.fctCd,"
+			sDef = sDef & "			A.fctNm,"
+			sDef = sDef & "			A.fctFNm,"
+			sDef = sDef & "			A.fctRegi_No,"
+			sDef = sDef & "			A.fctBoss_Name,"
+			sDef = sDef & "			A.dprCd,"
+			sDef = sDef & "			B.smlNm As Jumin_Tax_Name, "
+			sDef = sDef & "			C.dprCd, C.dprNm "
+
+				sDef = sDef & "	From  tbl_m_haac A "
+
+			sDef = sDef & "			Left Outer Join tbl_m_hada B On	A.cmpCd = B.cmpCd and	A.idTax_Type = B.smlCd and	B.lrgCd = 'idTax_Type' "
+			sDef = sDef & "			Left Outer Join tbl_m_haad C On A.cmpCd = C.cmpCd and A.dprCd = C.dprCd "
+			sDef = sDef & " Where  A.cmpCd = '" & cmpCd & "' "
+			sDef = sDef & " Order by C.dprCd asc, c.fctCd asc "
+ 
+			Set Rs = Dbcon.Execute (sDef)
+
+			While Not Rs.EOF
+		%>
+		<tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("dprCd")%>','<%=Rs("fctCd")%>','2');">
+			<td class="text-center"><%=Rs("fctCd")%></td>
+			<td class="text-center"><%=Rs("fctNm")%></td>
+			<td class="text-center"><%=Rs("fctRegi_No")%></td>
+			<td class="text-center"><%=Rs("fctBoss_Name")%></td>
+			<td class="text-center"><%=Rs("Jumin_Tax_Name")%></td>
+		</tr>
+		<%
+			Rs.MoveNext
+			Wend
+
+			Set Rs = Nothing
+		%>
+	</tbody>
+	</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#cusCd11").select2({
+		
+			ajax: {
+			  url: '/data/select2_cusCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "법인을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+  $(function () {
+    $('#sub07aa30').DataTable({
+        "ajax": "/data/sub07aa30_query.kmf?cusCd=<%=cusCd%>&schcusNm=<%=schcusNm%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

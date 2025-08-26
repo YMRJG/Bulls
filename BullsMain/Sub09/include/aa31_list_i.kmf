@@ -1,0 +1,353 @@
+
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	'fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	spsf=request("spsf")
+	spst=request("spst")
+	sofcRsp=request("sofcRsp")
+	idx=request("idx")
+
+	sDef=""
+	sDef=sDef&" select a.*,b.fctNm as fctNm "
+	sDef=sDef&" from tbl_d_contract a "
+	sDef=sDef&" inner join tbl_d_haac b on a.fctCd=b.fctCd "
+	sDef=sDef&" where a.idx = " & idx
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		fctCd=Rs("fctCd")
+		fctNm=Rs("fctNm")
+		contractNo=Rs("contractNo")
+		contractNum=Rs("contractNum")
+	End If
+	Rs.close
+	Set Rs = nothing
+ 
+%>
+<script language="javascript">
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa82.exp";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.Nform;
+		frm.action="aa82_excelDown.exp";
+		frm.submit();
+	}
+
+	function Row_New(fctCd) {
+		//alert(fctCd);
+		var frm = document.Nform;
+		frm.fctCd.value=fctCd;
+
+		frm.action="/sub09/aa75.kmf";
+		frm.submit();
+	}
+	function Row_New1(fctCd,idx) {
+		//alert(fctCd);
+		var frm = document.Nform;
+		frm.fctCd.value=fctCd;
+		frm.idx.value = idx;
+		frm.action="/sub09/aa31.kmf";
+		frm.submit();
+	}
+	// 선택 페이지
+	function goPage(url,idx,psf,pst,ofcRsp){
+		//form.where.value = 'page';
+		var frm = document.Nform;
+		//frm.idx.value = idx;
+		frm.psf.value = psf;
+		frm.pst.value = pst;
+		frm.ofcRsp.value = ofcRsp;
+		frm.process.value = "Save";
+		frm.action = url;
+		frm.submit();
+	}
+	// 선택 페이지
+	function goPrev(){
+		//form.where.value = 'page';
+		var frm = document.Nform;
+		
+		frm.action = "aa82.kmf";
+		frm.submit();
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>산출내역 리스트 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약예산관리</a></li>
+        <li class="active">산출내역 리스트</li>
+      </ol>
+   </section>
+
+   
+ 	<div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+			<!-- Main content -->
+          <div class="box box-info">
+           <!-- <div class="box-header with-border">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa82.kmf">계약현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa30_list.kmf">직급별산출내역현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa84.kmf">보안관리원산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa85.kmf">청소용역비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa86.kmf">대청소비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa87.kmf">저수조청소산출내역</a></span></li>->
+				</ul>  
+              <!-<h3 class="box-title">상세 검색</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+            </div>-->
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="Nform" id="sform" action="aa31_ok.kmf" method="post" accept-charset="utf-8">
+					<input type="hidden" name="ccmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="fctCd" value="">
+					<input type="hidden" name="process" value="insert">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					<input type="hidden" name="psf" value="<%=psf%>">
+					<input type="hidden" name="pst" value="<%=pst%>">
+					<input type="hidden" name="ofcRsp" value="<%=ofcRsp%>">
+						<div class="tb_list">
+						<table>
+							<caption>검색</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+							<tr>
+								<th>사업장명</th>
+								<td><input type="hidden" name="fctCd" id="fctCd" value="<%=fctCd%>"><%=fctNm%></td>
+								<th>계약번호</th>
+								<td><input type="hidden" name="contractNo" id="contractNo" value="<%=contractNo%>"><%=contractNo%></td>
+								<th>회차</th>
+								<td><input type="hidden" name="contractNum" id="contractNum" value="<%=contractNum%>"><%=contractNum%></td>
+							</tr>
+
+							<!--<tr align="center">
+							  <th>직종분류</th>
+							  <td>
+										<select name="spsf" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where "
+												sDef = sDef & "			lrgCd='psf' "
+												sDef = sDef & "		and cmpCd = 'C200'"
+												
+												Set Rs1 = Dbcon.Execute (sDef)
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If spsf = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												
+												End If
+												
+												Set Rs1 = Nothing
+					%>
+										</select>    
+							  </td>
+							  <th>직위분류</th>
+							  <td>
+										<select name="spst" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where  lrgCd='pst' "
+												sdef = sDef & "		and cmpCd = 'C200' "
+												sDef = sDef & " order by  medium_code asc " 
+											
+												Set Rs1 = Dbcon.Execute (sDef)
+											
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If spst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+
+												Set Rs1 = Nothing
+					%>
+										</select>   
+							  </th>
+							  <th>직위순번</th>
+							  <td>
+										<select name="sofcRsp" class="form-control select2">
+											<option value=""></option>
+											<option <%If sofcRsp="1" then%>selected<%End if%> value="1">1</option>
+											<option <%If sofcRsp="2" then%>selected<%End if%> value="2">2</option>
+											<option <%If sofcRsp="3" then%>selected<%End if%> value="3">3</option>
+											<option <%If sofcRsp="4" then%>selected<%End if%> value="4">4</option>
+											<option <%If sofcRsp="5" then%>selected<%End if%> value="5">5</option>
+											<option <%If sofcRsp="6" then%>selected<%End if%> value="6">6</option>
+											<option <%If sofcRsp="7" then%>selected<%End if%> value="7">7</option>
+											<option <%If sofcRsp="8" then%>selected<%End if%> value="8">8</option>
+											<option <%If sofcRsp="9" then%>selected<%End if%> value="9">9</option>
+					
+										</select>        
+									</td>
+							  </td>
+							</tr>-->
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div>
+				</div>
+			</div>
+			<div class="box-footer">
+			   <button type="button" class="btn btn-default" onclick="goPrev();">이전화면</button>
+				<button type="button" class="btn btn-primary pull-right" onclick="Row_New();">집계표</button>
+				<button type="button" class="btn btn-info pull-right" onclick="goPage('aa31.kmf','','','','');">신규</button>
+			 </div>
+            <div class="box-body">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub09aa31list" class="table table-striped table-bordered">
+					<thead>
+						<tr>
+							<th>사업장</th>
+							<th>계약번호</th>
+							<th>회차</th>					
+							<th>계약명</th>					
+							<th>직종</th>					
+							<th>직위</th>
+							<th>순번</th>
+							<th>금액합계</th>
+							<th>자세히보기</th>					
+						</tr>
+					</thead>
+					</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">
+				   <button type="button" class="btn btn-default" onclick="goPrev();">이전화면</button>
+                    <button type="button" class="btn btn-primary pull-right" onclick="Row_New();">집계표</button>
+					<button type="button" class="btn btn-info pull-right" onclick="goPage('aa31.kmf','','','','');">신규</button>
+				 </div>
+
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+  $(function () {
+    $('#sub09aa31list').DataTable({
+        "ajax": "/data/sub09aa31list_query.kmf?fctCd=<%=fctCd%>&contractNo=<%=contractNo%>&contractNum=<%=contractNum%>&spsf=<%=spsf%>&spst=<%=spst%>&sofcRsp=<%=sofcRsp%>",
+		  "dom": 'Bfrtip',
+		  "displayLength": 200,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ],
+		"columnDefs": [
+			   {"className": "dt-center", "targets": "_all"}
+		]
+    })
+  })
+</script>

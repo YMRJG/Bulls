@@ -1,0 +1,81 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+cmpCd = Session("cmpCd")
+bsYr=request("bsYr")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End if
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.* "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " left outer join tbl_t_annual b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and bsYr='"&bsYr&"' and gubun='start' "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And a.Work_State = 'A001' and isnull(b.cmpCd,'')=''"' and isnull(enter_date,'') < '2023-01-01'"
+	'sDef = sDef & " and isnull(a.YearMethod,'')='회계' "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+vLoop=0
+	Do until Rs.EOF
+			
+		cmpCd=Rs("cmpCd")
+		empCd=Rs("empCd")
+		dprCd=Rs("dprCd")
+		enter_date=Rs("enter_date")
+		'작년 중도입사자
+		cnt=0
+		If enter_date >= "2022-01-01" And enter_date < "2023-01-01" Then
+			dMonth=datediff("m",enter_date,"2022-12-31")
+			cnt = round(15*(dMonth / 12),0)
+		ElseIf enter_date < "2022-01-01" Then
+			dYear=datediff("yyyy",enter_date,"2022-12-31")
+			dd = Cint(dYear / 2)
+			'Response.write "aa" & enter_date & "aa" & dYear & "bb" & dd
+			'Response.end
+			'If dd=0 Then
+			cnt=15+dd
+			'Else
+			'cnt=15+dd
+			'End if
+		End If
+		If cnt > 25 Then
+		cnt=25
+		End if
+		calcuDate=Date()
+		gubun="start"
+		'Response.write "aa" & enter_date & "bb" & dMonth
+		'Response.end
+		'cnt=15
+		yearMethod=Rs("yearMethod")
+		boostYn=Rs("boostYn")
+
+		sDef="if ( select count(*) from tbl_t_annual Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"') = 0"
+		sDef=sDef&" Begin "
+		sDef=sDef&" Insert Into tbl_t_annual (cmpCd, empCd, dprCd, bsYr, calcuDate, gubun, cnt, yearMethod, boostYn, memo, regId, regDate) "
+		sDef=sDef&" values('"&cmpCd&"','"&empCd&"','"&dprCd&"','"&bsYr&"','"&calcuDate&"','"&gubun&"','"&cnt&"','"&yearMethod&"','"&boostYn&"','개별생성','"&Session("userId")&"','"&Date()&"') "
+		
+		sDef=sDef&" End "
+
+		Set eRs = Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+vLoop=vLoop+1
+	Loop
+
+	Rs.close
+	Set Rs = Nothing
+%>
+<form name="form">
+
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('"&vLoop&"건 처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='abF11.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

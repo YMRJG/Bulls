@@ -1,0 +1,94 @@
+<%
+	'###########################################################################
+	'// 인사 > 인원통계 > 계약만료예정
+	'// 2020-10-09 박태준
+	'// aa39_i.exp
+	'// 인사정보 계약만료예정
+	'###########################################################################
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	
+	nowDate = Left(Date(),7) 
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	schName=request("schName")
+	schidNmb1=request("schidNmb1")
+	schTel=request("schTel")
+	enterYN=request("enterYN")
+	schYM=request("schYM")
+
+	If schYM = "" Then
+		schYM = nowDate
+	End If 
+ 
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>계약만료예정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약만료예정</a></li>
+        <li class="active">계약만료예정</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+         <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub01aa39" class="table table-striped">
+						<thead>
+							<tr>
+								<th>법인</th>
+								<th>사업장</th>
+								<th>구분</th>
+								<th>사원번호</th>
+								<th>성명</th>
+								<th>성별</th>
+								<th>주민번호</th>
+								<th>주소</th>					
+								<th>입사일</th>
+								<th>재입사일</th>
+								<th>퇴사일</th>
+								<th>계약만료일자</th>
+							</tr>
+						</thead>
+					</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">왼쪽 버튼(모달오픈)</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">오른쪽 버튼</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub01aa39').DataTable({
+       "ajax": "/data/sub01aa39_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

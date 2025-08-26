@@ -1,0 +1,769 @@
+<script type="text/javascript">
+$(function(){//전체선택 체크박스 클릭 
+	$("#allCheck").click(function() {
+		//만약 전체 선택 체크박스가 체크된상태일경우 
+		if($("#allCheck").prop("checked")) {//해당화면에 전체 checkbox들을 체크해준다 
+		$("input[type=checkbox]").prop("checked",true);// 전체선택 체크박스가 해제된 경우 
+		} else {//해당화면에 모든 checkbox들의 체크를해제시킨다.
+		$("input[type=checkbox]").prop("checked",false);
+	}
+	});
+});
+
+function chkchk(val,val1) {
+//alert('aa');
+if (val > 0)
+{
+		$('#chk'+val1).attr("checked", true);
+
+}
+if (val == 0)
+{
+		$('#chk'+val1).attr("checked", false);
+}
+
+}
+
+function chgLrg1(val) {
+		
+	   param="Ref_Key1="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/midclass.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midClassInc").html(data) ;
+				document.Nform.action="aa31.kmf";
+				document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function chgLrg(val) {
+	document.Nform.sRef_Key2.value="";
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+function chgMid(val) {
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+	//콤마찍기
+	function numberFormat(num) {
+		num = unNumberFormat(num);
+		var pattern = /(-?[0-9]+)([0-9]{3})/;
+		while(pattern.test(num)) {                    
+			num = num.replace(pattern,"$1,$2");
+		}
+		return num;
+	}
+
+	//콤마제거
+	function unNumberFormat(num) {
+		return (num.replace(/\,/g,""));
+	}
+
+</script> 
+
+<style>
+
+#my_table tbody td,
+#mytable tbody td
+{text-align:center;}
+	input[type=checkbox] {
+	zoom:1.5;
+}
+</style>
+<%
+
+fctCd=request("fctCd")
+bsYr=request("bsYr")
+contractNo=request("contractNo")
+contractNum=request("contractNum")
+sref_key1=request("sref_key1")
+sref_key2=request("sref_key2")
+idx=request("idx")
+psf=request("psf")
+pst=request("pst")
+ofcRsp=request("ofcRsp")
+
+psfpst=request("psfpst")
+If psfpst<>"" then
+
+arrpsfpst = Split(psfpst,"@")
+
+For i=0 To Ubound(arrpsfpst)
+	psf=Trim(arrpsfpst(0))
+	pst=Trim(arrpsfpst(1))
+	ofcRsp=Trim(arrpsfpst(2))
+Next
+Else
+	psf=request("psf")
+	pst=request("pst")
+	ofcRsp=request("ofcRsp")
+	psfpst=psf&"@"&pst&"@"&ofcRsp
+End if
+
+
+sDef=""
+sDef=sDef&" select a.*,b.fctNm as fctNm "
+sDef=sDef&" from tbl_d_contract a "
+sDef=sDef&" inner join tbl_d_haac b on a.fctCd=b.fctCd "
+sDef=sDef&" where a.idx = " & idx
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+	fctCd=Rs("fctCd")
+	fctNm=Rs("fctNm")
+	contractNo=Rs("contractNo")
+	contractNum=Rs("contractNum")
+End If
+Rs.close
+Set Rs = nothing
+
+	'Process = "Insert"	
+	'Rs.Close
+	'Set Rs = Nothing
+%>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>계약예산 산출내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약예산</a></li>
+        <li class="active">산출내역</li>
+      </ol>
+    </section>
+
+<form name="Nform" method="post" id="form" action = "aa31.kmf">
+<input type="hidden" id="tdArr" name="tdArr" value="">
+<input type="hidden" id="process" name="process" value="">
+<input type="hidden" name="Empdd" value="only">
+<input type="hidden" name="idx" value="<%=idx%>">
+<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+		  
+            <!-- /.box-header -->
+            <div class="box-body">
+<%
+'Response.write "aa:" & lrgClass
+'Response.End
+%>
+
+					<div class="tb_list">
+						<table class="table table-bordered">
+							<caption>가입자</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+						
+							<tbody>
+								<tr>
+								<th class="text-center">사업장명</th>
+								<td><input type="hidden" name="fctCd" id="fctCd" value="<%=fctCd%>"><%=fctNm%></td>
+								<th class="text-center">계약번호</th>
+								<td><input type="hidden" name="contractNo" id="contractNo" value="<%=contractNo%>"><%=contractNo%></td>
+								<th class="text-center">회차</th>
+								<td><input type="hidden" name="contractNum" id="contractNum" value="<%=contractNum%>"><%=contractNum%></td>
+								</tr>								
+								<tr> 
+									<!--<td><input type="hidden" class="form-control" name="empCd"  value="<%'=empCd%>"/></td>
+									<td><input type="hidden" class="form-control" name="nmKrn"  value="<%'=nmKrn%>"/></td>-->
+								    <th>직종/직책/순번</th>
+									<td>
+							<select name="psfpst" multiple class="form-control" onchange="javascript:Nform.submit();">
+		<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			a.psf as psf,a.pst as pst,a.ofcRsp as ofcRsp"
+									sDef = sDef & "			,b.smlNm as psfNm,c.smlNm as pstNm,a.psf+'@'+a.pst+'@'+a.ofcRsp as psfpst,isnull(d.nmKrn,'') as nmKrn  "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_t_limit a "
+									sDef = sDef & " left outer join tbl_m_hada b on a.cmpCd=b.cmpCd and b.lrgCd='psf' and a.psf=b.smlCd"
+									sDef = sDef & " left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and c.lrgCd='pst' and a.pst=c.smlCd"
+									sDef = sDef & " left outer join tbl_t_baab d on a.cmpCd=c.cmpCd and a.fctCd=d.fctCd and a.empCd=d.empCd"
+									sDef = sDef & " Where "
+									sDef = sDef & "		a.cmpCd = '"&cmpCd&"'"
+									sDef = sDef & "		and a.fctCd = '"&fctCd&"'"
+									
+									Set Rs1 = Dbcon.Execute (sDef)
+									
+									If Not (Rs1.EOF and Rs1.BOF) Then
+									
+										While Not Rs1.EOF
+										nmKrn=Rs1("nmKrn")
+		%>
+										<option value="<%=Trim(Rs1("psf"))%>@<%=Trim(Rs1("pst"))%>@<%=Trim(Rs1("ofcRsp"))%>" 
+										<%If Trim(psfpst) = Trim(Rs1("psfpst")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("psfNm"))%>/<%=Trim(Rs1("pstNm"))%>/<%=Trim(Rs1("ofcRsp"))%><%If nmKrn<>"" then%>(<%=nmKrn%>)<%End if%></option>
+		<%
+										Rs1.MoveNext
+										Wend
+									
+									End If
+									
+									Set Rs1 = Nothing
+		%>
+							</select>               
+									</td>
+									<th>조건</th>
+									<td><input type="checkbox" name="commonYn" value="Y">같은직종 같은직책 공통 적용</td>
+									<th></th>
+									<td></td>
+
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+</div><!--<div class="box">-->
+</div><!--<div class="col-xs-12">-->
+
+</div><!--<div class="row">-->
+
+
+
+    <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+		  
+            <!-- /.box-header -->
+            <div class="box-body">
+
+<!--<div class="pull-left">
+	 <button type="button" class="btn btn-info pull-left" onclick="addLine();" id="plus_btn"> <i class="icon-plus" style="vertical-align:-2px; color:#fff"></i>행추가</button>
+	 <button type="button" class="btn btn-info pull-left" onclick="removeLine();" id="minus_btn"> <i class="icon-minus" style="vertical-align:-2px; color:#fff"></i>행삭제</button>
+</div>-->
+	<table  class="table table-bordered" id="tbl">
+		<caption>항목</caption>
+		<colgroup>
+			<col style="width:5%;">
+			<col style="width:10%;">
+			<col style="width:10%;">
+			<col style="width:10%;">
+			<col style="width:15%;">
+			<col style="width:25%;">
+			<col style="width:25%;">
+		</colgroup>
+		<thead>
+<!--		    <tr> 
+		        <th colspan="6" class="text-center"><h4>항목</h4></th> 			
+		    </tr> -->
+
+		    <tr> 
+		        <th class="text-center"><h4>대분류</h4></th> 			
+		        <th>
+				<%
+				sDef=""
+				'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+				sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_lrg'"
+				Set Rs = dbcon.execute(sDef)
+				%>
+				  <select name="sRef_Key1" id="lrgClassInc" onChange="chgLrg(this.value);">
+				     <option value="">대분류를 선택 하세요</option>
+					 <%
+					 Do Until Rs.eof
+					 %>
+				     <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key1 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+					<%
+					Rs.movenext
+					Loop
+					Rs.close
+					Set Rs = nothing
+					%>
+				  </select>
+				</th>		        
+		        <th class="text-center"><h4>중분류</h4></th> 			
+		        <th>
+<%If sRef_Key1="" then%>
+				  <select name="sRef_Key2" id="midClassInc" onChange="chgMid();">
+				  </select>
+<%else%>
+				<%
+				sDef=""
+				'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+				sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_mid' and Ref_Key1='"&sRef_Key1&"'"
+				Set Rs = dbcon.execute(sDef)
+				%>
+				  <select name="sRef_Key2" id="midClassInc" onChange="chgMid(this.value);">
+				     <option value="">중분류를 선택 하세요</option>
+					 <%
+					 Do Until Rs.eof
+					 %>
+				     <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key2 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+					<%
+					Rs.movenext
+					Loop
+					Rs.close
+					Set Rs = nothing
+					%>
+				  </select>
+<%End if%>
+				</th>		        
+				<th colspan="3">
+					<div>
+						<button type="button" class="btn btn-gray pull-right" id="listBtn1"> <i class="icon-download" style="vertical-align:-2px; color:#fff"></i> 목록가기</button>
+						<button type="button" class="btn btn-info pull-right" id="selectBtn1"> <i class="icon-disk" style="vertical-align:-2px; color:#fff"></i> 저장</button>
+						<button type="button" class="btn btn-danger ml5 pull-left" id="deleteBtn1"> <i class="icon-remove4" style="vertical-align:-2px; color:#fff"> 삭제</i></button> 
+					</div>
+				</th>
+		    </tr> 
+
+		    <tr>
+				<th class="text-center"><input type="checkbox" name="allCheck" id="allCheck"></th>
+				<th class="text-center">대분류</th>
+				<th class="text-center">중분류</th>
+				<th class="text-center">소분류</th>
+				<th class="text-center">예산금액</th>
+				<th class="text-center">산출내역</th>
+				<th class="text-center">비고</th>
+		    </tr>
+		</thead>
+
+	       <tbody>
+<%
+	sDef = ""
+	sDef = sDef & " 	select a.*,isnull(a.ref_key1,'') as ref_key1,isnull(a.ref_key2,'') as ref_key2,isnull(a.ref_key3,'') as ref_key3 "
+	sDef = sDef & " 	,a.smlNm as smlNm,b.smlNm as lrgNm,c.smlNm as midNm "
+	sDef = sDef & " 	from tbl_m_hada a "
+	sDef = sDef & "		inner join tbl_m_hada b on a.cmpCd=b.cmpCd and a.ref_key1=b.smlCd and b.lrgCd='contract_lrg'"
+	sDef = sDef & "		inner join tbl_m_hada c on a.cmpCd=c.cmpCd and a.ref_key2=c.smlCd and c.lrgCd='contract_mid'"
+	sDef = sDef & " 	where a.cmpCd = '"&cmpCd&"' and a.lrgCd='contract_sml' "
+If sref_key1<>"" Then
+	sDef=sDef&" and isnull(a.ref_key1,'')='"&sref_key1&"'"
+End if
+If sref_key2<>"" Then
+	sDef=sDef&" and isnull(a.ref_key2,'')='"&sref_key2&"'"
+End If
+	sDef=sDef&" order by a.ref_key1,a.ref_key2,a.smlCd "
+%>
+<!--include virtual="/include/debug.kmf"-->
+<%
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		
+	End if
+
+
+				If Not(Rs.eof And Rs.bof) Then
+				RowCnt = 1
+
+				Do Until Rs.eof
+					
+					lrgNm=Rs("lrgNm")
+					midNm=Rs("midNm")
+					smlCd=Rs("smlCd")
+					smlNm=Rs("smlNm")
+					ref_key1=Rs("ref_key1")
+					ref_key2=Rs("ref_key2")
+					ref_key3=Rs("ref_key3")
+
+					toexist=""
+
+					sDef = ""
+					sDef = sDef & " Select * "
+					sDef = sDef & "	From tbl_d_detail a "
+					sDef = sDef & " Where 1=1"
+					sDef = sDef & "		  and fctCd = '" & fctCd & "'"
+					sDef = sDef & "		  and contractNo = '" & contractNo & "'"
+					sDef = sDef & "		  and contractNum = '" & contractNum & "'"
+					sDef = sDef & "		  and psf = '" & psf & "'"
+					sDef = sDef & "		  and pst = '" & pst & "'"
+					sDef = sDef & "		  and ofcRsp = '" & ofcRsp & "'"
+					sDef = sDef & "		  and smlCd = '" & smlCd & "'"
+					If ref_key1<>"" then
+					sDef = sDef & "		  and ref_key1 = '" & ref_key1 & "'"
+					End if
+					If ref_key2<>"" then
+					sDef = sDef & "		  and ref_key2 = '" & ref_key2 & "'"
+					End if
+
+'Response.write sDef & "<br>"
+					Set oRs = dbcon.execute(sDef)
+
+					If Not(oRs.eof And oRs.bof) Then
+						toexist="1"
+						amt=oRs("amt")
+						memo=oRs("memo")
+						bigo=oRs("bigo")
+						Else
+						amt=0
+						memo=""
+						bigo=""
+						
+					End if
+%>
+	        <tr <%If toexist="1" then%>style="background:#ccc;"<%End if%>>
+				<td class="text-center"><input type="checkbox"  name="chk" id="chk<%=RowCnt%>" <%If toexist="1" then%>checked<%End if%>  value="<%=smlCd%>"></td>
+				<td class="text-center"><input type="hidden" name="ref_key1" id="ref_key1<%=RowCnt%>" value="<%=ref_key1%>"/><%=lrgNm%></td>
+				<td class="text-center"><input type="hidden" name="ref_key2" id="ref_key2<%=RowCnt%>" value="<%=ref_key2%>"/><%=midNm%></td>
+				<td class="text-center"><input type="hidden" name="ref_key3" id="ref_key3<%=RowCnt%>" value="<%=ref_key3%>"/><b><%=smlNm%></b></td>
+				<td><input type="text" class="form-control text-right" name="amt" id="amt<%=RowCnt%>" value="<%=FormatNumber(amt,0)%>" onkeyup='this.value=numberFormat(this.value);chkchk(this.value,<%=RowCnt%>);' onFocus="this.select();"/></td>
+				<td><input type="text" class="form-control text-right" name="memo" id="memo<%=RowCnt%>" value="<%=memo%>" onFocus="this.select();"/></td>
+				<td><input type="text" class="form-control text-right" name="bigo" id="bigo<%=RowCnt%>" value="<%=bigo%>" onFocus="this.select();"/></td>
+		    </tr>
+<%
+				Rs.moveNext
+				RowCnt = RowCnt + 1
+				Loop
+				'Response.end
+Else
+%>
+	       <tr>
+				<td colspan="5">선택할 항목이 없습니다.</td>
+		    </tr>
+<%End If
+				Rs.close
+				Set Rs = nothing
+%>
+		</table>
+
+	</div>
+	<div class="box-footer">
+		<!-- <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button> -->
+		<button type="button" class="btn btn-gray pull-right" id="listBtn"> <i class="icon-download" style="vertical-align:-2px; color:#fff"></i> 목록가기</button>
+		<button type="button" class="btn btn-info pull-right" id="selectBtn"> <i class="icon-disk" style="vertical-align:-2px; color:#fff"></i> 저장</button>
+		<button type="button" class="btn btn-danger ml5 pull-left" id="deleteBtn"> <i class="icon-remove4" style="vertical-align:-2px; color:#fff"> 삭제</i></button> 
+	</div>
+   </div>
+  </div>
+</div>
+
+</section>
+</form>
+</div>
+
+	<div class="modal fade" id="modal-upload" style="margin-top:200px;" data-backdrop="static" data-keyboard="false">
+	  <div class="modal-dialog">
+		<div class="modal-content">
+		  <div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			  <span aria-hidden="true">&times;</span></button>
+			<h4 class="modal-title">패키지 항목 대량 업로드</h4>
+		  </div>
+		  <div class="modal-body">
+           <div class="d-open-reg-excel">
+ 
+                <div class="top-txt">
+                    <h3>패키지 항목을 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+                </div>
+
+                <div class="reg-excel-wrap">
+                    <div class="reg-box">
+                        <p class="txt1">1. 패키지 항목 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 패키지 항목 정보를 입력 후 파일을 저장하세요.</p>
+                        <div class="download-btn">
+                            <a href="/file/hospital_sample.xlsx"><img src="/Images/excel2.png">패키지 항목 등록 양식 다운로드</a>
+                        </div>
+                    </div>
+
+                    <div class="reg-box mt40" style="padding-bottom:50px;">
+                        <form action="/CheckupSettingRenew/MemberFileUpload" enctype="multipart/form-data" id="FileUploadForm" method="post" encoding="multipart/form-data">
+                            <p class="txt1">2. 작성하신 패키지 항목 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+                            <input type="hidden" name="IsPublic" value="True" />
+                            <div class="upload-file mt20">
+                                <input id="file" name="file" type="file" />
+							</div>
+                        </form>
+                    </div>
+                </div>
+			
+			</div>
+			</div>
+		  <div class="modal-footer">
+			<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+			<button type="button" class="btn btn-primary">등록하기</button>
+		  </div>
+		</div>
+		<!-- /.modal-content -->
+	  </div>
+	  <!-- /.modal-dialog -->
+	</div>
+	<!-- /.modal -->
+<script>
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#listBtn").click(function(){ 
+	$("#form").attr("action","aa31_list.kmf");
+	form.submit();
+});
+$("#listBtn1").click(function(){ 
+	$("#listBtn").click();
+});
+$("#listBtn2").click(function(){ 
+	$("#form").attr("action","aa20_write.kmf");
+	form.submit();
+});
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn").click(function(){ 
+
+//alert("aa");
+
+			process=$('#process').val('Save');
+if ($("input:checkbox[name='chk']").is(":checked")==false)
+{
+	alert("적어도 한개는 체크가 되어야 합니다.");
+		return false;
+}
+	if($("#fctCd").val()=="") {
+		alert("사업장은 필수 사항 입니다.");
+		$("#fctCd").focus();
+		return false;
+	}
+	if($("#contractNo").val()=="") {
+		alert("계약번호는 필수 사항 입니다.");
+		$("#contractNo").focus();
+		return false;
+	}
+	if($("#contractNum").val()=="") {
+		alert("계약회차는 필수 사항 입니다.");
+		$("#contractNum").focus();
+		return false;
+	}
+	if($("#psf").val()=="") {
+		alert("직종분류는 필수 사항 입니다.");
+		$("#psf").focus();
+		return false;
+	}
+	if($("#pst").val()=="") {
+		alert("직위분류는 필수 사항 입니다.");
+		$("#pst").focus();
+		return false;
+	}
+	if($("#ofcRsp").val()=="") {
+		alert("직위순번은 필수 사항 입니다.");
+		$("#ofcRsp").focus();
+		return false;
+	}
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=chk]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var ref_key1 = tr.children().find($("[id^='ref_key1']")).val();
+				var ref_key2 = tr.children().find($("[id^='ref_key2']")).val();
+				var ref_key3 = tr.children().find($("[id^='ref_key3']")).val();//급여지급항목 번호 item_sqnNmb
+				var amt = unNumberFormat(tr.children().find($("[id^='amt']")).val());
+				var memo = tr.children().find($("[id^='memo']")).val();
+				var bigo = tr.children().find($("[id^='bigo']")).val();
+				var smlCd = tr.children().find($("[id^='chk']")).val();
+				//alert(exmCd);
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+
+if (amt=='')
+{
+	alert('금액 필수사항 입니다.');
+	//break;
+	return false;
+}
+
+				
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(smlCd);
+				tdArr.push(ref_key1);
+				tdArr.push(ref_key2);
+				tdArr.push(ref_key3);
+				tdArr.push(amt);
+				tdArr.push(memo);
+				tdArr.push(bigo);
+				$('#tdArr').val(tdArr);
+				
+				console.log(tdArr);
+				console.log("amt : " + amt);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+			});
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+
+	$("#form").attr("action","aa31_ok.kmf");
+	form.submit();
+});
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#deleteBtn").click(function(){ 
+
+
+
+			process=$('#process').val('Delete');
+
+if ($("input:checkbox[name='chk']").is(":checked")==false)
+{
+	alert("적어도 한개는 체크가 되어야 합니다.");
+		return false;
+}
+	if($("#fctCd").val()=="") {
+		alert("사업장은 필수 사항 입니다.");
+		$("#fctCd").focus();
+		return false;
+	}
+	if($("#contractNo").val()=="") {
+		alert("계약번호는 필수 사항 입니다.");
+		$("#contractNo").focus();
+		return false;
+	}
+	if($("#contractNum").val()=="") {
+		alert("계약회차는 필수 사항 입니다.");
+		$("#contractNum").focus();
+		return false;
+	}
+	if($("#psf").val()=="") {
+		alert("직종분류는 필수 사항 입니다.");
+		$("#psf").focus();
+		return false;
+	}
+	if($("#pst").val()=="") {
+		alert("직위분류는 필수 사항 입니다.");
+		$("#pst").focus();
+		return false;
+	}
+	if($("#ofcRsp").val()=="") {
+		alert("직위순번은 필수 사항 입니다.");
+		$("#ofcRsp").focus();
+		return false;
+	}
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=chk]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var ref_key1 = tr.children().find($("[id^='ref_key1']")).val();
+				var ref_key2 = tr.children().find($("[id^='ref_key2']")).val();
+				var ref_key3 = tr.children().find($("[id^='ref_key3']")).val();//급여지급항목 번호 item_sqnNmb
+				var amt = tr.children().find($("[id^='amt']")).val();
+				var memo = tr.children().find($("[id^='memo']")).val();
+				var bigo = tr.children().find($("[id^='bigo']")).val();
+				var smlCd = tr.children().find($("[id^='chk']")).val();
+				//alert(exmCd);
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+
+
+
+				
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(smlCd);
+				tdArr.push(ref_key1);
+				tdArr.push(ref_key2);
+				tdArr.push(ref_key3);
+				tdArr.push(amt);
+				tdArr.push(memo);
+				tdArr.push(bigo);
+				$('#tdArr').val(tdArr);
+				
+				console.log(tdArr);
+				console.log("amt : " + amt);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+			});
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+
+	$("#form").attr("action","aa31_ok.kmf");
+	form.submit();
+});
+$("#selectBtn1").click(function(){ 
+	$("#selectBtn").click();
+});
+$("#deleteBtn1").click(function(){ 
+	$("#deleteBtn").click();
+});
+
+//$('input:checkbox[name="chk"]').each(function() {
+
+     // this.checked = true; //checked 처리
+
+//      if(this.checked){//checked 처리된 항목의 값
+//var text = $("#exmAmt input").eq(0).val();
+//            alert(text); 
+            //alert(this.value); 
+
+ //     }
+
+ //});
+
+ function toggle(box,theId) {
+    if(document.getElementById) {
+        var cell = document.getElementById(theId);
+        if(box.checked) {
+            cell.innerHTML="99991"; //스팸내 글자 변경 방법
+        }
+        else {
+            cell1.innerHTML="000";
+        }
+    }
+}
+</script>

@@ -1,0 +1,24 @@
+<%
+Sub WriteLog(menuName, actionType, actionDesc)
+    Dim conn, sql
+    Set conn = Server.CreateObject("ADODB.Connection")
+    conn.Open "your_connection_string"
+
+    Dim userId, userName, userIp
+    userId = Session("login_id")
+    userName = Session("login_name")
+    userIp = Request.ServerVariables("REMOTE_ADDR")
+
+    sql = "INSERT INTO tbl_user_log (user_id, user_name, menu_name, action_type, action_desc, action_ip) VALUES (" & _
+          "'" & Replace(userId,"'","''") & "'," & _
+          "'" & Replace(userName,"'","''") & "'," & _
+          "'" & Replace(menuName,"'","''") & "'," & _
+          "'" & Replace(actionType,"'","''") & "'," & _
+          "'" & Replace(actionDesc,"'","''") & "'," & _
+          "'" & Replace(userIp,"'","''") & "')"
+
+    conn.Execute sql
+    conn.Close
+    Set conn = Nothing
+End Sub
+%>

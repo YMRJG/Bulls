@@ -1,0 +1,233 @@
+<html>
+
+<head>
+
+<title>:: JavaScript 캔버스 - 회전 ::</title>
+
+<script type="text/javascript">
+
+
+
+    function uploadImgPreview() {
+
+
+
+    	// @breif 업로드 파일 읽기
+
+    	let fileInfo = document.getElementById("upImgFile").files[0];
+
+    	let reader = new FileReader();
+
+
+
+    	reader.addEventListener("load", function() {
+
+
+
+    	    	console.log("INDEX #02");
+
+
+
+    	    	// @details 업로드한 파일의 URL을 가져온다.
+
+    	    	document.getElementById("thumbnail").src = reader.result;
+
+
+
+    	}, false);
+
+
+
+    	if(fileInfo) {
+
+
+
+    	    	console.log("INDEX #01");
+
+
+
+    	    	// @details readAsDataURL을 통해 업로드한 파일의 URL을 읽어 들인다.
+
+    	    	reader.readAsDataURL(fileInfo);
+
+        }
+
+    }
+
+
+
+    function rotateCanvasImg( angle ) {
+
+
+
+    	// @breif 썸네일 이미지 생성
+
+    	let tempImage = new Image();    	    	    	    	    	// @details drawImage 메서드에 넣기 위해 이미지 객체화
+
+        tempImage.src = document.getElementById("thumbnail").src;	// @details 업로드 완료된 이미지를 객체에 주입
+
+
+
+    	tempImage.onload = function() {
+
+
+
+    	    	// @breif 캔버스 위에 이미지 그리기
+
+    	    	let canvas = document.getElementById("canvas");
+
+    	    	let canvasContext = canvas.getContext("2d");
+
+
+
+    	    	// @breif 왼쪽( 270° ) 회전의 경우
+
+    	    	if( angle == '270' ) {
+
+
+
+    	    	    	// @details 270° 회전의 경우 이미지의 높이와 넓이를 서로 바꿔준다.
+
+    	    	    	canvas.width = tempImage.height;
+
+			canvas.height = tempImage.width;
+
+
+
+    	    	    	canvasContext.rotate((270) * Math.PI / 180);
+
+
+
+    	    	    	// @details 이미지가 270° 회전 했을 경우 x축의 값을 업로드 이미지의 넓이를 음수로 변경한다.
+
+    	    	    	canvasContext.drawImage(this, (tempImage.width * -1), 0);
+
+
+
+    	    	}
+
+
+
+		// @breif 오른쪽( 90° ) 회전의 경우
+
+    	    	else if( angle == '90' ) {
+
+
+
+    	    	    	// @details 90° 회전의 경우 이미지의 높이와 넓이를 서로 바꿔준다.
+
+    	    	    	canvas.width = tempImage.height;
+
+			canvas.height = tempImage.width;
+
+
+
+    	    	    	// canvasContext.rotate((90) * Math.PI / 180);
+
+    	    	    	canvasContext.rotate(Math.PI / 2);
+
+
+
+    	    	    	// @details 이미지가 90° 회전 했을 경우 y축의 값을 업로드 이미지의 높이를 음수로 변경한다.
+
+			canvasContext.drawImage(this, 0, (tempImage.height * -1));
+
+
+
+    	    	}
+
+
+
+    	    	// @breif 거꾸로( 180° ) 회전의 경우
+
+    	    	else if( angle == '180' ) {
+
+
+
+    	    	    	canvas.width = tempImage.width;
+
+    	    	    	canvas.height = tempImage.height;
+
+
+
+    	    	    	// canvasContext.rotate((180) * Math.PI / 180);
+
+    	    	    	canvasContext.rotate(Math.PI);
+
+
+
+    	    	    	// @details 이미지가 180° 회전 했을 경우 x, y축의 값을 업로드 이미지의 넓이와 높이를 음수로 변경한다.
+
+    	    	    	canvasContext.drawImage(this, (tempImage.width * -1), (tempImage.height * -1));
+
+
+
+    	    	}
+
+
+
+    	    	// @breif 정방향
+
+    	    	else {
+
+
+
+    	    	    	canvas.width = tempImage.width;
+
+    	    	    	canvas.height = tempImage.height;
+
+    	    	    	canvasContext.drawImage(this, 0, 0);
+
+    	    	}
+
+
+
+    	    	// @breif 캔버스의 이미지
+
+    	    	let dataURI = canvas.toDataURL("image/jpeg");
+
+    	    	document.querySelector("#thumbnail").src = dataURI;
+
+
+
+    	};
+
+    }
+
+</script>
+
+</head>
+
+<body>
+
+    <!-- @breif accept 태그는 파일 업로드시 그것을 이미지 파일로 제한한다. -->
+
+    <input type="file" id="upImgFile" onChange="uploadImgPreview();" accept="image/*">
+
+    &nbsp;|&nbsp;
+
+    <input type="button" onClick="rotateCanvasImg('270');" value="왼쪽(270°)"/>
+
+    &nbsp;|&nbsp;
+
+    <input type="button" onClick="rotateCanvasImg('90');" value="오른쪽(90°)"/>
+
+    &nbsp;|&nbsp;
+
+    <input type="button" onClick="rotateCanvasImg('180');" value="거꾸로(180°)"/>
+
+    &nbsp;|&nbsp;
+
+    <input type="button" onClick="uploadImgPreview();" value="되돌리기"/>
+
+    <hr/>
+
+    <img id="thumbnail" src="">
+
+    <!-- @breif 캔버스는 화면에 노출시키지 않는다. -->
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+</body>
+
+</html>

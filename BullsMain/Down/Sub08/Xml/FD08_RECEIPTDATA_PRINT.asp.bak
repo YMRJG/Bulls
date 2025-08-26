@@ -1,0 +1,445 @@
+<% Com_Code = Request("Com_Code") %>
+
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+
+
+<%
+Base_Year = Request("Base_Year")
+Emp_No1 = Request("Emp_No1")
+Emp_No2 = Request("Emp_No2")
+FROM_DATE = Request("FROM_DATE")
+TO_DATE = Request("To_Date")
+Fac_Code_From = Request("Fac_Code_From")
+Fac_Code_To = Request("Fac_Code_To")
+Year_Len = Request("Year_Len")
+Jik_In = Request("Jik_In")
+Base_Ymd = Request("Base_Ymd")
+Rcpt_Gubun = Request("Rcpt_Gubun")
+User_Gubun = Request("User_Gubun")
+User_Id = Request("User_Id")
+Gubun = Request("Gubun")
+COM_CODE = Request("COM_CODE")
+Target_All = Request("Target_All")
+
+Print_Page = Request("Print_Page")
+
+if Print_Page = "" Then 
+
+
+	Print_Page = "A"
+
+End If
+
+
+'Response.Write "Print_Page : " & Print_Page
+'Response.End
+
+Up_Dir_Gif = "D:\My_App\asp1\image\Com_Sign\"&Com_Code&".gif"
+Up_Dir_Jpg = "D:\My_App\asp1\image\Com_Sign\"&Com_Code&".jpg"
+
+Set Fso = CreateObject("Scripting.FileSystemObject")
+
+If (Fso.FileExists(Up_Dir_Gif)) Then
+	Jik_In = "" & HelloURLasp & "/image/Com_Sign/" & Com_Code & ".gif"
+ElseIf (Fso.FileExists(Up_Dir_Jpg)) Then
+	Jik_In = "" & HelloURLasp & "/image/Com_Sign/" & Com_Code & ".jpg"
+Else
+	Jik_In = "" & HelloURLasp & "/image/blank.gif"
+End If
+   	
+Set Fso = Nothing
+
+If Target_All = "On" Then 
+
+	Emp_No1 = "0000000000"
+	Emp_No2 = "ZZZZZZZZZZ"
+
+End If 
+
+
+
+
+'============================================================================================================== 
+'출력여부 업데이트
+'============================================================================================================== 
+
+	sDef = ""
+	sDef = sDef & "		P_YEAR_CALCU_REPORT_MAIN_2006"
+	sDef = sDef & " 			 '" & COM_CODE &"'	"
+	sDef = sDef & " 			,'" & EMP_NO1 &"'	"
+	sDef = sDef & " 			,'" & EMP_NO2 &"'	"	
+	sDef = sDef & " 			,'" & FROM_DATE	&"'     "
+	sDef = sDef & " 			,'" & TO_DATE &"'	"
+	sDef = sDef & " 			,'" & FAC_CODE_FROM &"'	"
+	sDef = sDef & " 			,'" & FAC_CODE_TO &"'	"
+	sDef = sDef & " 			,'" & BASE_YEAR &"'	"
+	sDef = sDef & " 			,'" & YEAR_LEN &"'	"
+	sDef = sDef & " 			,'" & JIK_IN &"'	"
+	sDef = sDef & " 			,'" & BASE_YMD &"'	"
+	sDef = sDef & " 			,'" & RCPT_GUBUN &"'	"
+	sDef = sDef & " 			,'" & USER_GUBUN &"'	"
+	sDef = sDef & " 			,'" & USER_ID &"'	"	
+if session("user_id")="pay" then
+'	Response.Write sDef
+'	Response.End
+end if
+'	Set Rs = Dbcon.Execute(sDef)
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+	Rs.Open sDef,Dbcon,3,1
+
+
+	
+'===================================================
+' 응답 속성 설정
+'===================================================
+Response.ContentType = "text/xml"
+
+'===================================================
+' 출력
+'===================================================
+Response.Write "<?xml version=""1.0"" encoding=""EUC-KR"" ?>" & vbcrlf
+
+%>
+<root>
+<%
+
+DIM II, DISPLAY_YN
+
+II = 0
+	
+	While Not Rs.EOF
+
+	II = II + 1
+	DISPLAY_YN = "Y"
+		
+	If  Print_Page <> "A" Then
+	
+		If NOT ( II <= CINT(Print_Page) * 100 AND II > (CINT(Print_Page)-1) * 100 ) and Print_Page <> "A" Then
+			DISPLAY_YN = "N"
+		END IF
+	End If
+
+	If Not (Rs.BOF AND Rs.EOF) AND DISPLAY_YN = "Y" Then
+	
+		
+		EMP_NO = Rs("EMP_NO")
+		RCPT_GUBUN = Rs("RCPT_GUBUN")
+		COM_NAME = Rs("COM_NAME")
+		BASE_YEAR = Rs("BASE_YEAR")
+		BOSS_NAME = Rs("BOSS_NAME")
+		REGI_NO = Rs("REGI_NO")
+		BUBIN_NUM = Rs("BUBIN_NUM")
+		FAC_ADDR = Rs("FAC_ADDR")
+		K_NAME = Rs("K_NAME")
+		JUMIN_NO = Rs("JUMIN_NO")
+		ADDRESS = Rs("ADDRESS")
+		RETURNDATE = Rs("RETURNDATE")
+		INOUT_GUBUN1= Rs("INOUT_GUBUN1")
+		INOUT_GUBUN2= Rs("INOUT_GUBUN2")
+		INOUT_GUBUN3= Rs("INOUT_GUBUN3")
+		FRGN_SINGLERATE = Rs("FRGN_SINGLERATE")
+		NOW_ALL_PAY = Rs("NOW_ALL_PAY")
+		NOW_ALL_BONUS = Rs("NOW_ALL_BONUS")
+		NOW_ALLOW_BONUS = Rs("NOW_ALLOW_BONUS")
+		NOW_ALL_AMT = Rs("NOW_ALL_AMT")
+		ALL_PAY = Rs("ALL_PAY")
+		ALL_BONUS = Rs("ALL_BONUS")
+		ALLOW_BONUS = Rs("ALLOW_BONUS")
+		TOT_AMT = Rs("TOT_AMT")
+		FRGN_TF_AMT = Rs("FRGN_TF_AMT")
+		NGT_WRK_TF_AMT = Rs("NGT_WRK_TF_AMT")
+		ETC_TF_AMT = Rs("ETC_TF_AMT")
+		ALL_TF_AMT= Rs("ALL_TF_AMT")
+		TAXA_PAY = Rs("TAXA_PAY")
+		WORK_DEDU = Rs("WORK_DEDU")
+		TAXA_WORK_AMT = Rs("TAXA_WORK_AMT")
+		ME_DEDU = Rs("ME_DEDU")
+		WIFE_DEDU = Rs("WIFE_DEDU")
+		FAMILY_DEDU = Rs("FAMILY_DEDU")
+		FAMILY_CNT = RS("FAMILY_CNT")
+		BASIC_DEDU = Rs("BASIC_DEDU")
+		OLD_DEDU = Rs("OLD_DEDU")
+		OLD_CNT = RS("OLD_CNT")
+		HANDICAP_DEDU = Rs("HANDICAP_DEDU")
+		HANDICAP_CNT = RS("HANDICAP_CNT")
+		WOMAN_DEDU = Rs("WOMAN_DEDU")
+		BRINGUP_DEDU = Rs("BRINGUP_DEDU")
+		BRINGUP_CNT = RS("BRINGUP_CNT")
+		MINOR_DEDU = Rs("MINOR_DEDU")
+		INSU_TOT = Rs("INSU_TOT")
+		MEDI_COST = Rs("MEDI_COST")
+		EDUC_COST = Rs("EDUC_COST")
+		HOUSE_DEDU = Rs("HOUSE_DEDU")
+		DONATION = Rs("DONATION")
+		MARRYCOST = Rs("MARRYCOST")
+		STAN_DEDU = Rs("STAN_DEDU")
+		SPEC_DEDU = Rs("SPEC_DEDU")
+		K_ANNUITY = Rs("K_ANNUITY")
+		ANNUITY = Rs("ANNUITY")
+		INVEST_AMT = Rs("INVEST_AMT")
+		CREDIT_CARD = Rs("CREDIT_CARD")
+		MYCOM_STOCK_DEDU = Rs("MYCOM_STOCK_DEDU")
+		TAX_STANDARD = Rs("TAX_STANDARD")
+		CALCU_TAX = Rs("CALCU_TAX")
+		WORK_TAX_DEDU = Rs("WORK_TAX_DEDU")
+		TAX_JOHAP_DEDU = Rs("TAX_JOHAP_DEDU")
+		HOUSE_INTEREST = Rs("HOUSE_INTEREST")
+		FOREIGN_PAID = Rs("FOREIGN_PAID")
+		TOT_TAX_DEDU = Rs("TOT_TAX_DEDU")
+		POLI_DEDU = Rs("POLI_DEDU")
+		INCOME_LAW = Rs("INCOME_LAW")
+		JO_SPEC_LAW = Rs("JO_SPEC_LAW")
+		TOT_LAW_DEDU = Rs("TOT_LAW_DEDU")
+		DECI_INCOME = Rs("DECI_INCOME")
+		DECI_AFDC = Rs("DECI_AFDC")
+		DECI_JUMIN = Rs("DECI_JUMIN")
+		TOT_DECI_TAX = Rs("TOT_DECI_TAX")
+		BEF_INCOME = Rs("BEF_INCOME")
+		BEF_AFDC= Rs("BEF_AFDC")
+		BEF_JUMIN = Rs("BEF_JUMIN")
+		PAID_INCOME = Rs("PAID_INCOME")
+		PAID_AFDC = Rs("PAID_AFDC")
+		PAID_JUMIN = Rs("PAID_JUMIN")
+		TOT_PAID_TAX = Rs("TOT_PAID_TAX")
+		BAL_INCOME = Rs("BAL_INCOME")
+		BAL_AFDC = Rs("BAL_AFDC")
+		BAL_JUMIN = Rs("BAL_JUMIN")
+		TOT_BAL_TAX = Rs("TOT_BAL_TAX")
+		CUST_NAME1 = Rs("CUST_NAME1")
+		CUST_CODE1 = Rs("CUST_CODE1")
+		OLD_ALL_PAY1 = Rs("OLD_ALL_PAY1")
+		OLD_ALL_BONUS1 = Rs("OLD_ALL_BONUS1")
+		OLD_ALLOW_BONUS1= Rs("OLD_ALLOW_BONUS1")
+		OLD_ALL_AMT1 = Rs("OLD_ALL_AMT1")
+		CUST_NAME2 = Rs("CUST_NAME2")
+		CUST_CODE2 = Rs("CUST_CODE2")
+		OLD_ALL_BONUS2= Rs("OLD_ALL_BONUS2")
+		OLD_ALL_BONUS2= Rs("OLD_ALL_BONUS2")
+		OLD_ALLOW_BONUS2= Rs("OLD_ALLOW_BONUS2")
+		OLD_ALL_AMT2= Rs("OLD_ALL_AMT2")
+		CUST_NAME5= Rs("CUST_NAME5")
+		CUST_CODE5= Rs("CUST_CODE5")
+		OLD_ALL_PAY5= Rs("OLD_ALL_PAY5")
+		OLD_ALL_BONUS5= Rs("OLD_ALL_BONUS5")
+		OLD_ALLOW_BONUS5= Rs("OLD_ALLOW_BONUS5")
+		OLD_ALL_AMT5= Rs("OLD_ALL_AMT5")
+		JT_INCOME_DEDU_SUM= Rs("JT_INCOME_DEDU_SUM")
+		JIK_IN= Rs("JIK_IN")
+		RELA_CASH_RECEIPT= Rs("RELA_CASH_RECEIPT")
+		RELA_Np_Amt= Rs("RELA_Np_Amt")
+		RELA_Nhi_Amt= Rs("RELA_Nhi_Amt")
+		RELA_Ei_Amt= Rs("RELA_Ei_Amt")
+		CHAGAM_AMT = Rs("CHAGAM_AMT")
+		P_ANNUITY = Rs("P_ANNUITY")
+		RETIRE_ANNUITY_DEDU = Rs("RETIRE_ANNUITY_DEDU")
+		TOT_BEF_TAX = Rs("TOT_BEF_TAX")
+		OLD_ALL_PAY2 = Rs("OLD_ALL_PAY2")
+		TAXMAN = Rs("TAXMAN")
+		CHAGAM_AMT = Rs("CHAGAM_AMT")
+
+		
+			sDef1 = ""
+			sDef1 = sDef1 & "		P_YEAR_CALCU_REPORT_SUB1_2006"
+			sDef1 = sDef1 & "							 '"& COM_CODE &"'"
+			sDef1 = sDef1 & "							,'"& EMP_NO &"'"
+			sDef1 = sDef1 & "							,'"& BASE_YEAR &"'"
+			sDef1 = sDef1 & "							,'A020'"
+				
+'			Response.Write sDef 
+'			Response.Write sDef1 
+'			Response.End	
+			Set Rs1 = Dbcon.Execute(sDef1)
+			
+%>			
+	<DETAIL>
+		<COM_CODE><%=COM_CODE%></COM_CODE>
+		<RCPT_GUBUN><%=RCPT_GUBUN%></RCPT_GUBUN>
+		<COM_NAME><%="<![CDATA[" & COM_NAME & "]]>"%></COM_NAME>
+		<BOSS_NAME><%="<![CDATA[" & BOSS_NAME & "]]>"%></BOSS_NAME>
+		<REGI_NO><%=REGI_NO%></REGI_NO>
+		<BUBIN_NUM><%=BUBIN_NUM%></BUBIN_NUM>
+		<FAC_ADDR><%="<![CDATA[" & FAC_ADDR & "]]>"%></FAC_ADDR>
+		<K_NAME><%="<![CDATA[" & K_NAME & "]]>"%></K_NAME>
+		<JUMIN_NO><%=JUMIN_NO%></JUMIN_NO>
+		<ADDRESS><%="<![CDATA[" & ADDRESS & "]]>"%></ADDRESS>
+		<RETURNDATE><%=RETURNDATE%></RETURNDATE>
+		<INOUT_GUBUN1><%=INOUT_GUBUN1%></INOUT_GUBUN1>
+		<INOUT_GUBUN2><%=INOUT_GUBUN2%></INOUT_GUBUN2>
+		<INOUT_GUBUN3><%=INOUT_GUBUN3%></INOUT_GUBUN3>
+		<FRGN_SINGLERATE><%=FRGN_SINGLERATE%></FRGN_SINGLERATE>
+		<NOW_ALL_PAY><%=NOW_ALL_PAY%></NOW_ALL_PAY>
+		<NOW_ALL_BONUS><%=NOW_ALL_BONUS%></NOW_ALL_BONUS>
+		<NOW_ALLOW_BONUS><%=NOW_ALLOW_BONUS%></NOW_ALLOW_BONUS>
+		<NOW_ALL_AMT><%=NOW_ALL_AMT%></NOW_ALL_AMT>
+		<ALL_PAY><%=ALL_PAY%></ALL_PAY>
+		<ALL_BONUS><%=ALL_BONUS%></ALL_BONUS>
+		<ALLOW_BONUS><%=ALLOW_BONUS%></ALLOW_BONUS>
+		<TOT_AMT><%=TOT_AMT%></TOT_AMT>
+		<FRGN_TF_AMT><%=FRGN_TF_AMT%></FRGN_TF_AMT>
+		<NGT_WRK_TF_AMT><%=NGT_WRK_TF_AMT%></NGT_WRK_TF_AMT>
+		<ETC_TF_AMT><%=ETC_TF_AMT%></ETC_TF_AMT>
+		<ALL_TF_AMT><%=ALL_TF_AMT%></ALL_TF_AMT>
+		<TAXA_PAY><%=TAXA_PAY%></TAXA_PAY>
+		<WORK_DEDU><%=WORK_DEDU%></WORK_DEDU>
+		<TAXA_WORK_AMT><%=TAXA_WORK_AMT%></TAXA_WORK_AMT>
+		<ME_DEDU><%=ME_DEDU%></ME_DEDU>
+		<WIFE_DEDU><%=WIFE_DEDU%></WIFE_DEDU>
+		<FAMILY_DEDU><%=FAMILY_DEDU%></FAMILY_DEDU>
+		<FAMILY_CNT><%=FAMILY_CNT%></FAMILY_CNT>
+		<BASIC_DEDU><%=BASIC_DEDU%></BASIC_DEDU>
+		<OLD_DEDU><%=OLD_DEDU%></OLD_DEDU>
+		<OLD_CNT><%=OLD_CNT%></OLD_CNT>
+		<HANDICAP_DEDU><%=HANDICAP_DEDU%></HANDICAP_DEDU>
+		<HANDICAP_CNT><%=HANDICAP_CNT%></HANDICAP_CNT>
+		<WOMAN_DEDU><%=WOMAN_DEDU%></WOMAN_DEDU>
+		<BRINGUP_DEDU><%=BRINGUP_DEDU%></BRINGUP_DEDU>
+		<BRINGUP_CNT><%=BRINGUP_CNT%></BRINGUP_CNT>
+		<MINOR_DEDU><%=MINOR_DEDU%></MINOR_DEDU>
+		<INSU_TOT><%=INSU_TOT%></INSU_TOT>
+		<MEDI_COST><%=MEDI_COST%></MEDI_COST>
+		<EDUC_COST><%=EDUC_COST%></EDUC_COST>
+		<HOUSE_DEDU><%=HOUSE_DEDU%></HOUSE_DEDU>
+		<DONATION><%=DONATION%></DONATION>
+		<MARRYCOST><%=MARRYCOST%></MARRYCOST>
+		<STAN_DEDU><%=STAN_DEDU%></STAN_DEDU>
+		<SPEC_DEDU><%=SPEC_DEDU%></SPEC_DEDU>
+		<K_ANNUITY><%=K_ANNUITY%></K_ANNUITY>
+		<ANNUITY><%=ANNUITY%></ANNUITY>
+		<INVEST_AMT><%=INVEST_AMT%></INVEST_AMT>
+		<CREDIT_CARD><%=CREDIT_CARD%></CREDIT_CARD>
+		<MYCOM_STOCK_DEDU><%=MYCOM_STOCK_DEDU%></MYCOM_STOCK_DEDU>
+		<TAX_STANDARD><%=TAX_STANDARD%></TAX_STANDARD>
+		<CALCU_TAX><%=CALCU_TAX%></CALCU_TAX>
+		<WORK_TAX_DEDU><%=WORK_TAX_DEDU%></WORK_TAX_DEDU>
+		<TAX_JOHAP_DEDU><%=TAX_JOHAP_DEDU%></TAX_JOHAP_DEDU>
+		<HOUSE_INTEREST><%=HOUSE_INTEREST%></HOUSE_INTEREST>
+		<FOREIGN_PAID><%=FOREIGN_PAID%></FOREIGN_PAID>
+		<TOT_TAX_DEDU><%=TOT_TAX_DEDU%></TOT_TAX_DEDU>
+		<POLI_DEDU><%=POLI_DEDU%></POLI_DEDU>
+		<INCOME_LAW><%=INCOME_LAW%></INCOME_LAW>
+		<JO_SPEC_LAW><%=JO_SPEC_LAW%></JO_SPEC_LAW>
+		<TOT_LAW_DEDU><%=TOT_LAW_DEDU%></TOT_LAW_DEDU>
+		<DECI_INCOME><%=DECI_INCOME%></DECI_INCOME>
+		<DECI_AFDC><%=DECI_AFDC%></DECI_AFDC>
+		<DECI_JUMIN><%=DECI_JUMIN%></DECI_JUMIN>
+		<TOT_DECI_TAX><%=TOT_DECI_TAX%></TOT_DECI_TAX>
+		<BEF_INCOME><%=BEF_INCOME%></BEF_INCOME>
+		<BEF_AFDC><%=BEF_AFDC%></BEF_AFDC>
+		<BEF_JUMIN><%=BEF_JUMIN%></BEF_JUMIN>
+		<PAID_INCOME><%=PAID_INCOME%></PAID_INCOME>
+		<PAID_AFDC><%=PAID_AFDC%></PAID_AFDC>
+		<PAID_JUMIN><%=PAID_JUMIN%></PAID_JUMIN>
+		<TOT_PAID_TAX><%=TOT_PAID_TAX%></TOT_PAID_TAX>
+		<BAL_INCOME><%=BAL_INCOME%></BAL_INCOME>
+		<BAL_AFDC><%=BAL_AFDC%></BAL_AFDC>
+		<BAL_JUMIN><%=BAL_JUMIN%></BAL_JUMIN>
+		<TOT_BAL_TAX><%=TOT_BAL_TAX%></TOT_BAL_TAX>
+		<CUST_NAME1><%="<![CDATA[" & CUST_NAME1 & "]]>"%></CUST_NAME1>
+		<CUST_CODE1><%=CUST_CODE1%></CUST_CODE1>
+		<OLD_ALL_PAY1><%=OLD_ALL_PAY1%></OLD_ALL_PAY1>
+		<OLD_ALL_BONUS1><%=OLD_ALL_BONUS1%></OLD_ALL_BONUS1>
+		<OLD_ALLOW_BONUS1><%=OLD_ALLOW_BONUS1%></OLD_ALLOW_BONUS1>
+		<OLD_ALL_AMT1><%=OLD_ALL_AMT1%></OLD_ALL_AMT1>
+		<CUST_NAME2><%="<![CDATA[" & CUST_NAME2 & "]]>"%></CUST_NAME2>
+		<CUST_CODE2><%=CUST_CODE2%></CUST_CODE2>
+		<OLD_ALL_PAY2><%=OLD_ALL_PAY2%></OLD_ALL_PAY2>		
+		<OLD_ALL_BONUS2><%=OLD_ALL_BONUS2%></OLD_ALL_BONUS2>
+		<OLD_ALL_BONUS2><%=OLD_ALL_BONUS2%></OLD_ALL_BONUS2>
+		<OLD_ALLOW_BONUS2><%=OLD_ALLOW_BONUS2%></OLD_ALLOW_BONUS2>
+		<OLD_ALL_AMT2><%=OLD_ALL_AMT2%></OLD_ALL_AMT2>
+		<CUST_NAME5><%="<![CDATA[" & CUST_NAME5 & "]]>"%></CUST_NAME5>
+		<CUST_CODE5><%=CUST_CODE5%></CUST_CODE5>
+		<OLD_ALL_PAY5><%=OLD_ALL_PAY5%></OLD_ALL_PAY5>
+		<OLD_ALL_BONUS5><%=OLD_ALL_BONUS5%></OLD_ALL_BONUS5>
+		<OLD_ALLOW_BONUS5><%=OLD_ALLOW_BONUS5%></OLD_ALLOW_BONUS5>
+		<OLD_ALL_AMT5><%=OLD_ALL_AMT5%></OLD_ALL_AMT5>
+		<JT_INCOME_DEDU_SUM><%=JT_INCOME_DEDU_SUM%></JT_INCOME_DEDU_SUM>
+		<JIK_IN><%=JIK_IN%></JIK_IN>
+		<CASH_RECEIPT><%=RELA_CASH_RECEIPT%></CASH_RECEIPT>
+		<RELA_Np_Amt><%=RELA_Np_Amt%></RELA_Np_Amt>
+		<RELA_Nhi_Amt><%=RELA_Nhi_Amt%></RELA_Nhi_Amt>
+		<RELA_Ei_Amt><%=RELA_Ei_Amt%></RELA_Ei_Amt>
+		<CHAGAM_AMT><%=CHAGAM_AMT%></CHAGAM_AMT>
+		<P_ANNUITY><%=P_ANNUITY%></P_ANNUITY>
+		<RETIRE_ANNUITY_DEDU><%=RETIRE_ANNUITY_DEDU%></RETIRE_ANNUITY_DEDU>
+		<TOT_BEF_TAX><%=TOT_BEF_TAX%></TOT_BEF_TAX>
+		<TAXMAN><%="<![CDATA[" & TAXMAN & "]]>"%></TAXMAN>
+		<CHAGAM_AMT><%=CHAGAM_AMT%></CHAGAM_AMT>
+		
+		<%
+		i = 2
+		While Not Rs1.EOF
+		%>
+		<DETAIL_SUBREPORT_1>
+			<EMP_COUNT><%=RS1("EMP_COUNT")%></EMP_COUNT>              
+			<SUM_INSU_NTS_AMT><%=Rs1("SUM_INSU_NTS_AMT")%></SUM_INSU_NTS_AMT>
+			<SUM_INSU_ETC_AMT><%=Rs1("SUM_INSU_ETC_AMT")%></SUM_INSU_ETC_AMT>
+			<SUM_MEDI_NTS_AMT><%=Rs1("SUM_MEDI_NTS_AMT")%></SUM_MEDI_NTS_AMT>
+			<SUM_MEDI_ETC_AMT><%=Rs1("SUM_MEDI_ETC_AMT")%></SUM_MEDI_ETC_AMT>
+			<SUM_EDU_NTS_AMT><%=Rs1("SUM_EDU_NTS_AMT")%></SUM_EDU_NTS_AMT>
+			<SUM_EDU_ETC_AMT><%=Rs1("SUM_EDU_ETC_AMT")%></SUM_EDU_ETC_AMT>
+			<SUM_CREDIT_NTS_AMT><%=Rs1("SUM_CREDIT_NTS_AMT")%></SUM_CREDIT_NTS_AMT>
+			<SUM_CREDIT_ETC_AMT><%=Rs1("SUM_CREDIT_ETC_AMT")%></SUM_CREDIT_ETC_AMT>
+			<SUM_CASH_NTS_AMT><%=Rs1("SUM_CASH_NTS_AMT")%></SUM_CASH_NTS_AMT>
+			<SUM_CASH_ETC_AMT><%=Rs1("SUM_CASH_ETC_AMT")%></SUM_CASH_ETC_AMT>
+			<SUM_DONATION_NTS_AMT><%=Rs1("SUM_DONATION_NTS_AMT")%></SUM_DONATION_NTS_AMT>
+			<SUM_DONATION_ETC_AMT><%=Rs1("SUM_DONATION_ETC_AMT")%></SUM_DONATION_ETC_AMT>
+			<IDX_NO><%=i%></IDX_NO>
+			<ME_RELATION><%=Rs1("ME_RELATION")%></ME_RELATION>
+			<ME_FOREIGNER><%=Rs1("ME_FOREIGNER")%></ME_FOREIGNER>
+			<ME_K_NAME><%=Rs1("ME_K_NAME")%></ME_K_NAME>
+			<ME_JUMIN_NO><%=Rs1("ME_JUMIN_NO")%></ME_JUMIN_NO>
+			<ME_BASIC><%=Rs1("ME_BASIC")%></ME_BASIC>
+			<ME_HANDI><%=Rs1("ME_HANDI")%></ME_HANDI>
+			<ME_BABY><%=Rs1("ME_BABY")%></ME_BABY>
+			<ME_INSU_NTS_AMT><%=Rs1("ME_INSU_NTS_AMT")%></ME_INSU_NTS_AMT>
+			<ME_INSU_ETC_AMT><%=Rs1("ME_INSU_ETC_AMT")%></ME_INSU_ETC_AMT>
+			<ME_MEDI_NTS_AMT><%=Rs1("ME_MEDI_NTS_AMT")%></ME_MEDI_NTS_AMT>
+			<ME_MEDI_ETC_AMT><%=Rs1("ME_MEDI_ETC_AMT")%></ME_MEDI_ETC_AMT>
+			<ME_EDU_NTS_AMT><%=Rs1("ME_EDU_NTS_AMT")%></ME_EDU_NTS_AMT>
+			<ME_EDU_ETC_AMT><%=Rs1("ME_EDU_ETC_AMT")%></ME_EDU_ETC_AMT>
+			<ME_CREDIT_NTS_AMT><%=Rs1("ME_CREDIT_NTS_AMT")%></ME_CREDIT_NTS_AMT>
+			<ME_CREDIT_ETC_AMT><%=Rs1("ME_CREDIT_ETC_AMT")%></ME_CREDIT_ETC_AMT>
+			<ME_CASH_NTS_AMT><%=Rs1("ME_CASH_NTS_AMT")%></ME_CASH_NTS_AMT>
+			<ME_CASH_ETC_AMT><%=Rs1("ME_CASH_ETC_AMT")%></ME_CASH_ETC_AMT>
+			<ME_DONATION_NTS_AMT><%=Rs1("ME_DONATION_NTS_AMT")%></ME_DONATION_NTS_AMT>
+			<ME_DONATION_ETC_AMT><%=Rs1("ME_DONATION_ETC_AMT")%></ME_DONATION_ETC_AMT>
+			<FAMILY_RELATION><%=Rs1("FAMILY_RELATION")%></FAMILY_RELATION>
+			<FAMILY_FOREIGNER><%=Rs1("FAMILY_FOREIGNER")%></FAMILY_FOREIGNER>
+			<FAMILY_K_NAME><%=Rs1("FAMILY_K_NAME")%></FAMILY_K_NAME>
+			<FAMILY_JUMIN_NO><%=Rs1("FAMILY_JUMIN_NO")%></FAMILY_JUMIN_NO>
+			<FAMILY_BASIC><%=Rs1("FAMILY_BASIC")%></FAMILY_BASIC>
+			<FAMILY_HANDI><%=Rs1("FAMILY_HANDI")%></FAMILY_HANDI>
+			<FAMILY_BABY><%=Rs1("FAMILY_BABY")%></FAMILY_BABY>
+			<FAMILY_INSU_NTS_AMT><%=Rs1("FAMILY_INSU_NTS_AMT")%></FAMILY_INSU_NTS_AMT>
+			<FAMILY_INSU_ETC_AMT><%=Rs1("FAMILY_INSU_ETC_AMT")%></FAMILY_INSU_ETC_AMT>
+			<FAMILY_MEDI_NTS_AMT><%=Rs1("FAMILY_MEDI_NTS_AMT")%></FAMILY_MEDI_NTS_AMT>
+			<FAMILY_MEDI_ETC_AMT><%=Rs1("FAMILY_MEDI_ETC_AMT")%></FAMILY_MEDI_ETC_AMT>
+			<FAMILY_EDU_NTS_AMT><%=Rs1("FAMILY_EDU_NTS_AMT")%></FAMILY_EDU_NTS_AMT>
+			<FAMILY_EDU_ETC_AMT><%=Rs1("FAMILY_EDU_ETC_AMT")%></FAMILY_EDU_ETC_AMT>
+			<FAMILY_CREDIT_NTS_AMT><%=Rs1("FAMILY_CREDIT_NTS_AMT")%></FAMILY_CREDIT_NTS_AMT>
+			<FAMILY_CREDIT_ETC_AMT><%=Rs1("FAMILY_CREDIT_ETC_AMT")%></FAMILY_CREDIT_ETC_AMT>
+			<FAMILY_CASH_NTS_AMT><%=Rs1("FAMILY_CASH_NTS_AMT")%></FAMILY_CASH_NTS_AMT>
+			<FAMILY_CASH_ETC_AMT><%=Rs1("FAMILY_CASH_ETC_AMT")%></FAMILY_CASH_ETC_AMT>
+			<FAMILY_DONATION_NTS_AMT><%=Rs1("FAMILY_DONATION_NTS_AMT")%></FAMILY_DONATION_NTS_AMT>
+			<FAMILY_DONATION_ETC_AMT><%=Rs1("FAMILY_DONATION_ETC_AMT")%></FAMILY_DONATION_ETC_AMT>			
+		</DETAIL_SUBREPORT_1>
+		<%
+			i = i + 1
+			Rs1.MoveNext
+		Wend
+
+		Rs1.Close
+		Set Rs1 = Nothing
+		%>
+	</DETAIL>
+<%
+	End If	
+	Rs.MoveNext
+	Wend
+	Set Rs = Nothing
+%>
+</root>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->

@@ -1,0 +1,51 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+lrgCd=request("lrgCd_div")
+	sDef = " select "
+	sDef = sDef & "		d.lrgCd as lrgCd, d.lrgNm as lrgNm, h.smlCd, h.smlNm, h.use_yn, h.medium_code " 
+	sDef = sDef & "		, case when h.use_yn = 'Y' then '예' else '아니오' end as use_nm ,count(*) over() as cnt"
+	sDef = sDef & "		from tbl_m_hada_div d "
+	sDef = sDef & "		left outer join tbl_m_hada h on d.cmpCd = h.cmpCd and d.lrgCd = h.lrgCd "
+	sDef = sDef & " where ( d.cmpCd = '" & session("cmpCd") & "' or d.cmpCd = 'pubc' )  "						
+	sDef = sDef & " and d.use_yn = 'Y' "
+	sDef = sDef & " and d.lrgCd not like 'app_%' "
+
+
+	If lrgCd <> "" then
+		sDef = sDef & " and d.lrgCd = '" & lrgCd & "' "
+	End If 
+
+	sDef = sDef & " order by d.lrgNm asc , d.lrgCd asc "
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+a="<a href='aa75.kmf?lrgCd="&Rs("lrgCd")&"&smlCd="&Rs("smlCd")&"&smlNm="&Rs("smlNm")&"&use_yn="&Rs("use_yn")&"&medium_code="&Rs("medium_code")&"'>"&Rs("lrgNm")&"</a>"
+b="<a href='aa75.kmf?lrgCd="&Rs("lrgCd")&"&smlCd="&Rs("smlCd")&"&smlNm="&Rs("smlNm")&"&use_yn="&Rs("use_yn")&"&medium_code="&Rs("medium_code")&"'>"&Rs("smlCd")&"</a>"
+c="<a href='aa75.kmf?lrgCd="&Rs("lrgCd")&"&smlCd="&Rs("smlCd")&"&smlNm="&Rs("smlNm")&"&use_yn="&Rs("use_yn")&"&medium_code="&Rs("medium_code")&"'>"&Rs("smlNm")&"</a>"
+d="<a href='aa75.kmf?lrgCd="&Rs("lrgCd")&"&smlCd="&Rs("smlCd")&"&smlNm="&Rs("smlNm")&"&use_yn="&Rs("use_yn")&"&medium_code="&Rs("medium_code")&"'>"&Rs("use_nm")&"</a>"
+%>
+    [
+      "<%=a%>",
+      "<%=b%>",
+      "<%=c%>",
+      "<%=d%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

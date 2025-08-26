@@ -1,0 +1,71 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	cmpCd = Session("cmpCd")
+	process = request("process")
+	wrkToday = request("wrkToday")
+	scmpCd = Request("scmpCd")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.cmpCd						as	cmpCd "
+	sDef = sDef & " ,a.empCd						as	empCd "
+	sDef = sDef & " ,a.nmKrn						as	nmKrn "
+	sDef = sDef & " ,b.cmpGngHour			as	cmpGngHour "
+	sDef = sDef & " ,b.cmpQtngHour		as	cmpQtngHour "
+	sDef = sDef & " ,b.latitude					as	cmpLatitude "
+	sDef = sDef & " ,b.longitude				as	cmpLongitude "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " Left Outer Join tbl_m_haab B On A.cmpCd = B.cmpCd "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And a.dprCd = '" & session("dprCd") & "'"
+	sDef = sDef & " And a.Work_State = 'A001' "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Rs.EOF and Rs.BOF Then
+		Response.write "등록된 사원이 없습니다."
+		Response.End
+	Else
+
+			While Not Rs.EOF
+
+				If process = "gng" then
+					rDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkToday &"') = 0 "
+					rDef = rDef & " Begin "
+					rDef = rDef & " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd) "
+					rDef = rDef & " values('sub16/aa60_create/1','"&Rs("nmKrn")&"','"&Rs("cmpGngHour")&"','','"&Rs("empCd")&"','"&cmpCd&"','"&wrkToday&"','','','"&Rs("cmpLatitude")&"','"&Rs("cmpLongitude")&"','86','','','','Y','"&Session("userId")&"','"&now()&"','','','', '"& scmpCd &"') "
+					rDef = rDef & " End "
+					'Response.write rDef
+					'Response.end
+					Dbcon.Execute(rDef)
+				ElseIf process = "qtng" Then
+
+					'rDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkToday &"' and isnull(qtngTime,'') <> '' ) = 0 "
+					rDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkToday &"' and len(isnull(qtngTime,'')) >= 5 ) = 0 "
+					rDef = rDef & " Begin "
+					rDef = rDef & " update absnAndTrdn set qtngTime = '"&Rs("cmpQtngHour")&"' ,qtnglatitude = '"&Rs("cmpLatitude")&"',qtngLongitude = '"&Rs("cmpLongitude")&"',mdfer = '"&Session("userId")&"',mdfDt = '"&now()&"' Where cmpCd = '"&cmpCd&"' and empCd = '"&Rs("empCd")&"' and wrkToday = '"&wrkToday&"'"
+					rDef = rDef & " End "
+					'Response.write rDef
+					'Response.end
+					Dbcon.Execute(rDef)
+				End if
+
+				Rs.MoveNext
+			Wend
+		End If
+	
+		Set Rs = Rs.NextRecordSet
+		Set Rs = Nothing
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='aaF60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

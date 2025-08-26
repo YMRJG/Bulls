@@ -1,0 +1,299 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<script>
+function passok(val,val1) {
+if (val!='N')
+{
+	location.href="aa20.kmf?hand_phone="+val1;
+} else {
+
+       $.ajax({
+            type: "POST",
+            url: "/ajax/ajax_pass.kmf",
+            data: { 'hand_phone': val1 },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+               
+				alert(data.ResultMessage);
+				document.Nform.submit();                
+			}
+        });
+
+}
+}
+function passno(val,val1) {
+if (val!='N')
+{
+
+       $.ajax({
+            type: "POST",
+            url: "/ajax/ajax_passno.kmf",
+            data: { 'hand_phone': val1,'passno': 'Y' },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+               
+				alert(data.ResultMessage);
+				document.Nform.submit();                
+			}
+        });
+} else {
+
+       $.ajax({
+            type: "POST",
+            url: "/ajax/ajax_passno.kmf",
+            data: { 'hand_phone': val1,'passno': 'N' },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+               
+				alert(data.ResultMessage);
+				document.Nform.submit();                
+			}
+        });
+
+}
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>면접제의</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">환경설정</a></li>
+        <li class="active">면접제의</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-info">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<!--<li class=""><span><a class="tab" href="aa10.kmf">신규</a></span></li>-->
+					<li class="current"><span><a class="tab" href="aa11.kmf">목록</a></span></li>
+				</ul>  
+				</div>
+
+            <div class="box-body table-responsive">
+			<form name="Nform" method="POST" action="aa20_list.kmf">
+			</form>
+                 <table class="table  table-bordered table-striped">
+                  <thead>
+                    <tr>
+                      <th>성명</th>
+                      <th>발송일</th>
+                      <th>수신</th>
+                      <th>입사지원서</th>
+                      <th>이력서</th>
+                      <th>자기소개서</th>
+                      <th>합격여부</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+<%
+		sDef = ""
+		sDef = sDef & " select *,isnull(passYn,'') as passYn,isnull(smsCnt,0) as smsCnt "
+		sDef = sDef & " from tbl_t_interview "
+		sDef = sDef & " where cmpCd='"&cmpCd&"'  order by sendDate desc"
+
+		Set sRs = dbcon.execute(sDef)
+
+		If Not(sRs.eof And sRs.bof) Then
+		vLoop=0
+		Do Until sRs.eof
+		nmKrn=sRs("nmKrn")
+		sendDate=sRs("sendDate")
+		susin=""
+		hand_phone=Replace(sRs("hand_phone"),"-","")
+		deMandFile=sRs("demandFile")
+		filename1=sRs("filename1")
+		filename2=sRs("filename2")
+		filename3=sRs("filename3")
+		acceptYn=sRs("acceptYn")
+		passYn=sRs("passYn")
+
+		'ardeMandFile=Split(deMandFile,",","")
+		'For i=0 To Ubound(ardeMandFile)
+		'	If i=0 Then
+		'	dmf1 = ardeMandFile(i)
+		'	End if
+		'	If i=1 Then
+		'	dmf2 = ardeMandFile(i)
+		'	End if
+		'	If i=2 Then
+		'	dmf3 = ardeMandFile(i)
+		'	End if
+		'Next
+
+%>
+					<tr>
+                      <th><%=nmKrn%></th>
+                      <th><%=sendDate%></th>
+                      <th><%=acceptYn%></th>
+                      <th><%If filename1<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename1%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename2<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename2%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename3<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename3%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th>
+					  <%If passYn="" then%>
+					  <button type="button" class="btn-sm btn-info" onclick="passok('Y','<%=hand_phone%>')">합격</button> 
+					  <button type="button" class="btn-sm btn-danger" onclick="passok('N','<%=hand_phone%>')">불합격</button>
+					  <%else%>
+						  <%If passYn="Y" then%>
+							<button type="button" class="btn-sm btn-info" onclick="passno('Y','<%=hand_phone%>')">합격취소</button>
+						  <%else%>
+							<button type="button" class="btn-sm btn-danger" onclick="passno('N','<%=hand_phone%>')">불합격취소</button>
+						  <%End if%>
+					  <%End If%>
+					  </th>
+                    </tr>
+<%
+		sRs.movenext
+		vLoop=vLoop+1
+		Loop
+		End If
+		sRs.close
+		Set sRs = nothing
+
+%>
+<!--                    <tr>
+                      <th>김길동</th>
+                      <th>2021-01-05</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                    </tr>
+                    <tr>
+                      <th>김길금</th>
+                      <th>2021-01-07</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>-->
+                  </tbody>
+                </table>
+
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

@@ -1,0 +1,83 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+fctCd=Request("fctCd")
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 	c.*,d.contractNo as scontractNo,a.fctCd as fctCd,a.fctNm as fctNm,  count(*) over() as cnt "
+	sDef = sDef & " From tbl_d_haac a"
+	sDef = sDef & "		left outer join (select max(idx) as idx,cmpCd,fctCd,contractNo,max(contractNum) as contractNum "
+	sDef = sDef & "		,max(contractNm) as contractNm,max(contractFrom) as contractFrom,max(contractTo) as contractTo "
+	sDef = sDef & "		     from tbl_d_contract group by cmpCd,fctCd,contractNo) c on a.cmpCd = c.cmpCd and a.fctCd = c.fctCd " '사업장명
+	sDef = sDef & "		left outer join (select contractNo,max(contractNum) as contractNum,cmpCd,fctCd from tbl_d_detail group by cmpCd,fctCd,contractNo) d "
+	sDef = sDef & "		on a.cmpCd = d.cmpCd and a.fctCd = d.fctCd and c.contractNo = d.contractNo and c.contractNum = d.contractNum " '사업장명
+	'sDef = sDef & "		left outer join tbl_m_hada e on a.cmpCd = e.cmpCd and  c.contractNum = e.smlCd and e.lrgCd = 'Handicap_div' " '사업장명
+	sDef = sDef & " Where A.cmpCd = 'C200' "
+
+	If fctCd<>"" Then
+	sDef = sDef & " and A.fctCd = '"&fctCd&"' "
+	End if
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   idx=oRs("idx")
+					   fctNm=oRs("fctNm")
+					   fctCd=oRs("fctCd")
+					   contractNo=oRs("contractNo")
+					   scontractNo=oRs("scontractNo")
+					   contractNum=oRs("contractNum")
+					   contractNm=oRs("contractNm")
+					   contractFrom=oRs("contractFrom")
+					   contractTo=oRs("contractTo")
+					   entryBtn="<button class='btn btn-info' onclick=Row_New('"&fctCd&"');>신규계약</button>"
+					   If contractNo <> "" then
+						   modBtn="<button class='btn btn-warning' onclick=goPage('aa75.kmf','"&fctCd&"','"&idx&"');>계약수정</button>"
+						   If scontractNo<>"" then
+						   sentryBtn="<button class='btn btn-primary' onclick=Row_New1('"&fctCd&"','"&idx&"');>산출내역 현황</button>"
+						   Else
+						   sentryBtn="<button class='btn btn-info' onclick=Row_New2('"&fctCd&"','"&idx&"');>산출내역 등록</button>"
+						   End if
+						   smodBtn="<button class='btn btn-success' onclick=Row_New3('"&fctCd&"','"&idx&"');>급여기초생성</button> <button class='btn btn-success' onclick=Row_New11('"&fctCd&"','"&idx&"');>기타청구생성</button>"
+					   Else
+						   modBtn=""
+						   sentryBtn=""
+						   smodBtn=""
+					   End if
+					   'If scontractNo <> "" then
+					   'sentryBtn="<button class='btn btn-warning' onclick=Row_New1('"&fctCd&"','"&idx&"');>산출내역 신규/수정</button>"
+					   'smodBtn="<button class='btn btn-primary' onclick=Row_New1('"&fctCd&"','"&idx&"');>급여자료생성</button>"
+					   'Else
+					   'smodBtn=""
+					   'End if
+	%>
+    [
+
+	  "<%=fctNm%>",
+	  "<%=contractNo%>",
+	  "<%=contractNum%>",
+	  "<%=contractNm%>",
+	  "<%=contractFrom%>",
+	  "<%=contractTo%>",
+	  "<%=entryBtn%>",
+	  "<%=modBtn%>",
+	  "<%=sentryBtn%>",
+	  "<%=smodBtn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

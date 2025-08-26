@@ -1,0 +1,61 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select a.idx, a.cmpCd, a.empCd, a.dprCd, a.fctCd, a.seq, a.pst, a.work_type, a.contract_No, "
+	sDef = sDef & "        h.dprNm, d.fctNm, c.contract_order , c.contract_nm ,c.contract_money, m.smlNm, "	
+	sDef = sDef & "		( select smlNm from tbl_m_hada where lrgCd = 'contract_Gubun' and cmpCd = '" & session("cmpCd") & "'  and smlCd = c.contract_kind ) as contract_kindNm,  "
+	sDef = sDef & "		( select smlNm from tbl_m_hada where lrgCd = 'contract_Div' and cmpCd = '" & session("cmpCd") & "' and smlCd = c.contract_Gubun ) as contract_GubunNm "
+	sDef = sDef & "		,  count(*) over() as cnt "
+	sDef = sDef & "	From tbl_d_security a "
+	sDef = sDef & "		left outer join tbl_m_haad h on a.cmpCd = h.cmpCd and a.dprCd = h.dprCd "
+	sDef = sDef & "		left outer join tbl_d_haac d on a.cmpCd = d.cmpCd and a.dprCd = d.dprCd and a.fctCd = d.fctCd "
+	sDef = sDef & "		left outer join tbl_m_hada m on a.cmpCd = m.cmpCd and m.lrgCd = 'Handicap_div' and a.seq = m.smlCd "
+	sDef = sDef & "		left outer join tbl_d_contract c on a.cmpCd = c.cmpCd and a.contract_No = c.contract_No "
+	sDef = sDef & "	Where a.cmpCd = '"& session("cmpCd") & "'"
+'Response.write sDef
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   dprNm=oRs("dprNm")
+					   fctNm=oRs("fctNm")
+					   contract_order=oRs("contract_order")
+					   contract_nm=oRs("contract_nm")
+					   contract_no=oRs("contract_no")
+					   contract_kindNm=oRs("contract_kindNm")
+					   contract_GubunNm=oRs("contract_GubunNm")
+					   contract_money=oRs("contract_money")
+					   smlNm=oRs("smlNm")
+					%>
+
+
+    [
+
+     "<%=dprNm%>",
+		"<%=fctNm%>",
+      "<%=contract_order%>",
+      "<%=contract_nm%>",
+      "<%=contract_no%>",
+      "<%=contract_kindNm%>",
+      "<%=contract_GubunNm%>",
+      "<%=contract_money%>",
+      "<%=smlNm%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

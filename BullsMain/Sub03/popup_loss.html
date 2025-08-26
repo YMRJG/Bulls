@@ -1,0 +1,193 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+lrgCd = Request("Value")
+filed = Request("filed")
+searchString = Request("searchString")
+%>
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/prefixfree.min.js"></script>
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<%If lrgCd="lossOfPnsnCode" Then%>
+<title>연금 상실부호</title>
+<%ElseIf lrgCd="erndTheFrstDay" then%>
+<title>연금 초일취득,당월상실자납부여부</title>
+<%ElseIf lrgCd="hltInsLossOfCode" then%>
+<title>건강상실부호</title>
+<%ElseIf lrgCd="hltInsLastYearSStlm" then%>
+<title>건강 전년도 정산구분</title>
+<%ElseIf lrgCd="emplInsrLossOfCode" then%>
+<title>고용 상실사유</title>
+<%ElseIf lrgCd="indsAcdnInsrLossOfCode" then%>
+<title>산재 상실사유</title>
+<%End if%>
+	<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<script language="JavaScript">
+<!--
+function test(a)
+{
+
+	var openerID
+	openerID="<%=lrgCd%>"
+	if (openerID == "lossOfPnsnCode" || openerID == "hltInsLossOfCode" )
+	{
+		if (a.length =="1")
+		{
+			a='0'+a;
+		}
+	}
+	opener.document.Nform.<%=filed%>.value=a;
+	window.close();
+	
+}
+
+function searchBtn(){
+	alert(form.lrgCd.value);
+	alert(form.filed.value);
+	alert(form.searchString.value);
+	form.action="popup.html"
+	form.submit();
+	return;
+}
+
+//-->
+</script>
+</head>
+<body>
+<%If lrgCd="lossOfPnsnCode" Then%>
+<center><h1>연금 상실부호</h1></center>
+<%ElseIf lrgCd="erndTheFrstDay" then%>
+<center><h1>연금 초일취득,당월상실자납부여부</h1></center>
+<%ElseIf lrgCd="hltInsLossOfCode" then%>
+<center><h1>건강상실부호</h1></center>
+<%ElseIf lrgCd="hltInsLastYearSStlm" then%>
+<center><h1>건강 전년도 정산구분</h1></center>
+<%ElseIf lrgCd="emplInsrLossOfCode" then%>
+<center><h1>고용 상실사유</h1></center>
+<%ElseIf lrgCd="indsAcdnInsrLossOfCode" then%>
+<center><h1>산재 상실사유</h1></center>
+<%End if%>
+<%
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+
+
+rDef = ""
+rDef = rDef & " ( "
+rDef = rDef & " Select "
+rDef = rDef & " smlCd								as	smlCd "
+rDef = rDef & " ,smlNm								as	smlNm "
+rDef = rDef & " From tbl_m_hada "
+rDef = rDef & " Where cmpCd = ''pubc'' "
+rDef = rDef & " And lrgCd = ''"&lrgCd&"'' "
+If searchString <> "" Then
+rDef = rDef & " And smlNm like ''%"&searchString&"%'' "
+End if
+rDef = rDef & " ) A "
+
+'Response.write rDef
+'Response.end
+PageSize = 10	
+
+
+sDef = ""
+sDef = sDef & " Exec sp_paging  "	
+sDef = sDef & "				 'A.*'"					
+sDef = sDef & "				,'A.smlCd'"			
+sDef = sDef & "				,'"& rDef & "'"			
+sDef = sDef & "				," & Page 				
+sDef = sDef & "				," & PageSize			
+sDef = sDef & "				,1"						
+sDef = sDef & "				,1"						
+sDef = sDef & "				,''"					 
+sDef = sDef & "				,''"					
+sDef = sDef & "				,''"					
+'Response.write sDef
+'Response.end
+
+Set Rs = Dbcon.Execute (sDef)
+%>
+<div class="left_list mt20">
+<form name='form' method='post'>
+<input type="hidden" name='lrgCd' value='<%=lrgCd%>'>
+<input type="hidden" name='filed' value='<%=filed%>'>
+
+	<table width="100%">
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:50%">
+			<col style="width:50%">
+		</colgroup>
+		<thead>
+		<tr>
+		<th> 부호 / 내용 </th>
+		</tr>
+		<%
+		If (Rs.EOF and Rs.BOF) Then
+		%>
+			<tr class="text-center" height="27"> 
+				<td bgcolor=ffffff colspan="12">해당 조건에 대한 데이터가 없습니다.</td>
+			</tr>
+		<%
+		Else
+			i = 0
+			While Not Rs.EOF 
+		%>
+		<tr>
+		<td><a onclick="javascript:test('<%=Csng(Rs("smlCd"))%>');"><%=Rs("smlCd")%> / <%=Rs("smlNm")%></a></td>
+		</tr>
+		<%
+				Rs.MoveNext 
+				i= i + 1
+			wEnd
+
+			Set Rs = Rs.NextRecordSet
+			
+			TotalPage = Rs("PageCount")				
+					
+			Rs.Close
+			Set Rs = Nothing
+		End If
+		%>
+	</table>
+</div>
+	<div class="btn_area">
+	<span class="pull-right">	<input type = 'text'class='input_s_50' name='searchString' value="<%=searchString%>"> <button type="button" class="btn_blue ml5" id="excelBtn" onclick="javascript:searchBtn();"><i class="icon-file-excel" style="vertical-align:-2px; color:#fff"> 검색</button></span>
+	</div>
+<div class="pagination mt30" title="페이지 수 매기기">
+	<span class="control">
+		<% If Cint(Page) > 1 Then %>
+			<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&value=<%=lrgCd%>&filed=<%=filed%>"><i class="ic">‹</i></a></span>
+		<% End if%>
+	</span>
+
+	<span class="pages">
+		<% If TotalPage > 0 Then %>
+				<span class="m on"><a href="#"><%=Page%></a></span> /
+				<span class="m"><a href="#"><%=TotalPage%></a></span>
+		<% End if%>
+	</span>
+
+	<span class="control">
+		 <% If Cint(Page) < TotalPage Then %>
+			<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&value=<%=lrgCd%>&filed=<%=filed%>"><i class="ic">›</i></a></span>
+		<% End if%>
+	</span>
+</div>
+</form>
+</body>
+</html>

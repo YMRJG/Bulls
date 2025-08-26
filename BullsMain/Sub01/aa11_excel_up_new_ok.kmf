@@ -1,0 +1,170 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<!--include file="sysPubFunction.html" -->
+<%
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+  Set theFields = File 'UploadForm("qFileName")(1)
+'Response.write "aa" & theFields.FileExists
+'Response.end
+  if theFields.FileExists then
+    qFileName = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(qFileName, ".") <> 0 then
+      FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+      ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+    else
+      FileOnly = qFileName
+      ExtOnly  = ""
+    end if
+ 	If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".jpeg" or Lcase(ExtOnly) = ".pdf") Then
+		response.write "<script language='javascript'>"
+		response.write "alert('확장자가 .xls .xlsx .pdf 또는 이미지확장자 와같은 파일만 업로드 가능 합니다.');"
+		response.write "history.back(-2);"
+		response.write "</script>"
+		response.end
+	End If  
+    Path2 = Path1 & "\" & qFileName
+  
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  qFilename = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+'Response.Write Path2 & " 저장완료<br>"
+      theFields.Save Path2
+
+'	  response.end
+    end if
+  end if
+ If UploadForm("mode") = "0" Then'문의 처음 쓸때
+	idx=iMaxidx
+	email=session("Email")
+	empCd=session("empCd")
+ else'답변달때
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+ End If
+'파일끝
+	FileAdd = qFilename
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+Dim HelloDBTYPE, ServerID, UID ,PWD
+Dim Connection_Session,	Dbcon, Rs1
+Dim SERV_TYPE, Base_Year, Seq_No
+
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+'Upload_Dir = "D:\Was\Upload\A1_Data\" & cmpCd & "\"
+
+Const MAX_SIZE = 200000240     '최대 업로드 크기
+   
+'/** 업로드 Form 데이타 **/
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+  				
+
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize = 1024 * 1024 * 500'100MB
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+Dim ExcelCon   : Set ExcelCon = Server.CreateObject("ADODB.Connection")
+Dim strExcCon, ExcelRs, SQL, subSQL
+Dim arrInsertSQL()	 
+
+'Upload_Dir = "D:\Was\Upload\A1_Data\"
+'Up_Load.Start Upload_Dir
+
+cmpCd = session("cmpCd")
+userId = session("userId")
+'1 국민연금 고지
+'2 국민연금 소급
+'3 건강 고지
+'4 고용 고지
+fieldGu = UploadForm("fieldGu")
+
+Fileattach = UploadForm("file1")
+'Response.write "aa" & UploadForm("file1")
+'Response.end
+SERV_TYPE = UploadForm("SERV_TYPE")
+Table_Name = UploadForm("Table_Name")
+
+
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+Path1 = SERVER.MapPath("\upload\" & cmpCd & "")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+'####################################################
+	nFile = FileAdd(UploadForm("file1")(1))
+'####################################################
+
+	if InStrRev(nFile, ".") <> 0 then
+      FileOnly = Left(nFile, InStrRev(nFile, ".") - 1)
+      ExtOnly  = Mid(nFile, InStrRev(nFile, "."))
+    else
+      FileOnly = nFile
+      ExtOnly  = ""
+    end If
+ 	If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".jpeg" or Lcase(ExtOnly) = ".pdf") Then
+		response.write "<script language='javascript'>"
+		response.write "alert('확장자가 .xls .xlsx .pdf 또는 이미지확장자 와같은 파일만 업로드 가능 합니다.');"
+		response.write "history.back(-2);"
+		response.write "</script>"
+		response.end
+	End If    
+Path2 = Path1 & "\" & nFile
+'Response.write nFile
+'Response.end
+
+'엑셀자료 입력
+Dim arHead(200)
+Dim arValue(200)
+
+'If fieldGu="5" Then
+'sDef=""
+'sDef=sDef&"Exec sp_Insert_nhi '"&cmpCd&"','"&Path2&"','"&session("userId")&"'"
+'Response.write sDef
+'Response.end
+'else
+%>
+<%If fieldGu="1" then%>
+<!--#include file="include/up_caab_1_inc.kmf"-->
+<%ElseIf fieldGu="2" then%>
+<!--#include file="include/up_caab_2_inc.kmf"-->
+<%ElseIf fieldGu="3" then%>
+<!--#include file="include/up_caab_3_inc.kmf"-->
+<%ElseIf fieldGu="4" then%>
+<!--#include file="include/up_caab_4_inc.kmf"-->
+<%End if%>
+<!--#include virtual="/include/dbClose.html" -->
+<script>
+var chk_name = "Y";
+	if (chk_name != "")
+	{
+		alert("엑셀업로드가 완료되었습니다.");
+	}
+	location.href = "aaF11.kmf";
+</script>
+<!--include file="include/sp_eaba_inc.exp"-->

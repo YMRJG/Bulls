@@ -1,0 +1,256 @@
+<%
+check = Request("check")
+%>
+<script language="JavaScript">
+function SetChecked()
+{
+	frm=document.form ;
+    len = frm.elements.length;
+    var i=0;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked==true)
+			{
+				frm.elements[i].checked=false;
+			} else {
+				frm.elements[i].checked=true;
+			}
+        }
+	}document.form.elements
+}
+
+function chkSend(checkVal){
+	if (checkVal == 'all')
+	{
+		document.form.check[0].checked=true;
+		document.form.check[1].checked=false;
+	}
+	if (checkVal == 'people')
+	{
+		document.form.check[0].checked=false;
+		document.form.check[1].checked=true;
+	}
+
+}
+function searchPeople(){
+	document.form.submit();
+	return;
+}
+function sendMail(){
+	form.action="aa84_ok.kmf"
+	form.submit();
+	return;
+}
+function partMailSend(en) {
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+
+	//frm.empCd.value="";
+	//frm.all.value="";
+	 if (confirm("선택한 분에게 급여명세 안내메일을 보내시겠습니까?")){
+		frm.action="aa84_ok.kmf";
+		frm.submit();
+	}
+
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여명세서메일발송 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여명세서메일발송</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">급여계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">급여명세서</a></span></li>
+					<li class=""><span><a class="tab" href="aa82.kmf">전월이전급여명세</a></span></li>
+					<li class=""><span><a class="tab" href="aa91.kmf">급여마감</a></span></li>
+					<li class="current"><span><a class="tab" href="aa84.kmf">급여명세서메일발송</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+
+					<form name="sform" action="aa91.kmf" method="post">
+						<div class="searchbox">
+							<ul>	
+								<li><span>■ 지급년월 </span> <input size="10" class=input_s_30 id="prvYymm" name="prvYymm" maxlength="7" value="<%=prvYymm%>" onkeypress="return Check_prvYymm(this)" onKeyUp="return Convert_Yymm(this)"> <input type="button" id="btn_prvYymm" value="" /></li> 
+								<li><span>■ 급/상여 구분 </span> 
+													<%
+												sDef = ""
+												sDef = sDef & " Select"
+												sDef = sDef & "			smlCd,"
+												sDef = sDef & "			smlNm "
+												sDef = sDef & "	From"
+												sDef = sDef & "			tbl_m_hada"
+												sDef = sDef & "	Where"
+												sDef = sDef & "			lrgCd = 'sqnNmb'"
+												sDef = sDef & "		and cmpCd = '"&cmpCd&"'""
+												sDef = sDef & " Order By "
+												sDef = sDef & "			smlCd"
+
+												Set Rs1 = dbCon.Execute (sDef)
+											  %>
+													<select name="sqnNmb" class="select_s_30">
+												  <%
+													While Not Rs1.EOF
+												  If sqnNmb = Trim(Rs1("smlCd")) then
+											  %>
+													<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+											  <%
+												  Else
+											  %>
+													<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+											  <%
+												  End If
+													Rs1.MoveNext
+													Wend
+											  %>
+												  </select>	
+								
+								&nbsp;</li> 
+								<li><span>■ 발송타입 </span>
+								전체<input type='checkbox' class='chkbox' name='check' value='all' onclick="javascript:chkSend('all');" <%If check="all" Then Response.write "checked" End if%> />&nbsp;
+								개별<input type='checkbox' class='chkbox'  name='check' value='people' onclick="javascript:chkSend('people');"<%If check="people" Then Response.write "checked" End if%> /></li> 
+								<li>
+									<button type="submit" class="btn btn-default" onclick="javascript:searchPeople();">조회</button>	
+								</li> 
+								<li>
+									<button type="submit" class="btn btn-default" onclick="javascript:partMailSend();">발송</button>	
+								</li> 
+							</ul>
+						</div>
+					</form>
+
+					<div class='tb_list' <%If check="people" Then Response.write "" Else Response.write "style='display:none;'" End if%>>
+						<table>
+							<caption>메일 발송 대상 인원</caption>
+								<colgroup>
+									<col style="width:5%">
+									<col style="width:5%">
+									<col style="width:15%">
+									<col style="width:15%">
+									<col style="width:60%">
+								</colgroup>
+							<tbody>
+								<tr>
+									<th><input type="checkbox" name="All" onClick="javascript:SetChecked();"></th>
+									<th>순번</th>
+									<th>사번</th>
+									<th>이름</th>
+									<th>메일주소</th>
+								</tr>
+						<%
+							prvYymm = Request("prvYymm")
+							RowCnt = 1
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & " a.cmpCd														as	cmpCd "
+							sDef = sDef & " ,a.empCd														as	empCd "
+							sDef = sDef & " ,a.nmKrn															as	nmKrn "
+							sDef = sDef & " ,b.Email															as	Email "
+							sDef = sDef & " From tbl_t_cbac A "
+							sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and a.empCd = b.empCd "
+							sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+							sDef = sDef & " And a.prvYymm = '" & prvYymm & "'"
+							sDef = sDef & " And IsNull(b.Email,'') <> ''"
+
+
+							'Response.write sDef
+							Set Rs = Dbcon.Execute(sDef)
+												If Not (Rs.EOF or Rs.BOF) Then
+													While Not Rs.EOF 
+
+												%>
+								<tr>
+									<td><input type='checkbox' name='chk' value='<%=Rs("empCd")%>'></td>
+									<td><%=RowCnt%></td>
+									<td><%=Rs("empCd")%></td>
+									<td><%=Rs("nmKrn")%></td>
+									<td><%=Rs("Email")%></td>
+								</tr>
+						<%
+													RowCnt = RowCnt+1
+													Rs.MoveNext
+
+													Wend
+												End If
+
+												Set Rs = Nothing
+
+						%>
+
+							</tbody>
+						</table>
+					</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer;
+	border:0;
+	height:24px;
+}
+</style>

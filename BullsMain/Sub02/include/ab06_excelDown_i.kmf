@@ -1,0 +1,234 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+
+
+Response.Buffer = TRUE
+Response.ContentType = "application/vnd.ms-excel"
+Response.CacheControl = "public"
+Response.AddHeader "Content-Disposition", "attachment;filename=down.xls"
+
+'Response.End
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+
+</head>
+<%
+
+	cmpCd = Request("cmpCd")
+	prvYymm = Request("prvYymm")
+	sqnNmb = Request("sqnNmb")
+	Prev_Yymm = Mid(DateAdd("m",-1,prvYymm),1,7)
+'Response.write cmpCd &"^"& prvYymm &"^"& sqnNmb
+'Response.end
+
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & " 		prvYymm,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A001),0)			as Count_A001,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A001),0)			as Pay_A001,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A002),0)			as Count_A002,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A002),0)			as Pay_A002,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A003),0)			as Count_A003,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A003),0)			as Pay_A003,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A004),0)			as Count_A004,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A004),0)			as Pay_A004,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A005),0)			as Count_A005,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A005),0)			as Pay_A005,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A006),0)			as Count_A006,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A006),0)			as Pay_A006,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A011),0)			as Count_A011,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A011),0)			as Pay_A011,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A007),0)			as Count_A007,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A007),0)			as Pay_A007,"
+	sDef = sDef & " 		IsNull(Sum(Tot_Pay)	,0)			as Pay_Tot"
+	sDef = sDef & " From"
+	sDef = sDef & " 		("
+	sDef = sDef & " 		Select"
+	sDef = sDef & " 				prvYymm,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A001' Then Count(empCd) End,0)					as Cnt_A001,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A001' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A001,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A002' Then Count(empCd) End,0)					as Cnt_A002,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A002' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A002,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A003' Then Count(empCd) End,0)					as Cnt_A003,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A003' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A003,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A004' Then Count(empCd) End,0)					as Cnt_A004,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A004' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A004,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A005' Then Count(empCd) End,0)					as Cnt_A005,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A005' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A005,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A006' Then Count(empCd) End,0)					as Cnt_A006,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A006' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A006,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A011' Then Count(empCd) End,0)					as Cnt_A011,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A011' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A011,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A007' Then Count(empCd) End,0)					as Cnt_A007,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A007' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)		as Pay_A007,"
+	sDef = sDef & " 				Sum(prvTotal) - Sum(IsNull(No_Pay_Amt,0))															as Tot_Pay"
+	sDef = sDef & " 		From"
+	sDef = sDef & " 				tbl_t_cbac"
+	sDef = sDef & " 		Where"
+	sDef = sDef & " 				cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 			and prvYymm Like '"& prvYymm &"%'"
+	sDef = sDef & " 		Group By"
+	sDef = sDef & " 				prvYymm,sqnNmb"
+	sDef = sDef & " 		) A"
+	sDef = sDef & " Group By"
+	sDef = sDef & " 		prvYymm"
+	sDef = sDef & " "
+	sDef = sDef & " UNION"
+	sDef = sDef & " "
+	sDef = sDef & " Select"
+	sDef = sDef & " 		'총계',"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A001),0)			as Count_A001,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A001),0)			as Pay_A001,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A002),0)			as Count_A002,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A002),0)			as Pay_A002,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A003),0)			as Count_A003,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A003),0)			as Pay_A003,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A004),0)			as Count_A004,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A004),0)			as Pay_A004,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A005),0)			as Count_A005,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A005),0)			as Pay_A005,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A006),0)			as Count_A006,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A006),0)			as Pay_A006,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A011),0)			as Count_A011,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A011),0)			as Pay_A011,"
+	sDef = sDef & " 		IsNull(Sum(Cnt_A007),0)			as Count_A007,"
+	sDef = sDef & " 		IsNull(Sum(Pay_A007),0)			as Pay_A007,"
+	sDef = sDef & " 		IsNull(Sum(Tot_Pay)	,0)			as Pay_Tot"
+	sDef = sDef & " From"
+	sDef = sDef & " 		("
+	sDef = sDef & " 		Select"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A001' Then Count(empCd) End,0)						as Cnt_A001,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A001' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A001,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A002' Then Count(empCd) End,0)						as Cnt_A002,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A002' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A002,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A003' Then Count(empCd) End,0)						as Cnt_A003,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A003' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A003,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A004' Then Count(empCd) End,0)						as Cnt_A004,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A004' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A004,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A005' Then Count(empCd) End,0)						as Cnt_A005,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A005' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A005,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A006' Then Count(empCd) End,0)						as Cnt_A006,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A006' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A006,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A011' Then Count(empCd) End,0)						as Cnt_A011,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A011' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A011,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A007' Then Count(empCd) End,0)						as Cnt_A007,"
+	sDef = sDef & " 				IsNull(Case When sqnNmb = 'A007' Then Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0)) End,0)			as Pay_A007,"
+	sDef = sDef & " 				Sum(IsNull(prvTotal,0)) - Sum(IsNull(No_Pay_Amt,0))														as Tot_Pay"
+	sDef = sDef & " 		From"
+	sDef = sDef & " 				tbl_t_cbac"
+	sDef = sDef & " 		Where"
+	sDef = sDef & " 				cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 			and prvYymm Like '"& prvYymm &"%'"
+	sDef = sDef & " 		Group By"
+	sDef = sDef & " 				sqnNmb"
+	sDef = sDef & " 		) A"
+
+'Response.write sdef
+'Response.end
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	sDef = ""
+	sDef = sDef & "	Select "
+	sDef = sDef & "			IsNull(Count(*),0) "
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_t_cbac "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		And prvYymm like '" & prvYymm & "%'"
+	sDef = sDef & "		And sqnNmb = 'A011'"
+
+	Set Rs1 = Dbcon.Execute(sDef)
+%>
+<body>
+<table>
+	<tr> 
+    <td  width=80 style='width:60pt' rowspan="2">지급년월</td>
+    <td  width=80 style='width:60pt' colspan="2">급여</td>
+    <td  width=80 style='width:60pt' colspan="2">상여</td>
+    <td  width=80 style='width:60pt' colspan="2">퇴직급여</td>
+    <td  width=80 style='width:60pt' colspan="2">기타급1</td>
+    <td  width=80 style='width:60pt' colspan="2">기타급2</td>
+    <td  width=80 style='width:60pt' colspan="2">기타급3</td>
+	 <td  width=80 style='width:60pt' colspan="2">기타급4</td>
+    <td  width=80 style='width:60pt' rowspan="2">계</td>
+  </tr>
+  <tr> 
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+    <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+	 <td  width=80 style='width:60pt'>　</td>
+    <td  width=80 style='width:60pt'>총지급액</td>
+  </tr>
+  <tbody>
+<%
+	If Rs1(0) = 0 Then
+		While Not Rs.EOF
+%>
+		  <tr <% If Rs("prvYymm") = "총계" Then response.write "bgcolor = F2F2E6" End If %>> 
+			 <td><%=Right(Rs("prvYymm"),2)%>월</td>
+			 <td><%=Rs("Count_A001")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A001"))%>　</td>
+			 <td><%=Rs("Count_A002")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A002"))%>　</td>
+			 <td><%=Rs("Count_A003")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A003"))%>　</td>
+			 <td><%=Rs("Count_A004")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A004"))%>　</td>
+			 <td><%=Rs("Count_A005")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A005"))%>　</td>
+			 <td><%=Rs("Count_A006")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A006"))%>　</td>
+			 <td><%=Rs("Count_A007")%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_A007"))%>　</td>
+			 <td><%=Convert_FormatNumber(Rs("Pay_Tot"))%>　</td>
+		  </tr>
+<%
+		Rs.MoveNext
+		Wend 
+	Else
+		While Not Rs.EOF
+ %>
+	  <tr <% If Rs("prvYymm") = "총계" Then response.write "bgcolor = F2F2E6" End If %>> 
+		 <td><%=Rs("prvYymm")%>　</td>
+		 <td><%=Rs("Count_A001")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A001"))%>　</td>
+		 <td><%=Rs("Count_A002")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A002"))%>　</td>
+		 <td><%=Rs("Count_A003")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A003"))%>　</td>
+		 <td><%=Rs("Count_A004")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A004"))%>　</td>
+		 <td><%=Rs("Count_A005")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A005"))%>　</td>
+		 <td><%=Rs("Count_A006")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A006"))%>　</td>
+		 <td><%=Rs("Count_A007")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A007"))%>　</td>
+		 <td><%=Rs("Count_A011")%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_A011"))%>　</td>
+		 <td><%=Convert_FormatNumber(Rs("Pay_Tot"))%>　</td>
+	  </tr>
+<%
+		Rs.MoveNext
+		Wend 
+	End If
+	Set Rs1 = Nothing
+	Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+</table>
+</body>

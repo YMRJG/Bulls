@@ -1,0 +1,132 @@
+<%
+
+	Dim SMS_NoSend
+	Process = chkRequest(Request("Process"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+	emp_sfctCd = chkRequest(Request("emp_sfctCd"),"x")
+	emp_sdprCd = chkRequest(Request("emp_sdprCd"),"x")
+	emp_work_state = chkRequest(Request("emp_work_state"),"x")
+	emp_nmKrn = chkRequest(Request("emp_nmKrn"),"x")
+
+	If Process = "Insert" Then
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			empCd "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_baab "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not (Rs.Eof Or Rs.Bof) Then
+%>
+			<script language="javascript">
+				alert("동일 사원번호가 있습니다.");
+				history.back();
+			</script>	
+<%
+			Response.End
+		Else
+			Process = "Save"
+		End If
+
+		Rs.Close
+		Set Rs = Nothing
+	End If
+
+	nmKrn = chkRequest(Request("nmKrn"),"x")
+	idNmb = chkRequest(Request("idNmb"),"x")
+	idNmb1 = Left(idNmb,6)
+	idNmb2 = right(idNmb,7)
+	fctCd = chkRequest(Request("fctCd"),"x")
+	dprCd = chkRequest(Request("dprCd"),"x")
+	Enter_Date = chkRequest(Request("Enter_Date"),"Date")
+	Retire_Date = chkRequest(Request("Retire_Date"),"Date")
+	
+	' 퇴사일자 입력된 경우 근무여부를 자동으로 퇴직으로 처리
+	If Retire_Date <> "" Then 
+		Work_State = "A005"
+	else
+		Work_State = chkRequest(Request("Work_State"),"x")
+	End if
+	pst = chkRequest(Request("pst"),"x")'직책
+	psf = chkRequest(Request("psf"),"x")'직급
+	route = chkRequest(Request("route"),"x")		' 근무형태
+	upmu = chkRequest(Request("upmu"),"x")		' 직무
+
+'Response.write sDef & "<--" & Process & "<br>"
+	Zip_Code = chkRequest(Request("Zip_Code"),"x")
+	Address = chkRequest(Request("Address"),"x")
+	Hand_Phone = chkRequest(Request("Hand_Phone"),"x")
+	pwd = idNmb2
+	bank_code = chkRequest(Request("bank_code"),"x")		' 은행코드
+	bank_no = chkRequest(Request("bank_no"),"x")		' 계좌번호
+	memo = chkRequest(Request("memo"),"x")		' 계좌번호
+	manager1 = chkRequest(Request("manager1"),"x")		' 매니져
+	scmpCd = chkRequest(Request("scmpCd"),"x")		' 매니져
+	scmpNm = chkRequest(Request("scmpNm"),"x")		' 매니져
+	Prosess = chkRequest(Request("Prosess"),"x")		' 계좌번호
+	xCoordi = chkRequest(Request("xCoordi"),"x")		' 계좌번호
+	yCoordi = chkRequest(Request("yCoordi"),"x")		' 계좌번호
+'Response.write "aa" & Handicap_type
+'Response.end
+
+	'##########################################################################
+	'인사정보입력
+	'##########################################################################
+	sDef = ""
+	sDef = sDef & " Exec sp_Tbltbaab_C107 "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & empCd & "'"
+	sDef = sDef & "					,'" & fctCd & "'"
+	sDef = sDef & "					,'" & dprCd & "'"
+	sDef = sDef & "					,'" & nmKrn & "'"
+	sDef = sDef & "					,'" & Hand_Phone & "'"
+	sDef = sDef & "					,'" & idNmb1 & "'"
+	sDef = sDef & "					,'" & idNmb2 & "'"
+	sDef = sDef & "					,'" & pst & "'"
+	sDef = sDef & "					,'" & psf & "'"
+	sDef = sDef & "					,'" & upmu & "'"
+	sDef = sDef & "					,'" & route & "'"
+	sDef = sDef & "					,'" & hobong & "'"
+	sDef = sDef & "					,'" & work_state & "'"
+	sDef = sDef & "					,'" & Enter_Date & "'"
+	sDef = sDef & "					,'" & Retire_Date & "'"
+	sDef = sDef & "					,'" & Zip_Code & "'"
+	sDef = sDef & "					,'" & Address & "'"
+	sDef = sDef & "					,'" & bank_no & "'"
+	sDef = sDef & "					,'" & bank_code & "'"
+	sDef = sDef & "					,'" & memo & "'"
+	sDef = sDef & "					,'" & manager1 & "'"
+	sDef = sDef & "					,'" & scmpCd & "'"
+	sDef = sDef & "					,'" & scmpNm & "'"
+
+	sDef = sDef & "					,'" & Session("userId") & "'"
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+	sDef = sDef & "					,'" & jobGrp & "'"
+	sDef = sDef & "					,'" & xCoordi & "'"
+	sDef = sDef & "					,'" & yCoordi & "'"
+	sDef = sDef & "					,'Save'"
+
+'Response.write sDef
+'response.end 
+
+	Dbcon.Execute (sDef)
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aaF10.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+	<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+	<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+	<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.exp";
+document.sform.submit();
+form.submit();
+</script>
+<body>
+</body>

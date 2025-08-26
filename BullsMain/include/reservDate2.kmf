@@ -1,0 +1,360 @@
+
+<!-- 달력 출력......................................START(@@) -->
+<script language="javascript">
+	function prevYear2(intYear,intMonth,SendFulDate,Palace_Part){
+		document.search_frm2.intYear.value = intYear;
+		document.search_frm2.intMonth.value = intMonth;
+		if(SendFulDate){
+			document.search_frm2.SendFulDate.value = SendFulDate;
+		}
+		if(Palace_Part){
+			document.search_frm2.Palace_Part.value = Palace_Part;
+		}
+		document.search_frm2.modal1onoff.value="off";
+		document.search_frm2.modal2onoff.value="on";
+		document.search_frm2.submit();
+	}
+	function selDay2(val) {
+		document.sform.reservDate2.value=val;
+		document.search_frm1.reservDate2.value=val;
+		document.search_frm2.reservDate2.value=val;
+		document.getElementById("reservDate2").innerHTML=val;
+		$("#modal-date2").modal("hide");
+	}
+
+</script>
+								<%
+								intYear = Request.Form("intYear")
+								intMonth = Request.Form("intMonth")
+								R_SendFulDate = Request("SendFulDate")
+								if intYear = "" and intMonth = "" and R_SendFulDate = "" then		'첫번째 클릭 했을때....
+									R_SendFulDate = Left(now(), 10)
+								end if
+
+
+								IF intYear = "" Or intMonth = "" THEN
+									intYear = Year(Date)
+									intMonth = Month(Date)
+								END IF
+								IF intMonth > 12 THEN
+									intMonth = 1
+									intYear = intYear + 1
+								ELSEIF intMonth < 1 THEN
+									intMonth = 12
+									intYear = intYear - 1
+								END IF
+								intDay = 1
+								BeforDay = 31
+
+								if Not(intYear = "" and intMonth = "") and R_SendFulDate = "" then
+									if Len(intMonth) = 1 then
+										F_intMonth = "0" & intMonth
+									else
+										F_intMonth = intMonth
+									end if
+									R_SendFulDate = intYear & "-" & F_intMonth & "-01"
+								end if
+
+								'Response.write intYear & ":" & intMonth & ":" & R_SendFulDate & "<br>"
+								if Len(intMonth) = 1 then
+										F_intMonth = "0" & intMonth
+									else
+										F_intMonth = intMonth
+									end if
+								%>
+    <div>
+            <div class="opne_recruit_calendar">
+        <form name="search_frm2" id="search_frm2" action="aa40.kmf" method="post">
+			<input type="hidden" name="Process" id="Process" value="">
+			<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+			<input type="hidden" name="empCd" value="<%=empCd%>">
+			<input type="hidden" name="hosCd" id="hosCd1" value="<%=hosCd%>">
+			<input type="hidden" name="pckCd" id="pckCd" value="<%=pckCd%>">
+			<input type="hidden" name="baseYear" id="baseYear" value="<%=baseYear%>">
+			<input type="hidden" name="tgtidx" id="tgtidx" value="<%=tgtidx%>">
+			<input type="hidden" name="chkA" value="<%=chkA%>">
+			<input type="hidden" name="chkB" value="<%=chkB%>">
+			<input type="hidden" name="chkC" value="<%=chkC%>">
+			<input type="hidden" name="chkD" value="<%=chkD%>">
+			<input type="hidden" name="chkE" value="<%=chkE%>">
+			<input type="hidden" name="chkF" value="<%=chkF%>">
+			<input type="hidden" name="chkZ" value="<%=chkZ%>">
+			<input type="hidden" id="cal_cd" name="cal_cd" value="1" />
+            <input type="hidden" id="cal_dt" name="cal_dt" value="2016-07" />
+            <input type="hidden" id="cal_kind" name="cal_kind" value="" />
+            <input type="hidden" id="scrap" name="scrap" value="" />
+			<input type="hidden" name="intYear">
+			<input type="hidden" name="intMonth">
+			<input type="hidden" name="SendFulDate">
+			<input type="hidden" name="Palace_Part">
+			<input type="hidden" name="modal1onoff">
+			<input type="hidden" name="modal2onoff">
+			<input type="hidden" name="reservDate1" value="<%=reservDate1%>">
+			<input type="hidden" name="reservDate2" value="<%=reservDate2%>">
+			<div class="cont_top">
+                <div class="tit_wrap">
+                    <div class="date_view">
+                        <a href="#" class="btn_date" onclick="prevYear2('<%=intYear%>','<%=intMonth-1%>','','<%=Palace_Part%>');">
+						<img src="/image/btn_prev2.png" alt="이전">
+						</a>
+                        <h2 class="tit">
+						<span><%=intYear%>.<%=F_intMonth%></span>
+						</h2>
+                        <a href="#" class="btn_date" onclick="prevYear2('<%=intYear%>','<%=intMonth+1%>','','<%=Palace_Part%>');">
+						<img src="/image/btn_next2.png" alt="다음">
+						</a>
+<!--                        <a href="javascript:goSearch('cal_dt', '2016-06');" title="오늘" class="btn_today">
+						<img src="//www.saraminimage.co.kr/ui/open_recruit_calendar/btn_today.png" alt="오늘 일자 내용 보기">
+						</a>-->
+                    </div>
+<%   
+'   dim oDb, oRs, vSql, vSql2, updateSql
+'   dim no, name, email, regDate, subj, content, pwd, readNo
+'   Set oDb = Server.CreateObject("ADODB.Connection")
+'   oDb.Open application("DB_STR")
+
+   
+'		vSql = ""
+'		vSql = vSql & "SELECT count(*) FROM tbl_t_reserv "
+'		vSql = vSql & " Where LEFT(CONVERT(VARCHAR, regDate, 120), 10) = '"& Date() &"'"
+'		'vSql = vSql & " order by RegDate Asc "
+'   Set oRs = Server.CreateObject("ADODB.Recordset")
+'   oRs.Open vSql, oDb
+'   cnt=oRs(0)
+
+   dday = month(date) & "월" & day(date) & "일"
+   w = Weekday(date)
+   Select Case w
+   Case "1"
+   w = "일요일"
+   Case "2"
+   w = "월요일"
+   Case "3"
+   w = "화요일"
+   Case "4"
+   w = "수요일"
+   Case "5"
+   w = "목요일"
+   Case "6"
+   w = "금요일"
+   Case "7"
+   w = "토요일"
+   End select
+ %>
+					         
+				
+				</div>
+            </div>
+            <div class="calendar_section">
+                <!-- 버튼 영역 -->
+                <div class="calendar_btn_area">
+                    <div class="view_type">
+                     
+                    </div>
+                </div>
+                <!-- //버튼 영역 -->
+
+                <!-- 달력 영역 -->
+                <div class="calendar_area">
+
+					<table class="calendar">
+                        <colgroup>
+                            <col width="14.28%">
+                            <col width="14.28%">
+                            <col width="14.28%">
+                            <col width="14.28%">
+                            <col width="14.28%">
+                            <col width="14.28%">
+                            <col width="14.28%">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="day_sun">일</th>
+                            <th scope="col">월</th>
+                            <th scope="col">화</th>
+                            <th scope="col">수</th>
+                            <th scope="col">목</th>
+                            <th scope="col">금</th>
+                            <th scope="col" class="day_sat">토</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+								<%For i = 0 To 5%>
+                        <tr>
+									<%For ii = 1 To  7
+											FullDate = intYear & "-" & intMonth & "-" & intDay
+
+											if Len(intMonth)	= 1 then
+												R_intMonth = "0" & intMonth
+											else
+												R_intMonth = intMonth
+											end if
+											if Len(intDay)		= 1 then
+												R_intDay = "0" & intDay
+											else
+												R_intDay = intDay
+											end if
+
+											SendFulDate_O	= intYear & "-" & intMonth & "-" & intDay				'0 없는거(기본 로직이랑 비교 하기위해서)
+											SendFulDate		= intYear & "-" & R_intMonth & "-" & R_intDay			'0 있는거
+											'초기 페이지로 왔을때 적요...........
+											'if R_SendFulDate = "" then
+											'	if i = 0 and ii = 1 then
+											'		R_SendFulDate = FullDate
+											'	end if
+											'end if
+
+											'Response.Write R_SendFulDate & "<br>"
+											'Response.Write SendFulDate & "<br><br>"
+
+											if R_SendFulDate = SendFulDate then
+												IF ii = Weekday(FullDate) THEN
+													tdBGc = "#BDE4F2"
+												else
+													tdBGc = "#FDF9EA"
+												end if
+											else
+												tdBGc = "#FDF9EA"
+											end if
+									%>
+							<td>
+										<%
+											IF IsDate(FullDate) THEN
+												IF ii = Weekday(FullDate) THEN
+													IF ii = 1 THEN Response.write "<font color=red>"
+													IF ii = 7 THEN Response.Write "<font color=blue>"
+
+													IF Date() = CDate(FullDate) THEN
+													%>
+													<div class="day_num"><b><a href='#' onClick="javascipt:selDay2('<%=FullDate%>');"><%=intDay%></a></b></div>
+													<%
+													ELSE
+													%>
+													<div class="day_num"><a href='#' onClick="javascipt:selDay2('<%=FullDate%>');"><%=intDay%></a></div>
+													<%
+													END IF
+
+													
+													IF ii = 1 Or ii = 7 THEN Response.Write "</font>"
+													intDay = intDay + 1
+
+
+													'##여기서 Sub Query 작업............................................................................START(@@)
+													strc = ""
+													strc = strc & "SELECT Top 10 * ,'마감' as gubun FROM tbl_t_reserv "
+													 strc = strc & "Where LEFT(CONVERT(VARCHAR, reservDate2, 120), 10) = '"& SendFulDate &"'"
+													 strc = strc & "order by reservDate2 Asc "
+													'strc = strc & " order by Num desc "
+													'Response.Write SendFulDate
+													'Response.End 
+													Set Rs = DbCon.Execute(strc)
+													if Not(Rs.bof or Rs.eof) then
+
+													%>
+
+
+														<div class="day_list_box">
+														<%
+															Do Until Rs.Eof
+																'PK_Num		= Rs("recruitID")
+																'Title			= Rs("subject")
+																'companyNM			= Rs("companyNM")
+																'gubun			= Rs("gubun")
+																'if len(Title) > 7 then 
+																'	Title	= left(Title, 7) & ".."
+																'end if
+																regDate	= Left(Rs("reservDate2"), 10)
+
+														%>
+															
+															
+															
+											
+											<ul class="day_list_area">
+											<li class="day_list">
+<span <%If Left(gubun,1)="마" then%>class="icon icon_end"<%ElseIf Left(gubun,1) = "서" Or Left(gubun,1) = "면" or Left(gubun,1) = "필" Then%>class="icon icon_notify"
+<%ElseIf Left(gubun,1) ="최" then%>class="icon icon_vq"<%End if%>><%=Left(gubun,1)%></span>
+												<a href="/recruit/sub01_01.asp?recruitID=<%=PK_Num%>"><%=companyNM%></a>
+												<a href="#" onclick="go_scrap_recruit('<%=recruitID%>');">
+												<a href="#" onclick="go_scrap_recruit('<%=recruitID%>');"><span style="font-size:14px;">☆</span></a>
+												</a>
+											</li>
+											</ul>
+										
+										<!--<span style="background-color:<%=TR_Place_BG%>;cursor:hand;">
+																<a href="/recruit/sub01_01.asp?recruitID=<%'=PK_Num%>"><%'=Title%></a></span>-->
+																
+														<%
+																Rs.MoveNext
+															Loop
+														%>
+														</div>
+
+												<%
+													end if
+													'##여기서 Sub Query 작업............................................................................END(@@)
+
+												ELSE
+
+													'이전달 
+													IF intMonth = 1 THEN
+														BeforYear = intYear - 1
+														BeforMonth = 12
+													ELSE
+														BeforMonth = intMonth - 1
+														BeforYear = intYear
+													END IF
+													
+													For BeforDay = 31 To 1 Step -1
+														prevDay = BeforYear & "-" & BeforMonth & "-" & BeforDay
+														IF IsDate(prevDay) THEN
+															IF ii = Weekday(prevDay) THEN
+																'Response.Write "<font color=gray>" & BeforMonth & "/" & BeforDay & "</font>"
+																'Response.Write "<font color=gray>" & BeforDay & "</font>"
+																LoopDayB = BeforDayB
+																Exit For
+															END IF
+														END IF
+													Next
+													
+													'=========================
+												END IF
+											ELSE
+											
+												IF intMonth = 12 THEN
+													PrevYear = intYear + 1
+													PrevMonth = 1
+												ELSE
+													PrevMonth = intMonth +1
+													PrevYear = intYear
+												END IF
+													
+												For BeforDay = LoopDay To 31
+													prevDay = PrevYear & "-" & PrevMonth & "-" & BeforDay
+													IF IsDate(prevDay) THEN
+														IF ii = Weekday(prevDay) THEN
+															'Response.Write "<font color=gray>" & PrevMonth & "/" & BeforDay & "</font>"
+															'Response.Write "<font color=gray>" & BeforDay & "</font>"
+															LoopDay = BeforDay
+															Exit For
+														END IF
+													END IF
+												Next
+												
+											END IF
+											
+										%>
+										
+							</td>
+							<%Next%>
+							</tr>
+						<%Next%>
+
+						</tbody>
+                    </table>
+                </div>
+                <!-- //달력 영역 -->
+            </div>
+        </form>
+            </div>
+            </div>

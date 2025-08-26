@@ -1,0 +1,114 @@
+<%
+sn = request.servervariables("script_name")
+ip = request.servervariables("remote_addr")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_haab where cmpCd='"&session("cmpCd")&"'"
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+cmpNm=Rs("cmpNm")
+End If
+Rs.close
+Set Rs = Nothing
+
+%>
+
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+
+        <div class="form-group">
+			<select Name = "cmpCd"  class="form-control">
+								<option><%=cmpNm%></option>
+			</select>
+        </div>
+		<ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='menu' order by smlCd"
+
+Set Rs = dbcon.execute(sDef)
+
+Do Until Rs.eof
+%>
+
+<%If  InStr(UCase(sn),"/"&Rs("Ref_Key1")&"/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+
+          
+            <a href="#"><%=Rs("Ref_Key5")%> <span><%=Rs("smlNm")%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_menu"
+sDef=sDef&" where cmpCd='"&cmpCd&"'"
+sDef=sDef&" and lrgCd='"&Rs("smlCd")&"'"
+sDef=sDef&" and depth='1'"
+sDef=sDef&" order by orderby"
+
+Set iRs = dbcon.execute(sDef)
+Do Until iRs.eof
+sDef=""
+sDef=sDef&" select * from tbl_m_menu where cmpCd='"&cmpCd&"'"
+sDef=sDef&" and lrgCd='"&Rs("smlCd")&"'"
+sDef=sDef&" and depth='2'"
+sDef=sDef&" and midCd='"&iRs("mnuCd")&"'"
+sDef=sDef&" and '/'+folder+'/'+pgNm = '"&sn&"'"
+'Response.write sDef
+'Response.end
+Set iiRs = dbcon.execute(sDef)
+sss=""
+If Not(iiRs.eof And iiRs.bof) then
+sss="active"
+Else
+End If
+iiRs.close
+
+'If  InStr(UCase(sn),"/"&f&"/"&p) > 0 Then
+'sss="active"
+'End if
+%>
+            <li class="<%=sss%>"><a href='/<%=iRs("folder")%>/<%=iRs("pgNm")%>'><i class="glyphicon glyphicon-menu-right"></i> <%=iRs("mnuNm")%></a></li>
+<%
+iRs.movenext
+Loop
+iRs.close
+%>
+		  </ul>
+          
+        </li>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+ 
+<%If ip="121.141.233.130" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span><%=sn%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의 관리</a></li>
+          </ul>
+        </li>
+<%End if%>
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

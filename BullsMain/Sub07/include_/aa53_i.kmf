@@ -1,0 +1,528 @@
+<%
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & " 		Calcu_Type,"
+sDef = sDef & " 		Aveg_Pay,"
+sDef = sDef & " 		Basic_Aveg,"
+sDef = sDef & " 		Basic_Bonus,"
+sDef = sDef & " 		Basic_Yyam,"
+sDef = sDef & " 		Fraction_Type,"
+sDef = sDef & " 		Fraction_Proc,"
+sDef = sDef & " 		Week_Five_Type,"
+sDef = sDef & " 		Retire_Date_Type,"
+sDef = sDef & " 		Dedu_Title1,"
+sDef = sDef & " 		Dedu_Title2,"
+sDef = sDef & " 		Dedu_Title3,"
+sDef = sDef & " 		Dedu_Title4," 
+sDef = sDef & " 		ISNULL(WEEK_WORK_HOUR,0) AS	WEEK_WORK_HOUR"
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_m_hagd"
+sDef = sDef & " Where"
+sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not(Rs.EOF or Rs.BOF) Then
+	Calcu_Type = Rs("Calcu_Type")
+	Aveg_Pay = Rs("Aveg_Pay")
+	Basic_Aveg = Rs("Basic_Aveg")
+	Basic_Bonus = Rs("Basic_Bonus")
+	Basic_Yyam = Rs("Basic_Yyam")
+	Fraction_Type = Rs("Fraction_Type")
+	Fraction_Proc = Rs("Fraction_Proc")
+	Week_Five_Type = Rs("Week_Five_Type")
+	Retire_Date_Type = Rs("Retire_Date_Type")
+	Dedu_Title1 = Rs("Dedu_Title1")
+	Dedu_Title2 = Rs("Dedu_Title2")
+	Dedu_Title3 = Rs("Dedu_Title3")
+	Dedu_Title4 = Rs("Dedu_Title4")
+	WEEK_WORK_HOUR = Rs("WEEK_WORK_HOUR")
+Else
+	Calcu_Type = ""
+	Aveg_Pay = ""
+	Basic_Aveg = ""
+	Basic_Bonus = ""
+	Basic_Yyam = ""
+	Fraction_Type = ""
+	Fraction_Proc = ""
+	Week_Five_Type = ""
+	Retire_Date_Type = ""
+	Dedu_Title1 = ""
+	Dedu_Title2 = ""
+	Dedu_Title3 = ""
+	Dedu_Title4 = ""
+	WEEK_WORK_HOUR = 0 
+End If
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+function Row_Save2() {
+	if(confirm("저장 하시겠습니까?")) {
+		sform.Process.value = "Save";
+		sform.action = "aa53_ok.kmf";
+		sform.submit();
+		return;
+	}
+	return;
+}
+
+function Row_New(Getform) {
+	if(Getform.prvYymm.value == "") {
+		alert("지급년월은 필수 입력항목입니다.");
+		Getform.prvYymm.focus();
+		return;
+	}
+
+	if(Getform.prvNm.value == "") {
+		alert("지급명칭은 필수 입력항목입니다.");
+		Getform.prvNm.focus();
+		return;
+	}	
+
+	if(confirm("저장 하시겠습니까?")) {
+		Getform.Process.value = "Save";
+		Getform.action = "aa53_prvNm_ok.kmf";
+		Getform.submit();
+	}
+}
+
+function Row_Save1(Getform) {
+	if(Getform.prvYymm.value == "") {
+		alert("지급년월은 필수 입력항목입니다.");
+		Getform.prvYymm.focus();
+		return;
+	}
+
+	if(Getform.prvNm.value == "") {
+		alert("지급명칭은 필수 입력항목입니다.");
+		Getform.prvNm.focus();
+		return;
+	}	
+
+	if(confirm("저장 하시겠습니까?")) {
+		Getform.sqnNmb.disabled = false;
+		Getform.Process.value = "Save";
+		Getform.action = "aa53_prvNm_ok.kmf";
+		Getform.submit();
+	}
+}
+
+function Row_Delete(Getform) {
+	if(confirm("삭제 하시겠습니까?")) {
+		Getform.sqnNmb.disabled = false;
+		Getform.Process.value = "Delete";
+		Getform.action = "aa53_prvNm_ok.kmf";
+		Getform.submit();
+	}
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기타 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">기타</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa51.kmf">급여계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa52.kmf">상여계산</a></span></li>
+					<li class="current"><span><a class="tab" href="aa53.kmf">기타</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa53.kmf" method="post">
+				<h2 class="page-header">*퇴직관리</h2>
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:20%;">
+						<col style="width:20%;">
+						<col style="width:60%;">
+					</colgroup>
+					<tbody>
+				<tr> 
+				  <th height="27">근속계산 Type</span></td>
+				  <td height="27" colspan="2"> 
+					 &nbsp;<select name="Calcu_Type" class="form-control">
+						<option value="A001" <%If Calcu_Type = "A001" Then Response.Write "selected" End If%>>년 월 일</option>
+						<option value="A002" <%If Calcu_Type = "A002" Then Response.Write "selected" End If%>>년 월</option>
+						<option value="A003" <%If Calcu_Type = "A003" Then Response.Write "selected" End If%>>년 일</option>
+						<option value="A004" <%If Calcu_Type = "A004" Then Response.Write "selected" End If%>>일</option>
+						<option value="A005" <%If Calcu_Type = "A005" Then Response.Write "selected" End If%>>월</option>
+					 </select></td>
+				</tr>
+				<tr>
+				  <th height="27">평균임금 산정방식</span></td>
+				  <td height="27" colspan="2">
+					 &nbsp;<select name="Aveg_Pay" class="form-control">
+						<option value="A001" <%If Aveg_Pay = "A001" Then Response.Write "selected" End If%>>월력</option>
+						<option value="A002" <%If Aveg_Pay = "A002" Then Response.Write "selected" End If%>>월수</option>
+					 </select></td>
+				</tr>
+				<tr> 
+				  <th height="81" rowspan="4">시작 개월 산정</span></td>
+				  <td height="27"> &nbsp;(월수) 평균임금 기준</td>
+				  <td height="27"> &nbsp;
+				  <select name="Basic_Aveg" class="form-control">
+				  <option value="-2" <%If Basic_Aveg = "-2" Then Response.Write "selected" End If%>>-2 개월</option>
+				  <option value="-1" <%If Basic_Aveg = "-1" Then Response.Write "selected" End If%>>-1 개월</option>
+				  <option value="0" <%If Basic_Aveg = "0" Then Response.Write "selected" End If%>>자동</option>
+				  <option value="1" <%If Basic_Aveg = "1" Then Response.Write "selected" End If%>>+1 개월</option>
+				  <option value="2" <%If Basic_Aveg = "2" Then Response.Write "selected" End If%>>+2 개월</option>
+				  </select></td>
+				</tr>
+				<tr> 
+				  <td bgcolor="ffffff" height="27"> &nbsp;(월력) 퇴직일 기준</span></td>
+				  <td height="27">
+					&nbsp;
+				<select name="Retire_Date_Type" class="form-control">
+					<option value=""></option>
+					<%
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			smlCd,"
+					sDef = sDef & "			smlNm"
+					sDef = sDef & " From "
+					sDef = sDef & "			tbl_m_hada"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = 'Pubc'"
+					sDef = sDef & "		and	lrgCd = 'Retire_Date_Type'"
+					
+					Set Rs1 = Dbcon.Execute(sDef)
+					
+					If Not Rs1.BOF or Not Rs1.EOF Then
+					
+						While Not Rs1.EOF
+					%>
+						<option value="<%=Rs1("smlCd")%>" <% If Retire_Date_Type = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+					<%
+						Rs1.MoveNext
+						Wend
+					
+					End If
+					
+					Set Rs1 = Nothing
+					%>
+					</select>
+				  </td>
+				</tr>
+
+				<tr> 
+				  <td height="27"> &nbsp;상여 기준</td>
+				  <td height="27"> &nbsp;
+				  <select name="Basic_Bonus" class="form-control">
+				  <option value="-2" <%If Basic_Bonus = "-2" Then Response.Write "selected" End If%>>-2 개월</option>
+				  <option value="-1" <%If Basic_Bonus = "-1" Then Response.Write "selected" End If%>>-1 개월</option>
+				  <option value="0" <%If Basic_Bonus = "0" Then Response.Write "selected" End If%>>자동</option>
+				  <option value="1" <%If Basic_Bonus = "1" Then Response.Write "selected" End If%>>+1 개월</option>
+				  <option value="2" <%If Basic_Bonus = "2" Then Response.Write "selected" End If%>>+2 개월</option>
+				  </select></td>
+				</tr>
+				<tr> 
+				  <td height="27"> &nbsp;연월차 기준</td>
+				  <td height="27"> &nbsp;
+				  <select name="Basic_Yyam" class="form-control">
+				  <option value="-2" <%If Basic_Yyam = "-2" Then Response.Write "selected" End If%>>-2 개월</option>
+				  <option value="-1" <%If Basic_Yyam = "-1" Then Response.Write "selected" End If%>>-1 개월</option>
+				  <option value="0" <%If Basic_Yyam = "0" Then Response.Write "selected" End If%>>자동</option>
+				  <option value="1" <%If Basic_Yyam = "1" Then Response.Write "selected" End If%>>+1 개월</option>
+				  <option value="2" <%If Basic_Yyam = "2" Then Response.Write "selected" End If%>>+2 개월</option>
+				  </select></td>
+				</tr>
+				<tr> 
+				  <th height="27">퇴직금 단수처리</span></td>
+				  <td height="27" colspan="2"> 
+					 &nbsp;단위 :  
+					<select name="Fraction_Type" class=select_s_30>
+					<option value=""></option>
+					<%
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			smlCd,"
+					sDef = sDef & "			smlNm"
+					sDef = sDef & " From "
+					sDef = sDef & "			tbl_m_hada"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = 'Pubc'"
+					sDef = sDef & "		and	lrgCd = 'Fraction_Type'"
+					
+					Set Rs1 = Dbcon.Execute(sDef)
+					
+					If Not Rs1.BOF or Not Rs1.EOF Then
+					
+						While Not Rs1.EOF
+					%>
+						<option value="<%=Rs1("smlCd")%>" <% If Fraction_Type = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+					<%
+						Rs1.MoveNext
+						Wend
+					
+					End If
+					
+					Set Rs1 = Nothing
+					%>
+					</select>&nbsp;&nbsp;&nbsp; 기준 : 
+					<select name="Fraction_Proc" class=select_s_30>
+					<%
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			smlCd,"
+					sDef = sDef & "			smlNm"
+					sDef = sDef & " From "
+					sDef = sDef & "			tbl_m_hada"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = 'Pubc'"
+					sDef = sDef & "		and	lrgCd = 'Fraction_Proc'"
+					
+					Set Rs1 = Dbcon.Execute(sDef)
+					
+					If Not Rs1.BOF or Not Rs1.EOF Then
+					
+						While Not Rs1.EOF
+					%>
+						<option value="<%=Rs1("smlCd")%>" <% If Fraction_Proc = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+					<%
+						Rs1.MoveNext
+						Wend
+					
+					End If
+					
+					Set Rs1 = Nothing
+					%>
+					</select></td>
+				</tr>
+				</table>
+				</div>
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:15%;">
+						<col style="width:10%;">
+						<col style="width:15%;">
+						<col style="width:10%;">
+						<col style="width:15%;">
+						<col style="width:10%;">
+						<col style="width:15%;">
+					</colgroup>
+					<tbody>  <tr>
+					<th>공제명1</td>
+					<td class="text-center"><input class="form-control"size="16" name="Dedu_Title1" value="<%=Dedu_Title1%>"></td>
+					<th>공제명2</td>
+					<td class="text-center"><input class="form-control"size="16" name="Dedu_Title2" value="<%=Dedu_Title2%>"></td>
+					<th>
+					 공제명3</td>
+					<td class="text-center"><input class="form-control"size="16" name="Dedu_Title3" value="<%=Dedu_Title3%>"></td>
+					<th>공제명4</td>
+					<td class="text-center"><input class="form-control"size="16" name="Dedu_Title4" value="<%=Dedu_Title4%>"></td>
+				  </tr>
+				</table>
+				</div>
+
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:20%;">
+						<col style="width:30%;">
+						<col style="width:20%;">
+						<col style="width:30%;">
+					</colgroup>
+					<tbody>
+				<tr> 
+				  <th>주 5일제 시행 여부</td>
+				  <td>
+					 &nbsp;<input type="checkbox" name="Week_Five_Type" value="Y" <%If Week_Five_Type = "Y" Then Response.Write "checked" End If%>></td>
+				  <th>주 소정근로시간</td>
+				  <td>
+					 &nbsp;<input type="text" class=input_s_30 name="WEEK_WORK_HOUR" size = "5" value="<%=WEEK_WORK_HOUR%>"> 시간</td>
+					 
+				</tr>
+				</table>
+				</div>
+
+				<table width="100%" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+				  <td align=right height="23" width="5%"></td>
+				  <td align=right height="23" width="5%"><input type="hidden" name="Process" value=""></td>
+				  <td align=right height="23" width="90%">
+				  <% 
+						If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+							Display_Yn = "Y"
+						End if
+					%>
+				  <% If Display_Yn = "Y" Then %>
+				  	<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save2()<% Else %>#<% End If %>">저장</button>
+					</div>
+				  <% End If %>	
+				  </td>
+				</tr>
+				</table>
+				</form>
+				<!-- 근속수당 부분 -->
+				<h2 class="page-header">*지급명칭 관리</h2>
+				<div class="left_list mt20">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:40%;">
+						<col style="width:40%;">
+						<col style="width:10%;">
+					</colgroup>
+					<tbody>
+				<tr> 
+				  <th>지급년월</span></td>
+				  <th>급/상여 구분</span></td>
+				  <th>지급명칭</span></td>
+				  <th>&nbsp; </span> </td>
+				</tr>
+				<%
+				sDef = ""
+				sDef = sDef & " Select"
+				sDef = sDef & "			sqnNmb,"
+				sDef = sDef & "			prvYymm,"
+				sDef = sDef & "			prvNm"
+				sDef = sDef & " From"
+				sDef = sDef & "			tbl_m_hade"
+				sDef = sDef & " Where"
+				sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+
+				Set Rs = Dbcon.Execute (sDef)
+
+				i = 1
+
+				While Not Rs.EOF
+				%>
+				<form name="form<%=i%>" action="aa53_prvNm_ok.kmf" method="post">
+				<tr> 
+				  <td class="text-center">  
+					 <input size="8" class="form-control" name="prvYymm" readonly value="<%=Rs("prvYymm")%>" maxlength="7" readonly onkeyup="javascript:Convert_Yymm(this)"></td>
+				  <td class="text-center">  
+					 <select size="1" name="sqnNmb" class="form-control" disabled>
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		smlCd,"
+						sDef = sDef & " 		smlNm"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hada"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+						sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("smlCd")%>" <%if Rs1("smlCd") = Rs("sqnNmb") Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+						<%
+							  Rs1.Movenext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select></td>
+				  <td> 
+					 &nbsp;<input size="21" class=input_s name="prvNm" value="<%=Rs("prvNm")%>" maxlength="25"></td>
+				  <td class="text-center"> 
+				  <% If Display_Yn = "Y" Then %>
+				  	<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save1(document.form<%=i%>)<% Else %>#<% End If %>;">수정</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete(document.form<%=i%>)<% Else %>#<% End If %>;">삭제</button>
+					</div>
+				  <% End If %>
+				  </td>
+				</tr><input type="hidden" name="Process" value="">
+				</form>
+				<%
+					Rs.MoveNext
+					i = i + 1
+				Wend
+
+				Set Rs = Nothing
+				%>
+				<form name="iform" action="aa53_prvNm_ok.kmf" method="post">
+				<tr> 
+				  <td class="text-center"> 
+					 <input size="8" class=input_s name="prvYymm" maxlength="7" onKeyUp="javascript:Convert_Yymm(this)">
+				  </td>
+				  <td class="text-center"> 
+					 <select size="1" name="sqnNmb" class="form-control">
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		smlCd,"
+						sDef = sDef & " 		smlNm"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hada"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+						sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("smlCd")%>" <%if Rs1("smlCd") = sqnNmb Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+						<%
+							  Rs1.Movenext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select></td>
+				  <td align="left"> 
+					 &nbsp;<input size="21" class=input_s name="prvNm" maxlength="25"></td>
+				  <td class="text-center"> 
+				 
+				  </td>
+				</tr>
+				</form>
+				</table>
+				</div>   
+				</div>
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<input type="hidden" name="Process" value="">
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New(document.iform)<% Else %>#<% End If %>">저장</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

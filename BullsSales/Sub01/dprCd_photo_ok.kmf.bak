@@ -1,0 +1,166 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+
+Dim Upload			,UpForm			,Upd
+
+Const MAX_SIZE = 10240
+set Upload= SERVER.CreateObject("ABCUpload4.XForm")
+set FS   = SERVER.CreateObject("Scripting.FileSystemObject")
+
+	Upload.Codepage = 65001
+	Upload.AbsolutePath = True
+	Upload.OverWrite    = True
+	Path1 = SERVER.MapPath("\photo\" & cmpCd & "\")
+	Call MakeFolderFunction(Path1)
+	
+Function MakeFolderFunction(MakeFolderName)
+	If FS.FolderExists(MakeFolderName) = False Then
+		Set CreateFolder = FS.CreateFolder(MakeFolderName)
+	End If
+End Function
+
+
+
+  Set theFields = Upload("Photoup")(1)
+
+
+
+
+  if theFields.FileExists  and theFields.ImageType <> 0 then
+	filename = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+'	response.write FileSize & "^^" & max_size
+'	response.end
+    if InStrRev(filename, ".") <> 0 then
+      FileOnly = Left(filename, InStrRev(filename, ".") - 1)
+      ExtOnly  = Mid(filename, InStrRev(filename, "."))
+    else
+      FileOnly = filename
+      ExtOnly  = ""
+    end if
+  
+    Path2 = Path1 & "\" & filename
+
+ If Not IsNull(excistsFile) And existsFile<> "" Then
+ pFile = existsFile
+ delFile = fileSaveDir & existsFile(i)
+ If(fso.FileExists(delFile)) Then
+  fso.deletefile(delFile)
+  End if
+End if
+
+'    if FS.FileExists(Path2) then
+'      RCount = 2
+'      Do While (1)
+'        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+'        If Not FS.FileExists(Path2) Then Exit Do
+'       FS.DeleteFile Path2
+'     Loop
+'    end If
+
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    Else
+      theFields.Save Path2
+'      Response.Write Path2 & " 저장완료"
+'	  Response.end
+    end If
+End if
+'/** 업로드 경로 **/
+'Upd = "D:\NewApp\ASP1_급여대행바젼_20161006\Photo\" & cmpCd & "\"
+
+'/** 업로드 데이타 처리 시작 **/
+'Upload.Start Upd
+
+'/** 업로드 Form 데이타 **/
+
+
+'/** 이전 등록된 사진 데이타 **/
+Bef_img = Upload("Bef_img")
+
+'/** 사원번호 **/
+empCd = Upload("empCd")
+
+'/** 사원번호 **/
+Process = Upload("Process")
+
+
+
+	'/** 업로드 제한 크기 (100K) 벗어나는지 확인 **/
+'	If UpForm.FileSize < 0.1 * 1024 * 1024 Then
+	
+		'/** 이미지 파일여부 체크 **/
+'		If UpForm.ImageType > 0 Then
+			
+			'/** 이전 업로드 파일 삭제 **/
+
+'			While Fso.FileExists(upd & empCd & ".gif") '이미 등록된 파일있는지 확인후 삭제 (gif 파일)
+'				FSO.DeleteFile(upd & empCd & ".gif")
+'			wEnd
+
+'			While Fso.FileExists(upd & empCd & ".jpg") '이미 등록된 파일있는지 확인후 삭제 (jpg 파일) 
+'				FSO.DeleteFile(upd & empCd & ".jpg")
+'			wEnd
+
+'			While Fso.FileExists(upd & empCd & ".jpeg") '이미 등록된 파일있는지 확인후 삭제 (jpeg 파일) 
+'				FSO.DeleteFile(upd & empCd & ".jpeg")
+'			wEnd
+
+	
+			Set theFields = Upload("filename")(1)
+
+
+
+			'/** 업로드 완료 **/
+	
+		
+	
+			sDef = ""
+			sDef = sDef & " Update tbl_t_baab Set "
+			sDef = sDef & " 		Emp_img = '"& filename &"'"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+			sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+			Dbcon.Execute sDef
+
+	%>
+			
+			<script language="javascript">
+				alert("저장되었습니다");
+				if (opener.form.Emp_Img != null && opener.form.empCd != null){
+				//alert(opener.form.empCd.value);
+					if (opener.form.empCd.value==<%=empCd%>){
+						opener.form.Emp_Img.src = "../Photo/<%=cmpCd%>/<%=filename%>" ;
+					}
+				}
+				window.opener.document.location.href = window.opener.document.URL;
+				self.close();
+			</script>
+<%
+		'/** 이미지 파일여부 체크 끝**/
+		
+
+
+%>
+		<script language="javascript">
+//			alert("삭제되었습니다.");
+//				if (opener.form.Emp_Img != null && opener.form.empCd != null){
+//					if (opener.form.empCd.value==<%=empCd%>){
+//						opener.form.Emp_Img.src = "../image/Noimage.gif" ;
+//					}
+//				}
+//			self.close();
+		</script>
+<%	
+
+
+
+Set UpForm = Nothing
+Set Upload = Nothing
+Set Fso = Nothing
+		
+%><!--#include virtual="/include/dbclose.html" -->

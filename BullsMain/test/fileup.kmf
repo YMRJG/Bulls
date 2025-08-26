@@ -1,0 +1,56 @@
+<%
+
+	 nSavedate = Now()
+	 nSavedate = Replace(nSavedate,"-","" )
+	 nSavedate = Replace(nSavedate,"/","" )
+	 nSavedate = Replace(nSavedate,":","" )
+	 nSavedate = Replace(nSavedate," ","" )
+	 nSavedate = Replace(nSavedate,"오전","AM" )
+	 nSavedate = Replace(nSavedate,"오후","PM" )
+
+	Path1 = "\upload\" '& cmpCd & "\"
+
+'바이너리 이미지 서버저장
+ Dim CAPIUtil
+ Set CAPIUtil = Server.CreateObject( "CAPICOM.Utilities" )
+
+'첫번째 이미지
+ pic1 = request("pic1")
+'Response.write "1:" & pic1
+'Response.end
+ If pic1 <> "" Then
+
+	 filename1 = hosCd & "_signimage_"& nSavedate & ".png"
+
+	 Path2 = Path1 & filename1
+
+	 strEncoded = pic1
+
+	 Dim Stream , strEncoded , strDecoded , strFile2
+
+	 Set Stream = Server.CreateObject("ADODB.Stream")
+
+	 strDecoded = CAPIUtil.Base64Decode( strEncoded )  '디코딩.
+
+	 'Response.write "aa" & strDecoded
+	 'Response.end
+
+	 strFile2 = CAPIUtil.BinaryStringToByteArray( strDecoded ) 'ByteArry로 변환
+
+	' Response.write "aa" & strFile2
+	 'Response.end
+	 Stream.Type = 1
+	 Stream.Open
+	 Stream.Write strFile2
+	 Stream.SaveToFile Server.MapPath(Path2) , 2
+
+	 Stream.Close
+
+	 Set Stream = Nothing
+
+ End If
+ 
+
+Set CAPIUtil = Nothing
+
+%>

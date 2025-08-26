@@ -1,0 +1,1064 @@
+<%
+	
+
+	empCd = request("EmpCd")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+	If cmnCdYn="자체" Then
+		cmpCd1=cmpCd
+	Else
+		cmpCd1 = "Pubc"
+	End If
+
+If (Request.ServerVariables("REMOTE_ADDR") = session("ip")) Then
+	'Response.write empCd & "<--1"
+End if
+
+'If Len(session("userid"))>= "7" then
+saupjang=session("dprCd")
+'Else 
+'saupjang=""
+'End if
+'If Len(session("userid"))>= "10" then
+buse=session("dprCd")
+'Else 
+'buse=""
+'End if
+'Response.write "aa" & session("dprCd")
+	sDef = ""
+	sDef = sDef & " Select 	Top 1"
+	sDef = sDef & "			empCd,				fctCd,			dprCd,"
+	sDef = sDef & "			nmKrn,				First_Name,			Last_Name,					Work_State,"
+	sDef = sDef & "			rank,hobong,			payStp,			workType,			jobGrp,			pst,				ofcRsp,"
+	sDef = sDef & "			psf,			job,				idNmb1,			idNmb2,			Birth_Date,"
+	sDef = sDef & "			Birth_Date_U,		Marry_Type,			Marry_Date,			Enter_Date,			ReEnter_Date,		Retire_Date,"
+	sDef = sDef & "			Level_Up_Date,		Grade_Date,			Transfer_Date,		Enter_Type,"
+	sDef = sDef & "			Last_Educ,			Zip_Code,			Address,			Hand_Phone,			Tel,				Office_Tel,"
+	sDef = sDef & "			Email,	bank_code,	bank_no,				vtr,				Handicap_Type,		"
+	sDef = sDef & "				Emp_img,area,mPayAmt,dPayAmt,hPayAmt,upche, C_Name "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_t_baab_C007 "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+	sDef = sDef & " 	and empCd = '" & empCd &"'"	
+'Response.write sDef
+'Response.end
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+	
+		Process = "Save"
+		empCd = Rs("empCd")	
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		nmKrn = Rs("nmKrn")
+		First_Name = Rs("First_Name")
+		Last_Name = Rs("Last_Name")
+		Work_State = Rs("Work_State")
+		rank = Rs("rank")
+		hobong = Rs("hobong")
+		payStp = Rs("payStp")
+		jobGrp = Rs("jobGrp")
+		pst = Rs("pst")
+		ofcRsp = Rs("ofcRsp")
+		psf = Rs("psf")
+		job = Rs("job")
+		workType = Rs("workType")
+		idNmb1 = Rs("idNmb1")
+		idNmb2 = Rs("idNmb2")
+		Birth_Date = Rs("Birth_Date")
+		Birth_Date_U = Rs("Birth_Date_U")
+		Marry_Type = Rs("Marry_Type")
+		Marry_Date = Rs("Marry_Date")
+		Enter_Date = Rs("Enter_Date")
+		ReEnter_Date = Rs("ReEnter_Date")
+		Retire_Date = Rs("Retire_Date")
+		Level_Up_Date = Rs("Level_Up_Date")
+		Grade_Date = Rs("Grade_Date")
+		Transfer_Date = Rs("Transfer_Date")
+		Enter_Type = Rs("Enter_Type")
+		Last_Educ = Rs("Last_Educ")
+		Zip_Code = Rs("Zip_Code")
+		Address = Rs("Address")
+		Hand_Phone = Rs("Hand_Phone")
+		Tel = Rs("Tel")
+		Office_Tel = Rs("Office_Tel")
+		Email = Rs("Email")
+		bank_code = Rs("bank_code")
+		bank_no = Rs("bank_no")
+		vtr = Rs("vtr")
+		Handicap_Type = Rs("Handicap_Type")
+		Emp_img = Rs("Emp_img")
+		area = Rs("area")
+		mPayAmt = Rs("mPayAmt")
+		dPayAmt = Rs("dPayAmt")
+		hPayAmt = Rs("hPayAmt")
+		scmpCd = Rs("upche")
+		C_Name = Rs("C_Name")
+
+		sDef=""
+		sDef=sDef& " select * from tbl_m_haae where cmpCd='"&cmpCd&"' and scmpCd='"&scmpCd&"'"
+
+			Set oRs = Dbcon.Execute (sDef)
+			If Not(oRs.eof And oRs.bof) Then
+			scmpNm=oRs("scmpNm")
+			End If
+			oRs.close
+			Set oRs = nothing
+
+		'scmpCd = Rs("scmpCd")
+		'scmpNm = Rs("scmpNm")
+		
+	Else
+
+		Process = "Insert"
+		If cmpCd<>"C009" then'데코라인용
+			If GROUP_CODE = "U001" THEN
+				empCd = Max_empCd
+			Else
+				empCd = ""
+			End If
+
+			If UCase(Left(cmpCd,1))="C" And Len(session("userid"))="4" Then
+				sDef = ""
+				sDef = " SELECT isnull(MAX(empCd),'000000') AS MAX_empCd FROM tbl_t_baab_C007 A left outer join tbl_m_haab b on a.cmpCd = b.cmpCd WHERE b.cmpCd = '"& cmpCd &"'"
+			else
+				If cmpCd="C010" And saupjang="A999" And (buse="A888" Or buse="A777")then'풀무원본사 중복
+				sDef = ""
+				sDef = " SELECT isnull(MAX(empCd),'000000') AS MAX_empCd FROM tbl_t_baab_C007 A left outer join tbl_m_haab b on a.cmpCd = b.cmpCd WHERE b.cmpCd = '"& cmpCd &"' and a.dprCd='"&buse&"'"
+				Else
+				sDef = ""
+				sDef = " SELECT isnull(MAX(empCd),'000000') AS MAX_empCd FROM tbl_t_baab_C007 A left outer join tbl_m_haab b on a.cmpCd = b.cmpCd WHERE b.cmpCd = '"& cmpCd &"' and a.dprCd='"&saupjang&"' and left(empCd,4) not in ('A999','A888','A777')"
+				End if
+			End If
+			If cmpCd="C019" Then
+				sDef = ""
+				sDef = " SELECT isnull(MAX(empCd),'000000') AS MAX_empCd FROM tbl_t_baab_C007 A left outer join tbl_m_haab b on a.cmpCd = b.cmpCd WHERE b.cmpCd = '"& cmpCd &"'"
+			End If
+			If cmpCd="C144" Then
+				sDef = ""
+				sDef = sDef & " SELECT isnull(MAX(empCd),'000000') AS MAX_empCd "
+				sDef = sDef & " FROM tbl_t_baab_C007 A "
+				sDef = sDef & " left outer join tbl_m_haab b on a.cmpCd = b.cmpCd "
+				sDef = sDef & " WHERE a.cmpCd = '"& cmpCd &"' " 'and a.enter_date > '2021-10-20'
+			End If
+			'Response.write sDef
+			Set Rs = Dbcon.Execute (sDef)
+			
+			If Not (Rs.EOF or Rs.BOF) Then	
+				MAX_empCd = Right(Rs("MAX_empCd"),6)+1
+			Else 		
+				MAX_empCd = ""
+			End If
+			'Response.write MAX_empCd &"//"&saupjang&"//"&buse&"//"&GROUP_CODE
+
+
+			Select Case Len(MAX_empCd)
+				Case "1"
+					empCd = saupjang & "00000"  & MAX_empCd
+				Case "2"
+					empCd = saupjang & "0000"  & MAX_empCd
+				Case "3"
+					empCd = saupjang & "000"  & MAX_empCd
+				Case "4"
+					empCd = saupjang & "00"  & MAX_empCd
+				Case "5"
+					empCd = saupjang & "0"  & MAX_empCd
+				Case else
+					empCd = saupjang & MAX_empCd
+			End Select
+
+'Response.write "aa" & sDef
+		Else
+		empCd=""
+		End if
+	
+		fctCd = ""
+		dprCd = ""
+		nmKrn = ""
+		First_Name = ""
+		Last_Name = ""
+		Work_State = ""
+		rank = ""
+		hobong = ""
+		payStp = ""
+		jobGrp = ""
+		pst = ""
+		ofcRsp = ""
+		psf = ""
+		job = ""
+		idNmb1 = ""
+		idNmb2 = ""
+		Birth_Date = ""
+		Birth_Date_U = ""
+		Marry_Type = ""
+		Marry_Date = ""
+		Enter_Date = ""
+		ReEnter_Date = ""
+		Retire_Date = ""
+		Level_Up_Date = ""
+		Grade_Date = ""
+		Transfer_Date = ""
+		Enter_Type = ""
+		Last_Educ = ""
+		Zip_Code = ""
+		Address = ""
+		Hand_Phone = ""
+		Tel = ""
+		Office_Tel = ""
+		Email = ""
+		bank_code = ""
+		bank_no = ""
+		vtr = ""
+		Handicap_Type = ""
+		Emp_img = ""
+		area = ""
+		upche = ""
+		scmpCd = ""
+		scmpNm = ""
+		C_Name = ""
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+	%>
+<script language="javascript">
+var indi=0;
+function Row_New() {
+
+	if(confirm("신규등록 하시겠습니까?")) {
+		form.empCd.value = "";
+	}
+
+		form.action = "aaF10.kmf";
+		form.submit();
+	return;
+}
+
+function chkPsf() {
+	$.ajax({
+		type: "POST",
+		url: "/include/CheckPSF.kmf",
+		data: $('#sform').serialize(),
+		dataType:"json",
+		async: false,
+		cache: false,
+		success: function (data) {
+			//canSubmit = data.ResultType;
+			//tmpId = $('#uuserId').val();
+
+			if (data.ResultType == "N") {
+				alert(data.ResultMessage);
+				indi=1;
+			}
+		}
+	});
+}
+
+function Row_Save(cmpCd) {
+
+
+
+	if(form.empCd.value == "") {
+		alert("사원번호 입력은 필수입니다");
+		form.empCd.focus();
+		return;
+	}
+
+	if(form.nmKrn.value == "") {
+		alert("성명 입력은 필수입니다");
+		form.nmKrn.focus();
+		return;
+	}
+	
+	if (form.idNmb1.value==""||form.idNmb2.value=="") {
+		alert("주민번호 입력은 필수입니다");
+		form.idNmb1.focus();
+		return;	
+	}
+	if (cmpCd != 'C144') {//데코라인 / 사임당(drop)
+
+		if (cmpCd == 'C107' || cmpCd=='C006')//데코라인 / 사임당(drop)
+		{
+			//if ((form.idNmb1.value.charAt(0) < "5") || (form.idNmb2.value.charAt(0) > "8")) {
+			if (form.idNmb1.value.length==6)
+			{
+				if(JuminID_Check(form.idNmb1.value,form.idNmb2.value)==false) {
+					alert('주민등록번호를 확인해주세요.');
+					form.idNmb1.focus();
+					return;
+				} 
+			}
+			//}
+		} else {
+			if (form.idNmb1.value.length != 6)
+			{
+				alert('주민등록번호를 확인해주세요.');
+				form.idNmb1.focus();
+				return;
+			}
+			if (form.idNmb2.value.length != 7)
+			{
+				alert('주민등록번호를 확인해주세요.');
+				form.idNmb2.focus();
+				return;
+			}
+			if ((form.idNmb1.value.charAt(0) < "5") || (form.idNmb2.value.charAt(0) > "8")) {
+				if(JuminID_Check(form.idNmb1.value,form.idNmb2.value)==false) {
+					alert('주민등록번호를 확인해주세요.');
+					form.idNmb1.focus();
+					return;
+				} 
+			}
+		}
+	}
+
+
+		if(form.dprCd.value == "") {
+			alert("부서는 필수입니다");
+			form.dprCd.focus();
+			return;
+		}	
+
+
+<%if cmpCd = "C107" then%>
+	if(form.scmpCd.value == "") {
+		alert("거래처를 넣어주세요");
+		form.scmpCd.focus();
+		return;
+	}	
+<%end if%>
+
+	if(form.Enter_Date.value == "") {
+		alert("입사일자는 필수입니다");
+		form.Enter_Date.focus();
+		return;
+	}
+	
+	if(form.Work_State.value == "") {
+		alert("근무상태는 필수입니다");
+		form.Work_State.focus();
+		return;
+	} else if(form.Work_State.value == "A005" && form.Retire_Date.value == "") {
+		alert("근무상태가 퇴직인 경우 퇴직일자는 필수입니다");
+		form.Retire_Date.focus();
+		return;
+	}
+	if(form.Hand_Phone.value == "") {
+		alert("핸드폰은 필수입니다");
+		form.Hand_Phone.focus();
+		return;
+	}
+
+<% if cmpCd="C144" then%>
+		
+		if(form.Address.value == "") {
+			alert("주소는 필수입니다");
+			form.Address.focus();
+			return;
+		}
+
+<%end if%>
+
+
+	if (cmpCd == 'C107' || cmpCd=='C008') {
+		if(form.jobGrp.value == "") {
+			alert("직종은 필수입니다");
+			form.jobGrp.focus();
+			return;
+		}	
+	}
+	//급여테이블 뒤지기
+if (cmpCd=='C144')
+{
+		chkPsf();
+	if (indi==1)
+	{
+		return false;
+	}
+}
+
+
+	if(confirm("저장 하시겠습니까?")) {
+		
+
+	<%if cmpCd <> "C107" then%>
+			var arr_DFcode = form.dprCd.value.split("/");
+			form.dprCdtxt.value = arr_DFcode[0];
+	<%end if%>
+
+
+		form.action = "aa10_ok.kmf";
+		form.submit();
+		return;
+	}
+	return;
+}
+
+function Row_Delete() {
+//alert("데모버젼에서는 사용할 수 없습니다.");
+//return;
+	if(confirm("인사정보를 삭제 하시겠습니까?\n주의]해당 사원의 모든 데이터가 삭제됩니다")) {
+		if(confirm("삭제 하시겠습니까?")) {
+			form.Process.value = "Delete";
+			form.action = "aa10_ok.kmf";
+			form.submit();
+			return;
+		}
+	}
+	return;
+}
+
+
+function Personal_Open() {
+	document.all['layer'].style.display = "";
+
+    var oBody = document.body;
+    var oFrame = parent.document.all(name);
+    var min_height = 200;
+
+    var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+
+    if(i_height < min_height) i_height = min_height;
+
+    oFrame.style.height = i_height;
+
+   
+	form.Military_Grade.focus();
+	form.Office_Tel.focus();
+	document.all.Personal.href = "javascript:Personal_Close();";
+	document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+}
+
+function Personal_Close() {
+	document.all['layer'].style.display = "none";
+
+    var oBody = document.body;
+    var oFrame = parent.document.all(name);
+    var min_height = 200; 
+
+    var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+
+    if(i_height < min_height) i_height = min_height;
+
+    oFrame.style.height = i_height;
+
+
+	document.all.Personal.href = "javascript:Personal_Open();";
+	document.all.Personal_btn.src = "/img/title_btnopen.gif";
+}
+
+function photoup() 
+{
+	if(form.Process.value == "Insert") {
+		alert("사원 데이터를 신규 저장 후에 이미지를 업로드 하실 수 있습니다");
+	} else {
+		empCd = form.empCd.value;
+    	window.open("aa10_photo.kmf?empCd=" + empCd + "&Ref=" + window.location,"photoup")//,"toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=830,height=350");
+	}
+	return;
+}
+
+function CheckOUT() {
+
+	if (document.form.Work_State.value != "A005") {
+		document.form.Retire_Date.value = "";
+		document.form.Retire_Date.disabled = true;
+		document.form.Retire_Date.focus();
+	}else if (document.form.Work_State.value == "A005") {
+		document.form.Retire_Date.disabled = false;
+	}
+}
+
+function CheckOUT_C010() {
+
+	if (document.form.Work_State.value != "A005") {
+		document.form.Retire_Date.value = "";
+		document.form.Retire_Date.disabled = false;
+		document.form.Retire_Date.focus();
+	}else if (document.form.Work_State.value == "A005") {
+		document.form.Retire_Date.disabled = false;
+	}
+}
+
+function Cng_FacCode() {
+	if(form.dprCd.value!="") {
+		var arr_DFcode = form.dprCd.value.split("/");
+		var FClen = form.fctCd.length;
+			for(i=0;i<FClen;i++) {
+			if(arr_DFcode[1]==form.fctCd.options[i].value) {
+				form.fctCd.options[i].selected = true;
+				return;
+			}
+		}
+	}
+}
+
+function Emp_Search() {
+	if(event.keyCode==13) {
+		if(form.empCd.value=="") {
+			alert("검색할 사번을 입력해주십시오");
+			return;
+		}
+		var SearchStr = form.empCd.value;
+		self.location.href="aaF10.kmf?empCd=" + SearchStr;
+	}
+}
+
+
+function goLinkPage(){
+	var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+
+	window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+}
+
+</script>
+<script language="javascript">
+
+	function jusoCallBack(roadFullAddr, zipNo){ 
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+	} 
+ 
+//function goPopup(zip_name, address_name){ 
+
+//	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+//}
+
+	function goPopup(val, val1,val2){ 
+		//var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#Enter_Date" ).datepicker({
+autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+	<%if Enter_Date ="" then%>
+    setDatepickerToday($( "#Enter_Date" ));
+	<%end if%>
+});
+$( function() {
+
+    $( "#Retire_Date" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/image/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,   
+	  changeYear: true
+    });
+
+});
+
+  $(function() {
+    $( "#ReEnter_Date" ).datepicker({
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	changeMonth: true,    
+	changeYear: true,   
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+	function fnchangeRank(val) {
+		
+//		form.action = "aaF10.kmf";
+//		form.gubun.value = val;
+//		form.submit();
+//		return;
+//ajax
+//alert(val);
+	   param="rank="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/hobong144.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#hobongInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+		//form.action = "aaF10.kmf";
+		//form.submit();
+		return;
+	}
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+ 
+<form id="sform" name="form" action="aaF10.kmf" method="post">
+<input type="hidden" name="Page" value="<%=Page%>">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="Max_empCd" value="<%=MAX_empCd%>">
+<input type="hidden" name="Group_Code" value="<%=GROUP_CODE%>">
+<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+<input type='hidden' name='nmkrn_s' value='<%=nmkrn_s%>'/>
+<input type='hidden' name='dprCd_S' value='<%=dprCd_s%>'/>
+<input type="hidden" name="New_Check" value="">
+<input type="hidden" name="Process" value="<%=Process%>">
+<input type="hidden" name="Old_nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+
+<input type="hidden" name="dprCdtxt">
+
+<input type="hidden" class="form-control" name="First_Name" value="<%=First_Name%>"> 
+<input type="hidden" class="form-control" name="Last_Name" value="<%=Last_Name%>">
+	<section class="content-header">
+      <h1>단기인사정보 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사관리</a></li>
+        <li><a href="#">단기인사정보</a></li>
+        <li class="active">단기사원</li>
+      </ol>
+    </section>
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aaF10.kmf">단기사원</a></span></li>
+					<!--<li class=""><span><a class="tab" href="aaF11.kmf">단기사원</a></span></li>-->
+				</ul>  
+				</div>
+            <!-- /.box-header -->
+            <div class="box-body table-bordered table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<ul class="btn_area">
+					<li class="left" style="width:15%">
+						<div style="border:1px solid #ccc; background:#f8fafc; height:216px; text-align:center; margin-right:10px">
+							<span class="text-center f13" style="line-height:216px" onclick="javascript:photoup();">
+								<img  src="<% If Trim(Emp_img) <> "" Then %>/Photo/<%=cmpCd%>/<%=Emp_img%> <%Else%>/img/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000;margin-top:30px;width:80%;height:75%;">
+							</span>
+						</div>
+					</li>
+					<li class="right" style="width:85%">
+						<div class="tb_list">
+ 
+<table>
+	<caption>인사정보</caption>
+	<colgroup>
+		<col style="width:20%;">
+		<col style="width:30%;">
+		<col style="width:20%;">
+		<col style="width:30%;">
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="text_blue1 text_bold">사원번호*</th>
+			<td><div class="input-group input-group-sm">
+				<input type="text" class="form-control" id="empCd" name="empCd" value="<%=empCd%>" onkeypress="Emp_Search();">
+				<span class="input-group-btn">
+				<button type="button" class="btn btn-info" onclick="document.Nform.submit();">
+				 조회</button></span>
+				 </div>
+			</td>
+			<th class="text_blue1 text_bold">성명*</th>
+			<td><input type="text" class="form-control" name="nmKrn" value="<%=nmKrn%>"></td>
+		</tr>
+		<tr>
+			<!--<th>영문명</th>
+			<td><input type="hidden" class="form-control" name="First_Name" value="<%=First_Name%>"> <input type="hidden" class="form-control" name="Last_Name" value="<%=Last_Name%>"></td>-->
+			<th class="text_blue1 text_bold">부서*</th>
+			<td>
+				<select class="form-control" name="dprCd">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			dprCd,"
+						sDef = sDef & "			dprNm "
+						sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_haad"  '''사업장
+						sDef = sDef & " Where "
+						sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+						If saupjang <> "" Then
+						sDef = sDef & "	and	dprCd = '"& saupjang &"'"
+						dprCd= saupjang
+						End If						
+						Set Rs1 = Dbcon.Execute (sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+							While Not Rs1.EOF
+					%>
+						<option value="<%=Trim(Rs1("dprCd"))%>" <%If dprCd = Trim(Rs1("dprCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("dprNm"))%></option>
+					<%
+							Rs1.MoveNext
+							Wend
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>
+			</td>
+
+			<th class="text_blue1 text_bold">매장*</th>
+			<td><div class="input-group input-group-sm">
+			<input type="text" class="form-control" ID="scmpCd" name="scmpCd" readonly value="<%=scmpCd%>">
+			<span class="input-group-btn">
+			<button type="button" ID="scmpCd_btn" class="btn btn-primary">검색</button>
+			</span>
+			</div>
+			<input type="text" class="form-control" readonly name="scmpNm" value="<%=scmpNm%>">
+			</td>
+		</tr>
+		<tr>
+			<th class="text_blue1 text_bold">주민번호<br>사업자번호<br>예)12381-70604*</th>
+			<% If userId = "cu5" Then %>
+				<td><input type="text" class="form-control" name="idNmb1" value="<%=idNmb1%>" style="width:100px;" maxlength="6" onKeyUp="javascript:checkidNmb(form);">
+				- <input type="text" class="form-control" name="idNmb2" value="<%=idNmb2%>" style="width:100px;" maxlength="7"></td>
+			<% Else %>
+				<td>
+									<div class="row">
+										<div class="col-xs-6">
+											<input type="text" class="form-control" name="idNmb1" <%If process="Save" then%>readonly<%End if%> value="<%=idNmb1%>" maxlength="6" onKeyUp="javascript:checkidNmb(form);">
+										</div>
+										<div class="col-xs-6">
+											<input type="text" class="form-control" name="idNmb2" <%If process="Save" then%>readonly<%End if%> value="<%=idNmb2%>" maxlength="7">
+										</div>		
+									</div>
+
+				
+				</td>
+			<% End If %>
+			<th class="text_blue1 text_bold">근무여부*</th>
+			<td><select name="Work_State" class="form-control" onchange="javascript:CheckOUT();">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & "	From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & "	Where "
+						sDef = sDef & "			lrgCd='Work_State' "
+						sDef = sDef & "		and cmpCd = 'Pubc'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+							%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <% If Work_State = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+							<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>              
+			</td>
+        </tr>
+		<tr>
+			<th>은행명</th>
+			<td>
+				<select name="bank_code" class="form-control">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & "	From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & "	Where "
+						sDef = sDef & "			lrgCd='Bank_Code' and left(smlCd,1)='0'"
+						sDef = sDef & "		and cmpCd = 'Pubc'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+							%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <% If bank_code = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+							<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select> 			
+			</td>
+			<th>계좌번호</th>
+			<td><input type="text" class="form-control" name="bank_no" value="<%=bank_no%>"> <!--/ <input type="checkbox">--></td>  
+		</tr>   
+		<tr>
+			<th>E-mail</th>
+			<td><input type="text" class="form-control" name="Email" value="<%=Email%>"></td>
+			<th class="text_blue1 text_bold">핸드폰*</th>
+			<td><input type="text" class="form-control" name="Hand_Phone" <%If session("idLev") <> "A001" And  process="Save" then%>readonly style="background-color:#ccc;"<%End if%> value="<%=Hand_Phone%>"> <!--/ <input type="checkbox">--></td>  
+		</tr>   
+		<tr>
+			<th class="text_blue1 text_bold">입사일자*</th>
+			<td><input type="text" id="Enter_Date" class="form-control" name="Enter_Date" maxlength="10" <%If process="Save" then%>readonly<%End if%> value="<%=Enter_Date%>" onKeyUp="return Convert_Date(this)"></td>
+			<th>퇴직일</th>
+			<td><input type="text" class="form-control" id="Retire_Date" name="Retire_Date" value="<%=Retire_Date%>" onKeyUp="return Convert_Date(this)" maxlength="10" 
+                    <% response.write Work_State %>
+                    <% If Work_State <> "A005" Then %>
+                    disabled
+                    <% End If %>>
+			</td>          
+		</tr>     
+		<tr>
+			<th>우편번호</th>
+			<td>
+			<div class="input-group input-group-sm">
+			<input type="text" class="form-control" ID="Zip_Code" name="Zip_Code" value="<%=Zip_Code%>"> 
+			<span class="input-group-btn">
+			<button type="button" class="btn btn-primary" Onclick="goPopup('Zip_Code','Address');">검색</button>
+			</span>
+			</div>
+			<th>주소</th>
+			<td><input type="text" class="form-control" ID="Address" name="Address" value="<%=Address%>"></td>
+		</tr>
+		<%If session("goods")="C008" Or cmpCd="C107" Or cmpCd="C010" then'아웃소싱 업체%>
+		<tr>
+			<th class="text_blue1 text_bold">직종*</th>
+			<td>
+				<select name="jobGrp" class="form-control">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & " Where "
+						sDef = sDef & "			lrgCd='jobGrp' "
+						sDef = sDef & "		and cmpCd = 'C007' and isnull(Use_Yn,'')<>'N'"
+						
+						Set Rs1 = Dbcon.Execute (sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+						%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <%If jobGrp = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+						<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>              
+			</td>
+			<%If cmpCd="C010" then%>
+			<th>직무</th>
+			<td>
+				<select name="job" class="form-control">
+					<option value=""></option>
+					<%
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & "			smlCd,smlNm "
+						sDef = sDef & " From "
+						sDef = sDef & "			tbl_m_hada "
+						sDef = sDef & " Where "
+						sDef = sDef & "			lrgCd='job' "
+						sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+						
+						Set Rs1 = Dbcon.Execute (sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+						
+							While Not Rs1.EOF
+						%>
+							<option value="<%=Trim(Rs1("smlCd"))%>" <%If job = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+						<%
+							Rs1.MoveNext
+							Wend
+						
+						End If
+						
+						Set Rs1 = Nothing
+					%>
+				</select>              
+			</td>
+			<%else%>
+			<th></th>
+			<td></td>
+			<%End if%>
+		</tr>
+		<%End if%>
+	</tbody>
+</table>
+						</div>
+				</li>
+			</ul>		
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+		</div><!--<div class="box-body">-->	
+		<%If Display_Yn="Y" then%>
+		<div class="box-footer" align="right">	   
+			<button type="button" class="btn btn-info" onclick="javascript:Row_New('<%=cmpCd%>');">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-success" onclick="javascript:Row_Save('<%=cmpCd%>');">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+			<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+		</div>
+		<%End if%>
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+
+
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+ 
+<script language="javascript">
+	function mcheck(){
+		if (document.form.scmpCd.value == "")
+		{
+			document.xxform.scmpCds.value = "";
+		}
+	}
+</script>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_scmpCd.kmf?scmpCd=<%=scmpCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "매장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+var map = new naver.maps.Map('map', {
+    center: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    zoom: 15
+});
+
+var marker = new naver.maps.Marker({
+    position: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    map: map
+});
+
+
+var infoWindow = new naver.maps.InfoWindow({
+  anchorSkew: true
+});
+
+map.setCursor('pointer');
+
+</script>

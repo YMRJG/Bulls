@@ -1,0 +1,99 @@
+<script language="javascript">
+function Row_New(f) {
+	if(confirm("부서을 신규 입력하시겠습니까?")) {
+		//sform.dprCd.value = "";
+		//sform.fctCd.value = "";
+		//sform.divCd.value = f;
+		sform.action = "aa30_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(dprCd) {
+	sform.dprCd.value = dprCd;
+	sform.action = "aa30_detail.kmf";
+	sform.submit();
+}
+</script>
+<%
+cusCd=request("cusCd")
+schcusNm=request("schcusNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>부서관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">부서관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa30.kmf" method="post">
+
+   <section class="content">
+ 
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+	<table id="sub07aa30" class="table table-bordered">
+		<caption>부서코드</caption>
+		<colgroup>
+			<col style="width:16%">
+			<col style="width:16%">
+			<col style="width:17%">
+			<col style="width:17%">
+			<col style="width:17%">
+			<col style="width:17%">
+		</colgroup>
+		<thead>
+			<tr>
+				<th>부서코드</th>
+				<th>부서명</th>
+				<th>부서(출력물)명</th>
+				<th>생성일</th>
+				<th>만료일</th>
+				<th>지방소득세구분</th>
+			</tr>
+		</thead>
+
+	</table>
+	<input type="hidden" name="dprCd" value="">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub07aa30').DataTable({
+        "ajax": "/data/sub07aa30_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

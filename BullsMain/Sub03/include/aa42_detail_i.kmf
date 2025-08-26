@@ -1,0 +1,336 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Dim rs
+empCd = chkRequest(Request("empCd"),"x")
+
+%>
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css_inno/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+<link href="/css/xls.css" type="text/css" rel="stylesheet" />
+<link rel="stylesheet" href="/css/jquery-ui.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<form name="form" method="post" action = "aa42_detail.kmf">
+<input type = "hidden" name="Empdd" value="only">
+<%
+	sDef = ""
+	sDef = sDef & "	Select"
+	sDef = sDef & "			 A.prvYymm  as prvYymm"
+	sDef = sDef & "			,IsNull(B.prvTotal,0) as prvTotal"
+	sDef = sDef & "			,IsNull(A.deduAmt5,0) as deduAmt5"
+	sDef = sDef & "			,0 as Result_Tax"
+	sDef = sDef & "	From"
+	sDef = sDef & "			(Select"
+	sDef = sDef & "					 A.empCd "
+	sDef = sDef & "					,A.prvYymm "
+	sDef = sDef & "					,Sum(A.deduAmt5)				as deduAmt5"
+	sDef = sDef & "			From"
+	sDef = sDef & "					tbl_t_cbac A"
+
+	sDef = sDef & "					Left Outer Join tbl_t_baab B"
+	sDef = sDef & "					On 	A.cmpCd = B.cmpCd"
+	sDef = sDef & "					And A.empCd = B.empCd"
+	sDef = sDef & "			Where 	"
+
+	sDef = sDef & "					A.cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "				And A.empCd = '"& empCd &"'"
+	sDef = sDef & "				And A.prvYymm Like SubString(B.Retire_Date,1,4) + '%'"
+
+	sDef = sDef & "			Group By"
+	sDef = sDef & "					 A.empCd "
+	sDef = sDef & "					,A.prvYymm"
+	sDef = sDef & "			) A"
+	sDef = sDef & "			Left Outer Join ( Select"
+	sDef = sDef & "									 A.empCd"
+	sDef = sDef & "									,A.prvYymm"
+	sDef = sDef & "									,IsNull(Sum("
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End +"
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) as prvTotal "
+	sDef = sDef & "							From"
+	sDef = sDef & "									tbl_t_cbac A "
+
+	sDef = sDef & "									Left Outer Join tbl_m_habc B "
+	sDef = sDef & "									On 	A.cmpCd = B.cmpCd "
+	sDef = sDef & "									And A.prvYymm = B.prvYymm "
+	sDef = sDef & "									And A.sqnNmb = B.sqnNmb "
+
+	sDef = sDef & "									Left Outer Join	tbl_t_baab C "
+	sDef = sDef & "									On A.cmpCd = C.cmpCd "
+	sDef = sDef & "									And A.empCd = C.empCd "
+
+	sDef = sDef & "							Where 	"
+	sDef = sDef & "									A.cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "								And A.prvYymm Like SubString(C.Retire_Date,1,4) + '%'"
+	sDef = sDef & "								And A.empCd = '"& empCd &"'"
+	sDef = sDef & "							Group By"
+	sDef = sDef & "									A.empCd,	A.prvYymm"
+	sDef = sDef & "							) B"
+	sDef = sDef & "					On A.empCd = B.empCd"
+	sDef = sDef & "					And A.prvYymm = B.prvYymm"
+
+	sDef = sDef & " Union "
+
+	sDef = sDef & "	Select"
+	sDef = sDef & "			'총계' as prvYymm"
+	sDef = sDef & "			,IsNull(B.prvTotal,0) as prvTotal "
+	sDef = sDef & "			,IsNull(A.deduAmt5,0) as deduAmt5 "
+	sDef = sDef & "			,IsNull(SUM(C.prvTotal),0) - (IsNull(SUM(C.prvTotal),0) % 10) as Result_Tax "
+	sDef = sDef & "	From"
+	sDef = sDef & "			(Select"
+	sDef = sDef & "					 A.empCd "
+	sDef = sDef & "					,Sum(A.deduAmt5)				as deduAmt5"
+	sDef = sDef & "			From"
+	sDef = sDef & "					tbl_t_cbac A"
+
+	sDef = sDef & "					Left Outer Join tbl_t_baab B"
+	sDef = sDef & "					On 	A.cmpCd = B.cmpCd"
+	sDef = sDef & "					And A.empCd = B.empCd"
+	sDef = sDef & "			Where 	"
+
+	sDef = sDef & "					A.cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "				And A.empCd = '"& empCd &"'"
+	sDef = sDef & "				And A.prvYymm Like SubString(B.Retire_Date,1,4) + '%'"
+
+	sDef = sDef & "			Group By"
+	sDef = sDef & "					 A.empCd "
+	sDef = sDef & "			) A"
+	sDef = sDef & "			Left Outer Join ( Select"
+	sDef = sDef & "									 A.empCd"
+	sDef = sDef & "									,IsNull(Sum("
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End +"
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) as prvTotal"
+	sDef = sDef & "							From"
+	sDef = sDef & "									tbl_t_cbac A "
+
+	sDef = sDef & "									Left Outer Join tbl_m_habc B "
+	sDef = sDef & "									On 	A.cmpCd = B.cmpCd "
+	sDef = sDef & "									And A.prvYymm = B.prvYymm "
+	sDef = sDef & "									And A.sqnNmb = B.sqnNmb "
+
+	sDef = sDef & "									Left Outer Join	tbl_t_baab C "
+	sDef = sDef & "									On A.cmpCd = C.cmpCd "
+	sDef = sDef & "									And A.empCd = C.empCd "
+
+	sDef = sDef & "							Where 	"
+	sDef = sDef & "									A.cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "								And A.prvYymm Like SubString(C.Retire_Date,1,4) + '%'"
+	sDef = sDef & "								And A.empCd = '"& empCd &"'"
+	sDef = sDef & "							Group By"
+	sDef = sDef & "									A.empCd "
+	sDef = sDef & "							) B"
+	sDef = sDef & "					On A.empCd = B.empCd"
+
+	sDef = sDef & "			Left Outer Join ( Select "
+	sDef = sDef & "									A.empCd "
+	sDef = sDef & "									,CASE WHEN A.prvYymm <= '2011-03' THEN "
+	sDef = sDef & "									IsNull(Sum( "
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) * 0.0045 "
+	sDef = sDef & "									WHEN A.prvYymm <='2013-06' then "
+	sDef = sDef & "									IsNull(Sum( "
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) * 0.0055 "
+	sDef = sDef & "									WHEN A.prvYymm <='2019-09' then "
+	sDef = sDef & "									IsNull(Sum( "
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) * 0.0065 "
+	sDef = sDef & "									WHEN A.prvYymm <='2022-06' then "
+	sDef = sDef & "									IsNull(Sum( "
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) * 0.008 "
+	sDef = sDef & "									ELSE "
+	sDef = sDef & "									IsNull(Sum( "
+	sDef = sDef & "												Case When B.item_SqnNmb = '1' Then A.prvAmt1 Else 0 End + Case When B.item_SqnNmb = '2' Then A.prvAmt2 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '3' Then A.prvAmt3 Else 0 End + Case When B.item_SqnNmb = '4' Then A.prvAmt4 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '5' Then A.prvAmt5 Else 0 End + Case When B.item_SqnNmb = '6' Then A.prvAmt6 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '7' Then A.prvAmt7 Else 0 End + Case When B.item_SqnNmb = '8' Then A.prvAmt8 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '9' Then A.prvAmt9 Else 0 End + Case When B.item_SqnNmb = '10' Then A.prvAmt10 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '11' Then A.prvAmt11 Else 0 End + Case When B.item_SqnNmb = '12' Then A.prvAmt12 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '13' Then A.prvAmt13 Else 0 End + Case When B.item_SqnNmb = '14' Then A.prvAmt14 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '15' Then A.prvAmt15 Else 0 End + Case When B.item_SqnNmb = '16' Then A.prvAmt16 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '17' Then A.prvAmt17 Else 0 End + Case When B.item_SqnNmb = '18' Then A.prvAmt18 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '19' Then A.prvAmt19 Else 0 End + Case When B.item_SqnNmb = '20' Then A.prvAmt20 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '21' Then A.prvAmt21 Else 0 End + Case When B.item_SqnNmb = '22' Then A.prvAmt22 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '23' Then A.prvAmt23 Else 0 End + Case When B.item_SqnNmb = '24' Then A.prvAmt24 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '25' Then A.prvAmt25 Else 0 End + Case When B.item_SqnNmb = '26' Then A.prvAmt26 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '27' Then A.prvAmt27 Else 0 End + Case When B.item_SqnNmb = '28' Then A.prvAmt28 Else 0 End + "
+	sDef = sDef & "												Case When B.item_SqnNmb = '29' Then A.prvAmt29 Else 0 End + Case When B.item_SqnNmb = '30' Then A.prvAmt30 Else 0 End)- "
+	sDef = sDef & "	max(IsNull(A.ETC_TF_AMT,0)) - max(IsNull(A.NO_RETURN_TF_AMT,0)) - max(IsNull(A.NGT_WRK_TF_AMT,0)) - max(IsNull(A.FRGN_WRK_TF_AMT,0)) - max(IsNull(A.RD_TF_AMT,0)) - "
+	sDef = sDef & "	max(IsNull(A.FRGN_TF_AMT,0)) - max(IsNull(A.UPBRING_TF_AMT,0)) - max(IsNull(A.FOOD_TF_AMT,0)) - max(IsNull(A.NO_PAY_AMT,0)),0) * 0.009 "
+	sDef = sDef & "									END as prvTotal "
+	sDef = sDef & "							From tbl_t_cbac A "
+	sDef = sDef & "								Left Outer Join tbl_m_habc B "
+	sDef = sDef & "									On 	A.cmpCd = B.cmpCd "
+	sDef = sDef & "									And A.prvYymm = B.prvYymm "
+	sDef = sDef & "									And A.sqnNmb = B.sqnNmb "
+	sDef = sDef & "								Left Outer Join	tbl_t_baab C "
+	sDef = sDef & "									On A.cmpCd = C.cmpCd "
+	sDef = sDef & "									And A.empCd = C.empCd "
+	sDef = sDef & "							Where "
+	sDef = sDef & "								A.cmpCd = '" & cmpCd & "' "
+	sDef = sDef & "								And A.prvYymm Like SubString(C.Retire_Date,1,4) + '%'"
+	sDef = sDef & "								And A.empCd = '"& empCd &"'"
+	sDef = sDef & "								And A.deduAmt5 <> 0 "
+	sDef = sDef & "							Group By "
+	sDef = sDef & "							A.empCd, A.prvYymm, A.ETC_TF_AMT, A.NO_RETURN_TF_AMT, A.NGT_WRK_TF_AMT, A.FRGN_WRK_TF_AMT, A.RD_TF_AMT, A.FRGN_TF_AMT, A.UPBRING_TF_AMT, A.FOOD_TF_AMT, A.NO_PAY_AMT ) C "
+	sDef = sDef & "								On A.empCd = C.empCd "
+	sDef = sDef & "							GROUP BY B.prvTotal, A.deduAmt5 "
+
+	sDef = sDef & "	Order By "
+	sDef = sDef & "			A.prvYymm"
+
+	Set Rs = Dbcon.Execute(sDef)
+%>
+<div class="left_list">
+	<table>
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:25%">
+			<col style="width:25%">
+			<col style="width:25%">
+			<col style="width:25%">
+		</colgroup>
+	<tbody>
+
+			<tr>
+				<th colspan="4">고용보험 정산 세부내역</td>
+			</tr>
+			<tr>
+				<th>지급년월</td>
+				<th>임금총액</td>
+				<th>고용보험</td>
+				<th>확정보험</td>
+			</tr>
+			<%
+			If (Rs.EOF and Rs.BOF) Then
+			%>
+				<tr>
+					<th colspan="5">확정보험료를 선택하여 주십시오</td>
+				</tr>
+			<%
+			Else
+				While Not Rs.EOF
+			%>
+						<tr height="22">
+							<td><%=Rs("prvYymm")%></td>
+							<td class="text-right"><%=Convert_FormatNumber(Rs("prvTotal"))%></td>
+							<td class="text-right"><%=Convert_FormatNumber(Rs("deduAmt5"))%></td>
+							<td><% If Rs("Result_Tax") <> "0" Then Response.Write Convert_FormatNumber(Rs("Result_Tax")) End If %></td>
+						</tr>
+			<%
+					Rs.MoveNext
+				wEnd
+
+			End If
+
+			Set Rs = Nothing
+			%>
+		</table>
+</div>
+
+</form>

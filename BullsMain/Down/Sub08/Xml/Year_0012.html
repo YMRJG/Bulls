@@ -1,0 +1,1397 @@
+<%
+''Option Explicit
+%>
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<!--#include virtual="/Mnu08/YearAcc_Base_Year.html" -->
+<%
+Dim	sDef				,Rs					,Rs1
+Dim	Base_Year			,Emp_No				,Wife				,Family				,K_Name
+Dim	Old					,Handicap			,Woman				,Bringup_Cost		,Etc_Insu_Amt
+Dim	Handi_Insu_Amt		,Medi_Cost1			,Medi_Cost2			,EduMe_Cost			,Edu1_Cost
+Dim	Edu2_Cost			,Edu3_Cost			,Edu4_Cost			,Edu5_Cost			,Edu6_Cost
+Dim	Edu7_Cost			,House_Amt			,House_Amt1			,Donation1			,Donation2
+Dim	Local_K_Annuity		,P_Annuity			,Annuity			,Invest_Amt			,Invest_Amt1
+Dim	Credit_Card1		,Credit_Card2		,Credit_Card3		,Credit_Card4		,Credit_Card5
+Dim Credit_Card6		,Credit_Card7
+Dim	Long_Stock_Save2	,House_Interest		,Foreign_Paid		,House_Amt3			,Long_Stock_Save1
+Dim	Stock_Save			,Etc_Income			,Allow_Bonus		,Income_Law			,Jo_Spec_Law
+Dim	idx					,Dept_Name			,Enter_Date			,Medi_Cost3			,Donation3
+Dim Mycom_Stock			,DataAdd_Check		,Process			,Foreign_Work		,Informality_Pay_Yn		,Email
+Dim Retirement_Annuity	,Donation_ReadOnly	,Medi_ReadOnly		,Me_Count
+dim HOUSEHOLDER			,E_Annuity
+Base_Year = MyRequest(Request("Base_Year"),"x")
+Base_Year = MyIf(Base_Year,"",YearAcc_Base_Year,Base_Year)
+Human_Ins = MyRequest(Request("Human_Ins"),"x")
+
+'/********************** 성명 검색 **********************/
+If Trim(K_Name) = "" and Trim(Emp_No) <> "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		K_Name "
+	sDef = sDef & " From "
+	sDef = sDef & " 		TB1001 "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		Com_Code = '"& Com_Code &"'"
+	sDef = sDef & " 	And Emp_No = '"& Emp_No &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		K_Name = Rs("K_Name")
+	Else
+		K_Name = ""
+	End If
+	
+	Set Rs = Nothing
+End If
+
+'/********************** 기본정보 구하기 **********************/
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "				 IsNull(C.Dept_Name,'')  	as Dept_Name"
+sDef = sDef & "				,IsNull(A.Enter_Date,'')  	as Enter_Date"
+sDef = sDef & "				,IsNull(A.ReEnter_Date,'')  as ReEnter_Date"
+sDef = sDef & "				,IsNull(A.Retire_Date,'')   as Retire_Date"
+sDef = sDef & " From "
+sDef = sDef & "				TB1001 A "
+sDef = sDef & "				Left Outer Join TB2001 B "
+sDef = sDef & "			On	A.Com_Code = B.Com_Code "
+sDef = sDef & "			And	A.Emp_No = B.Emp_No "
+
+sDef = sDef & "				Left Outer Join Asp_Common.dbo.TB7003 C"
+sDef = sDef & "			On 	A.Com_Code = C.Com_Code"
+sDef = sDef & "			And A.Dept_Code = C.Dept_Code"
+
+sDef = sDef & "	Where "
+sDef = sDef & "				A.Com_Code = '"& Com_Code &"'"
+sDef = sDef & "			And A.Emp_No = '"& Emp_No &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF and Rs.EOF) Then
+	Enter_Date = Rs("Enter_Date")
+	Dept_Name = Rs("Dept_Name")
+	Retire_Date = Rs("Retire_Date")
+End If
+
+Set Rs = Nothing
+
+'============================================================================================================================
+' 가족사항 테이블에서 최초 데이타 불러오기
+' 서류제출기한을 넘어야만 가져오므로 ASP  인사급여사용자의 SUBMIT_TERM은 무조건 오늘-1
+' 저장된 기초자료(TB6001)과 정산자료(TB6002)와 IPAYVIEW기초자료(TB6006) 이 없을 때 지운 후 업데이트하고 Auto Key를 맞춰준다.
+'============================================================================================================================
+sDef = " EXEC P_YEARCALCU_TB6004_INSERT  '"& Com_Code &"','"& Emp_No &"','"& Base_Year &"','"& Emp_No &"','"& Left(DateAdd("d",-1,NOW()),10) &"','"& HelloTypeDB &"'"
+	
+Dbcon.Execute(sDef)
+
+'/************** 연말정산 기초등록 자료 가져오기 **************/
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		 A.COM_CODE							AS COM_CODE           "
+sDef = sDef & " 		,A.BASE_YEAR						AS BASE_YEAR          "
+sDef = sDef & " 		,A.EMP_NO							AS EMP_NO             "
+sDef = sDef & " 		,A.MID_CALCU_YN						AS MID_CALCU_YN       "
+sDef = sDef & " 		,ISNULL(A.LINKED_EMP_NO,'')         AS LINKED_EMP_NO      "
+sDef = sDef & " 		,ISNULL(A.INOUT_GUBUN1,'')          AS INOUT_GUBUN1       "
+sDef = sDef & " 		,ISNULL(A.INOUT_GUBUN2,'')          AS INOUT_GUBUN2       "
+sDef = sDef & " 		,ISNULL(A.INOUT_GUBUN3,'')          AS INOUT_GUBUN3       "
+sDef = sDef & " 		,ISNULL(A.WIFE,'')                  AS WIFE               "
+sDef = sDef & " 		,ISNULL(A.FAMILY,0)                 AS FAMILY             "
+sDef = sDef & " 		,ISNULL(A.OLD,0)                    AS OLD                "
+sDef = sDef & " 		,ISNULL(A.HANDICAP,0)               AS HANDICAP           "
+sDef = sDef & " 		,ISNULL(A.WOMAN,'')                 AS WOMAN              "
+sDef = sDef & " 		,ISNULL(A.BRINGUP_COST,0)           AS BRINGUP_COST       "
+sDef = sDef & " 		,ISNULL(A.ETC_INSU_AMT,0)           AS ETC_INSU_AMT       "
+sDef = sDef & " 		,ISNULL(A.HANDI_INSU_AMT,0)         AS HANDI_INSU_AMT     "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1,0)             AS MEDI_COST1         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST2,0)             AS MEDI_COST2         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST3,0)             AS MEDI_COST3         "
+sDef = sDef & " 		,ISNULL(A.EDUME_COST,0)             AS EDUME_COST         "
+sDef = sDef & " 		,ISNULL(A.EDU1_COST,0)              AS EDU1_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU2_COST,0)              AS EDU2_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU3_COST,0)              AS EDU3_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU4_COST,0)              AS EDU4_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU5_COST,0)              AS EDU5_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU6_COST,0)              AS EDU6_COST          "
+sDef = sDef & " 		,ISNULL(A.EDU7_COST,0)              AS EDU7_COST          "
+sDef = sDef & " 		,ISNULL(A.HOUSEHOLDER,'')           AS HOUSEHOLDER        "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT,0)              AS HOUSE_AMT          "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL1,0)          AS HOUSE_DETAIL1      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL2,0)          AS HOUSE_DETAIL2      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL3,0)          AS HOUSE_DETAIL3      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL4,0)          AS HOUSE_DETAIL4      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT1,0)             AS HOUSE_AMT1         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT2,0)             AS HOUSE_AMT2         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT3,0)             AS HOUSE_AMT3         "
+sDef = sDef & " 		,ISNULL(A.DONATION1,0)              AS DONATION1          "
+sDef = sDef & " 		,ISNULL(A.DONATION2,0)              AS DONATION2          "
+sDef = sDef & " 		,ISNULL(A.DONATION3,0)              AS DONATION3          "
+sDef = sDef & " 		,ISNULL(A.DONATION4,0)              AS DONATION4          "
+sDef = sDef & " 		,ISNULL(A.DONATION5,0)              AS DONATION5          "
+sDef = sDef & " 		,ISNULL(A.MARRYCOST,0)              AS MARRYCOST          "
+sDef = sDef & " 		,ISNULL(A.MOVECOST,0)               AS MOVECOST           "
+sDef = sDef & " 		,ISNULL(A.FENERALCOST,0)            AS FENERALCOST        "
+sDef = sDef & " 		,ISNULL(A.LOCAL_K_ANNUITY,0)        AS LOCAL_K_ANNUITY    "
+sDef = sDef & " 		,ISNULL(A.P_ANNUITY,0)              AS P_ANNUITY          "
+sDef = sDef & " 		,ISNULL(A.ANNUITY,0)                AS ANNUITY            "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT,0)             AS INVEST_AMT         "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT1,0)            AS INVEST_AMT1        "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD1,0)           AS CREDIT_CARD1       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD2,0)           AS CREDIT_CARD2       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD3,0)           AS CREDIT_CARD3       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD4,0)           AS CREDIT_CARD4       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD5,0)           AS CREDIT_CARD5       "
+sDef = sDef & " 		,ISNULL(A.MYCOM_STOCK,0)            AS MYCOM_STOCK        "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_WORK,0)           AS FOREIGN_WORK       "
+sDef = sDef & " 		,ISNULL(A.LONG_STOCK_SAVE1,0)       AS LONG_STOCK_SAVE1   "
+sDef = sDef & " 		,ISNULL(A.LONG_STOCK_SAVE2,0)       AS LONG_STOCK_SAVE2   "
+sDef = sDef & " 		,ISNULL(A.HOUSE_INTEREST,0)         AS HOUSE_INTEREST     "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_PAID,0)           AS FOREIGN_PAID       "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_PAID1,0)          AS FOREIGN_PAID1      "
+sDef = sDef & " 		,ISNULL(A.FRGN_STATE,'')            AS FRGN_STATE         "
+sDef = sDef & " 		,ISNULL(A.FRGN_PAID_DATE,'')        AS FRGN_PAID_DATE     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_OFFER_DATE,'')     AS FRGNER_OFFER_DATE  "
+sDef = sDef & " 		,ISNULL(A.FRGN_APPLY_DATE,'')       AS FRGN_APPLY_DATE    "
+sDef = sDef & " 		,ISNULL(A.FRGN_CORP,'')             AS FRGN_CORP          "
+sDef = sDef & " 		,ISNULL(A.FRGN_WORKTERM,'')         AS FRGN_WORKTERM      "
+sDef = sDef & " 		,ISNULL(A.FRGN_JIKCHK,'')           AS FRGN_JIKCHK        "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_1,'')        AS FRGNER_ENTRY_1     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_2,'')        AS FRGNER_ENTRY_2     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_3,'')        AS FRGNER_ENTRY_3     "
+sDef = sDef & " 		,ISNULL(A.RD_ENDDATE,'')            AS RD_ENDDATE         "
+sDef = sDef & " 		,ISNULL(A.RD_APPLYDATE,'')          AS RD_APPLYDATE       "
+sDef = sDef & " 		,ISNULL(A.RD_OFFER_DATE,'')         AS RD_OFFER_DATE      "
+sDef = sDef & " 		,ISNULL(A.FRGN_SINGLERATE,'')       AS FRGN_SINGLERATE    "
+sDef = sDef & " 		,ISNULL(A.STOCK_SAVE,0)             AS STOCK_SAVE         "
+sDef = sDef & " 		,ISNULL(A.ETC_INCOME,0)             AS ETC_INCOME         "
+sDef = sDef & " 		,ISNULL(A.ALLOW_BONUS,0)            AS ALLOW_BONUS        "
+sDef = sDef & " 		,ISNULL(A.INCOME_LAW,0)             AS INCOME_LAW         "
+sDef = sDef & " 		,ISNULL(A.JO_SPEC_LAW,0)            AS JO_SPEC_LAW        "
+sDef = sDef & " 		,ISNULL(A.EDUME,'')                 AS EDUME              "
+sDef = sDef & " 		,ISNULL(A.EDU1,'')                  AS EDU1               "
+sDef = sDef & " 		,ISNULL(A.EDU2,'')                  AS EDU2               "
+sDef = sDef & " 		,ISNULL(A.EDU3,'')                  AS EDU3               "
+sDef = sDef & " 		,ISNULL(A.EDU4,'')                  AS EDU4               "
+sDef = sDef & " 		,ISNULL(A.EDU5,'')                  AS EDU5               "
+sDef = sDef & " 		,ISNULL(A.EDU6,'')                  AS EDU6               "
+sDef = sDef & " 		,ISNULL(A.EDU7,'')                  AS EDU7               "
+sDef = sDef & " 		,ISNULL(A.EDU1_RELA,'')             AS EDU1_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU2_RELA,'')             AS EDU2_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU3_RELA,'')             AS EDU3_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU4_RELA,'')             AS EDU4_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU5_RELA,'')             AS EDU5_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU6_RELA,'')             AS EDU6_RELA          "
+sDef = sDef & " 		,ISNULL(A.EDU7_RELA,'')             AS EDU7_RELA          "
+sDef = sDef & " 		,ISNULL(A.NOTE1,'')                 AS NOTE1              "
+sDef = sDef & " 		,ISNULL(A.NOTE2,'')                 AS NOTE2              "
+sDef = sDef & " 		,ISNULL(A.NOTE3,'')                 AS NOTE3              "
+sDef = sDef & " 		,ISNULL(A.NOTE4,'')                 AS NOTE4              "
+sDef = sDef & " 		,ISNULL(A.NOTE5,'')                 AS NOTE5              "
+sDef = sDef & " 		,ISNULL(A.NOTE6,'')                 AS NOTE6              "
+sDef = sDef & " 		,ISNULL(A.NOTE7,'')                 AS NOTE7              "
+sDef = sDef & " 		,ISNULL(A.NOTE8,'')                 AS NOTE8              "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD6,0)           AS CREDIT_CARD6       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD7,0)           AS CREDIT_CARD7       "
+sDef = sDef & " 		,ISNULL(A.PRINT_YN,'')              AS PRINT_YN           "
+sDef = sDef & " 		,ISNULL(A.RETIREMENT_ANNUITY,0)		AS RETIREMENT_ANNUITY "
+sDef = sDef & " 		,ISNULL(A.E_Annuity,0)				AS E_ANNUITY		  "
+sDef = sDef & "			,IsNull(B.Enter_Date,'') 	as Enter_Date "
+sDef = sDef & "			,IsNull(B.Retire_Date,'') 	as Retire_Date "
+sDef = sDef & " From "
+sDef = sDef & "			TB6001 A"
+sDef = sDef & "			Left Outer Join TB6002 B"
+sDef = sDef & "		On	A.Com_Code =  B.Com_Code "
+sDef = sDef & "		and A.Emp_No = B.Emp_No "
+sDef = sDef & "		and A.Base_Year = B.Base_Year "
+sDef = sDef & " Where "
+sDef = sDef & "			A.Com_Code = '" & Com_Code & "' "
+sDef = sDef & "		and A.Base_Year = '" & Base_Year & "' "
+sDef = sDef & "		and A.Emp_No = '" & Emp_No & "'"
+sDef = sDef & " 	and A.Mid_Calcu_YN <> 'Y'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF and Rs.EOF) Then
+
+	'/********* 거주지국 / 거주지코드 / 내외국인 구분 *********/
+	Inout_Gubun1 = Rs("Inout_Gubun1")
+	Inout_Gubun2 = Rs("Inout_Gubun2")
+	Inout_Gubun3 = Rs("Inout_Gubun3")
+
+	'/********* 연계사번 *********/
+	Linked_Emp_No = Rs("Linked_Emp_No")
+	
+	'/******* 배우자 공제 *******/
+	Wife = Rs("Wife")
+
+	'/******* 부양가족 *******/
+	Family = Convert_FormatNumber(Rs("Family"))
+	
+	'/******* 경로우대 *******/
+	Old = Convert_FormatNumber(Rs("Old"))
+	
+	'/******* 장애자 *******/
+	Handicap = Convert_FormatNumber(Rs("Handicap"))
+	
+	'/******* 부녀자 *******/
+	Woman = Rs("Woman")
+	
+	'/******* 6세 이하 *******/
+	Bringup_Cost = Convert_FormatNumber(Rs("Bringup_Cost"))
+	
+	'/******* 보장성 보험 *******/
+	Etc_Insu_Amt = Convert_FormatNumber(Rs("Etc_Insu_Amt"))
+	
+	'/******* 장애인 보험 *******/
+	Handi_Insu_Amt = Convert_FormatNumber(Rs("Handi_Insu_Amt"))
+	
+	'/******* 일반의료비  / 경로.장애 의료비 / 의료보조비 *******
+	Medi_Cost1 = Convert_FormatNumber(Rs("Medi_Cost1"))
+	Medi_Cost2 = Convert_FormatNumber(Rs("Medi_Cost2"))
+	Medi_Cost3 = Convert_FormatNumber(Rs("Medi_Cost3"))
+	
+	'/******* 교육비 ( 본인 및 가족 최대 7인) *******/
+	EduMe_Cost = Convert_FormatNumber(Rs("EduMe_Cost"))
+	Edu1_Cost = Convert_FormatNumber(Rs("Edu1_Cost"))
+	Edu2_Cost = Convert_FormatNumber(Rs("Edu2_Cost"))
+	Edu3_Cost = Convert_FormatNumber(Rs("Edu3_Cost"))
+	Edu4_Cost = Convert_FormatNumber(Rs("Edu4_Cost"))
+	Edu5_Cost = Convert_FormatNumber(Rs("Edu5_Cost"))
+	Edu6_Cost = Convert_FormatNumber(Rs("Edu6_Cost"))
+	Edu7_Cost = Convert_FormatNumber(Rs("Edu7_Cost"))
+
+	EduMe = Rs("EduMe")
+	Edu1 = Rs("Edu1")
+	Edu2 = Rs("Edu2")
+	Edu3 = Rs("Edu3")
+	Edu4 = Rs("Edu4")
+	Edu5 = Rs("Edu5")
+	Edu6 = Rs("Edu6")
+	Edu7 = Rs("Edu7")
+	
+	Edu1_Rela = Rs("Edu1_Rela")
+	Edu2_Rela = Rs("Edu2_Rela")
+	Edu3_Rela = Rs("Edu3_Rela")
+	Edu4_Rela = Rs("Edu4_Rela")
+	Edu5_Rela = Rs("Edu5_Rela")
+	Edu6_Rela = Rs("Edu6_Rela")
+	Edu7_Rela = Rs("Edu7_Rela")
+	
+	'/******* 주택마련저축/ 장기주택저당차입금/주택마련저축연계차입금 *******/
+	House_Amt = Convert_FormatNumber(Rs("House_Amt"))
+	House_Detail1 = Convert_FormatNumber(Rs("House_Detail1"))
+	House_Detail2 = Convert_FormatNumber(Rs("House_Detail2"))
+	House_Detail3 = Convert_FormatNumber(Rs("House_Detail3"))
+	House_Detail4 = Convert_FormatNumber(Rs("House_Detail4"))
+	House_Amt1 = Convert_FormatNumber(Rs("House_Amt1"))
+	House_Amt2 = Convert_FormatNumber(Rs("House_Amt2"))
+	House_Amt3 = Convert_FormatNumber(Rs("House_Amt3"))
+
+	'/******* 법정/지정/특례 기부금 *******/
+	Donation1 = Convert_FormatNumber(Rs("Donation1"))
+	Donation2 = Convert_FormatNumber(Rs("Donation2"))
+	Donation3 = Convert_FormatNumber(Rs("Donation3"))
+	Donation4 = Convert_FormatNumber(Rs("Donation4"))
+	Donation5 = Convert_FormatNumber(Rs("Donation5"))
+	
+	'/* 혼인/이사/장례 */
+	MarryCost = Rs("MarryCost")
+	MoveCost = Rs("MoveCost")
+	FeneralCost = Rs("FeneralCost")
+
+	'/******* 지역 국민연금 *******/
+	Local_K_Annuity = Convert_FormatNumber(Rs("Local_K_Annuity"))
+	
+	'/******* (개인)연금저축공제 (2000년 이전 가입) *******/
+	P_Annuity = Convert_FormatNumber(Rs("P_Annuity"))
+	
+	'/******* (개인)연금저축공제 (2001년 이후 가입) *******/
+	Annuity = Convert_FormatNumber(Rs("Annuity"))
+	
+	'/******* 투자조합출자공제 (2000년, 2001년 출자/투자분) *******/
+	Invest_Amt = Convert_FormatNumber(Rs("Invest_Amt"))
+	Invest_Amt1 = Convert_FormatNumber(Rs("Invest_Amt1"))
+	
+	'/******* 신용카드 소득공제 (본인명의/부양가족명의/법인사용분/임의공제/직불카드사용분) *******/
+	Credit_Card1 = Convert_FormatNumber(Rs("Credit_Card1"))
+	Credit_Card2 = Convert_FormatNumber(Rs("Credit_Card2"))
+	Credit_Card3 = Convert_FormatNumber(Rs("Credit_Card3"))
+	Credit_Card4 = Convert_FormatNumber(Rs("Credit_Card4"))
+	Credit_Card5 = Convert_FormatNumber(Rs("Credit_Card5"))
+	Credit_Card6 = Convert_FormatNumber(Rs("Credit_Card6"))
+	Credit_Card7 = Convert_FormatNumber(Rs("Credit_Card7"))
+	
+	'/******* 우리사주출연금 소득공제 *******/
+	Mycom_Stock = Convert_FormatNumber(Rs("Mycom_Stock"))
+	
+	'/******* 주택 차입금 이자 *******/
+	House_Interest = Convert_FormatNumber(Rs("House_Interest"))
+	
+	'/******* 외국납부 *******/
+	Foreign_Paid = Convert_FormatNumber(Rs("Foreign_Paid"))
+	Frgn_State       = Rs("Frgn_State")
+	Frgn_Paid_Date   = Rs("Frgn_Paid_Date")
+	Frgner_Offer_Date= Rs("Frgner_Offer_Date")
+	Frgn_Apply_Date  = Rs("Frgn_Apply_Date")
+	Frgn_Corp        = Rs("Frgn_Corp")
+	Frgn_WorkTerm    = Rs("Frgn_WorkTerm")
+	Frgn_Jikchk      = Rs("Frgn_Jikchk")
+	Frgner_Entry_1   = Rs("Frgner_Entry_1")
+	Frgner_Entry_2   = Rs("Frgner_Entry_2")
+	Frgner_Entry_3   = Rs("Frgner_Entry_3")
+	RD_EndDate       = Rs("RD_EndDate")
+	RD_ApplyDate     = Rs("RD_ApplyDate")
+	RD_Offer_Date    = Rs("RD_Offer_Date")
+	Frgn_SingleRate  = Rs("Frgn_SingleRate")
+
+	'/******* 외국근로자 소득공제 *******/
+	Foreign_Work = Convert_FormatNumber(Rs("Foreign_Work"))	
+	
+	'/******* 장기증권저축 (2001년 불입액 5%) *******/
+	Long_Stock_Save1 = Convert_FormatNumber(Rs("Long_Stock_Save1"))
+	Long_Stock_Save2 = Convert_FormatNumber(Rs("Long_Stock_Save2"))
+	
+	Stock_Save = Convert_FormatNumber(Rs("Stock_Save"))
+	Etc_Income = Convert_FormatNumber(Rs("Etc_Income"))
+	Allow_Bonus = Convert_FormatNumber(Rs("Allow_Bonus"))
+
+	'/******* 소득세법 세액감면 *******/
+	Income_Law = Convert_FormatNumber(Rs("Income_Law"))
+
+	'/******* 조세특례제한법 세액감면 *******/
+	Jo_Spec_Law = Convert_FormatNumber(Rs("Jo_Spec_Law"))
+
+	'/******* 퇴직연금소득공제 *******/
+	Retirement_Annuity = Convert_FormatNumber(Rs("Retirement_Annuity"))
+	
+	'/******* 국민연금보험료공제 *******/	
+	E_Annuity = Convert_FormatNumber(Rs("E_Annuity"))
+	
+	Process = "Update"
+	DataAdd_Check = "Y"
+	HOUSEHOLDER = rs("HOUSEHOLDER")
+Else
+	Process = "Insert"
+	DataAdd_Check = "N"
+End If
+'if session("user_id")="pay" then 
+'	response.write sdef
+'	response.end 
+'end if
+If Human_Ins = "Y" Then
+	Medi_Cost1 		= Convert_FormatNumber(MyRequest(Request("Medi_Cost1"),"x"))
+	Medi_Cost2 		= Convert_FormatNumber(MyRequest(Request("Medi_Cost2"),"x"))
+	Medi_Cost3 		= Convert_FormatNumber(MyRequest(Request("Medi_Cost3"),"x"))
+	Handicap 		= Convert_FormatNumber(MyRequest(Request("Handicap"),"x"))                       
+	Bringup_Cost 	= Convert_FormatNumber(MyRequest(Request("Bringup_Cost"),"x"))           
+	Etc_Insu_Amt 	= Convert_FormatNumber(MyRequest(Request("Etc_Insu_Amt"),"x"))           
+	Handi_Insu_Amt 	= Convert_FormatNumber(MyRequest(Request("Handi_Insu_Amt"),"x"))  
+	EduMe_Cost 		= Convert_FormatNumber(MyRequest(Request("EduMe_Cost"),"x"))                 
+	Edu1_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu1_Cost"),"x"))                    
+	Edu2_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu2_Cost"),"x"))                    
+	Edu3_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu3_Cost"),"x"))                    
+	Edu4_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu4_Cost"),"x"))                    
+	Edu5_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu5_Cost"),"x"))                    
+	Edu6_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu6_Cost"),"x"))                    
+	Edu7_Cost 		= Convert_FormatNumber(MyRequest(Request("Edu7_Cost"),"x"))                    
+	House_Amt		= Convert_FormatNumber(MyRequest(Request("House_Amt"),"x"))                      
+	House_Detail1	= Convert_FormatNumber(MyRequest(Request("House_Detail1"),"x"))         
+	House_Detail2	= Convert_FormatNumber(MyRequest(Request("House_Detail2"),"x"))         
+	House_Detail3	= Convert_FormatNumber(MyRequest(Request("House_Detail3"),"x"))         
+	House_Detail4	= Convert_FormatNumber(MyRequest(Request("House_Detail4"),"x"))         
+	House_Amt1 		= Convert_FormatNumber(MyRequest(Request("House_Amt1"),"x"))                 
+	House_Amt2 		= Convert_FormatNumber(MyRequest(Request("House_Amt2"),"x"))                 
+	House_Amt3 		= Convert_FormatNumber(MyRequest(Request("House_Amt3"),"x"))                 
+	Donation1 		= Convert_FormatNumber(MyRequest(Request("Donation1"),"x"))                    
+	Donation2 		= Convert_FormatNumber(MyRequest(Request("Donation2"),"x"))                    
+	Donation3 		= Convert_FormatNumber(MyRequest(Request("Donation3"),"x"))                    
+	Donation4 		= Convert_FormatNumber(MyRequest(Request("Donation4"),"x"))                    
+	Donation5 		= Convert_FormatNumber(MyRequest(Request("Donation5"),"x"))                    
+	Local_K_Annuity = Convert_FormatNumber(MyRequest(Request("Local_K_Annuity"),"x"))
+	P_Annuity 		= Convert_FormatNumber(MyRequest(Request("P_Annuity"),"x"))                    
+	Annuity 		= Convert_FormatNumber(MyRequest(Request("Annuity"),"x"))    
+	invest_Amt 		= Convert_FormatNumber(MyRequest(Request("invest_Amt"),"x"))                 
+	invest_Amt1 	= Convert_FormatNumber(MyRequest(Request("invest_Amt1"),"x"))              
+	Credit_Card1 	= Convert_FormatNumber(MyRequest(Request("Credit_Card1"),"x"))           
+	Credit_Card2 	= Convert_FormatNumber(MyRequest(Request("Credit_Card2"),"x"))           
+	Credit_Card3 	= Convert_FormatNumber(MyRequest(Request("Credit_Card3"),"x"))           
+	Credit_Card4 	= Convert_FormatNumber(MyRequest(Request("Credit_Card4"),"x"))           
+	Credit_Card5 	= Convert_FormatNumber(MyRequest(Request("Credit_Card5"),"x"))           
+	Credit_Card6 	= Convert_FormatNumber(MyRequest(Request("Credit_Card6"),"x"))           
+	Credit_Card7 	= Convert_FormatNumber(MyRequest(Request("Credit_Card7"),"x"))           		
+	Mycom_Stock 	= Convert_FormatNumber(MyRequest(Request("Mycom_Stock"),"x"))
+	House_Interest 	= Convert_FormatNumber(MyRequest(Request("House_Interest"),"x"))    
+	Foreign_Paid 	= Convert_FormatNumber(MyRequest(Request("Foreign_Paid"),"x"))           
+	House_Detail1   = Convert_FormatNumber(MyRequest(Request("House_Detail1"),"x"))
+	House_Detail2   = Convert_FormatNumber(MyRequest(Request("House_Detail2"),"x"))
+	House_Detail3   = Convert_FormatNumber(MyRequest(Request("House_Detail3"),"x"))
+	House_Detail4   = Convert_FormatNumber(MyRequest(Request("House_Detail4"),"x"))
+	MarryCost       = Convert_FormatNumber(MyRequest(Request("MarryCost"),"x"))
+	MoveCost        = Convert_FormatNumber(MyRequest(Request("MoveCost"),"x"))
+	FeneralCost     = Convert_FormatNumber(MyRequest(Request("FeneralCost"),"x"))
+	Income_Law     	= Convert_FormatNumber(MyRequest(Request("Income_Law"),"x"))
+	Jo_Spec_Law     = Convert_FormatNumber(MyRequest(Request("Jo_Spec_Law"),"x"))
+	Frgn_SingleRate = MyIf(MyRequest(Request("Frgn_SingleRate"),"x"),"",2,Request("Frgn_SingleRate"))
+	HouseHolder  	= MyIf(MyRequest(Request("HouseHolder"),"x"),"","N",Request("HouseHolder"))
+	Edu1_Rela       = MyRequest(Request("Edu1_Rela"),"x")       
+	Edu2_Rela       = MyRequest(Request("Edu2_Rela"),"x")       
+	Edu3_Rela       = MyRequest(Request("Edu3_Rela"),"x")       
+	Edu4_Rela       = MyRequest(Request("Edu4_Rela"),"x")       
+	Edu5_Rela       = MyRequest(Request("Edu5_Rela"),"x")
+	Edu6_Rela       = MyRequest(Request("Edu6_Rela"),"x")
+	Edu7_Rela       = MyRequest(Request("Edu7_Rela"),"x")  
+	Retirement_Annuity  = MyRequest(Request("Retirement_Annuity"),"x") 
+	E_Annuity	   = MyRequest(Request("E_Annuity"),"x") 	
+End If
+
+%><html>
+<head>
+<meta http-equiv="Content-Language" content="ko">
+<TITLE> HR-1<%=HouseHolder%> </TITLE>
+<link rel="stylesheet" type="text/css" href="../CSS/Style.css">
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<script language="javascript">
+//삭제
+function DelIt(Getform) {
+
+	Msg = "삭제 하시겠습니까?";
+	if (confirm(Msg)) {
+		Getform.action = "Year_0012_Proc.html"
+		Getform.Process.value = "Delete";
+		Getform.submit();
+		return;
+	}
+}
+
+
+//등록 또는 수정
+function SendIt(Getform){
+
+	if (Getform.Base_Year.value ==""){
+		alert("기준년도을 선택해주시기 바랍니다.");
+		Getform.Base_Year.focus();
+		return;		
+	}
+
+	if (Getform.Emp_No.value ==""){
+		alert("사번을 선택해주시기 바랍니다.");
+		Getform.Emp_No.focus();
+		return;		
+	}
+
+	Getform.Process.value = "Insert";
+	Getform.action = "Year_0012_Proc.html"
+	Getform.submit();
+}
+function EmpSearch(){
+	var host_loname = String(window.location);
+	window.open("Year_0010_SearchEmp.html?Keyword=" + document.form.Linked_Emp_No.value +"&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>) ,"Search","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=350");
+}
+
+function resizeHuman(fr) {
+	var oBody = Human_Dedu.document.body;
+	var oFrame = fr.document.body;
+	var min_height = 100; //iframe의 최소높이(너무 작아지는 걸 막기위함, 픽셀단위, 편집가능)
+	var min_width = 600; //iframe의 최소너비
+	var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+	var i_width = oBody.scrollWidth + (oBody.offsetWidth-oBody.clientWidth);
+
+	if(i_height < min_height) i_height = min_height;
+	if(i_width < min_width) i_width = min_width;
+	
+	fr.style.width = i_width;
+	fr.style.height = i_height;
+}
+
+function Medi_Add(){
+	var host_loname = String(window.location);
+<% 
+	 If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11031.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=680,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function Donation_Add(){
+	var host_loname = String(window.location);
+
+<%  If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11033.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=900,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function Human_Add(){
+	var host_loname = String(window.location);
+
+<%  If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11032.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=750,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function Insu_Add(){
+	var host_loname = String(window.location);
+<% 
+	 If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11035.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=750,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+
+function Edu_Add(){
+	var host_loname = String(window.location);
+<% 
+	 If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11036.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=750,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function Credit_Add(){
+	var host_loname = String(window.location);
+<% 
+	 If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "FD11037.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=1050,height=430,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function Bef_Add(){
+	var host_loname = String(window.location);
+
+<%  If DataAdd_Check = "Y" Then 
+		If Emp_No = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "Year_0010_Bef.html?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Mid_Calcu_YN=N&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>);
+			open(ur,"d","width=705,height=680,scrollbars=auto,center=yes,border=thin,help=no,status=yes,toolbar=no,top=70,left=150");
+<%		End If 
+	Else %>
+		alert('저장후 입력가능합니다.');
+<%	End If %>
+}
+
+function ContensSearch(){
+	Base_Year = document.form.Base_Year.value ;
+	
+	if (Base_Year <= "2005"){
+		form.action = "YearCalcu_2005/Year_0012.html";
+		form.submit();
+	} else if (Base_Year == "2006"){
+		form.action = "YearCalcu_2006/Year_0012.html";
+		form.submit();
+
+	} else {
+		form.action = "Year_0012.html";
+		form.submit();
+	}
+}
+
+function BaseyearChange(){
+	Base_Year = document.form.Base_Year.value ;
+
+	if (Base_Year <= "2005"){
+		form.action = "YearCalcu_2005/Year_0012.html";
+		form.submit();
+	} else if (Base_Year == "2006"){
+		form.action = "YearCalcu_2006/Year_0012.html";
+		form.submit();
+
+	} else {
+		form.action = "Year_0012.html";
+		form.submit();
+	}
+}
+
+//-->
+
+</script>
+</head>
+<body bgcolor=F6F5EF leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<table width="698" border="0" cellspacing="0" cellpadding="0">
+	<form Name="form" method="post" action="Year_0012.html">
+	<input Type="hidden" name="Human_Ins">
+	<input Type="hidden" name="Process" value="<%=Process%>">
+	<tr>
+		<td>
+			<!-- 위치 시작 -->
+		    <table width="698" border="0" cellpadding="0" cellspacing="0">
+				<tr>
+		        	<td height=30>☞ 현재위치: 연말정산 >연말정산 &gt; <b>기초사항 등록</b></td>
+		        </tr>
+			</table>
+			<!-- 위치 끝 -->
+			<!-- 탭메뉴 시작 -->
+			<table width="698" border="0" cellpadding="0" cellspacing="0">
+				<tr> 
+					<td> 
+						<table border="0" cellpadding="0" cellspacing="0">
+							<tr> 
+								<td>
+                                <img src=../Image/tab_img_left.gif border=0 align=absmiddle width="6" height="35"></td>
+								<td background=../Image/tab_img_center.gif height=35>
+                					<table border="0" cellpadding="0" cellspacing="0">
+										<tr>
+											<td><a href="Year_0011.html">
+                                            <img src=../Image/tab0805_02_01.gif border=0 align=middle width="74" height="23"></a></td>
+											<td>&nbsp;<img src=../Image/tab0804_01_02.gif border=0 align=middle width="64" height="23"></td>
+										</tr>
+									</table>
+								</td>
+                				<td>
+                                <img src=../Image/tab_img_right.gif border=0 align=absmiddle width="6" height="35"></td>
+              				</tr>
+            			</table>
+          			</td>
+        		</tr>
+      		</table><br>
+      		<!-- 탭메뉴 끝 -->	
+      		<% If Com_Code = "A9999" then %> 	
+      		<!-- 화면오픈을 잠시 막는다.2007-11-27 함용철 / 권철규  -->				      		
+			<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" bordercolor="#DEDEDE" width="526" id="AutoNumber1" height="350" align = "center">
+			  <tr>
+			    <td height="350" align="center" width="524">
+					<table id="AutoNumber2" cellpadding="0"  background ="../image/img_Error9.gif" border="0" bordercolor="#C0C0C0" style="border-collapse: collapse" height="75">
+						<tr>
+							<td width="450" align = "center" height = "124">
+								<table id="AutoNumber2" cellpadding="0"  border="0" bordercolor="#C0C0C0" style="border-collapse: collapse">
+									<tr>
+										<td width ="130"></td>
+										<td>
+											<B>
+												2007년 연말정산화면 작업 중 입니다.<BR>
+												2007년 12월 10일 화면 오픈 예정 입니다.<BR>
+											</B>   
+										</td>									
+									</tr>						
+								</table>	                       						
+							</td>
+						</tr>
+					</table>    
+			
+			    </td>
+			  </tr>
+			</table>
+	     <% 
+				Response.End
+				
+			End If	
+		  %>
+			<!-- 컨텐츠 시작 -->
+			<table width=698 border="0" cellspacing="0" cellpadding="0">
+				<tr>
+					<td align=left> 
+						<table border="0" cellspacing="0" cellpadding="0" bgcolor=E1E1D1>
+							<tr>
+								<td align=left>
+                                <img src=../Image/search_left.gif border=0 width="14" height="28"></td>
+								<td valign=middle height=28>
+								<td valign=middle height=28>
+                                	<%	'/*************/ 연말정산 기준년도 *************/	%>
+                                	<img src=../Image/search_icon.gif border=0 width="8" height="9"> 
+                                    기준년도
+									<select name="Base_Year"  OnChange="javascript:BaseyearChange();" tabindex="2">
+										<option selected></option>
+										<option value="2007" <%If Base_Year = "2007" Then Response.Write "Selected" End If%>>2007</option>
+										<option value="2006" <%If Base_Year = "2006" Then Response.Write "Selected" End If%>>2006</option>
+										<option value="2005" <%If Base_Year = "2005" Then Response.Write "Selected" End If%>>2005</option>
+										<option value="2004" <%If Base_Year = "2004" Then Response.Write "Selected" End If%>>2004</option>
+										<option value="2003" <%If Base_Year = "2003" Then Response.Write "Selected" End If%>>2003</option>
+										<option value="2002" <%If Base_Year = "2002" Then Response.Write "Selected" End If%>>2002</option>
+										<option value="2001" <%If Base_Year = "2001" Then Response.Write "Selected" End If%>>2001</option>
+										<option value="2000" <%If Base_Year = "2000" Then Response.Write "Selected" End If%>>2000</option>
+									</select>&nbsp;
+									<img src=../Image/search_icon.gif border=0 width="8" height="9">
+									사원번호<input size="10" class=textboxemp name="Emp_No" value="<%=Emp_No%>" Readonly>&nbsp;<img src=../Image/search_icon.gif border=0 width="8" height="9">
+									성명 <input size="8" class=textboxemp name="K_Name" value="<%=K_Name%>"> <a href="javascript:ContensSearch();">
+                                    <img src=../Image/icon_hit.gif border=0 align=absmiddle width="42" height="20"></a>
+								</td>
+								<td align=right>
+                                <img src=../Image/search_right.gif border=0 width="14" height="28"></td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table><br>
+			<img src=../Image/title_basicre.gif border=0 width="698" height="34">
+			<table border="0" width="698" cellpadding="0" cellspacing="0">
+				<tr>
+					<td align ="left" class=bold>&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 기초정보</td>
+					<td align ="right">
+						<%	'========= 올해년도 연말정산이 아니면 저장/삭제 보여주지 않음 ==============
+						   If YearAcc_Base_Year = Base_Year  Then 							
+
+							 If Process="Update" Then %>
+							<a href="<% If Rw_Type = "Y" Then %>javascript:Bef_Add();<% Else %>#<% End If %>">
+                            <img src=../Image/icon_Bef.gif border=0 alt=종전근무지 width="74" height="23"></a>
+							<% End If%>
+							<a href="<% If Rw_Type = "Y" Then %>javascript:SendIt(form);<% Else %>#<% End If %>">
+                            <img src=../Image/icon_save_01.gif border=0 alt=저장 width="54" height="23"></a>
+							<% If Process="Update" Then %>
+								<a href="<% If Rw_Type = "Y" Then %>javascript:DelIt(form);<% Else %>#<% End If %>">
+	        	                <img src=../Image/icon_delete_01.gif border=0 alt=삭제 width="54" height="23"></a>
+							<% End If 
+						   End If %>
+					</td>
+				</tr>
+			</table>				
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE>
+				<tr> 
+					<td colspan="6" height="2" bgcolor="74736D" width="698"></td>
+				</tr>
+				<tr align="left">
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">
+                    소속부서</td>
+					<td bgcolor=ffffff width="116"><%=Dept_Name%></td>
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">입사일자</td>
+					<td bgcolor=ffffff width="116"><input Name="Enter_Date" value="<%=Enter_Date%>" class=textboxx  style="border:0px;" size="10" ReadOnly></td>
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">퇴사일자</td>
+					<td bgcolor=ffffff width="117">
+                    <input Name="Retire_Date" value="<%=Retire_Date%>" class=textboxx  style="border:0px;" size="10" ReadOnly></td>
+				</tr>
+				<tr align="left"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">재입사일자</td>
+					<td bgcolor=ffffff width="117"><%=ReEnter_Date%></td>
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">연계사번</td>
+					<td bgcolor=ffffff width="117"><input size="10" class=textboxx name="Linked_Emp_No" value="<%=Linked_Emp_No%>">&nbsp;<a href="javascript:EmpSearch();"><img src=../Image/Linked_search.gif border=0 align=middle width="27" height="16"></a></td>
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">세대주여부</td>
+					<td bgcolor=ffffff width="117">
+					<input Type="checkbox" name="HouseHolder" value="Y" <% If HouseHolder = "Y" Then Response.Write "checked" End If%>>
+					</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+			  <tr> 
+				<td height=25 valign="Bottom" class=bold width="329">&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 
+                공제대상자 (인적공제/특별공제 대상자 모두 입력)</td>
+				<td height=25 class=bold><a href="<% If Rw_Type = "Y" Then %>javascript:Human_Add();<% Else %>#<% End If %>"><img border="0" src="../image/icon_Human.gif" width="100" height="18"></a></td>
+			  </tr>
+			</table>
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE>
+			  <tr>
+			    <td height="18" class=bold align="center" width="74" bgcolor="#EEEDE7">관 계</td>
+			    <td height="18" class=bold align="center" width="131" bgcolor="#EEEDE7">성 명</td>
+			    <td height="18" class=bold align="center" width="199" bgcolor="#EEEDE7">주민번호</td>
+			    <td width="59" class=bold align="center" bgcolor="#EEEDE7">기본공제</td>
+			    <td width="46" class=bold align="center" bgcolor="#EEEDE7">장애인</td>
+				<td width="40" class=bold align="center" bgcolor="#EEEDE7">부녀자</td>
+			    <td width="49" class=bold align="center" bgcolor="#EEEDE7">외국인</td>
+			    <td width="74" class=bold align="center" bgcolor="#EEEDE7">자녀양육비</td>	    
+			  </tr>
+			<%
+			'==================================================================
+			'소득공제신고서 저장되어야만 공제대상자를 보여준다.
+			'==================================================================
+					'인적공제 Data Get
+					
+					If DataAdd_Check = "Y" Then 
+
+						'인적공제 본인데이타 유무체크
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		Count(*) as Me_Count"
+						sDef = sDef & " From"
+						sDef = sDef & " 		TB6004 A"
+						sDef = sDef & "		Where"
+						sDef = sDef & " 		A.Com_Code = '" & Com_Code & "'"
+						sDef = sDef & " 	and	A.Base_Year = '" & Base_Year & "'"
+						sDef = sDef & " 	and	A.Emp_No = '" & Emp_No & "'"
+						sDef = sDef & "		and A.Relation =  'A000' "
+										
+						Set Rs = Dbcon.Execute(sDef)						
+						Me_Count = Rs("Me_Count")
+						Rs.Close
+										
+						sDef = ""
+						
+						If Me_Count = "0" Then
+							sDef = sDef & "	SELECT 	 A.EMP_NO "
+							sDef = sDef & "			,'본인' AS RELATION "
+							sDef = sDef & "			,'A000' AS RELATION_CODE "
+							sDef = sDef & "			,A.K_NAME  "
+							sDef = sDef & "			,A.JUMIN_NO1 + '-' + A.JUMIN_NO2 AS JUMIN_NO  "
+							sDef = sDef & "			,A.ADDRESS  "
+							sDef = sDef & " 		,'○' AS BASIC"
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.HANDICAP_TYPE,'N') = 'Y' THEN '○' ELSE '' END AS HANDI "
+							sDef = sDef & " 		,CASE WHEN ISNULL(B.WOMAN,'N') = 'Y' THEN '○' ELSE '' END AS WOMAN "
+							sDef = sDef & "			,CASE WHEN INOUT_GUBUN3 = 'A002' THEN '○' ELSE '' END  AS FOREIGNER"
+							sDef = sDef & " 		,'' AS  BABY"
+							sDef = sDef & " 		,'' AS  INSURANCE_YN"
+							sDef = sDef & " 		,'' AS  CREDIT_YN"
+							sDef = sDef & " 		,'' AS  MEDI_YN"						
+							sDef = sDef & "	FROM "
+							sDef = sDef & "			TB1001  A "
+							sDef = sDef & "			LEFT OUTER JOIN TB2001 B"
+							sDef = sDef & "		ON	A.COM_CODE = B.COM_CODE "
+							sDef = sDef & "		AND	A.EMP_NO = B.EMP_NO "
+							sDef = sDef & "	WHERE "
+							sDef = sDef & "			A.COM_CODE = '"& COM_CODE &"'"
+							sDef = sDef & "		AND A.EMP_NO = '"& EMP_NO &"' "					
+							
+							sDef = sDef & " UNION ALL "
+						End If			
+								
+							sDef = sDef & " SELECT   A.EMP_NO "
+'							sDef = sDef & "			,CASE WHEN LEN(ISNULL(A.RELATION,''))=1 THEN COMMON.DBO.F_FINDCODE('AAAA','135',A.RELATION) ELSE COMMON.DBO.F_FINDCODE('AAAA','06',A.RELATION) END AS RELATION"
+							sDef = sDef & "			,ASP_COMMON.DBO.F_FINDCODE('PUBC','RELA_GUBUN_YEARACC',A.RELATION)  AS RELATION			"
+							sDef = sDef & "			,A.RELATION AS RELATION_CODE "
+							sDef = sDef & " 		,A.K_NAME "
+							sDef = sDef & " 		,A.JUMIN_NO "
+							sDef = sDef & " 		,A.ADDRESS "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.BASIC,'N') 		= 'Y' THEN '○' ELSE '' END AS BASIC "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.HANDI,'N') 		= 'Y' THEN '○' ELSE '' END AS HANDI "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.WOMAN,'N') 		= 'Y' THEN '○' ELSE '' END AS WOMAN "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.FOREIGNER,'N') 	= 'Y' THEN '○' ELSE '' END AS FOREIGNER "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.BABY,'N') 		= 'Y' THEN '○' ELSE '' END AS BABY "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.INSURANCE_YN,'N') = 'Y' THEN '○' ELSE '' 	END AS INSURANCE_YN "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.CREDIT_YN,'N') 	= 'Y' THEN '○' ELSE '' END AS CREDIT_YN "
+							sDef = sDef & " 		,CASE WHEN ISNULL(A.MEDI_YN,'N') 	= 'Y' THEN '○' ELSE '' END AS MEDI_YN "						
+							sDef = sDef & " From"
+							sDef = sDef & " 		TB6004 A"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		A.Com_Code = '" & Com_Code & "'"
+							sDef = sDef & " 	and	A.Base_Year = '" & Base_Year & "'"
+							sDef = sDef & " 	and	A.Emp_No = '" & Emp_No & "'"						
+							sDef = sDef & "	ORDER BY "
+							sDef = sDef & "			RELATION "		
+
+						Set Rs = Dbcon.Execute (sDef)
+					
+					If Not (Rs.EOF or Rs.BOF) Then
+					
+						While Not Rs.EOF
+					%>  
+					  <!-- 디스플레이 -->
+					  <tr>
+					    <td align="center" height="20" class="font08" width="74" bgcolor="#FFFFFF"><%=Rs("RELATION")%></td>
+					    <td align="center" height="20" class="font08" width="131" bgcolor="#FFFFFF"><%=Rs("K_NAME")%></td>
+					    <td align="center" height="20" class="font08" width="199" bgcolor="#FFFFFF"><%=Rs("JUMIN_NO")%></td>
+					    <td align="center" height="20" class="font08" width="59" bgcolor="#FFFFFF"><%=Rs("BASIC")%></td>
+					    <td align="center" height="20" class="font08" width="46" bgcolor="#FFFFFF"><%=Rs("HANDI")%></td>
+					    <td align="center" height="20" class="font08" width="40" bgcolor="#FFFFFF"><%=Rs("WOMAN")%></td> 
+					    <td align="center" height="20" class="font08" width="49" bgcolor="#FFFFFF"><%=Rs("FOREIGNER")%></td>
+					    <td align="center" height="20" class="font08" width="74" bgcolor="#FFFFFF"><%=Rs("BABY")%></td>
+					  </tr>
+					  <!-- 디스플레이 끝 -->
+					<%
+						Rs.MoveNext
+						Wend
+					
+					End If
+					
+					Rs.Close
+					Set Rs = Nothing
+			END IF
+			%>  
+			</table>
+		    <!--<iframe name="Human_Dedu" width="698" height="110" scrolling="auto" border="0" frameborder="0" src="Year_0010_Human.html?Emp_No=<%=Emp_No%>&Mid_Calcu_YN=N&Base_Year=<%=Base_Year%>&Calcu_Check=<%=Calcu_Check%>" onload="resizeHuman(this)">
+            브라우저가 인라인 프레임을 지원하지 않거나 현재 인라인 프레임을 표시하지 않도록 설정되어 있습니다.</iframe>-->
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+					<td height=25 valign="Bottom" class=bold>&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 특별공제</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE >
+				<tr bgcolor="74736D"> 
+					<td colspan="4" height="1" width="692"></td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="86">
+                    보험료공제</td>
+					<td bgcolor=white align="left" height="19" width="601" colspan="3">
+			        	<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse" width = "530">
+					      <tr>
+			    		    <td width="113" align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">일반보험</td>
+			    		    <td width="108" align="left" style="border: 1px solid #D5D4CE">&nbsp; <input size="12" class=textbox9 name="Etc_Insu_Amt" value="<%=Etc_Insu_Amt%>" onkeyup="return Convert_Num(this);" tabindex="4" readOnly style="border-style:none;"> 원</td>
+			    		    <td width="109" align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">장애인보험</td>
+			    		    <td width="110" align="left" style="border: 1px solid #D5D4CE" >&nbsp; <input size="12" class=textbox9 name="Handi_Insu_Amt" value="<%=Handi_Insu_Amt%>" onkeyup="return Convert_Num(this);" tabindex="4" readOnly style="border-style:none;"> 원</td>
+                            <td width="110" align="left"><a href="<% If Rw_Type_M08 = "Y" Then %>javascript:Insu_Add();<% Else %>#<% End If %>">
+                            <img border="0" src="../image/icon_Insulist.gif" width="97" height="18"></a></td>
+				    	  </tr>
+				    	   <tr>
+			    		    <td width="113" align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">연금보험료공제</td>
+			    		    <td width="108" align="left" style="border: 1px solid #D5D4CE">&nbsp; <input type="text" name="E_Annuity" size="12" class="textboxx" style="text-align:right;" value="<%=E_Annuity%>" onkeyup="javascript:Convert_Num(this);" tabindex="22"> 원</td>
+			    		    <td width="109" align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">퇴직연금소득공제</td>
+			    		    <td width="110" align="left" style="border: 1px solid #D5D4CE" >&nbsp;<input type="text" name="Retirement_Annuity" size="12" class="textboxx" style="text-align:right;" value="<%=Retirement_Annuity%>" onkeyup="javascript:Convert_Num(this);" tabindex="22"> 원</td>
+                            <td width="110" align="left">　</td>
+				    	  </tr>
+			        	</table>						
+                    </td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="86">
+                    의료비공제</td>
+					<td bgcolor=white align="left" height="19" colspan="3" width="601"> 
+						<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse">
+					      <tr>
+			    		    <td align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">일반의료비</td>
+			    		    <td align="left" style="border: 1px solid #D5D4CE">&nbsp;<input size="12" class=textbox9 name="Medi_Cost1" <%=Medi_Readonly%> value="<%=Medi_Cost1%>" onkeyup="return Convert_Num(this);" tabindex="5" readOnly style="border-style:none;">원</td>
+			    		    <td align="center" bgcolor="#EEEDE7" style="border: 1px solid #D5D4CE">본인/경로/장애</td>
+                            <td align="left" style="border: 1px solid #D5D4CE" >&nbsp;<input size="12" class=textbox9 name="Medi_Cost2" <%=Medi_Readonly%> value="<%=Medi_Cost2%>" onkeyup="return Convert_Num(this);" tabindex="5" readOnly style="border-style:none;">원</td>
+			    		    <td align="left" style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" >
+							안경</td>
+			    		    <td align="left" style="border: 1px solid #D5D4CE" >&nbsp;<input size="10" class=textbox9 name="Medi_Cost3" <%=Medi_Readonly%> value="<%=Medi_Cost3%>" onkeyup="return Convert_Num(this);" tabindex="5" readOnly style="border-style:none;">원</td>
+			    		    <td width="99" align="center" style="border:1px;"><a href="<% If Rw_Type = "Y" Then %>javascript:Medi_Add();<% Else %>#<% End If %>">
+                            <img border="0" src="../image/icon_Medilist.gif" width="97" height="18"></a></td>
+				    	  </tr>
+			        	</table>					
+                    </td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="86">
+                    교육비 공제</td>
+					<td bgcolor=white align="left" height="19" width="601" colspan="3"> 
+					<% 
+						'/******** 가족교육비 *********/
+						'sDef = ""
+						'sDef = sDef & " Select"
+						'sDef = sDef & " 		 Num "
+						'sDef = sDef & " 		,K_Name "
+						'sDef = sDef & " From"
+						'sDef = sDef & " 		TB6004 A"
+						'sDef = sDef & " 		Left Outer Join ASP_Common.dbo.TB7030 B"
+						'sDef = sDef & " 	On	B.Com_Code = 'Pubc'"
+						'sDef = sDef & " 	And B.Large_Code = 'Rela_Gubun_YearAcc'"
+						'sDef = sDef & " 	And	A.Relation = B.Small_Code "
+						'sDef = sDef & " Where"
+						'sDef = sDef & " 		A.Com_Code = '" & Com_Code & "'"
+						'sDef = sDef & " 	And A.Base_Year like '"& Left(Base_Year,4) &"'"
+						'sDef = sDef & " 	And A.Emp_No = '"& Emp_No &"'"
+						'sDef = sDef & " 	And ((A.Relation between 'A021' and 'A049') or A.Relation = 'A001' or Relation = 'A100')"
+				
+						'Set Rs1 = Server.CreateObject("ADODB.RecordSet")
+
+						'Rs1.Open sDef,Dbcon,3,1
+						
+						'Edu_Rela_Cnt = Rs1.RecordCount
+
+						'Redim Edu_Num(Edu_Rela_Cnt)
+						'Redim Edu_Rela(Edu_Rela_Cnt)
+						
+						'i = 0
+						
+						'While Not Rs1.EOF
+						'	Edu_Num(i) = Rs1("Num")
+						'	Edu_Rela(i) = Rs1("K_Name")
+						'	i = i + 1
+						'	Rs1.MoveNext
+						'wEnd 
+						
+						'Rs1.Close
+						'Set Rs1 = Nothing
+						%>
+					  <table style="border-collapse: collapse" width="87%" cellspacing="0" cellpadding="0" bgcolor=D5D4CE>
+					      <tr>
+			    		    <td height="15" style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center" class="font08" width="15%">
+			                본인</td>
+			    		    <td height="15" style="border: 1px solid #D5D4CE" class="font08" bgcolor="#FFFFFF" colspan="3">
+								<input type="text" name="EduMe_Cost" size="15" class="textboxx" value="<%=EduMe_Cost%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="7" readOnly style="border-style:none;">원&nbsp;　</td>
+								<td height="18" style="border: 1px solid #D5D4CE" align="center" class="font08" bgcolor="#EEEDE7" width="20%">
+                            가족 총액</td>
+							<td height="18" style="border: 1px solid #D5D4CE" bgcolor="#FFFFFF" width="23%">
+				                <input type="text" name="Edu1_Cost" size="15" tabindex="8" class="textboxx" value="<%=Edu1_Cost%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="8" readOnly style="border-style:none;">원&nbsp;
+							</td>
+							<td height="18" bgcolor="#FFFFFF" width="97">
+								<a href="<% If Rw_Type_M08 = "Y" Then %>javascript:Edu_Add();<% Else %>#<% End If %>"><img border="0" src="../image/icon_Edulist.gif" width="97" height="18"></a>
+							</td>
+						</tr>						
+					  </table>
+					</td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="86">기부금
+                    공제</td>
+					<td bgcolor=white align="left" height="19" width="601" colspan="3">
+						<table style="border-collapse: collapse" width="100%" cellspacing="1" cellpadding="1" bgcolor=D5D4CE>
+					      <tr>
+			    		    <td bgcolor="#EEEDE7" align="center">정치자금</td>
+			    		    <td bgcolor="#EEEDE7" align="center">전액공제기부금</td>
+			    		    <td bgcolor="#EEEDE7" align="center">50%공제기부금</td>
+			    		    <td bgcolor="#EEEDE7" align="center">30%공제기부금</td>
+			    		    <td bgcolor="#EEEDE7" align="center">10%공제기부금</td>
+			    		    <td width="73" bgcolor="#EEEDE7" align="center" rowspan="2"><a href="<% If Rw_Type = "Y" Then %>javascript:Donation_Add();<% Else %>#<% End If %>"><img border="0" src="../image/icon_Donationlist.gif"></a></td>
+				    	  </tr>
+					      <tr>
+			    		    <td height="19" bgcolor="#FFFFFF" align="right"><input type="text" name="Donation5" <%=Donation_Readonly%> size="12" class="textboxx" style="text-align:right;" value="<%=Donation5%>" onkeyup="javascript:Convert_Num(this);" tabindex="14" readOnly style="border-style:none;">원&nbsp; </td>
+			    		    <td height="19" bgcolor="#FFFFFF" align="right"><input type="text" name="Donation1" <%=Donation_Readonly%> size="12" class="textboxx" style="text-align:right;" value="<%=Donation1%>" onkeyup="javascript:Convert_Num(this);" tabindex="14" readOnly style="border-style:none;">원&nbsp; </td>
+			    		    <td height="19" bgcolor="#FFFFFF" align="right"><input type="text" name="Donation2" <%=Donation_Readonly%> size="12" class="textboxx" style="text-align:right;" value="<%=Donation2%>" onkeyup="javascript:Convert_Num(this);" tabindex="14" readOnly style="border-style:none;">원&nbsp; </td>
+			    		    <td height="19" bgcolor="#FFFFFF" align="right"><input type="text" name="Donation3" <%=Donation_Readonly%> size="12" class="textboxx" style="text-align:right;" value="<%=Donation3%>" onkeyup="javascript:Convert_Num(this);" tabindex="14" readOnly style="border-style:none;">원&nbsp; </td>
+				   		    <td height="19" bgcolor="#FFFFFF" align="right"><input type="text" name="Donation4" <%=Donation_Readonly%> size="12" class="textboxx" style="text-align:right;" value="<%=Donation4%>" onkeyup="javascript:Convert_Num(this);" tabindex="14" readOnly style="border-style:none;">원&nbsp; </td>
+				    	  </tr>
+			        	</table>					
+			
+                    </td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="86">지역국민연금</td>
+					<td bgcolor=white align="left" height="19" width="164"> &nbsp;<input size="12" class=textbox9 name="Local_K_Annuity" value="<%=Local_K_Annuity%>" onkeyup="return Convert_Num(this);" tabindex="16"> 원</td>
+					<td class=bold bgcolor=EEEDE7 align="center" height="19" width="114">혼인/이사/장례</td>
+					<td bgcolor=white align="left" height="19" width="313"> 
+        	            &nbsp;혼인:&nbsp;<input type="text" name="MarryCost" size="6" class="textboxx" style="text-align:right;" value="<%=MarryCost%>" onkeyup="javascript:Convert_Num(this);" tabindex="22"> 회
+        	            &nbsp;이사:&nbsp;<input type="text" name="MoveCost" size="6" class="textboxx" style="text-align:right;" value="<%=MoveCost%>" onkeyup="javascript:Convert_Num(this);" tabindex="22"> 회
+        	            &nbsp;장례:&nbsp;<input type="text" name="FeneralCost" size="6" class="textboxx" style="text-align:right;" value="<%=FeneralCost%>" onkeyup="javascript:Convert_Num(this);" tabindex="22"> 회
+
+					<!--					  
+					  	<select name="MarryCost" tabindex="17" class="font08" style="width:56;height:56"> 
+							<option value="0">미공제</option>
+							<option value="1000000" <%If CDbl(MarryCost) = 1000000 Then Response.Write "Selected" End If %>>1회</option>
+							<option value="2000000" <%If CDbl(MarryCost) = 2000000 Then Response.Write "Selected" End If %>>2회</option>
+							<option value="3000000" <%If CDbl(MarryCost) = 3000000 Then Response.Write "Selected" End If %>>3회</option>
+							<option value="4000000" <%If CDbl(MarryCost) = 4000000 Then Response.Write "Selected" End If %>>4회</option>
+							<option value="5000000" <%If CDbl(MarryCost) = 5000000 Then Response.Write "Selected" End If %>>5회</option>
+						</select>&nbsp; 이사:
+				    	<select name="MoveCost" tabindex="17" class="font08" style="width:56;height:56"> 
+							<option value="0">미공제</option>
+							<option value="1000000" <%If CDbl(MoveCost) = 1000000 Then Response.Write "Selected" End If %>>1회</option>
+							<option value="2000000" <%If CDbl(MoveCost) = 2000000 Then Response.Write "Selected" End If %>>2회</option>
+							<option value="3000000" <%If CDbl(MoveCost) = 3000000 Then Response.Write "Selected" End If %>>3회</option>
+							<option value="4000000" <%If CDbl(MoveCost) = 4000000 Then Response.Write "Selected" End If %>>4회</option>
+							<option value="5000000" <%If CDbl(MoveCost) = 5000000 Then Response.Write "Selected" End If %>>5회</option>
+						</select>&nbsp; 장례:
+				    	<select name="FeneralCost" tabindex="17" class="font08" style="width:56;height:56"> 
+							<option value="0">미공제</option>
+							<option value="1000000" <%If CDbl(FeneralCost) = 1000000 Then Response.Write "Selected" End If %>>1회</option>
+							<option value="2000000" <%If CDbl(FeneralCost) = 2000000 Then Response.Write "Selected" End If %>>2회</option>
+							<option value="3000000" <%If CDbl(FeneralCost) = 3000000 Then Response.Write "Selected" End If %>>3회</option>
+							<option value="4000000" <%If CDbl(FeneralCost) = 4000000 Then Response.Write "Selected" End If %>>4회</option>
+							<option value="5000000" <%If CDbl(FeneralCost) = 5000000 Then Response.Write "Selected" End If %>>5회</option>
+						</select> 
+					-->					
+					</td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="86">주택자금</td>
+					<td bgcolor=white align="left" colspan="3" width="601">
+					<table style="border-collapse: collapse" cellspacing="1" bgcolor=D5D4CE width="100%">
+					      <tr>
+			    		    <td height="10" bgcolor="#EEEDE7" align="center" colspan="3">주택마련저축</td>
+			    		    <td height="25" bgcolor="#EEEDE7" align="center" rowspan="2" width="16%">임차(취득)차입금<br> 원리금상환</td>
+			    		    <td height="13" bgcolor="#EEEDE7" align="center" colspan="2">저당차입금<br>&nbsp;이자상환</td>
+				    	  </tr>
+					      <tr>
+			    		    <td height="15" bgcolor="#EEEDE7" align="center" class="font8" width="16%">청약저축</td>
+			    		    <td height="15" bgcolor="#EEEDE7" align="center" class="font8" width="15%">장기주택마련저축</td>
+			    		    <td height="15" bgcolor="#EEEDE7" align="center" class="font8" width="16%">근로자주택마련<br>
+                            저축</td>
+			    		    <td height="12" bgcolor="#EEEDE7" align="center" width="16%">
+							10년</td>
+			    		    <td height="12" bgcolor="#EEEDE7" align="center" width="17%">
+							15년</td>
+				    	  </tr>
+					      <tr>
+			    		    <td height="18" align="right" bgcolor="#FFFFFF" width="16%">
+                            <input type="text" name="House_Detail2" size="10" class="textboxx" value="<%=House_Detail2%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 원</td>
+			    		    <td height="18" align="right" bgcolor="#FFFFFF" width="15%">
+                            <input type="text" name="House_Detail3" size="10" class="textboxx" value="<%=House_Detail3%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 원</td>
+			    		    <td height="18" align="right" bgcolor="#FFFFFF" width="16%">
+                            <input type="text" name="House_Detail4" size="10" class="textboxx" value="<%=House_Detail4%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 원</td>
+				   		    <td height="18" align="right" bgcolor="#FFFFFF" width="16%">
+                            <input type="text" name="House_Amt3" size="10" class="textboxx" value="<%=House_Amt3%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 
+                            원</td>
+			    		    <td height="18" align="right" bgcolor="#FFFFFF" width="16%">
+                            <input type="text" name="House_Amt2" size="10" class="textboxx" value="<%=House_Amt2%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 원</td>
+			    		    <td height="18" align="right" bgcolor="#FFFFFF" width="17%">
+			    		    <input type="text" name="House_Amt1" size="10" class="textboxx" value="<%=House_Amt1%>" style="text-align:right;" onkeyup="javascript:Convert_Num(this);" tabindex="18"> 원</td>
+				    	  </tr>
+			        	</table>
+                    </td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+					<td height=25 valign="Bottom" class=bold>&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 
+                    기타공제</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE>
+				<tr bgcolor="74736D"> 
+					<td colspan="2" height="2" width="692"></td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="93">연금 저축공제</td>
+					<td bgcolor=white align="left" width="594"> 
+						<table style="border-collapse: collapse" cellspacing="1" bgcolor=D5D4CE width="590">
+					      <tr>
+			    		    <td width="178" align="center" bgcolor="#EEEDE7">연금저축(2001년 이후 가입)</td>
+			    		    <td width="115" align="left" bgcolor="#FFFFFF" >&nbsp;<input size="12" class=textbox9 name="Annuity" value="<%=Annuity%>" onkeyup="return Convert_Num(this);" tabindex="18"> 원</td>
+			    		    <td width="180" align="center" bgcolor="#EEEDE7">개인연금(2000년 이전 가입)</td>
+			    		    <td width="117" align="left" bgcolor="#FFFFFF">&nbsp; 
+                            <input size="12" class=textbox9 name="P_Annuity" value="<%=P_Annuity%>" onkeyup="return Convert_Num(this);" tabindex="18"> 원</td>
+				    	  </tr>
+			        	</table>						
+                     </td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="93">투자조합공제</td>
+					<td bgcolor=white align="left" width="594">
+						<table style="border-collapse: collapse" cellspacing="1" bgcolor=D5D4CE>
+					      <tr>
+			    		    <td align="center" bgcolor="#EEEDE7" width="111">투자 
+							출자분</td>
+			    		    <td align="left" bgcolor="#FFFFFF" width="114" >&nbsp;<input size="12" class=textbox9 name="invest_Amt1" value="<%=invest_Amt1%>" onkeyup="return Convert_Num(this);" tabindex="19"> 원</td>
+				    	  </tr>
+			        	</table>						
+                    </td>
+				</tr>
+				<tr align="center"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="93">신용카드<br>
+                    소득공제</td>
+					<td bgcolor=white align="left" width="594">
+						<table style="border-collapse: collapse" cellspacing="0" bgcolor=D5D4CE width="496">
+					      <tr>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center" width="169">신용/직불/기명식카드사용액</td>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center">현금영수증</td>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center" width="107">학원지로사용</td>
+			    		    <td bgcolor="#FFFFFF" align="left" rowspan="2" width="97"> &nbsp;&nbsp;<a href="<% If Rw_Type_M08 = "Y" Then %>javascript:Credit_Add();<% Else %>#<% End If %>">
+                           <img border="0" src="../image/icon_Creditlist.gif" width="97" height="18"></a></td>
+				    	  </tr>
+				    	   <tr>
+							<td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right" width="169"><input size="11" class=textbox9 name="Credit_Card1" value="<%=Credit_Card1%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원&nbsp; </td>
+							<td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right"><input size="10" class=textbox9 name="Credit_Card2" value="<%=Credit_Card2%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원</td>			    		    
+			    		    <td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right" width="107"><input size="11" class=textbox9 name="Credit_Card3" value="<%=Credit_Card3%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원&nbsp			    		    
+				    	  </tr>
+					      <tr>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center" width="169">의료기관신용/직불/기명</td>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center">의료기관현금영수증</td>
+			    		    <td style="border: 1px solid #D5D4CE" bgcolor="#EEEDE7" align="center" width="107">비대상자사용액</td>
+			    		    <td bgcolor="#FFFFFF" align="left" rowspan="2" width="97"></td>
+				    	  </tr>
+				    	   <tr>
+							<td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right" width="169"><input size="11" class=textbox9 name="Credit_Card4" value="<%=Credit_Card4%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원&nbsp; </td>
+							<td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right"><input size="10" class=textbox9 name="Credit_Card5" value="<%=Credit_Card5%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원</td>			    		    
+			    		    <td style="border: 1px solid #D5D4CE" height="19" bgcolor="#FFFFFF" align="right" width="107"><input size="11" class=textbox9 name="Credit_Card7" value="<%=Credit_Card7%>" onkeyup="return Convert_Num(this);" tabindex="20" readOnly style="border-style:none;">원&nbsp			    		    
+				    	  </tr>
+			        	</table>					
+                     </td>
+				</tr>
+				<tr align="left"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="93">우리사주출연금</td>
+					<td bgcolor=ffffff width="579"> 
+                    <input size="12" class=textbox9 name="Mycom_Stock" value="<%=Mycom_Stock%>" onkeyup="return Convert_Num(this);" tabindex="21"> 
+					원</td>
+				</tr>				
+			</table>
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+					<td height=25 class=bold>&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 세액공제</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE>
+
+				<tr bgcolor="74736D"> 			
+					<td height="2" bgcolor="74736D" width="688" colspan="2"></td>
+				</tr>
+				<tr>
+					<td width="105" class=bold bgcolor=EEEDE7>
+					<p align="center"><b>외국인납부세액</b></td>
+					<td align=center width="590" bgcolor=white>
+					<table style="border-collapse: collapse" cellspacing="1" bgcolor=D5D4CE width="590">
+						<tr>
+		    		    <td height="20" width="123" bgcolor="#EEEDE7" align="center" class="font08">
+						납세액(원화)</td>
+		    		    <td height="20" width="194" class="font08" bgcolor="#FFFFFF"><input type="text" name="Foreign_Paid" size="12" class="textboxx" value="<%=Foreign_Paid%>" onkeypress='IsNumber()' onkeyup="javascript:FormatToNum(this);" style="text-align:Right;"> 
+		                원</td>
+		    		    <td height="20" width="121" bgcolor="#EEEDE7" align="center" class="font08">　</td>
+		    		    <td height="20" width="253" class="font08" bgcolor="#FFFFFF">
+		                
+		                　</td>
+			    	  </tr>
+				      <tr>
+		    		    <td height="20" width="123" align="center" class="font08" bgcolor="#EEEDE7">
+						납세국명</td>
+		    		    <td height="20" width="194" class="font08" bgcolor="#FFFFFF">
+		                <input type="text" name="Frgn_State" size="12" value="<%=Frgn_State%>" class="textboxx" style="text-align:left;"></td>
+		    		    <td height="20" width="121" align="center" class="font08" bgcolor="#EEEDE7">
+						납부일</td>
+		    		    <td height="20" width="253" class="font08" bgcolor="#FFFFFF">
+		                <input type="text" name="Frgn_Paid_Date" size="12" maxlength="10" value="<%=Frgn_Paid_Date%>"  onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+			    	  </tr>
+				      <tr>
+		    		    <td height="20" width="123" align="center" class="font08" bgcolor="#EEEDE7">
+						신청서 제출일</td>
+		    		    <td height="20" width="194" class="font08" bgcolor="#FFFFFF">
+		                <input type="text" name="Frgn_Apply_Date" size="12" maxlength="10" value="<%=Frgn_Apply_Date%>"  onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+		    		    <td height="20" width="121" align="center" class="font08" bgcolor="#EEEDE7">
+						국외근무처</td>
+		    		    <td height="20" width="253" class="font08" bgcolor="#FFFFFF">
+		                <input type="text" name="Frgn_Corp" size="12" value="<%=Frgn_Corp%>" class="textboxx" style="text-align:left;"></td>
+			    	  </tr>
+				      <tr>
+		    		    <td height="20" width="123" align="center" class="font08" bgcolor="#EEEDE7">
+		                근무기간</td>
+		    		    <td height="20" width="194" class="font08" bgcolor="#FFFFFF"><input type="text" name="Frgn_WorkTerm" size="12" value="<%=Frgn_WorkTerm%>" class="textboxx" style="text-align:left;"></td>
+		    		    <td height="20" width="121" align="center" class="font08" bgcolor="#EEEDE7">
+						직책</td>
+		    		    <td height="20" width="253" class="font08" bgcolor="#FFFFFF">
+		                <input type="text" name="Frgn_Jikchk" size="12" value="<%=Frgn_Jikchk%>" class="textboxx" style="text-align:left;"></td>
+			    	  </tr>
+		        	</table>					
+					</td>
+				</tr>
+				<tr>
+					<td width="105" class=bold bgcolor=EEEDE7>
+					<p align="center"><b>주택차입금이자</b></td>
+					<td align=center width="590" bgcolor=white>
+					<table width="590" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE style="border-collapse: collapse">
+						<tr>
+		    		    <td height="20" width="98" bgcolor="#EEEDE7" align="center" class="font08">
+						주택차입금이자</td>
+		    		    <td height="20" width="166" class="font08" bgcolor="#FFFFFF"><input size="12" class=textbox9 name="House_Interest" value="<%=House_Interest%>" onkeyup="return Convert_Num(this);" tabindex="22"> 원</td>
+		    		    <td height="20" width="95" bgcolor="#EEEDE7" align="center" class="font08">　</td>
+		    		    <td height="20" width="210" class="font08" bgcolor="#FFFFFF">
+		                
+		                　</td>
+			    	  </tr>
+		        	</table>					
+					</td>
+				</tr>
+				<tr>
+					<td width="105" class=bold bgcolor=EEEDE7>
+					<p align="center"><b>외국인근로자</b></td>
+					<td align=center width="590" bgcolor=white>
+			<table width="590" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE style="border-collapse: collapse">
+		      <tr>
+    		    <td height="20" width="192" bgcolor="#EEEDE7" align="center" class="font08">입국목적</td>
+    		    <td height="20" width="387" align="center" class="font08" colspan="4" bgcolor="#FFFFFF">
+    		    	<p align="left"><input Type="checkbox" name="Frgner_Entry_1" value="Y" <% If Frgner_Entry_1 = "Y" Then Response.Write "checked" End If %>> 정부간협약&nbsp;&nbsp; 
+				    <input Type="checkbox" name="Frgner_Entry_2" value="Y" <% If Frgner_Entry_2 = "Y" Then Response.Write "checked" End If %>> 기술도입계약&nbsp;&nbsp; 
+				    <input Type="checkbox" name="Frgner_Entry_3" value="Y" <% If Frgner_Entry_3 = "Y" Then Response.Write "checked" End If %>> 조특법상감면</td>
+	    	  </tr>
+		      <tr>
+    		    <td height="20" width="192" align="center" class="font08" bgcolor="#EEEDE7">기술도입계약 또는 근로제공일</td>
+    		    <td height="20" width="93" align="left" class="font08" bgcolor="#FFFFFF">
+                &nbsp;<input type="text" name="Frgner_Offer_Date" size="12" maxlength="10" value="<%=Frgner_Offer_Date%>" onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+    		    <td height="20" width="98" align="center" class="font08" bgcolor="#EEEDE7">감면기간 만료일</td>
+    		    <td height="20" width="188" align="left" class="font08" colspan="2" bgcolor="#FFFFFF">
+                &nbsp;<input type="text" name="RD_EndDate" size="12" maxlength="10" value="<%=RD_EndDate%>" onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+	    	  </tr>
+		      <tr>
+    		    <td height="20" width="192" align="center" class="font08" bgcolor="#EEEDE7">외국인근로소득에 대한 감면신청서</td>
+    		    <td height="20" width="93" align="center" class="font08" bgcolor="#EEEDE7">접수일</td>
+    		    <td height="20" width="98" align="center" class="font08" bgcolor="#FFFFFF"><input type="text" maxlength="10" name="RD_ApplyDate" size="12" value="<%=RD_ApplyDate%>" onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+    		    <td height="20" width="98" align="center" class="font08" bgcolor="#EEEDE7">제출일</td>
+    		    <td height="20" width="85" align="center" class="font08" bgcolor="#FFFFFF"><input type="text" maxlength="10" name="RD_Offer_Date" size="12" value="<%=RD_Offer_Date%>" onkeyup="return Convert_Date(this);" class="textboxx" style="text-align:left;"></td>
+	    	  </tr>
+		   </table> 					
+					</td>
+				</tr>
+
+			</table>
+
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+					<td height=25 valign="Bottom" class=bold>&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 세액감면</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="1" cellpadding="2" bgcolor=D5D4CE>
+				<tr> 
+					<td colspan="4" height="2" bgcolor="74736D" width="688"></td>
+				</tr>
+				<tr align="left"> 
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">
+                    소득세법</td>
+					<td bgcolor=ffffff width="185"> 
+                    <input size="12" class=textbox9 name="Income_Law" value="<%=Income_Law%>" onkeyup="return Convert_Num(this);" tabindex="24"> 
+                    원 </td>
+					<td class=bold bgcolor=EEEDE7 align="center" width="116">조세특례제한법</td>
+					<td bgcolor=ffffff width="244"> 
+                    <input size="12" class=textbox9 name="Jo_Spec_Law" value="<%=Jo_Spec_Law%>" onkeyup="return Convert_Num(this);" tabindex="24"> 
+                    원</td>
+				</tr>
+			</table>
+			<table width="698" border="0" cellspacing="0" cellpadding="0">
+				<tr> 
+
+				  <%
+				  		' 2007년 연말정산 수정사항 2차분 
+				  		' 2007-11-07 권철규 
+				  		' 급여기초의 내/외국인 구분이 외국인인 경우만 외국인 단일세율 적용신청서 제출여부 수정가능 
+				  
+						Dim Chk_Inout_Gubun
+				
+					    sDef = ""
+					    sDef = sDef & " Select 																"
+					    sDef = sDef & "				 IsNull(A.Inout_Gubun3,'')		As	Chk_Inout_Gubun		"
+					    sDef = sDef & " From 																"
+					    sDef = sDef & "				 TB2001 A												"
+					    sDef = sDef & " Where 		 1=1													"
+					    sDef = sDef & "	And 		 A.Com_Code = '"& Com_Code &"'							"
+					    sDef = sDef & "	And 		 A.Emp_No = '"& Emp_No &"'								"
+					    
+					    Set Rs1 = Dbcon.Execute(sDef)
+					    
+						If Not (Rs1.EOF and Rs1.BOF) Then
+							
+							Chk_Inout_Gubun = Rs1("Chk_Inout_Gubun")
+						
+						Else 
+						
+							Chk_Inout_Gubun = ""
+						
+						End If 
+				  
+					    Set Rs1 = Nothing  
+				  %>
+				
+					<td height=25 valign="Bottom" class=bold width="330">&nbsp;<img src=../Image/arrow1.gif border=0 width="9" height="9" > 총급여(비과세포함)에 
+                    대한 17% 단일세율 적용여부&nbsp; </td>
+					<td height=25 valign="Bottom" class=bold width="368"> 
+        			<input Type="checkbox" name="Frgn_SingleRate" value="1" <% If Frgn_SingleRate="1" Then Response.Write "Checked" End If %> <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>tabindex="24"> </td>
+				</tr>
+				<tr>
+					<td width="330"></td>
+					<td width="368"></td>
+				</tr>
+			</table>
+		<img src=../Image/blank.gif border=0 width="1" height="6">
+		</td>
+  	</tr>
+	<tr>
+	<!-- 컨텐츠 끝 -->
+  	</tr>
+	</form>
+</table>
+</body>
+</html>

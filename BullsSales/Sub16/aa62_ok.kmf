@@ -1,0 +1,94 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<%
+cmpCd = Request("cmpCd")
+empCd = Request("empCd")
+bsDt = Request("bsDt")
+acpt = Request("acpt")
+noVct = Request("noVct")
+noVct = Replace(noVct,vblf,vblf& "<br/>")
+noVct = Replace(noVct,"'","&acute;")
+useDt = Request("useDt")
+acptDt = Request("acptDt")
+idx = Request("idx")
+startTime = Request("startTime")
+endTime = Request("endTime")
+
+
+If acpt = "R" Then
+sDef = ""
+sDef = sDef & " Update vctList "
+sDef = sDef & " Set acpt = '" & acpt & "'"
+sDef = sDef & " ,noVct = '" & noVct &"'"
+sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And empCd = '" & empCd & "'"
+sDef = sDef & " And bsDt = '" & bsDt & "'"
+sDef = sDef & " And idx = '" & idx & "'"
+dbcon.execute(sDef)
+
+ElseIf acpt="Y" Then
+
+sDef = ""
+sDef = sDef & " Update vctList "
+sDef = sDef & " Set acpt = '" & acpt & "'"
+sDef = sDef & " ,acptDt = '" & Date() & "'"
+sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And empCd = '" & empCd & "'"
+sDef = sDef & " And bsDt = '" & bsDt & "'"
+sDef = sDef & " And idx = '" & idx & "'"
+dbcon.execute(sDef)
+
+If acptDt = "" Then
+rDef = ""
+rDef = rDef & " Update createAnl Set "
+rDef = rDef & " anlUse = isnull(anlUse,0) + '"&useDt&"'"
+rDef = rDef & " Where cmpCd = '"& cmpCd & "'"
+rDef = rDef & " And empCd = '" & empCd & "'"
+rDef = rDef & " And bsYr = '" & Left(bsDt,4) & "'"
+dbcon.execute(rDef)
+End if
+
+
+Else
+If  acptDt = "" Then
+
+sDef = ""
+sDef = sDef & " Update vctList "
+sDef = sDef & " Set acpt = '" & acpt & "'"
+sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And empCd = '" & empCd & "'"
+sDef = sDef & " And bsDt = '" & bsDt & "'"
+sDef = sDef & " And idx = '" & idx & "'"
+dbcon.execute(sDef)
+
+Else 
+
+sDef = ""
+sDef = sDef & " Update vctList "
+sDef = sDef & " Set acpt = '" & acpt & "'"
+sDef = sDef & " ,acptDt = '' "
+sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And empCd = '" & empCd & "'"
+sDef = sDef & " And bsDt = '" & bsDt & "'"
+sDef = sDef & " And idx = '" & idx & "'"
+dbcon.execute(sDef)
+
+rDef = ""
+rDef = rDef & " Update createAnl Set "
+rDef = rDef & " anlUse = isnull(anlUse,0) - '"&useDt&"'"
+rDef = rDef & " Where cmpCd = '"& cmpCd & "'"
+rDef = rDef & " And empCd = '" & empCd & "'"
+rDef = rDef & " And bsYr = '" & Left(bsDt,4) & "'"
+dbcon.execute(rDef)
+
+
+End if
+
+
+End If
+
+
+%>
+<form name='form' action='aa62.kmf'>
+<script language='javascript'>
+	form.submit();
+ </script>

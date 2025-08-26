@@ -1,0 +1,305 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<%
+wrkToday = Request("wrkToday")
+If wrkToday = "" Then
+wrkToday = Date()
+End If
+dept = Request("dept")
+empCd=session("empCd")
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa20_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>출퇴근 이력 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">출퇴근관리</a></li>
+        <li class="active">출퇴근 현황</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-danger">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+				<form name='form' action = "aa20.exp" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+
+             <!-- <div class="row">
+                <div class="col-xs-4">
+                  <input type="text" class="form-control" id="wrkToday" name='wrkToday' onchange="javascript:ChgToday()" value="<%=wrkToday%>" placeholder="기준일자"/>
+                </div>
+                <div class="col-xs-4">
+				  <select name='dept' class="form-control" onchange='form.submit();'>
+					<option value="">부서명선택</option>
+					<%
+								'sDef = ""
+								'sDef = sDef & " Select "
+								'sDef = sDef & " dprCd "
+								'sDef = sDef & " ,dprNm "
+								'sDef = sDef & "  from tbl_m_haad"
+								'sDef = sDef & " where cmpCd = '"&cmpCd&"' "
+
+								'Set Rs = Dbcon.execute(sDef)
+								'If Rs.Eof And Rs.Bof Then
+					%>
+								<option value="">등록된 부서가 없습니다</option>
+					<%
+								'else
+								'While Not Rs.EOF
+					%>
+								<option value="<%'=Rs("dprCd")%>"<%'If dept = Rs("dprCd") Then Response.write "selected" End If%>><%'=Rs("dprNm")%></option>
+					<%
+						'Rs.MoveNext
+			
+					'Wend
+				'End If
+				
+				'Rs.Close
+				'Set Rs = Nothing
+					%>
+					</select>
+                </div>
+                <div class="col-xs-4">
+                  <input type="text" class="form-control" name='empCd' id='empCd' class='input_s_30' value="<%=empCd%>" placeholder="사번 / 성명"/>
+                </div>
+              </div><br><br>-->
+	
+	<table  class="table table-bordered table-striped">
+		<tr>
+			<th align="center">일자</th>
+			<th align="center">사업장</th>
+			<th align="center">출근</th>
+			<th align="center">퇴근</th>
+			<!--<th align="center">근무시간</th>-->
+			<th style="text-align:center;">입력방법</th>
+		</tr>
+<%
+
+		sDef = ""
+		sDef = sDef & " Select top 30 "
+		sDef = sDef & " a.empCd								as	empCd1 "
+		sDef = sDef & " ,a.cmpCd							as	cmpCd "
+		sDef = sDef & " ,a.nmKrn							as	strNm "
+		sDef = sDef & " ,isnull(c.gngHour,'')				as	gngHour "
+		sDef = sDef & " ,isnull(c.qtngTime,'')				as	qtngTime "
+		sDef = sDef & " ,isnull(c.gngOut,'')				as	gngOut "
+		sDef = sDef & " ,isnull(c.rtrn,'')					as	rtrn "
+		sDef = sDef & " ,isnull(c.wrkToday,'')				as	wrkToday "
+		sDef = sDef & " ,b.cmpGngHour						as	cmpGngHour "
+		sDef = sDef & " ,b.cmpQtngHour						as	cmpQtngHour "
+		'sDef = sDef & " , Case When datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) >='4' then datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) -1 else datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) end as	wrkTime "
+		sDef = sDef & " ,C.crtMng							as	crtMng "
+		sDef = sDef & " ,e.fctNm							as	scmpNm "
+		sDef = sDef & " From tbl_t_baab a "
+		sDef = sDef & " Left Outer Join absnAndTrdn c on a.cmpCd = c.cmpCd and a.empCd = c.empCd "
+		sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+		sDef = sDef & " Left Outer Join tbl_d_haac e on a.cmpCd = e.cmpCd and a.fctCd=e.fctCd "
+		sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	
+	'sDef = sDef & " And c.wrkToday = '"& wrkToday &"'"
+	'If dept <> "" Then
+	'sDef = sDef & " And A.dprCd = '"& dept &"'"
+	'End If
+	sDef = sDef & " And a.empCd = '"& empCd &"'"
+	sDef = sDef & " order by wrkToday desc "
+	If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+	'Response.write "aa" & sDef
+	'Response.end
+	End if
+	Set Rs = Dbcon.Execute(sDef)
+	
+
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="4">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		RowCnt=1
+			While Not Rs.EOF
+			 If Rs("crtMng") = "Y" Then
+			 emethod="강제입력"
+			 Else
+			 emethod="센싱"
+			 End If
+
+			'wrkTime=Rs("wrkTime") 임시 지움
+			'If wrkTime < 0 then
+			'wrkTime = 0
+			'wrkHour = 0
+			'wrkMin = 0
+			'else
+			'wrkHour = Fix(wrkTime / 60)
+			'	If CInt(wrkHour) >= 4 Then
+			'		wrkHour = CInt(wrkHour) -1
+			'	End if
+			'wrkMin = CInt(wrkTime Mod 60)
+			'	If wrkMin > 30 Then
+			'		wrkHour = CInt(wrkHour) + 1
+			'	End if
+			'End If
+
+%>
+		<tr >
+			<input type="hidden" name = 'RowCnt' value=<%=rowCnt%>/>
+			<input type='hidden' name='empCd1' value="<%=Rs("empCd1")%>"/>
+			<input type='hidden' name='cmpCd' value="<%=Rs("cmpCd")%>"/>
+			<input type='hidden' name ='wrkToday2' value="<%=Rs("wrkToday")%>"/>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("wrkToday")%>');">
+			<%=Rs("wrkToday")%></td>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("scmpNm")%></td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("gngHour")%>
+				</div>
+			  </div>
+			</td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("qtngTime")%>
+				</div>
+			  </div>
+			</td>
+			<!--
+			<td align="center">
+              <div class="form-group">
+                <div class="input-group"><%=wrkHour%></div>
+			  </div>
+			</td>
+			-->
+			<td align="center">
+              <div class="form-group">
+                <div class="input-group"><%=emethod%></div>
+			  </div>
+			</td>
+		</tr>
+
+<%
+				
+				Rs.MoveNext
+				RowCnt = RowCnt + 1
+	
+			Wend
+		End If
+		
+		Rs.Close
+		Set Rs = Nothing
+%>
+</table>
+</form>
+			</div><!--box-body-->
+			<div class="box-body text-center">
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

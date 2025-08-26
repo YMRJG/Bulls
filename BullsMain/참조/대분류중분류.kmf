@@ -1,0 +1,81 @@
+<script>
+function chgLrg1(val) {
+		
+	   param="Ref_Key1="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/midclass.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midClassInc").html(data) ;
+				document.Nform.action="aa31.kmf";
+				document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function chgLrg(val) {
+	document.Nform.sRef_Key2.value="";
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+function chgMid(val) {
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+</script>
+
+							  <th>대분류</th>
+							  <td>
+								<%
+								sDef=""
+								'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+								sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_lrg'"
+								Set Rs = dbcon.execute(sDef)
+								%>
+								  <select class="form-control" name="sRef_Key1" id="lrgClassInc" onChange="chgLrg1(this.value);">
+									 <option value="">대분류를 선택 하세요</option>
+									 <%
+									 Do Until Rs.eof
+									 %>
+									 <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key1 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+									<%
+									Rs.movenext
+									Loop
+									Rs.close
+									Set Rs = nothing
+									%>
+								  </select>
+							  </td>
+							  <th>중분류<br>(대금청구단위)</th>
+							  <td>
+									<%If sRef_Key1="" then%>
+													  <select class="form-control" name="sRef_Key2" id="midClassInc">
+													  </select>
+									<%else%>
+													<%
+													sDef=""
+													'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+													sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_mid' and Ref_Key1='"&sRef_Key1&"'"
+													Set Rs = dbcon.execute(sDef)
+													%>
+													  <select class="form-control" name="sRef_Key2" id="midClassInc" onChange="chgMid(this.value);">
+														 <option value="">중분류를 선택 하세요</option>
+														 <%
+														 Do Until Rs.eof
+														 %>
+														 <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key2 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+														<%
+														Rs.movenext
+														Loop
+														Rs.close
+														Set Rs = nothing
+														%>
+													  </select>
+									<%End if%>
+							  </td>

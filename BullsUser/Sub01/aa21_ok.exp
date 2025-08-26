@@ -1,0 +1,108 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+Response.CharSet="utf-8" 
+Session.codepage="65001" 
+Response.codepage="65001" 
+Response.ContentType="text/html;charset=utf-8" 
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+
+Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+UploadForm.MaxUploadSize = 104857600  ' 최대 100MB (바이트 단위)
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+cmpCd = UploadForm("cmpCd")(1)
+empCd = UploadForm("empCd")(1)
+fctCd = session("fctCd")
+dprCd = session("dprCd")
+gType = UploadForm("gType")(1)
+
+Select Case gType
+Case "휴가"
+holyType = UploadForm("holyType")(1)
+startDt = UploadForm("startDt")(1)
+endDt = UploadForm("endDt")(1)
+contents = UploadForm("CONTENTS")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "휴반"
+holyType = UploadForm("holyType2")(1)
+startDt = UploadForm("startDt2")(1)
+endDt = UploadForm("endDt2")(1)
+contents = UploadForm("CONTENTS2")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "시외"
+startDt = UploadForm("startDt3")(1)
+endDt = ""
+contents = UploadForm("CONTENTS3")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+startTime = UploadForm("sHM")(1)
+endTime = UploadForm("eHM")(1)
+Case "휴직"
+holyType = UploadForm("holyType4")(1)
+startDt = UploadForm("startDt4")(1)
+endDt = UploadForm("endDt4")(1)
+contents = UploadForm("CONTENTS4")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "복직"
+holyType = UploadForm("holyType5")(1)
+startDt = UploadForm("startDt5")(1)
+endDt = UploadForm("endDt5")(1)
+contents = UploadForm("CONTENTS5")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case "육아"
+holyType = UploadForm("holyType6")(1)
+cutTime = UploadForm("cutTime")(1)
+startDt = UploadForm("startDt6")(1)
+endDt = UploadForm("endDt6")(1)
+swHM = UploadForm("swHM")(1)
+ewHM = UploadForm("ewHM")(1)
+srHM = UploadForm("srHM")(1)
+erHM = UploadForm("erHM")(1)
+pinchHitter = UploadForm("pinchHitter")(1)
+pinchHitterNM = UploadForm("pinchHitterNM")(1)
+contents = UploadForm("CONTENTS6")(1)
+contents = Replace(contents,vblf,vblf& "<br/>")
+contents = Replace(contents,"'","&acute;")
+userId = Session("userID")
+Case Else
+
+End Select
+%>
+<!--#include virtual="/include/file1.exp"-->
+<!--#include virtual="/include/file2.exp"-->
+<!--#include virtual="/include/file3.exp"-->
+<!--#include virtual="/include/file4.exp"-->
+<!--#include virtual="/include/file5.exp"-->
+
+<%
+acpt="N"
+'response.write filename1
+'Response.END
+sDef = " Insert Into vctList (cmpCd, fctCd, empCd, bsDt, holyType, acpt, acptDt, implYn, startDt, endDt, subject, contents, noVct, pinchHitter, pinchHitterNm, wrker, wrkTime, startTime, endTime,cutTime,swHM,ewHM,srHM,erHM,dprCd,gType,filename,filename2,filename3,filename4,filename5) Values('"&cmpCD&"','"&fctCd&"','"&empCd&"','"&Date()&"','"&holyType&"','N','','A001','"&startDt&"','"&endDt&"','"&subject&"','"&contents&"','','"&pinchHitter&"','"&pinchHitterNM&"','"&userId&"',CONVERT(CHAR(23), getDate(), 25),'"&startTime&"','"&endTime&"','"&cutTime&"','"&swHM&"','"&ewHM&"','"&srHM&"','"&erHM&"','"&dprCd&"','"&gType&"','"&filename1&"','"&filename2&"','"&filename3&"','"&filename4&"','"&filename5&"' )"
+
+Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+	alert("신청이 완료 되었습니다.");
+	location.href = "aa21.exp"
+</script>
+ 

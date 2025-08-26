@@ -1,0 +1,264 @@
+<%
+'################################### 사업장구분 선택시 세무서코드, 홈택스ID 자동 설정 ###################################
+
+sDef = ""	                                            
+sDef = sDef & " Select  top 1                          "
+sDef = sDef & " 		A.fctTax_Office                "
+sDef = sDef & " 		,A.HomeTax_ID	  			   "				
+sDef = sDef & " From	tbl_m_haac A		       "
+sDef = sDef & " Where	1=1				               "
+sDef = sDef & " And		A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & " Order By A.fctCd					   "
+
+Set Rs = Dbcon.Execute(sDef) 
+
+
+If Not (Rs.EOF or Rs.BOF) Then
+
+	fctTaxOffice 	= Rs("fctTax_Office")
+	HomeTax_ID	 	= Rs("HomeTax_ID")		
+
+End If 
+
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+function Gen(){
+
+//	alert("연말정산 내역검토로 인해 전산매체 작업을 처리할 수 없습니다.");
+//	return;	
+
+	if(sform.Base_Qurt.value == "") {
+		alert("기준년도/분기는 필수선택 항목입니다");
+		return;
+	}
+	
+	if(sform.Tax_Office.value == "") {
+		alert("세무서 코드는 필수선택 항목입니다");
+		return;
+	}
+	
+	if(sform.Produce_Date.value == "") {
+		alert("제출일자는 필수입력 항목입니다");
+		return;
+	}
+	
+
+	if (confirm("지급조서를 작성하시겠습니까?")) {
+		sform.action = "E_Submit_Ok.kmf";
+		sform.submit();	
+	}
+	
+	return;
+}
+
+function Print(){
+
+	if(sform.Base_Qurt.value == "") {
+		alert("기준년도/분기는 필수선택 항목입니다");
+		return;
+	}
+	
+	if(sform.Tax_Office.value == "") {
+		alert("세무서 코드는 필수선택 항목입니다");
+		return;
+	}
+
+	if(sform.Produce_Date.value == "") {
+		alert("제출일자는 필수선택 항목입니다");
+		return;
+	}
+	
+	
+	if (confirm("공문 및 라벨을 출력하시겠습니까?")) {
+
+		ViewerReport("Year_0007.rpx","Tax_ESubmit_1.asp?Base_Qurt=" + sform.Base_Qurt.value + "&Tax_Office=" + sform.Tax_Office.value + "&fctCd=" + sform.fctCd.value + "&Produce_Date=" + sform.Produce_Date.value);
+		ViewerReport("Year_0008.rpx","Tax_ESubmit_2.asp?Base_Qurt=" + sform.Base_Qurt.value + "&Tax_Office=" + sform.Tax_Office.value + "&fctCd=" + sform.fctCd.value + "&Produce_Date=" + sform.Produce_Date.value);
+	}
+	
+	return;
+}
+
+function changeProduceDate() {
+
+	var	BaseQurt = document.sform.Base_Qurt.value ;
+	
+	//alert(BaseQurt.substring(0,4));
+	//alert(BaseQurt.substring(5,6));
+	
+	
+	if ( BaseQurt.substring(5,6) == '1' ) {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '04-30';
+	} else if ( BaseQurt.substring(5,6) == '2' )  {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '07-31';	
+	} else if ( BaseQurt.substring(5,6) == '3' )  {
+		document.sform.Produce_Date.value = BaseQurt.substring(0,4) + '-' + '10-31';	
+	} else if ( BaseQurt.substring(5,6) == '4' )  {
+		document.sform.Produce_Date.value = (parseInt(BaseQurt.substring(0,4))+1).toString() + '-' + '02-28';	
+	} else {
+		document.sform.Produce_Date.value = '';
+	}
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전산매체작성 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">전산매체작성</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+	
+				<h2 class="page-header">*전산매체작성</h2>
+				<form name="sform" method="post">
+				<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:30%;">
+								<col style="width:20%;">
+								<col style="width:30%;">
+							</colgroup>
+							<tbody>
+							<tr align="left"> 
+								<th height="32">기준년도/분기</td>
+								<td height="32"> 
+								 <%
+									sDef = ""
+									sDef = sDef & " SELECT DISTINCT "
+									sDef = sDef & "			LEFT(bsYymm,4) + '-' + CONVERT(VARCHAR(1),DATEPART(QUARTER, bsYymm+'-01')) AS BASE_QURT "
+									sDef = sDef & " FROM "
+									sDef = sDef & "			tbl_t_cbag"
+									sDef = sDef & "	WHERE	1=1 "			
+									sDef = sDef & "	AND		cmpCd = '" & cmpCd & "'"
+									sDef = sDef & " Order By "
+									sDef = sDef & "			1 DESC "
+
+									if cmpCd = "A104" then
+										'response.write sDef
+										'response.end
+									end if
+
+
+									Set Rs = Dbcon.Execute(sDef)
+								%>
+
+									&nbsp;<select name="Base_Qurt" class="form-control" onchange="javascript:changeProduceDate();">
+								
+										<option selected value="">선택</option>
+										<%
+										While Not Rs.EOF
+										%>
+										  <option value="<%=Rs("BASE_QURT")%>"><%=Rs("BASE_QURT")%></option>
+										<%
+										Rs.MoveNext
+										Wend
+								
+										Rs.Close
+										Set Rs = Nothing
+										%>
+										  </select>
+								</td>
+								<th height="32">세무서 코드</td>
+								<td height="32"> 
+									  <select class="form-control" name="Tax_Office">
+									<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			tax_Code		,tax_Name "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_hadh"
+									sDef = sDef & " Order By "
+									sDef = sDef & "			tax_Name"
+									
+									Set Rs = Dbcon.Execute(sDef)
+									%>
+									  <option value=""></option>
+									<%
+									While Not Rs.EOF
+									%>
+									  <option value="<%=Rs("tax_Code")%>" <% If fctTaxOffice = Rs("tax_Code") Then response.write "selected" End If %>><%=Rs("tax_Name")%></option>	
+									<%
+									Rs.MoveNext
+									Wend
+							
+									Set Rs = Nothing
+									%>
+									  </select>
+									</td>
+							</tr>
+							<tr align="left"> 
+								<th height="32">제출일자</td>
+								<td height="32"> 
+									  <input size="10" class="form-control" name="Produce_Date" onkeyup="return Convert_Date(this);" maxlength="10"></td>
+								<th height="32">홈택스 
+									  아이디</td>
+								<td height="32"> 
+									  <input size="10" class="form-control" name="HomeTax_ID1" maxlength="20" value="<%=HomeTax_ID%>"></td>
+							</tr>
+							<tr align="left"> 
+								<th height="32">사업장구분</td>
+								<td height="32"> 
+									&nbsp;<Select	name="fctCd" class="form-control">
+											<%
+											sDef = ""
+											sDef = sDef & " Select "
+											sDef = sDef & "			fctCd,fctNm"
+											sDef = sDef & " From "
+											sDef = sDef & "			tbl_m_haac"
+											sDef = sDef & " Where "
+											sDef = sDef & "			cmpCd = '"&cmpCd&"'"
+											
+											Set Rs = Dbcon.Execute(sDef)
+											%>
+												<Option Selected Value = "">전체</option>
+											<%
+											While Not Rs.EOF
+											%>
+												<Option value="<%=Rs("fctCd")%>"><%=Rs("fctNm")%></option>
+											<%
+											Rs.MoveNext
+											Wend
+											
+											Rs.Close
+											Set Rs= Nothing
+											%>
+											</Select>
+								</td>
+								<th height="32">　</td>
+								<td height="32"> </td>
+							</tr>
+						</form>
+						</table>
+						</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Gen();">확인</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

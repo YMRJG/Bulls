@@ -1,0 +1,167 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<%
+	cmpCd = Session("cmpCd")
+	process = request("process")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	scmpCd = Request("scmpCd")
+	emp_sdprcd = Request("emp_sdprcd")
+	dd = DateDiff("d", wrkToday, wrkToday1)
+'response.write "aa" & emp_sdprcd
+'Response.end
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.cmpCd						as	cmpCd "
+	sDef = sDef & " ,a.empCd						as	empCd "
+	sDef = sDef & " ,a.nmKrn						as	nmKrn "
+	sDef = sDef & " ,b.cmpGngHour			as	cmpGngHour "
+	sDef = sDef & " ,b.cmpQtngHour		as	cmpQtngHour "
+	sDef = sDef & " ,b.latitude					as	cmpLatitude "
+	sDef = sDef & " ,b.longitude				as	cmpLongitude "
+	sDef = sDef & " ,isnull(a.retire_date,'')				as	retire_date "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " Left Outer Join tbl_m_haab B On A.cmpCd = B.cmpCd "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	If session("idLev")="A003" then
+			sDef = sDef & " And a.dprCd = '" & session("dprCd") & "'"
+	Else
+		If emp_sdprCd<>"" Then
+			sDef = sDef & " And a.dprCd = '"& emp_sdprCd &"'"
+		End if
+	End if
+	sDef = sDef & " And ((a.Work_State = 'A001' and isnull(a.enter_date,'') <= convert(varchar(10),getdate(),121)) or isnull(a.retire_date,'') >='"&wrkToday&"') "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Rs.EOF and Rs.BOF Then
+		Response.write "등록된 사원이 없습니다."
+		Response.End
+	Else
+
+While Not Rs.EOF'###############################################################################
+
+wrkTodayNew=wrkToday'앞에 날짜
+
+For i=0 To dd
+
+'출근자료가 있으면 출근전 직무형태를 가져옴=================================================
+gngindi=""
+
+sDef=""
+sDef=sDef&" select empCd,wrkToday,workPatten,workPattenBuf "
+sDef=sDef&" from absnAndTrdn "
+sDef=sDef&" where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' and wrkToday='"&wrkTodayNew&"'"
+
+Set eeRs = dbcon.execute(sDef)
+If Not(eeRs.eof And eeRs.bof) Then
+workPatten=eers("workPatten")
+gngindi="1"
+End if
+'가장최근것 직무형태를 가져옴=================================================
+
+sDef=""
+sDef=sDef&" select empCd,wrkToday,workPatten,workPattenBuf "
+sDef=sDef&" from absnAndTrdn "
+sDef=sDef&" where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "'  and wrkToday < '"&wrkTodayNew&"'"
+sDef=sDef&" order by wrkToday desc;"
+
+Set eRs = dbcon.execute(sDef)
+
+If Not(eRs.eof And eRs.bof) Then
+workPattenBuf="일반"'eRs("workPattenBuf")
+	If gngindi="" then'출근자료에 있는것
+		workPatten="휴무"'eRs("workPatten")
+	End if
+Else
+workPattenBuf="일반"'""
+workPatten="휴무"
+End If
+eRs.close
+Set eRs = nothing
+'가장최근것 직무형태를 가져옴 end==============================================
+workPattenBuf="일반"'""
+workPatten="휴무"
+
+	If session("idLev")="A003" then
+			emp_sdprCd=session("dprCd")
+	End if
+
+'If Rs("retire_date") >= wrkTodayNew then'퇴사자 관련
+				If process = "gng" then
+					sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkTodayNew &"' and isnull(gngHour,'')<>'0' ) = 0 "
+					sDef = sDef & " Begin "
+					sDef = sDef & " Insert Into absnAndTrdn (strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenBuf,goMethod,dprCd) "
+					sDef = sDef & " values('"&Rs("nmKrn")&"','1','','"&Rs("empCd")&"','"&cmpCd&"','"&wrkTodayNew&"','','','"&Rs("cmpLatitude")&"','"&Rs("cmpLongitude")&"','86','','','','YY','"&Session("userId")&"','"&now()&"','','','', '"& scmpCd &"','"& workPatten &"', '"& workPattenBuf &"','AUTO_ST', '"& emp_sdprCd &"') "
+					sDef = sDef & " End "
+If request.servervariables("remote_addr")=session("ip") then
+					'Response.write sDef & "<br>"
+					'Response.end
+End if
+					Dbcon.Execute(sDef)
+					sDef="select isnull(@@IDENTITY,0)"
+					Set eRs = dbcon.execute(sDef)
+					idx=eRs(0)
+					wrker=session("loginempCd")
+					action="미출근자 자료생성"
+
+				ElseIf process = "qtng" Then'미퇴근자생성
+
+					'sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkToday &"' and isnull(qtngTime,'') <> '' ) = 0 "
+					'sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkTodayNew &"' and len(isnull(qtngTime,'')) >= 5 ) = 0 "
+					'sDef = sDef & " Begin "
+					'sDef = sDef & " update absnAndTrdn set qtngTime = '"&Rs("cmpQtngHour")&"' ,qtnglatitude = '"&Rs("cmpLatitude")&"',qtngLongitude = '"&Rs("cmpLongitude")&"',mdfer = '"&Session("userId")&"',mdfDt = '"&now()&"' Where cmpCd = '"&cmpCd&"' and empCd = '"&Rs("empCd")&"' and wrkToday = '"&wrkTodayNew&"'"
+					'sDef = sDef & " End "
+					'Response.write sDef
+					'Response.end
+					sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkTodayNew &"' and isnull(gngHour,'')='0') = 0 and ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & Rs("empCd") & "' And wrkToday = '" & wrkTodayNew &"') > 0 "
+					sDef = sDef & " Begin "
+					sDef = sDef & " Insert Into absnAndTrdn (strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenBuf,goMethod,dprCd) "
+					sDef = sDef & " values('"&Rs("nmKrn")&"','0','1','"&Rs("empCd")&"','"&cmpCd&"','"&wrkTodayNew&"','','','"&Rs("cmpLatitude")&"','"&Rs("cmpLongitude")&"','86','','','','YY','"&Session("userId")&"','"&now()&"','','','', '"& scmpCd &"','"& workPatten &"', '"& workPattenBuf &"','AUTO_END', '"& emp_sdprCd &"') "
+					sDef = sDef & " End "
+
+If request.servervariables("remote_addr")=session("ip") then
+					'Response.write sDef & "<br>"
+					'Response.end
+else
+					Dbcon.Execute(sDef)
+End if
+
+					sDef="select isnull(@@IDENTITY,0)"
+					Set eRs = dbcon.execute(sDef)
+					idx=eRs(0)
+					wrker=session("loginempCd")
+					action="미퇴근자 자료생성"
+
+				End If
+				'If request.servervariables("remote_addr")=session("ip") Then
+				'Response.write "aa" & idx&wrker&action
+				'Response.end
+				'########################로그
+				logabsnAndTrdn idx,wrker,action
+				'########################로그
+				'End if
+
+'End if				
+wrkTodayNew = dateadd("d",1,wrkTodayNew)
+next
+				Rs.MoveNext
+			Wend
+		End If
+'Response.end	
+		Set Rs = Rs.NextRecordSet
+		Set Rs = Nothing
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='aaF60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

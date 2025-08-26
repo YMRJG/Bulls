@@ -1,0 +1,1149 @@
+<%
+'emp_prvYymm = chkRequest(Request("emp_prvYymm"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+'Response.write "aa" & prvYymm
+'Response.write "bb" & emp_prvYymm
+page = Request("page")
+wrkState_S = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+empCd = Request("empCd")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+'sDef = sDef & "		and	fctCd = '" & session("fctCd") & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+
+If sqnNmb = "" Then
+	sqnNmb = "A001"
+End If
+
+'If prvYymm = "" Then
+	
+'	sDef = ""
+'	sDef = sDef & " Select "
+'	sDef = sDef & " 		SubString(Convert(Varchar(10),DateAdd(Month,1,(Convert(datetime,Max(prvYymm) + '-01',102))),120),1,7)"
+'	sDef = sDef & " From "
+'	sDef = sDef & " 		tbl_t_cbac "
+'	sDef = sDef & "  Where "
+'	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+'	sDef = sDef & " 	and sqnNmb = '"& sqnNmb &"'"	
+'	sDef = sDef & " 	and prvDtType = ("
+'	sDef = sDef & " 					Select IsNull(prvDtType,'') From tbl_t_caab Where cmpCd = '"& cmpCd &"' and fctCd = '"& session("fctCd") &"' and empCd = '"& empCd &"'"
+'	sDef = sDef & " 					)"
+	
+'	Set Rs1 = Dbcon.Execute(sDef)
+	
+'		If Not Rs1.BOF or Not Rs1.EOF Then
+'			If IsNull(Rs1(0)) Then
+'				prvYymm = Left(Now(),7)
+'			Else
+'				prvYymm = Rs1(0)
+'			End If
+'		Else	
+'			prvYymm = Left(now(),7)
+'		End if
+'
+'	Set Rs1 = Nothing
+
+'End If
+'근태마감===========================================================
+If UCase(Left(session("userId"),4))="C107" Or UCase(session("userId"))="YMRJG" then
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update 'C107','','"&prvYymm&"'"
+'Response.write sDef
+'dbcon.execute(sDef)
+End if
+'근태마감===========================================================
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & " 		Count(empCd)"
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_t_cbab"
+sDef = sDef & " Where"
+sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and	prvYymm = '" & prvYymm & "'"
+sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+
+Set Rs1 = Dbcon.Execute(sDef)
+	
+Pay_Check = Rs1(0)
+	
+Set Rs1 = Nothing
+
+
+If Pay_Check = "0" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Item_sqnNmb,"
+	sDef = sDef & "			item_Name"
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_m_habb "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & "		and manager_check = 'Y'"
+	sDef = sDef & " Order By"
+	sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 	
+	Set Rs = Dbcon.Execute(sDef)
+			
+	ReDim prv_Name_Array(30)
+	ReDim prv_Seq_Array(30)
+
+	For i = 1 To 30
+		If Not(Rs.EOF or Rs.BOF) Then
+			prv_Name_Array(i) = Rs("item_Name")
+			prv_Seq_Array(i) = Rs("Item_sqnNmb")
+			Rs.MoveNext
+		Else
+			prv_Name_Array(i) = ""
+			prv_Seq_Array(i) = ""
+		End If
+	Next
+		
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Item_sqnNmb,"
+	sDef = sDef & "			item_Name"
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_m_hacb "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & "		and 1=2"
+	sDef = sDef & " Order By"
+	sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 	
+	Set Rs = Dbcon.Execute(sDef)
+			
+	ReDim Dedu_Name_Array(30)
+	ReDim Dedu_Seq_Array(30)
+			
+	For i = 1 To 30
+		If Not(Rs.EOF or Rs.BOF) Then
+			Dedu_Name_Array(i) = Rs("item_Name")
+			Dedu_Seq_Array(i) = Rs("Item_sqnNmb")
+			Rs.MoveNext
+		Else
+			Dedu_Name_Array(i) = ""
+			Dedu_Seq_Array(i) = ""
+		End If
+	Next
+'Response.write sDef 			
+	Set Rs = Nothing
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(item_Name)			as prv_Count"
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_habb"
+	sDef = sDef & "	Where "
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & " 	and	manager_check = 'Y'"
+	
+	Set Rs1 = Dbcon.Execute(sDef)
+	
+		prv_Count = Rs1("prv_Count")
+		
+	Set Rs1 = Nothing
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(item_Name)		as Dedu_Count"
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_hacb"
+	sDef = sDef & "	Where "
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & " 	and	1=2"
+'Response.write sDef 	
+	Set Rs1 = Dbcon.Execute(sDef)
+
+		Dedu_Count = Rs1("Dedu_Count")
+
+	Set Rs1 = Nothing
+	
+Else
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Item_sqnNmb,"
+	sDef = sDef & "			item_Name"
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_m_habc "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and prvYymm = '" & prvYymm & "'"
+	sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & " Order By"
+	sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 		
+	Set Rs = Dbcon.Execute(sDef)
+			
+	ReDim prv_Name_Array(30)
+	ReDim prv_Seq_Array(30)
+			
+	For i = 1 To 30
+		If Not(Rs.EOF or Rs.BOF) Then
+			prv_Name_Array(i) = Rs("item_Name")
+			prv_Seq_Array(i) = Rs("Item_sqnNmb")
+			Rs.MoveNext
+		Else
+			prv_Name_Array(i) = ""
+			prv_Seq_Array(i) = ""
+		End If
+	Next
+		
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Item_sqnNmb,"
+	sDef = sDef & "			item_Name"
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_m_hacc "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and prvYymm = '" & prvYymm & "'"
+	sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & " Order By"
+	sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 	
+	Set Rs = Dbcon.Execute(sDef)
+			
+	ReDim Dedu_Name_Array(30)
+	ReDim Dedu_Seq_Array(30)
+			
+	For i = 1 To 30
+		If Not(Rs.EOF or Rs.BOF) Then
+			Dedu_Name_Array(i) = Rs("item_Name")
+			Dedu_Seq_Array(i) = Rs("Item_sqnNmb")
+			Rs.MoveNext
+		Else
+			Dedu_Name_Array(i) = ""
+			Dedu_Seq_Array(i) = ""
+		End If
+	Next
+		
+	Set Rs = Nothing
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(item_Name)			as prv_Count"
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_habc"
+	sDef = sDef & "	Where "
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	prvYymm = '" & prvYymm & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+'Response.write sDef 		
+	Set Rs1 = Dbcon.Execute(sDef)
+	
+		prv_Count = Rs1("prv_Count")
+		
+	Set Rs1 = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(item_Name)		as Dedu_Count"
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_hacc"
+	sDef = sDef & "	Where "
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	prvYymm = '" & prvYymm & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+'Response.write sDef 	
+	Set Rs1 = Dbcon.Execute(sDef)
+
+		Dedu_Count = Rs1("Dedu_Count")
+
+	Set Rs1 = Nothing
+	
+End If
+
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			A.prvAmt1,	A.prvAmt2,	A.prvAmt3,	A.prvAmt4,	A.prvAmt5,"
+sDef = sDef & "			A.prvAmt6,	A.prvAmt7,	A.prvAmt8,	A.prvAmt9,	A.prvAmt10,"
+sDef = sDef & "			A.prvAmt11,	A.prvAmt12,	A.prvAmt13,	A.prvAmt14,	A.prvAmt15,"
+sDef = sDef & "			IsNull(A.prvAmt16, 0),	A.prvAmt17,	A.prvAmt18,	A.prvAmt19,	A.prvAmt20,"
+sDef = sDef & "			A.prvAmt21,	A.prvAmt22,	A.prvAmt23,	A.prvAmt24,	A.prvAmt25,"
+sDef = sDef & "			A.prvAmt26,	A.prvAmt27,	A.prvAmt28,	A.prvAmt29,	A.prvAmt30,"
+sDef = sDef & "			A.deduAmt1,	A.deduAmt2,	A.deduAmt3,	A.deduAmt4,	A.deduAmt5,"
+sDef = sDef & "			A.deduAmt6,	A.deduAmt7,	A.deduAmt8,	A.deduAmt9,	A.deduAmt10,"
+sDef = sDef & "			A.deduAmt11,	A.deduAmt12,	A.deduAmt13,	A.deduAmt14,	A.deduAmt15,"
+sDef = sDef & "			A.deduAmt16,	A.deduAmt17,	A.deduAmt18,	A.deduAmt19,	A.deduAmt20,"
+sDef = sDef & "			A.deduAmt21,	A.deduAmt22,	A.deduAmt23,	A.deduAmt24,	A.deduAmt25,"
+sDef = sDef & "			A.deduAmt26,	A.deduAmt27,	A.deduAmt28,	A.deduAmt29,	A.deduAmt30,"
+sDef = sDef & "			A.Etc_TF_Amt,	A.Ngt_Wrk_TF_Amt,A.Frgn_TF_Amt,	A.No_Pay_Amt,	IsNull(A.No_Stan_Amt,0)		as No_Stan_Amt,	IsNull(A.NO_RETURN_TF_AMT,0)	as NO_RETURN_TF_AMT,"
+sDef = sDef & "			IsNull(A.UpBring_Tf_Amt,0)		as UpBring_Tf_Amt ,"
+sDef = sDef & "			IsNull(A.Rd_Tf_Amt,0)		as Rd_Tf_Amt ,"
+sDef = sDef & "			IsNull(A.SCHOOL_TF_AMT,0)		as SCHOOL_TF_AMT ,"
+sDef = sDef & "			IsNull(A.FOOD_TF_AMT,0)		as FOOD_TF_AMT ,"
+sDef = sDef & "			IsNull(A.prv_Detail,'')		as prv_Detail,"
+sDef = sDef & "			IsNull(A.dedu_Detail,'')		as dedu_Detail"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_cbaf A"
+sDef = sDef & " Where "
+sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and A.prvYymm = '" & prvYymm & "'"
+sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "   	and A.empCd = '" & empCd & "'"
+'sDef = sDef & "   	and b.fctCd = '" & session("fctCd") & "'"
+
+'Response.write sDef
+
+Set Rs = Dbcon.Execute(sDef)
+
+ReDim Jiguk_Value_Array(30)
+ReDim Dedu_Value_Array(30)
+
+If Not (Rs.EOF or Rs.BOF) Then
+
+	Alert_Msg = ""
+	
+	prv_Detail = Rs("prv_Detail")
+	dedu_Detail = Rs("dedu_Detail")
+
+	For i = 1 to prv_Count
+		If Rs(cInt(prv_Seq_Array(i))-1) = "1" Then
+			Jiguk_Value_Array(i) = ""
+		Else
+			Jiguk_Value_Array(i) = Convert_FormatNumber(Rs(cInt(prv_Seq_Array(i))-1))
+		End If
+	Next
+
+	For i = 1 to Dedu_Count
+		If Rs(cInt(Dedu_Seq_Array(i))+29) = "1" Then
+			Dedu_Value_Array(i) = ""
+		Else
+			Dedu_Value_Array(i) = Convert_FormatNumber(Rs(cInt(Dedu_Seq_Array(i))+29))
+		End If
+	Next
+	
+	If Rs("Etc_TF_Amt") = "1" Then
+		Etc_TF_Amt = ""
+	Else
+		Etc_TF_Amt = Convert_FormatNumber(Rs("Etc_TF_Amt"))
+	End If
+	
+	If Rs("Ngt_Wrk_TF_Amt") = "1" Then
+		Ngt_Wrk_TF_Amt = ""
+	Else
+		Ngt_Wrk_TF_Amt = Convert_FormatNumber(Rs("Ngt_Wrk_TF_Amt"))
+	End If
+	
+	If Rs("Frgn_TF_Amt") = "1" Then
+		Frgn_TF_Amt = ""
+	Else
+		Frgn_TF_Amt = Convert_FormatNumber(Rs("Frgn_TF_Amt"))
+	End If
+	
+	If Rs("No_Pay_Amt") = "1" Then
+		No_Pay_Amt = ""
+	Else
+		No_Pay_Amt = Convert_FormatNumber(Rs("No_Pay_Amt"))
+	End If
+	
+	If Rs("No_Stan_Amt") = "1" Then
+		No_Stan_Amt = ""
+	Else
+		No_Stan_Amt = Convert_FormatNumber(Rs("No_Stan_Amt"))
+	End If
+	
+	If Rs("NO_RETURN_TF_AMT") = "1" Then
+		NO_RETURN_TF_AMT = ""
+	Else
+		NO_RETURN_TF_AMT = Convert_FormatNumber(Rs("NO_RETURN_TF_AMT"))
+	End If
+
+	If Rs("UpBring_Tf_Amt") = "1" Then
+		UpBring_Tf_Amt = ""
+	Else
+		UpBring_Tf_Amt = Convert_FormatNumber(Rs("UpBring_Tf_Amt"))
+	End If
+
+	If Rs("Rd_Tf_Amt") = "1" Then
+		Rd_Tf_Amt = ""
+	Else
+		Rd_Tf_Amt = Convert_FormatNumber(Rs("Rd_Tf_Amt"))
+	End If
+	
+	If Rs("SCHOOL_TF_AMT") = "1" Then
+		SCHOOL_TF_AMT = ""
+	Else
+		SCHOOL_TF_AMT = Convert_FormatNumber(Rs("SCHOOL_TF_AMT"))
+	End If
+
+	If Rs("FOOD_TF_AMT") = "1" Then
+		FOOD_TF_AMT = ""
+	Else
+		FOOD_TF_AMT = Convert_FormatNumber(Rs("FOOD_TF_AMT"))
+	End If
+
+Else
+
+	'empCd = ""
+	'nmKrn = ""
+	prv_Detail = ""
+	dedu_Detail = ""
+	
+	For i = 1 to prv_Count
+		Jiguk_Value_Array(i) = ""
+	Next
+
+	For i = 1 to Dedu_Count
+		Dedu_Value_Array(i) = ""
+	Next
+
+	Etc_TF_Amt = ""
+	Ngt_Wrk_TF_Amt = ""
+	Frgn_TF_Amt = ""
+	No_Pay_Amt = ""
+	No_Stan_Amt = ""
+	NO_RETURN_TF_AMT = ""
+	SCHOOL_TF_AMT = ""
+	FOOD_TF_AMT = ""
+
+End If
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+	function down_1(val) {
+	//alert(val);
+	//document.sform.Table_Name.value=val;
+		if (form.prvYymm.value == "") {
+			alert("지급년월 입력은 필수입니다");
+			form.prvYymm.focus();
+			return false;
+		}
+		document.form.action="/Sub02/file/download.asp";
+		document.form.encoding="";
+		document.form.submit();
+	}
+	function Row_Save() {
+		if (form.prvYymm.value == "") {
+			alert("지급년월 입력은 필수입니다");
+			form.prvYymm.focus();
+			return;
+		} else if (form.prvYymm.value.length != 7) {
+			alert("지급년월을 정확하게 입력하셔야 합니다.");
+			form.prvYymm.focus();
+			form.prvYymm.select();
+			return;
+		}
+		if (form.empCd.value == "") {
+			alert("사원번호 입력은 필수입니다");
+			form.empCd.focus();
+			return;
+		}
+				
+		if (confirm("저장 하시겠습니까?")){
+			form2.prvYymm.value = form.prvYymm.value;
+			form2.sqnNmb.value = form.sqnNmb.value;
+			form2.empCd.value = form.empCd.value;
+			form2.Process.value = "Save";
+			form2.submit();
+		} 
+	}
+
+	function Row_Delete() {
+		if (form.prvYymm.value == "") {
+			alert("지급년월 입력은 필수입니다");
+			form.prvYymm.focus();
+			return;
+		} else if (form.prvYymm.value.length != 7) {
+			alert("지급년월을 정확하게 입력하셔야 합니다.");
+			form.prvYymm.focus();
+			form.prvYymm.select();
+			return;
+		}
+		if (form.empCd.value == "") {
+			alert("사원번호 입력은 필수입니다");
+			form.empCd.focus();
+			return;
+		}		
+				
+		if (confirm("삭제 하시겠습니까?")){
+			form2.prvYymm.value = form.prvYymm.value;
+			form2.sqnNmb.value = form.sqnNmb.value;
+			form2.empCd.value = form.empCd.value;
+			form2.Process.value = "Delete";
+			form2.submit();
+		} else {
+			return;
+		}
+	}
+
+	function Last_Save() {
+			form4.submit();
+	}
+
+	function Seq_Change() {
+		if(form.empCd.value == "") {
+			alert("사원번호가 없습니다");
+			form.empCd.focus();
+			return;
+		}
+		
+		form.submit();
+		
+	}
+
+	function Check_prvYymm(el) {
+		if(event.keyCode == 13) {
+			if(el.value.length == 7) {
+				form.submit();
+			}
+		}
+		if (document.body==null) return true;
+			if (document.body.createTextRange==null) return true;
+
+		 var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if ((key >= "0") && (key <= "9")) {
+			return;
+		} else {
+			return false;
+		}
+	}
+function Row_Save_NEW(form) {
+
+
+	var up_file = form.file.value;
+
+	if (up_file == "") {
+		alert("업로드 하실 데이터 파일를 선택하십시오.");
+		form.file.focus();
+		return;
+	}
+
+	var ext = up_file.slice(up_file.indexOf(".")).toLowerCase();
+
+	if (ext != ".xlsx") {
+		alert("확장자는 xlxs파일만 지원합니다.\n다시 한번 확인 후 진행하십시오");
+		return;
+	}
+
+	if (confirm("저장 하시겠습니까?")) {
+		//form.action="http://up.expay.co.kr/up_New_Proc.html";
+		form.action="aa60_excel_up_ok.kmf";
+		form.encoding="multipart/form-data";
+		form.submit();
+		return;
+	}
+}
+</script>
+
+
+<div class="content-wrapper1">
+	<section class="content-header">
+      <h1>급여 지급/공제 관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여예외처리</li>
+      </ol>
+    </section>
+
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+			 <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="aaF60.kmf" method="post">
+					<input type='hidden' name='page' value='<%=page%>'/>
+					<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+					<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+					<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+					<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+					<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+					<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+					<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+					<input type="hidden" name="emp_prvYymm" value="<%=emp_prvYymm%>">
+					<input type="hidden" name="emp_sbubCd" value="<%=emp_sbubCd%>">
+					<input type="hidden" name="allfct" value="<%=allfct%>">
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="Prog" value="Search">
+
+<!--검색 표준-->
+<!--검색 표준-->
+						<div class="tb_list">
+						<table>
+							<caption>조회</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+							</colgroup>
+							<tbody>
+								<tr align="center">
+								  <th>지급년월</th>
+								  <td>
+									<input type="text" id="prvYymm" name="prvYymm" value="<%=prvYymm%>"><input type="button" id="btn_prvYymm" value="" />
+								  </td>
+								  <th>급/상여 구분</th>
+								  <td>
+								<%
+								  sDef = ""
+								  sDef = sDef & " Select"
+								  sDef = sDef & "			smlCd,"
+								  sDef = sDef & "			smlNm "
+								  sDef = sDef & "	From"
+								  sDef = sDef & "			tbl_m_hada"
+								  sDef = sDef & "	Where"
+								  sDef = sDef & "			lrgCd = 'sqnNmb'"
+								  sDef = sDef & "		and cmpCd = 'pubc'"
+								  sDef = sDef & " Order By "
+								  sDef = sDef & "			smlCd"
+
+								  Set Rs1 = dbCon.Execute (sDef)
+								%>
+								<select name="sqnNmb" onChange="javascript:Seq_Change();" class="form-control">
+									<%
+									While Not Rs1.EOF
+									 If sqnNmb = Trim(Rs1("smlCd")) then
+								%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+								<%
+									Else
+								%>
+										<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+								<%
+									End If
+									Rs1.MoveNext
+									Wend
+								%>
+									</select>									
+								  </td>
+								</tr>
+								<tr align="center">
+								  <th>사원번호</th>
+								  <td>
+									<input id="empCd" name="empCd" class="form-control" value="<%=empCd%>" ReadOnly>						
+								  </td>
+								  <th>성명</th>
+								  <td><input name="nmKrn"  class="form-control" value="<%=nmKrn%>" ReadOnly></td>
+								</tr>
+
+							</tbody>
+						</table>
+						</div>
+<!--검색 표준-->
+<!--검색 표준-->
+
+		<%'If request.servervariables("REMOTE_ADDR")=session("ip") then%>
+		  <div class="box-footer">	    
+				<button type="button" class='btn btn-primary' onclick="down_1('tbltcbaf');">양식다운</button>
+				<button type="submit" class="btn btn-info pull-right" onclick="form.submit();">조회</button>
+				<button type="button" class="btn btn-danger pull-right"  onclick="javascript:Row_Save_NEW(document.form);">업로드</button>
+				<input type="file" id="file" name="file" class="pull-right">
+			  
+			</div>
+		<%'End if%>
+
+				</form>
+
+				<form name="form4" action="aa63_ok.kmf" method="post">	
+					<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+					<input type="hidden" name="empCd"  value="<%=empCd%>">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+				</form>
+				<form name="form2" action="aa60_ok.kmf" method="post">
+				<input type="hidden" name="prvYymm">
+				<input type="hidden" name="sqnNmb">
+				<input type="hidden" name="empCd">
+				<input type="hidden" name="Process">
+				<h2 class="page-header">*지급항목</h2>
+				<div class="tb_list mt20" style="width:100%">
+				<table>
+					<!--<caption>사업장</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+					</colgroup>-->
+					<tbody>
+				  <tr> 
+					 <td colspan="30" height="2"></td>
+				  </tr>
+				  <tr> 
+					 <%If prv_Name_Array(1)<>"" then%><th><%=prv_Name_Array(1)%></td><%End if%>
+					 <%If prv_Name_Array(2)<>"" then%><th><%=prv_Name_Array(2)%></td><%End if%>
+					 <%If prv_Name_Array(3)<>"" then%><th><%=prv_Name_Array(3)%></td><%End if%>
+					 <%If prv_Name_Array(4)<>"" then%><th><%=prv_Name_Array(4)%></td><%End if%>
+					 <%If prv_Name_Array(5)<>"" then%><th><%=prv_Name_Array(5)%></td><%End if%>
+					 <%If prv_Name_Array(6)<>"" then%><th><%=prv_Name_Array(6)%></td><%End if%>
+					 <%If prv_Name_Array(7)<>"" then%><th><%=prv_Name_Array(7)%></td><%End if%>
+					 <%If prv_Name_Array(8)<>"" then%><th><%=prv_Name_Array(8)%></td><%End if%>
+					 <%If prv_Name_Array(9)<>"" then%><th><%=prv_Name_Array(9)%></td><%End if%>
+					 <%If prv_Name_Array(10)<>"" then%><th><%=prv_Name_Array(10)%></td><%End if%>
+					 <%If prv_Name_Array(11)<>"" then%><th><%=prv_Name_Array(11)%></td><%End if%>
+					 <%If prv_Name_Array(12)<>"" then%><th><%=prv_Name_Array(12)%></td><%End if%>
+					 <%If prv_Name_Array(13)<>"" then%><th><%=prv_Name_Array(13)%></td><%End if%>
+					 <%If prv_Name_Array(14)<>"" then%><th><%=prv_Name_Array(14)%></td><%End if%>
+					 <%If prv_Name_Array(15)<>"" then%><th><%=prv_Name_Array(15)%></td><%End if%>
+					 <%If prv_Name_Array(16)<>"" then%><th><%=prv_Name_Array(16)%></td><%End if%>
+					 <%If prv_Name_Array(17)<>"" then%><th><%=prv_Name_Array(17)%></td><%End if%>
+					 <%If prv_Name_Array(18)<>"" then%><th><%=prv_Name_Array(18)%></td><%End if%>
+					 <%If prv_Name_Array(19)<>"" then%><th><%=prv_Name_Array(19)%></td><%End if%>
+					 <%If prv_Name_Array(20)<>"" then%><th><%=prv_Name_Array(20)%></td><%End if%>
+					 <%If prv_Name_Array(21)<>"" then%><th><%=prv_Name_Array(21)%></td><%End if%>
+					 <%If prv_Name_Array(22)<>"" then%><th><%=prv_Name_Array(22)%></td><%End if%>
+					 <%If prv_Name_Array(23)<>"" then%><th><%=prv_Name_Array(23)%></td><%End if%>
+					 <%If prv_Name_Array(24)<>"" then%><th><%=prv_Name_Array(24)%></td><%End if%>
+					 <%If prv_Name_Array(25)<>"" then%><th><%=prv_Name_Array(25)%></td><%End if%>
+					 <%If prv_Name_Array(26)<>"" then%><th><%=prv_Name_Array(26)%></td><%End if%>
+					 <%If prv_Name_Array(27)<>"" then%><th><%=prv_Name_Array(27)%></td><%End if%>
+					 <%If prv_Name_Array(28)<>"" then%><th><%=prv_Name_Array(28)%></td><%End if%>
+					 <%If prv_Name_Array(29)<>"" then%><th><%=prv_Name_Array(29)%></td><%End if%>
+					 <%If prv_Name_Array(30)<>"" then%><th><%=prv_Name_Array(30)%></td><%End if%>
+				  </tr>
+				  <tr>
+					 <% If prv_Seq_Array(1) <> "" Then %>  
+					 <td>
+						<input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(1)%>" value="<%=Jiguk_Value_Array(1)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% Else %>
+						&nbsp;
+					 </td>
+					 <% End If %> 
+					 <% If prv_Seq_Array(2) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(2)%>" value="<%=Jiguk_Value_Array(2)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(3) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(3)%>" value="<%=Jiguk_Value_Array(3)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(4) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(4)%>" value="<%=Jiguk_Value_Array(4)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(5) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(5)%>" value="<%=Jiguk_Value_Array(5)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(6) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(6)%>" value="<%=Jiguk_Value_Array(6)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(7) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(7)%>" value="<%=Jiguk_Value_Array(7)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(8) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(8)%>" value="<%=Jiguk_Value_Array(8)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(9) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(9)%>" value="<%=Jiguk_Value_Array(9)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(10) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(10)%>" value="<%=Jiguk_Value_Array(10)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(11) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(11)%>" value="<%=Jiguk_Value_Array(11)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(12) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(12)%>" value="<%=Jiguk_Value_Array(12)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(13) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(13)%>" value="<%=Jiguk_Value_Array(13)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(14) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(14)%>" value="<%=Jiguk_Value_Array(14)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(15) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(15)%>" value="<%=Jiguk_Value_Array(15)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(16) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(16)%>" value="<%=Jiguk_Value_Array(16)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(17) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(17)%>" value="<%=Jiguk_Value_Array(17)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(18) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(18)%>" value="<%=Jiguk_Value_Array(18)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(19) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(19)%>" value="<%=Jiguk_Value_Array(19)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(20) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(20)%>" value="<%=Jiguk_Value_Array(20)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(21) <> "" Then %>
+							<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(21)%>" value="<%=Jiguk_Value_Array(21)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(22) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(22)%>" value="<%=Jiguk_Value_Array(22)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(23) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(23)%>" value="<%=Jiguk_Value_Array(23)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(24) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(24)%>" value="<%=Jiguk_Value_Array(24)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(25) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(25)%>" value="<%=Jiguk_Value_Array(25)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(26) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(26)%>" value="<%=Jiguk_Value_Array(26)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(27) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(27)%>" value="<%=Jiguk_Value_Array(27)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(28) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(28)%>" value="<%=Jiguk_Value_Array(28)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(29) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(29)%>" value="<%=Jiguk_Value_Array(29)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If prv_Seq_Array(30) <> "" Then %>
+						<td><input size="8" class="form-control"name="prvAmt<%=prv_Seq_Array(30)%>" value="<%=Jiguk_Value_Array(30)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+				  </tr>
+				</table>
+				</div>
+				<h2 class="page-header">*공제항목</h2>				  
+				<div class="tb_list mt20" style="width:100%">
+				<table>
+					<!--<caption>사업장</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+					</colgroup>-->
+					<tbody>
+				  <tr> 
+					 <td colspan="30" height="2"></td>
+				  </tr>
+				  <tr> 
+					 <%If Dedu_Name_Array(1)<>"" then%><th><%=Dedu_Name_Array(1)%></td><%End if%>
+					 <%If Dedu_Name_Array(2)<>"" then%><th><%=Dedu_Name_Array(2)%></td><%End if%>
+					 <%If Dedu_Name_Array(3)<>"" then%><th><%=Dedu_Name_Array(3)%></td><%End if%>
+					 <%If Dedu_Name_Array(4)<>"" then%><th><%=Dedu_Name_Array(4)%></td><%End if%>
+					 <%If Dedu_Name_Array(5)<>"" then%><th><%=Dedu_Name_Array(5)%></td><%End if%>
+					 <%If Dedu_Name_Array(6)<>"" then%><th><%=Dedu_Name_Array(6)%></td><%End if%>
+					 <%If Dedu_Name_Array(7)<>"" then%><th><%=Dedu_Name_Array(7)%></td><%End if%>
+					 <%If Dedu_Name_Array(8)<>"" then%><th><%=Dedu_Name_Array(8)%></td><%End if%>
+					 <%If Dedu_Name_Array(9)<>"" then%><th><%=Dedu_Name_Array(9)%></td><%End if%>
+					 <%If Dedu_Name_Array(10)<>"" then%><th><%=Dedu_Name_Array(10)%></td><%End if%>
+					 <%If Dedu_Name_Array(11)<>"" then%><th><%=Dedu_Name_Array(11)%></td><%End if%>
+					 <%If Dedu_Name_Array(12)<>"" then%><th><%=Dedu_Name_Array(12)%></td><%End if%>
+					 <%If Dedu_Name_Array(13)<>"" then%><th><%=Dedu_Name_Array(13)%></td><%End if%>
+					 <%If Dedu_Name_Array(14)<>"" then%><th><%=Dedu_Name_Array(14)%></td><%End if%>
+					 <%If Dedu_Name_Array(15)<>"" then%><th><%=Dedu_Name_Array(15)%></td><%End if%>
+					 <%If Dedu_Name_Array(16)<>"" then%><th><%=Dedu_Name_Array(16)%></td><%End if%>
+					 <%If Dedu_Name_Array(17)<>"" then%><th><%=Dedu_Name_Array(17)%></td><%End if%>
+					 <%If Dedu_Name_Array(18)<>"" then%><th><%=Dedu_Name_Array(18)%></td><%End if%>
+					 <%If Dedu_Name_Array(19)<>"" then%><th><%=Dedu_Name_Array(19)%></td><%End if%>
+					 <%If Dedu_Name_Array(20)<>"" then%><th><%=Dedu_Name_Array(20)%></td><%End if%>
+					 <%If Dedu_Name_Array(21)<>"" then%><th><%=Dedu_Name_Array(21)%></td><%End if%>
+					 <%If Dedu_Name_Array(22)<>"" then%><th><%=Dedu_Name_Array(22)%></td><%End if%>
+					 <%If Dedu_Name_Array(23)<>"" then%><th><%=Dedu_Name_Array(23)%></td><%End if%>
+					 <%If Dedu_Name_Array(24)<>"" then%><th><%=Dedu_Name_Array(24)%></td><%End if%>
+					 <%If Dedu_Name_Array(25)<>"" then%><th><%=Dedu_Name_Array(25)%></td><%End if%>
+					 <%If Dedu_Name_Array(26)<>"" then%><th><%=Dedu_Name_Array(26)%></td><%End if%>
+					 <%If Dedu_Name_Array(27)<>"" then%><th><%=Dedu_Name_Array(27)%></td><%End if%>
+					 <%If Dedu_Name_Array(28)<>"" then%><th><%=Dedu_Name_Array(28)%></td><%End if%>
+					 <%If Dedu_Name_Array(29)<>"" then%><th><%=Dedu_Name_Array(29)%></td><%End if%>
+					 <%If Dedu_Name_Array(30)<>"" then%><th><%=Dedu_Name_Array(30)%></td><%End if%>
+				  </tr>
+				  <tr>
+					 <% If Dedu_Seq_Array(1) <> "" Then %>  
+					 <td>
+						<input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(1)%>" value="<%=Dedu_Value_Array(1)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% Else %>
+						&nbsp;
+					 </td>
+					 <% End If %> 
+					 <% If Dedu_Seq_Array(2) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(2)%>" value="<%=Dedu_Value_Array(2)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(3) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(3)%>" value="<%=Dedu_Value_Array(3)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(4) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(4)%>" value="<%=Dedu_Value_Array(4)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(5) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(5)%>" value="<%=Dedu_Value_Array(5)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(6) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(6)%>" value="<%=Dedu_Value_Array(6)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(7) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(7)%>" value="<%=Dedu_Value_Array(7)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(8) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(8)%>" value="<%=Dedu_Value_Array(8)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(9) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(9)%>" value="<%=Dedu_Value_Array(9)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(10) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(10)%>" value="<%=Dedu_Value_Array(10)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(11) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(11)%>" value="<%=Dedu_Value_Array(11)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(12) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(12)%>" value="<%=Dedu_Value_Array(12)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(13) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(13)%>" value="<%=Dedu_Value_Array(13)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(14) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(14)%>" value="<%=Dedu_Value_Array(14)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(15) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(15)%>" value="<%=Dedu_Value_Array(15)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(16) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(16)%>" value="<%=Dedu_Value_Array(16)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(17) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(17)%>" value="<%=Dedu_Value_Array(17)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(18) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(18)%>" value="<%=Dedu_Value_Array(18)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(19) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(19)%>" value="<%=Dedu_Value_Array(19)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(20) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(20)%>" value="<%=Dedu_Value_Array(20)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(21) <> "" Then %>
+							<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(21)%>" value="<%=Dedu_Value_Array(21)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(22) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(22)%>" value="<%=Dedu_Value_Array(22)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(23) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(23)%>" value="<%=Dedu_Value_Array(23)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(24) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(24)%>" value="<%=Dedu_Value_Array(24)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(25) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(25)%>" value="<%=Dedu_Value_Array(25)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(26) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(26)%>" value="<%=Dedu_Value_Array(26)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(27) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(27)%>" value="<%=Dedu_Value_Array(27)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(28) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(28)%>" value="<%=Dedu_Value_Array(28)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(29) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(29)%>" value="<%=Dedu_Value_Array(29)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+					 <% If Dedu_Seq_Array(30) <> "" Then %>
+						<td><input size="8" class="form-control"name="DeduAmt<%=Dedu_Seq_Array(30)%>" value="<%=Dedu_Value_Array(30)%>" onkeyup="return Convert_Num(this)" maxlength="13"></td>
+					 <% End If %>
+				  </tr>
+
+				</table>
+				</div>
+				<BR>
+				<h2 class="page-header">*비과세/비급여   예외처리</h2>				  
+				<div class="tb_list mt20" style="width:100%">
+				<table>
+					<!--<caption>사업장</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:20%;">
+					</colgroup>-->
+					<tbody>
+				 <tr> 
+					 <td colspan="30" height="2"></td>
+				  </tr>
+				  <tr> 
+					<th>기타비과세</td>
+					 <th>생산직비과세</td>
+					 <th>국외근로</td>
+					 <th>비급여</td>
+					 <th>소득세미반영</td>
+					 <th>미신고비과세</td>
+					 <th  align="center">육아보육수당</td>
+					 <th  align="center">연구활동비</td>
+					 <th>학자금비과세</td>
+				  </tr>
+				  <tr>
+					 <td> 
+						<input class="form-control"name="Etc_TF_Amt" size="8" maxlength="13" value="<%=Etc_TF_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input class="form-control"name="Ngt_Wrk_TF_Amt" size="8" maxlength="13" value="<%=Ngt_Wrk_TF_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input class="form-control"name="Frgn_TF_Amt" size="8" maxlength="13" value="<%=Frgn_TF_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input class="form-control"name="No_Pay_Amt" size="8" maxlength="13" value="<%=No_Pay_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+
+					 <td> 
+						<input name="No_Stan_Amt" maxlength="13" size="8" class="form-control"value="<%=No_Stan_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input name="NO_RETURN_TF_AMT" maxlength="13" size="8" class="form-control"value="<%=NO_RETURN_TF_AMT%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input class="form-control"name="UpBring_Tf_Amt" size="8" maxlength="13" value="<%=UpBring_Tf_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+					 <td> 
+						<input class="form-control"name="Rd_Tf_Amt" size="8" maxlength="13" value="<%=RD_TF_Amt%>" onkeyup="return Convert_Num(this)">
+					 </td>
+
+					 <td> 
+						<input name="SCHOOL_TF_AMT" maxlength="13" size="8" class="form-control"value="<%=SCHOOL_TF_AMT%>" onkeyup="return Convert_Num(this)">
+					 </td>
+				  </tr>
+				</table>
+				</div>
+			</div>
+				<BR>
+			<div class="box-footer" align="right">	
+				<div class="tb_list mt20">
+				<table>
+				  <caption>사업장</caption>
+				  <colgroup>
+				  <col style="width:24%;">
+				  <col style="width:76%;">
+				  </colgroup>
+				  <tbody>  
+				  <tr> 
+				 	 <th>지급항목</td>
+					 <td> 
+						<textarea name="prv_Detail" cols=70 rows=3 wrap="hard"><%=prv_Detail%></textarea>
+					 </td>
+				  </tr>
+				  <tr>
+					 <th>공제항목</td>
+					 <td> 
+						<textarea name="dedu_Detail" cols=70 rows=3 wrap="hard"><%=dedu_Detail%></textarea>
+					 </td>
+				  </tr>
+				</table>
+			</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	
+					<li class="right">
+						<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>
+						<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+					</li>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script>
+
+  $(function () {
+  
+    $('#sub01aa30list').DataTable({
+
+        "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+
+  
+</script>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

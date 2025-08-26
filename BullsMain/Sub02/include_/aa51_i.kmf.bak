@@ -1,0 +1,463 @@
+<%
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+page = Request("page")
+wrkState_S = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+
+If sqnNmb = "" then
+	sqnNmb = "A001"
+End If
+
+DataFlag = 0
+Dim ItemNameArray(25)
+Dim ItemSeqArray(25)
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		Item_Name, "
+sDef = sDef & " 		Item_sqnNmb "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_m_hacb "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '" & cmpCd & "' "
+sDef = sDef & " 	and sqnNmb = '"& sqnNmb & "' "
+sDef = sDef & " 	and Dedu_Type = 'A002'"
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+Rs.Open sDef , Dbcon , 1
+
+If Not (Rs.EOF or Rs.BOF) Then
+
+	RsCnt = Rs.RecordCount
+
+	For i = 1 to RsCnt
+		ItemNameArray(i) = Rs(0)
+		ItemSeqArray(i) = Rs(1)
+		
+		If Len(ItemSeqArray(i)) = 1 Then
+			ItemSeqArray(i) = "0" & ItemSeqArray(i)
+		End If
+		
+		Rs.MoveNext
+	Next
+
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="JavaScript">
+
+function Row_Save() {
+	if(form.empCd.value == "") {
+  		alert("사번입력은 필수입니다");
+  		form.empCd.focus();
+  	 	return;
+  	}
+  	if(confirm("저장 하시겠습니까?")) {
+		Sform.empCd.value = form.empCd.value;
+		Sform.sqnNmb.value = form.sqnNmb.value;
+		Sform.Process.value = "Save";
+		Sform.submit();
+	}
+}
+
+function Seq_Change() {
+	if(form.empCd.value == "") {
+		alert("사번이 없습니다");
+		form.empCd.focus();
+		return;
+	}
+	form.submit();
+	
+}
+
+function Row_Delete(){
+ 	ans=confirm("삭제 하시겠습니까?");	
+  	if(ans==true) {
+  		Sform.empCd.value = form.empCd.value;
+		Sform.sqnNmb.value = form.sqnNmb.value;
+  	 	Sform.Process.value = "Delete"; 	
+	 	Sform.submit();
+ 	} 
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>변동급여등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">변동급여등록</li>
+      </ol>
+    </section>
+
+	 <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+           <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>	
+
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa40.kmf">변동수당등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa51.kmf">변동공제등록</a></span></li>
+				</ul>  
+				</div>
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="aa51.kmf" method="post">
+				<input type ='hidden' name='page' value='<%=page%>'/>
+				<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+				<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+				<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+
+				<div class="searchbox">
+					<ul>	
+						<li><span>■ 사원번호</span> <input size="10" name="empCd" maxlength="10" value="<%=empCd%>" ReadOnly>&nbsp;</li> 
+						<li><span>■ 성명</span> <input size="10" name="nmKrn" maxlength="5" value="<%=nmKrn%>" ReadOnly>&nbsp;</li> 
+						<li><span>■ 급/상여 구분 </span> <%
+									  sDef = ""
+									  sDef = sDef & " Select"
+									  sDef = sDef & "			smlCd,"
+									  sDef = sDef & "			smlNm "
+									  sDef = sDef & "	From"
+									  sDef = sDef & "			tbl_m_hada"
+									  sDef = sDef & "	Where"
+									  sDef = sDef & "			lrgCd = 'sqnNmb'"
+									  sDef = sDef & "		and cmpCd = 'Pubc'"
+									  sDef = sDef & " Order By "
+									  sDef = sDef & "			smlCd"
+
+									  Set Rs1 = dbCon.Execute (sDef)
+									%>
+										 <select name="sqnNmb"  onChange="javascript:Seq_Change();">
+										 <%
+										  While Not Rs1.EOF
+										 If sqnNmb = Trim(Rs1("smlCd")) then
+									%>
+											<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+									<%
+										 Else
+									%>
+											<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+									<%
+										 End If
+									  Rs1.MoveNext
+									  Wend
+						
+									  Rs1.Close
+									  Set Rs1 = Nothing
+									%>
+										 </select>
+						 <button type="submit" class="btn btn-default" onclick="Check_Search(form,'aa51.kmf');">검색</button>	
+					</ul>
+				</div>
+				</form>
+				<%
+					Dim ItemValueArray(25)
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & "			 A.deduAmt6 "						
+					sDef = sDef & "			,A.deduAmt7 "						
+					sDef = sDef & "			,A.deduAmt8 "						
+					sDef = sDef & "			,A.deduAmt9 "						
+					sDef = sDef & "			,A.deduAmt10 "						
+					sDef = sDef & "			,A.deduAmt11 "						
+					sDef = sDef & "			,A.deduAmt12 "						
+					sDef = sDef & "			,A.deduAmt13 "						
+					sDef = sDef & "			,A.deduAmt14 "						
+					sDef = sDef & "			,A.deduAmt15 "						
+					sDef = sDef & "			,A.deduAmt16 "						
+					sDef = sDef & "			,A.deduAmt17 "						
+					sDef = sDef & "			,A.deduAmt18 "						
+					sDef = sDef & "			,A.deduAmt19 "						
+					sDef = sDef & "			,A.deduAmt20 "						
+					sDef = sDef & "			,A.deduAmt21 "						
+					sDef = sDef & "			,A.deduAmt22 "						
+					sDef = sDef & "			,A.deduAmt23 "						
+					sDef = sDef & "			,A.deduAmt24 "						
+					sDef = sDef & "			,A.deduAmt25 "						
+					sDef = sDef & "			,A.deduAmt26 "						
+					sDef = sDef & "			,A.deduAmt27 "						
+					sDef = sDef & "			,A.deduAmt28 "						
+					sDef = sDef & "			,A.deduAmt29 "						
+					sDef = sDef & "			,A.deduAmt30 "			
+					sDef = sDef & " 	,B.nmKrn "
+					sDef = sDef & " from "
+					sDef = sDef & " 	tbl_t_cbcb A"
+					sDef = sDef & " 		Left Outer Join"
+					sDef = sDef & " 	tbl_t_baab B"
+					sDef = sDef & " 		On A.cmpCd = B.cmpCd"
+					sDef = sDef & " 		And A.empCd = B.empCd"
+					sDef = sDef & " where "
+					sDef = sDef & " 		A.cmpCd = '" & cmpCd & "' "
+					sDef = sDef & " 	and A.sqnNmb = '" & sqnNmb & "'"
+						sDef = sDef & " and A.empCd = '" & empCd & "' "
+					Set Rs1 = Server.CreateObject("ADODB.RecordSet")
+					Rs1.Open sDef , dbCon , 1
+						
+					If Not (Rs1.EOF or Rs1.BOF) Then
+						DataFlag = 1
+						For i = 1 to RsCnt
+							ItemValueArray(i) = Rs1(cInt(ItemSeqArray(i))-6)
+						Next
+					End If
+				%>			
+	
+				<br>
+				<h2 class="page-header">*고정공제</h2>
+				<form name="Sform" action="aa51_ok.kmf" method="post">
+				  <input type="hidden" name="empCd">
+				  <input type="hidden" name="sqnNmb">
+				  <input type="hidden" name="Process">
+					<div class="tb_list">
+					<table>
+					<caption>사업장</caption>
+					<colgroup>
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+						<col style="width:10%;">
+					</colgroup>
+					<tbody>
+						<tr> 
+						 <td colspan="10" height="2"></td>
+					  </tr>
+						<tr> 
+							 <th><%=ItemNameArray(1)%></td>
+							 <td>
+								<% If ItemSeqArray(1) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(1)%>" value="<%=Convert_FormatNumber(ItemValueArray(1))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% Else %>
+								&nbsp;
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(2)%></td>
+							 <td>
+								<% If ItemSeqArray(2) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(2)%>" value="<%=Convert_FormatNumber(ItemValueArray(2))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(3)%></td>
+							 <td> 
+								<% If ItemSeqArray(3) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(3)%>" value="<%=Convert_FormatNumber(ItemValueArray(3))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(4)%></td>
+							 <td> 
+								<% If ItemSeqArray(4) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(4)%>" value="<%=Convert_FormatNumber(ItemValueArray(4))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(5)%></td>
+							 <td>
+								<% If ItemSeqArray(5) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(5)%>" value="<%=Convert_FormatNumber(ItemValueArray(5))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+						  </tr>
+
+						  <% If Rscnt > 5 Then %>
+						  <tr>
+							 <th><%=ItemNameArray(6)%></td>
+							 <td> 
+								<% If ItemSeqArray(6) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(6)%>" value="<%=Convert_FormatNumber(ItemValueArray(6))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(7)%></td>
+							 <td> 
+								<% If ItemSeqArray(7) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(7)%>" value="<%=Convert_FormatNumber(ItemValueArray(7))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(8)%></td>
+							 <td> 
+								<% If ItemSeqArray(8) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(8)%>" value="<%=Convert_FormatNumber(ItemValueArray(8))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(9)%></td>
+							 <td> 
+								<% If ItemSeqArray(9) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(9)%>" value="<%=Convert_FormatNumber(ItemValueArray(9))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(10)%></td>
+							 <td> 
+								<% If ItemSeqArray(10) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(10)%>" value="<%=Convert_FormatNumber(ItemValueArray(10))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+						  </tr>
+						  <% End If%>
+						  <% If Rscnt > 10 Then %>
+						  <tr>
+							 <th><%=ItemNameArray(11)%></td>
+							 <td> 
+								<% If ItemSeqArray(11) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(11)%>" value="<%=Convert_FormatNumber(ItemValueArray(11))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(12)%></td>
+							 <td> 
+								<% If ItemSeqArray(12) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(12)%>" value="<%=Convert_FormatNumber(ItemValueArray(12))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(13)%></td>
+							 <td> 
+								<% If ItemSeqArray(13) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(13)%>" value="<%=Convert_FormatNumber(ItemValueArray(13))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(14)%></td>
+							 <td> 
+								<% If ItemSeqArray(14) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(14)%>" value="<%=Convert_FormatNumber(ItemValueArray(14))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(15)%></td>
+							 <td> 
+								<% If ItemSeqArray(15) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(15)%>" value="<%=Convert_FormatNumber(ItemValueArray(15))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+						  </tr>
+						  <% End If%>
+						  <% If Rscnt > 15 Then %>
+						  <tr>
+							 <th><%=ItemNameArray(16)%></td>
+							 <td> 
+								<% If ItemSeqArray(16) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(16)%>" value="<%=Convert_FormatNumber(ItemValueArray(16))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(17)%></td>
+							 <td> 
+								<% If ItemSeqArray(17) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(17)%>" value="<%=Convert_FormatNumber(ItemValueArray(17))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(18)%></td>
+							 <td> 
+								<% If ItemSeqArray(18) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(18)%>" value="<%=Convert_FormatNumber(ItemValueArray(18))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(19)%></td>
+							 <td> 
+								<% If ItemSeqArray(19) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(19)%>" value="<%=Convert_FormatNumber(ItemValueArray(19))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(20)%></td>
+							 <td> 
+								<% If ItemSeqArray(20) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(20)%>" value="<%=Convert_FormatNumber(ItemValueArray(20))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+						  </tr>
+						  <% End If%>
+						  <% If Rscnt > 20 Then %>
+						  <tr>
+							 <th><%=ItemNameArray(21)%></td>
+							 <td> 
+								<% If ItemSeqArray(21) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(21)%>" value="<%=Convert_FormatNumber(ItemValueArray(21))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(22)%></td>
+							 <td> 
+								<% If ItemSeqArray(22) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(22)%>" value="<%=Convert_FormatNumber(ItemValueArray(22))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(23)%></td>
+							 <td> 
+								<% If ItemSeqArray(23) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(23)%>" value="<%=Convert_FormatNumber(ItemValueArray(23))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(24)%></td>
+							 <td> 
+								<% If ItemSeqArray(24) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(24)%>" value="<%=Convert_FormatNumber(ItemValueArray(24))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+							 <th><%=ItemNameArray(25)%></td>
+							 <td> 
+								<% If ItemSeqArray(25) <> "" Then %>
+								<input size="10" class="form-control" name="ItemSeq<%=ItemSeqArray(25)%>" value="<%=Convert_FormatNumber(ItemValueArray(25))%>" onkeyup="return Convert_Num(this)" maxlength="11">
+								<% End If %>
+							 </td>
+						  </tr>
+						  <% End If%>
+						</table>
+					</div>
+					<div class="box-footer" align="right">	
+						<li class="right">
+							<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+						</li>
+					</div>
+					</div>
+				</div>
+			</div>
+			</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

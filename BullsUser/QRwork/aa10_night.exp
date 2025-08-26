@@ -1,0 +1,417 @@
+<!--#include file="head.exp"-->
+
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+<!--header===========================================================================================================================================-->
+<!--#include file="header.exp"-->
+<!--header===========================================================================================================================================-->
+
+<!--leftmenu===========================================================================================================================================-->
+<!--#include file="aside.exp"-->
+<!--leftmenu===========================================================================================================================================-->
+
+<%'#######################내용 시작###########################%>
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+
+	sDef = ""
+	sDef = sDef & " SELECT Top 1"
+	sDef = sDef & "					a.nmKrn, b.idx "
+	sDef = sDef & "					,b.gngHour "
+	sDef = sDef & "					,isnull(b.qtngTime,'') as qtngTime"
+	sDef = sDef & "					,b.empCd "
+	sDef = sDef & "					,b.cmpCd "
+	sDef = sDef & "					,b.wrkToday  as wrkToday,b.wrkToday2"
+		'-- 총근로시간 날바뀔때 체크
+		sDef = sDef & " , Case When Case When gngHour < qtngTime Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >='540' then Case When gngHour < qtngTime Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) - 60 End When Case When gngHour < qtngTime Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >= '270' then Case When gngHour < qtngTime Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) - 30 End When isnull(gnghour,'') = '' then 0 else Case When gngHour < qtngTime Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) end end as twt_M "
+	sDef = sDef & "					,c.cmpGngHour  as cmpGngHour"
+	sDef = sDef & " FROM "
+	sDef = sDef & "  tbl_t_imsi a"
+	sDef = sDef & "  Left Outer Join absnAndTrdn_imsi b on "
+	sDef = sDef & "  a.hand_phone = b.empCd"
+	sDef = sDef & " Left Outer Join tbl_m_haab c on b.cmpCd = c.cmpCd "
+	sDef = sDef & " WHERE "
+	sDef = sDef & " b.cmpCd = '" & session("cmpCd") & "'" 
+	sDef = sDef & " And a.hand_phone = '" & session("empCd") & "'"
+	sDef = sDef & " And a.idNmb1 = '" & session("idNmb1") & "'"
+	sDef = sDef & " And b.wrkToday = '" & Date() -1 & "'"
+	sDef = sDef & " order by b.gngHour desc "
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+'Response.write sDef
+'Response.end
+End If
+
+	SET RS = Dbcon.EXECUTE(sDef)
+
+	If Not (RS.EOF or RS.BOF) Then
+		
+		 gngHour = RS("gngHour")
+		 qtngTime = RS("qtngTime")
+		 wrkToday = RS("wrkToday")
+		 wrkTime = RS("twt_M")
+		 If wrkTime = "" Or IsNull(wrkTime) Then
+			wrkTime = 0
+		End If
+		 cmpGngHour = RS("cmpGngHour")
+
+		 wrkTime_txt = wrkTime/60
+		 wrkTime_m = wrkTime Mod 30
+			If wrkTime_m > 29 Then
+				wrkTime_txt = Cint(wrkTime_txt) + 1
+			Else
+				wrkTime_txt = Cint(wrkTime_txt)
+			End If
+		wrkToday2 = RS("wrkToday2")
+		idx = RS("idx")
+	End If
+		
+	Set RS = Nothing
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+	 cmplongitude = 126.921884
+	 cmplatitude = 37.5290496
+		dist=1000
+else
+	 cmplongitude =  126.455677
+	 cmplatitude = 37.4373
+		dist=30000
+End If
+
+	Dim scmpCdss
+
+	If session("dispatcher") <> "" Then
+	sql = " select scmpCd from tbl_m_haae where cmpCd='"& session("cmpCd") &"' and scmpNm like '%"& session("dispatcher") &"%' "
+	SET RS1 = Dbcon.EXECUTE(sql)
+	If Not (rs1.eof Or rs1.bof) Then
+
+		While Not Rs1.EOF
+			If scmpCdss = "" Then
+				scmpCdss = Trim(Rs1("scmpCd"))
+			Else
+				scmpCdss = scmpCdss & "," & Trim(Rs1("scmpCd"))
+			End If
+		Rs1.MoveNext
+		Wend
+
+	End If
+	rs1.close
+	Set rs1 = Nothing
+	End If
+%>
+<script type="text/javascript" src="https://jsgetip.appspot.com"></script>
+<script language="javascript">
+
+// 위도 1도의 거리는 88900m 
+// 경도 1도의 거리는 111000m 
+function calcDist(lat1,lng1,lat2,lng2) {
+	var ret = 0;
+	var latA = 88.9;
+	var lngB = 111;
+		ret = Math.sqrt(
+			Math.pow((Math.abs(lat1 - lat2) * latA),2)
+			+
+			Math.pow((Math.abs(lng1 - lng2) * lngB),2)
+		) *1000;//m
+	return ret.toFixed(2);
+}
+$(document).ready(function(){
+});
+
+
+  
+ function log(msg){
+    var console = document.getElementById("console");
+    console.innerHTML += msg+"<br/>";
+ }
+
+function atnd_qr(val){
+if (confirm("등록하시겠습니까?"))
+{
+	// GPS 재확인
+    geolocationInit();
+
+	if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+	{
+		if (document.form.gnghr.value == "")
+		{ 
+			form.action = "qrReader_night.exp";
+			form.submit();
+		} else {
+			alert('이미 출근처리 되었습니다.');
+			return;
+		}
+	
+	} else {
+		if (ip()=='<%=ip%>')
+		{
+			if (document.form.gnghr.value == "")
+			{ 
+				form.action = "aa10_ok.exp";
+				document.form.process.value="gngHour";
+				form.submit();
+				alert('아이피로 출근 처리 되었습니다.');
+				return;	
+			} else {
+				alert('이미 출근처리 되었습니다.');
+				return;
+			}
+		} else {
+		alert('출근 위치가 근무지 등록범위 밖 입니다12.\n문의) 02-761-5800');
+		location.href = 'aa10_night.exp';
+		return;
+		}
+	}
+}
+	}
+function lvWork_qr(val){
+	if (confirm("등록하시겠습니까?"))
+	{
+		// GPS 재확인
+		geolocationInit();
+
+		if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+			{
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				if (document.form.qtngTi.value !== "")
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+				if (document.form.qtngTi.value == "")
+				{ 
+					//form.action = "aa10_ok.exp";
+					document.form.process.value="qtngTime";
+					form.action = "qrReader_night.exp";
+					form.submit();
+					//alert('GPS로 출근 처리 되었습니다.');
+					//return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+		}	else {
+				alert('퇴근 위치가 등록범위 밖 입니다.\n문의) 02-761-5800');
+				location.href = 'aa10_night.exp';
+				return;
+		}
+	}
+}
+	
+</script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+ 
+    bind(window, 'load', function () {
+        geolocationInit();
+    });
+ 
+    // 이벤트 할당
+    function bind(elem, type, handler, capture) {
+        type = typeof type === 'string' && type || '';
+        handler = handler || function () { ; };
+ 
+        if (elem.addEventListener) {
+            elem.addEventListener(type, handler, capture);
+        }
+        else if (elem.attachEvent) {
+            elem.attachEvent('on' + type, handler);
+        }
+ 
+        return elem;
+    };
+
+    function geolocationInit() {
+        if (navigator.geolocation) {
+            var geo = navigator.geolocation;
+//alert(geo);
+			geo.getCurrentPosition(function (pos) {
+                // 위도
+                //alert("위도"+pos.coords.latitude);
+                // 경도
+                //alert("경도"+pos.coords.longitude);
+                // 정확도
+                //alert("정확도"+pos.coords.accuracy);
+                // 마지막 업데이트 시간(초)
+                //alert(pos.timestamp);
+				document.form.latitude.value=pos.coords.latitude;
+				document.form.longitude.value=pos.coords.longitude;
+				document.form.accuracy.value=pos.coords.accuracy;
+				initialize(document.form.latitude.value,document.form.longitude.value);
+ 
+            }, function (e) {
+                msg({
+                    0: '위치 정보 검색에 문제가 있습니다.(msg:' + e.message + ')',
+                    1: '현재 페이지에서 사용자가 위치 정보 검색을 거부했습니다.',
+                    2: '브라우저가 위치정보를 검색하지 못했습니다.(msg:' + e.message + ')',
+                    3: '브라우저의 위치 정보 검색 시간이 초과됐습니다.'
+                }[e.code]);
+ 
+            }, {
+                enableHeighAccuracy: true ,
+                timeout: 100000,
+                maximumAge: 0
+            });
+ 
+            /*
+ 
+            var watchid = geo.watchCurrentPosition(updatecallback, errorcallback, opt): 위치정보검색을 반복한다.
+            geo.clearWatch(watchid): 위치정보검색 반복을 중지한다.
+ 
+            enableHeighAccuracy: HTML5 지오로케이션 서비스가 고도 정확도 감지모드를 사용할 수 있는지 여부를 브라우저에게 알려준다.
+            하지만 이 기능을 활성화하면 위치를 파악하느라 더 많은 시간과 전력이 소모된다.(기본값: false)
+ 
+            timeout: 위치 정보를 계산하는 시간을 의미하며, 정의된 시간이 넘어가면 에러를 발생시킨다.
+ 
+            maximumAge: 현 위치 정보에 대한 만료시간을 정의합니다.
+ 
+            */
+        }
+        else {
+            alert('HTML 5 지오로케이션을 지원하지 않는 브라우저입니다.');
+        }
+    }
+ 
+    function msg(msg) {
+        alert(msg);
+    }
+ 
+ 
+//]]>
+</script>
+<link href="/css/jquery-ui.css" type="text/css" rel="stylesheet" />
+<link href="/css/absn.css" type="text/css" rel="stylesheet" />
+<!-- google icons-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script type="text/javascript" src="/js/jquery-1.9.1.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script type="text/javascript" src="/js/sctCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>출퇴근등록</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">출퇴근관리</a></li>
+        <li class="active">출퇴근등록</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+					<form action="absnAndTrdn" method="post" name="form" class="absn_form">
+					<input type="hidden" name="gnghr" value="<%=gngHour%>"/>
+					<input type="hidden" name="qtngTi" value="<%=qtngTime%>"/>
+					<input type="hidden" name="empCd" value="<%=session("empCd")%>"/>
+					<input type="hidden" name="scmpCd" value=""/>
+					<!-- 위치 -->
+					<input type="hidden" name="latitude" value="<%=latitude%>"/>
+					<input type="hidden" name="cmplatitude" value="<%=cmplatitude%>"/>
+					<!-- 경도 -->
+					<input type="hidden" name="longitude" value="<%=longitude%>"/>
+					<input type="hidden" name="cmplongitude" value="<%=cmplongitude%>"/>
+					<!-- 정확도 -->
+					<input type="hidden" name="accuracy" value="<%=accuracy%>"/>
+					<input type="hidden" name="cmpGngHour" value="<%=cmpGngHour%>"/>
+					<input type="hidden" name="idx" value="<%=idx%>"/>
+					<input type="hidden" name="scmpCdss" value="<%=scmpCdss%>"/>
+					<input type="hidden" name="process" />
+<!--table first begin -->
+<div class="absn_wrapper">
+
+<div class= "btn_wrapper">
+	<!-- 지도 시작-->
+	<!--#include file="map.html" -->
+
+	<div class="phone_x" style="z-index:70;">
+
+	<img  class="phone_x" src="/img/iphonx.png">		
+	</div>
+	<!-- 지도 끝 -->
+
+<!-- 출근전 퇴근전 시작 -->
+<div class="com_info" style="z-index:60;">
+	<ul class="Absn_list">
+		<li class="comName"><a href="javascript:;"><%=session("nmKrn")%></a></li>
+		<li class="lastAbsn lastAbsn_bottom">
+		<% If gngHour = "" Then Response.write "<span class='last_blue'>출근 전</span>" Else Response.write "<span class='last_blue'>최근 출근</span>" End if%><%If gngHour <> "" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkToday%> / <%=gngHour%></font></b></span><%End If%>
+		</li>
+		<li class="lastAbsn">
+		<% If qtngTime = "" Then Response.write "<span class='last_red'>퇴근 전</span>" Else Response.write "<span class='last_red'>최근 퇴근</span>" End if%><%If qtngTime <> "" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkToday2%> / <%=qtngTime%></font></b></span><%End If%>
+		</li>
+		<li class="lastAbsn">
+		<% If qtngTime = "" Then Response.write "" Else Response.write "<span class='last_red'>근무시간</span>" End if%><%If qtngTime <> "" Then%><span class='lastdate' > <b><font color="#ffffff"><%=wrkTime_txt%> 시간</font></b></span><%End If%>
+		</li>
+	</ul>
+</div>
+
+<div class="Absn_list2" style="z-index:80;">
+	<ul class="btn_area">
+		<li class="left">
+		<%If  gngHour = ""  Then%> <a href="javascript:void();" onclick="atnd_qr(<%=CInt(dist)%>)" class="btn result_bt">QR출근</a><%Else%><a href="javascript:void();" onclick="lvWork_qr(<%=CInt(dist)%>)" class="btn result_bt">QR퇴근</a><%End If %>
+		</li>
+	</ul>
+</div>
+
+</div>
+</div>
+</form>
+<!--내용-->
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<form name="qtngTimeChk" action="aa10.exp" method="post">
+</form>
+<script language="javascript">
+
+var etime = "<%=qtngTime%>";
+
+if (etime != "")
+{
+	alert("퇴근등록이 완료되었습니다.");
+	document.qtngTimeChk.submit();
+}
+	
+</script>
+<%
+'#######################내용 끝###########################
+%>
+
+<!--#include file="footer.exp"-->
+
+</div> <!--leftmenu /wrap -->
+
+<!--#include file="tail.exp"-->

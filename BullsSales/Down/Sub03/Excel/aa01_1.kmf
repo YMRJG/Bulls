@@ -1,0 +1,262 @@
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+Dim	Base_Year,		CheckDay_From,		CheckDay_To
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name=ProgId content=FrontPage.Editor.Document>
+<meta name=Generator content="Microsoft FrontPage 5.0">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>full2000</o:Author>
+  <o:LastAuthor>cyber04</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2002-04-07T06:58:23Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>사회보험정산</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>225</x:DefaultRowHeight>
+     <x:Print>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+<%
+Base_Year = Request("Base_Year")
+CheckDay_From = Base_Year & "-01-01"
+CheckDay_To = Base_Year & "-12-31"
+
+
+sDef = ""
+sDef = sDef & "	Select"
+sDef = sDef & "			A.Emp_No,"
+sDef = sDef & "			A.K_Name,"
+sDef = sDef & "			A.Enter_Date,"
+sDef = sDef & "			A.Now_All_Amt,"
+sDef = sDef & "			A.Ngt_Wrk_TF_Amt,"
+sDef = sDef & "			A.Frgn_TF_Amt,"
+sDef = sDef & "			IsNull(B.All_Pay,0)				as All_Pay,"
+sDef = sDef & "			IsNull(B.TF_Amt,0)				as TF_Amt,"
+sDef = sDef & "			Case When IsNull(A.M_Month,0) > 12 Then '12' Else IsNull(A.M_Month,0) End		as M_Month,"
+sDef = sDef & "			Case When IsNull(A.X_Month,0) > 12 Then '12' Else IsNull(A.X_Month,0) End		as X_Month"
+sDef = sDef & "	From"
+sDef = sDef & "			("
+sDef = sDef & "			Select"
+sDef = sDef & "					A.Emp_No,"
+sDef = sDef & "					B.K_Name,"
+sDef = sDef & "					B.Enter_Date,"
+sDef = sDef & "					IsNull(A.Now_All_Amt,0)			as Now_All_Amt,"
+sDef = sDef & "					A.Ngt_Wrk_TF_Amt,"
+sDef = sDef & "					A.Frgn_TF_Amt,"
+sDef = sDef & "					Case When DateDiff(Day,B.Enter_Date,DateAdd(Day,-1,DateAdd(Month,1,SubString(B.Enter_Date,1,7) + '-01'))) + 1 < 20 Then DateDiff(Month,B.Enter_Date,'"& CheckDay_To &"') Else  DateDiff(Month,B.Enter_Date,'"& CheckDay_To &"') + 1 End	as M_Month,"
+sDef = sDef & "					DateDiff(Month,B.Enter_Date,'"& CheckDay_To &"') + 1	as X_Month"
+sDef = sDef & "			From"
+sDef = sDef & "					TB6002 A"
+sDef = sDef & "					Left Outer Join TB1001 B"
+sDef = sDef & "				On  A.Com_Code = B.Com_Code"
+sDef = sDef & "				and A.Emp_No = B.Emp_No"
+sDef = sDef & "			Where"
+sDef = sDef & "					A.Com_Code = '"& Com_Code &"'"
+sDef = sDef & "				and A.Base_Year = '"& Base_Year &"'"
+sDef = sDef & "				and B.Enter_Date <= '"& CheckDay_To &"'"
+sDef = sDef & "			) A"
+sDef = sDef & "					Left Outer Join	"
+sDef = sDef & "			("
+sDef = sDef & "			Select"
+sDef = sDef & "					A.Emp_No,"
+sDef = sDef & "					A.Enter_Date,"
+sDef = sDef & "					Sum(B.Jiguk_Total)	as All_Pay,"
+sDef = sDef & "					Sum(B.Etc_TF_Amt) + Sum(B.Ngt_Wrk_TF_Amt)	as TF_Amt"
+sDef = sDef & "			From"
+sDef = sDef & "					TB1001 A"
+sDef = sDef & "					Left Outer Join TB2102 B"
+sDef = sDef & "				On  A.Com_Code = B.Com_Code"
+sDef = sDef & "				and A.Emp_No = B.Emp_No"
+sDef = sDef & "				and SubString(A.Enter_Date,1,7) = B.Jiguk_Yymm"
+sDef = sDef & "			Where"
+sDef = sDef & "					A.Com_Code = '"& Com_Code &"'"
+sDef = sDef & "				and A.Enter_Date Between '"& CheckDay_From &"' and '"& CheckDay_To &"'"
+sDef = sDef & "				and DateDiff(Day,A.Enter_Date,DateAdd(Day,-1,DateAdd(Month,1,SubString(A.Enter_Date,1,7) + '-01'))) + 1 < 20"
+sDef = sDef & "			Group By"
+sDef = sDef & "					A.Emp_No,A.Enter_Date"
+sDef = sDef & "			) B"
+sDef = sDef & "					On A.Emp_No = B.Emp_No"
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<TR height=15 style='height:11.25pt'>
+	<td x:str width=44 style='width:33pt'>사번</td>
+	<td x:str width=44 style='width:33pt'>성명</td>
+	<td x:str width=44 style='width:33pt'>입사일자</td>
+	<td x:str width=44 style='width:33pt'>연말정산총소득</td>
+	<td x:str width=44 style='width:33pt'>연말비과세야간</td>
+	<td x:str width=44 style='width:33pt'>연말비과세국외</td>
+	<td x:str width=44 style='width:33pt'>20일미만급여</td>
+	<td x:str width=44 style='width:33pt'>20일미만비과세</td>
+	<td x:str width=44 style='width:33pt'>20일근무월제외</td>
+	<td x:str width=44 style='width:33pt'>총근무월수</td>
+</tr>
+<%
+While Not Rs.Eof
+%>
+	<TR height=15 style='height:11.25pt'>
+		<td x:str><%=Rs(0)%></td>
+		<td x:str><%=Rs(1)%></td>
+		<td x:str><%=Rs(2)%></td>
+		<td class=xl25><%=Rs(3)%></td>
+		<td class=xl25><%=Rs(4)%></td>
+		<td class=xl25><%=Rs(5)%></td>
+		<td class=xl25><%=Rs(6)%></td>
+		<td class=xl25><%=Rs(7)%></td>
+		<td class=xl25><%=Rs(8)%></td>
+		<td class=xl25><%=Rs(9)%></td>
+	</tr>	
+<%
+Rs.MoveNext
+Wend
+%>		
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<%
+Response.ContentType = "application/vnd.ms-excel"
+response.end
+%>
+</table>
+</body>
+</html>

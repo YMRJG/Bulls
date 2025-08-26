@@ -1,0 +1,88 @@
+       <div class="col-xs-12">
+          <div class="box">
+
+<div class="box-header">
+	<i class="icon-yelp"></i> 세액감면 
+</div>      
+
+<div class="box-body table-responsive no-padding">
+	<table class="table table-info">
+	    	<colgroup>
+	        <col style="width:15%;">
+	        <col style="width:25%;">
+	        <col style="width:40%;">
+	        <col style="width:20%;">
+	        </colgroup>
+	<%
+	'==============================================================================================================
+	' 세액공제 > 외국인근로자
+	'==============================================================================================================
+	%>
+	<%
+		' 2007년 연말정산 수정사항 2차분
+		' 2007-11-07 권철규
+		' 급여기초의 내/외국인 구분이 외국인인 경우만 외국인 단일세율 적용신청서 제출여부 수정가능
+		Dim Chk_Inout_Gubun, ForeignSingleTaxRateApplyYn
+
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "				 IsNull(A.Inout_Gubun3,'')		As	Chk_Inout_Gubun"
+		sDef = sDef & "				 ,IsNull(A.ForeignSingleTaxRateApplyYn,'') AS ForeignSingleTaxRateApplyYn "
+		sDef = sDef & " From "
+		sDef = sDef & "				 TB2001 A"
+		sDef = sDef & " Where 		 1=1"
+		sDef = sDef & "	And 		 A.Com_Code = '"& Com_Code &"'	"
+		sDef = sDef & "	And 		 A.Emp_No = '"& Emp_No &"'	"
+
+		Set Rs1 = Dbcon.Execute(sDef)
+
+		If Not (Rs1.EOF and Rs1.BOF) Then
+			Chk_Inout_Gubun = Rs1("Chk_Inout_Gubun")
+			ForeignSingleTaxRateApplyYn = Rs1("ForeignSingleTaxRateApplyYn")
+		Else
+			Chk_Inout_Gubun = ""
+			ForeignSingleTaxRateApplyYn = ""
+		End If
+
+		Set Rs1 = Nothing
+
+		If Frgn_SingleRate = "" And ForeignSingleTaxRateApplyYn = "Y" Then
+			Frgn_SingleRate = "1"
+		End If
+	%>
+			<tr>
+           		<th rowspan="5">외국인근로자 <!--<i class="icon-question4 font15" style="vertical-align: -2px;"></i>--></th>
+	            <td>입국목적</td>
+           		<th colspan="2">
+								<input Type="checkbox" name="Frgner_Entry_1" value="Y" <% If Frgner_Entry_1 = "Y" Then Response.Write "checked" End If %> class="inp_chk" id="chk1" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>>
+								<label for="chk1">정부간협약</label>
+								<input Type="checkbox" name="Frgner_Entry_2" value="Y" <% If Frgner_Entry_2 = "Y" Then Response.Write "checked" End If %> class="inp_chk" id="chk2" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>>
+								<label for="chk2">기술도입계약</label>                
+								<input Type="checkbox" name="Frgner_Entry_3" value="Y" <% If Frgner_Entry_3 = "Y" Then Response.Write "checked" End If %> class="inp_chk" id="chk3" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>> 
+								<label for="chk3">조특법상감면</label>                
+                </th>
+            </tr>
+     	    <tr>
+           		<td colspan="2">기술도입계약 또는 근로제공일</td>
+           		<td><input type="text" class="input_text text-right" style="width:100px;" name="Frgner_Offer_Date" size="17" maxlength="10" value="<%=Frgner_Offer_Date%>" onkeyup="return Convert_Date(this);" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>> </td>
+	    	</tr>
+     	    <tr>
+     	      <td colspan="2">감면기간 만료일</td>
+     	      <td><input type="text" class="input_text text-right" style="width:100px;" name="RD_EndDate" size="17" maxlength="10" value="<%=RD_EndDate%>" onkeyup="return Convert_Date(this);" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>> </td>
+   	      </tr>
+     	    <tr>
+     	      <td rowspan="2">외국인근로소득에 대한<br />
+   	          감면신청서</td>
+     	      <th>접수일</th>
+     	      <td><input type="text" class="input_text text-right" style="width:100px;" maxlength="10" name="RD_ApplyDate" value="<%=RD_ApplyDate%>" onkeyup="return Convert_Date(this);" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>> </td>
+   	      </tr>
+     	    <tr>
+     	      <th>제출일</th>
+     	      <td><input type="text" class="input_text text-right" style="width:100px;" maxlength="10" name="RD_Offer_Date" value="<%=RD_Offer_Date%>" onkeyup="return Convert_Date(this);" <% If Chk_Inout_Gubun <> "A002" Then Response.Write "Disabled" End If%>> </td>
+   	      </tr>
+	</table>
+</div> 
+
+
+		</div>   
+	</div>  

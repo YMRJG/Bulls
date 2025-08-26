@@ -1,0 +1,232 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>면접제의</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">환경설정</a></li>
+        <li class="active">면접제의</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-info">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">신규</a></span></li>
+					<li class="current"><span><a class="tab" href="aa11.kmf">목록</a></span></li>
+				</ul>  
+				</div>
+
+            <div class="box-body table-responsive">
+                 <table class="table  table-bordered table-striped">
+                  <thead>                  
+                    <tr>
+                      <th>부서명</th>
+                      <th>성명</th>
+                      <th>발송일</th>
+                      <th>수신</th>
+                      <th>입사지원서</th>
+                      <th>이력서</th>
+                      <th>자기소개서</th>
+                      <th>직무수당</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+<%
+		sDef = ""
+		sDef = sDef & " select a.*,d.dprNm,isnull(smsCnt,0) as smsCnt "
+		sDef = sDef & " from tbl_t_interview a inner join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+		sDef = sDef & " where a.cmpCd='"&cmpCd&"' "
+		If session("dprCd")<>"" Then
+		sDef=sDef&" and a.dprCd='"&session("dprCd")&"'"
+		End if
+
+		sDef = sDef & " order by sendDate desc; "
+		Set sRs = dbcon.execute(sDef)
+
+		If Not(sRs.eof And sRs.bof) Then
+		vLoop=0
+		Do Until sRs.eof
+		nmKrn=sRs("nmKrn")
+		dprNm=sRs("dprNm")
+		sendDate=sRs("sendDate")
+		susin=""
+		deMandFile=sRs("demandFile")
+		filename1=sRs("filename1")
+		filename2=sRs("filename2")
+		filename3=sRs("filename3")
+		acceptYn=sRs("acceptYn")
+		'ardeMandFile=Split(deMandFile,",","")
+		'For i=0 To Ubound(ardeMandFile)
+		'	If i=0 Then
+		'	dmf1 = ardeMandFile(i)
+		'	End if
+		'	If i=1 Then
+		'	dmf2 = ardeMandFile(i)
+		'	End if
+		'	If i=2 Then
+		'	dmf3 = ardeMandFile(i)
+		'	End if
+		'Next
+
+%>
+					<tr>
+                      <th><%=dprNm%></th>
+                      <th><%=nmKrn%></th>
+                      <th><%=sendDate%></th>
+                      <th><%=acceptYn%></th>
+                      <th><%If filename1<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename1%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename2<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename2%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename3<>"" then%><a href="http://goto.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=filename3%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th></th>
+                    </tr>
+<%
+		sRs.movenext
+		vLoop=vLoop+1
+		Loop
+		End If
+		sRs.close
+		Set sRs = nothing
+
+%>
+<!--                    <tr>
+                      <th>김길동</th>
+                      <th>2021-01-05</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                    </tr>
+                    <tr>
+                      <th>김길금</th>
+                      <th>2021-01-07</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                      <th>미수신</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>
+                    <tr>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                      <th>&nbsp;</th>
+                    </tr>-->
+                  </tbody>
+                </table>
+
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

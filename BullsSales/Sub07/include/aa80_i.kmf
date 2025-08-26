@@ -1,0 +1,348 @@
+<%
+	cusCd=request("cusCd")
+	saupGu=request("saupGu")
+	sfctCd=request("sfctCd")
+	sdprCd=request("sdprCd")
+	pst=request("pst")
+	psf = Request("psf")
+	startDay = Request("startDay")
+	endDay = Request("endDay")
+	age = Request("age")
+	gender = Request("gender")
+	work_state = Request("work_state")
+%>
+<script language="javascript">
+
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa31.kmf";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.form;
+		frm.action="aa31_excelDown.kmf";
+		frm.submit();
+	}
+
+	function fnchangeDept(val) {
+
+		form.action = "aa31.kmf";
+		form.submit();
+		return;
+	}
+function chgLrg1(val) {
+
+	   param="saupGu="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/Sub01/a_saupInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#tfctCd").html(data).select2() ;
+				//document.Nform.action="aa31.kmf";
+				//document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	  //alert(param);
+//	  param="saupGu="+val;
+//        $.ajax({
+//            type : "GET",
+//            url : "/Sub01/a_pstInc.kmf",
+//			data : param,
+//            async: false,
+//            cache: false,
+//            success : function(data){
+//                $("#pstInc").html(data) ;
+//				//document.Nform.action="aa31.kmf";
+//				//document.Nform.submit();
+//            },
+//            error : function(){
+//                alert('통신실패!!');
+//            }
+//        });
+
+}
+
+	// 선택 페이지
+	function goPage(url){
+		//form.where.value = 'page';
+		var frm = document.sform;
+		
+		frm.action = url;
+		frm.submit();
+	}
+	function goClear(){
+		location.href="aa31.kmf";
+	}
+function Row_New(f) {
+	if(confirm("체크리스트를 신규 입력하시겠습니까?")) {
+		sform.action = "aa80_write.kmf";
+		sform.submit();
+	}
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>체크리스트관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">체크리스트관리</li>
+      </ol>
+   </section>
+   <section class="content">
+	<div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+			<!-- Main content -->
+          <div class="box box-info">
+<!--include file="tab.kmf"-->
+            <!--<div class="box-header with-border">
+              <h3 class="box-title">상세 검색</h3>
+
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+            </div>-->
+            <div class="box-body">
+				<div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="sform" id="sform" action="" method="post" accept-charset="utf-8">
+					<input type="hidden" name="Process" id="Process" value="Save">
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+							</colgroup>
+							<tbody>
+
+
+								<tr align="center">
+								  <th>기준일</th>
+								  <td colspan="3">
+									<div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="startDay"  id="startDay" value="<%=startDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+									  <div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="endDay"  id="endDay" value="<%=endDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+								   </td>
+								  <th>매장명</th>
+								  <td><input type="text" name="age" id="age" class="form-control" value="<%=age%>"></td>
+								  <th>지역</th>
+								  <td>
+								  <input type="radio" <%If gender="" then%>checked<%End if%> id="gender" name="gender" value=""> 전체&nbsp;&nbsp;&nbsp;&nbsp;
+								  <input type="radio" <%If gender="남" then%>checked<%End if%>  id="gender" name="gender" value="남"> 수도권&nbsp;&nbsp;&nbsp;&nbsp;
+								  <input type="radio" <%If gender="여" then%>checked<%End if%>  id="gender" name="gender" value="여"> 충청 
+								  </td>
+								  <th>행사명</th>
+								  <td>	
+								  <select name="work_state" class="form-control">
+								  <option <%If work_state="" then%>selected<%End if%> value="">전체</option>
+								  <option <%If work_state="A000" then%>selected<%End if%> value="A000">골드</option>
+								  <option <%If work_state="A001" then%>selected<%End if%> value="A001">그린</option>
+								  <option <%If work_state="A005" then%>selected<%End if%> value="A005">유기농</option>
+								  </select>
+								  	</td>
+								</tr>
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div><!--//content-->
+				</div><!--//table-responsive-->
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa31.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+		      <!-- /.box-header -->
+            <div class="box-body">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			   <table id="sub07aa80" class="table table-striped">
+			   <thead>
+					<tr>
+						<th>체크</th>
+						<th>리테일+지점</th>
+						<th>거래처리스트</th>
+						<th>진행</th>
+						<th>구분</th>
+						<th>행사명</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th><input type="checkbox"></th>
+						<th>홈마트장기점</th>
+						<th>강서시장도메인서광유통㈜</th>
+						<th>진행</th>
+						<th>SMP</th>
+						<th>골드</th>
+					</tr>
+					<tr>
+						<th><input type="checkbox"></th>
+						<th>홈마트풍무점</th>
+						<th>강서시장도메인서광유통㈜</th>
+						<th>진행</th>
+						<th>SMP</th>
+						<th>골드</th>
+					</tr>
+				</tbody>
+				</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">
+				   <!--<button type="button" class="btn btn-warning" onclick="javascript:sendKakao('<%=cusCd%>');">카톡보내기</button>-->
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_New('<%=cusCd%>');">신규</button>
+
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tdprCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_dprCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "부서을 선택하세요",
+
+		allowClear: true
+
+
+	});
+
+
+</script>
+<script>
+  $(function () {
+    $('#sub01aa31').DataTable({
+        "ajax": "/data/sub01aa31_query.kmf?cusCd=<%=cusCd%>&sdprCd=<%=sdprCd%>&saupGu=<%=saupGu%>&pst=<%=pst%>&psf=<%=psf%>&startDay=<%=startDay%>&endDay=<%=endDay%>&age=<%=age%>&gender=<%=gender%>&work_state=<%=work_state%>",
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+    $('#sub01aa31q').DataTable({
+        "ajax": "/data/sub01aa31q_query.kmf?cusCd=<%=cusCd%>&sdprCd=<%=sdprCd%>&saupGu=<%=saupGu%>&pst=<%=pst%>&psf=<%=psf%>&startDay=<%=startDay%>&endDay=<%=endDay%>&age=<%=age%>&gender=<%=gender%>&work_state=<%=work_state%>",
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

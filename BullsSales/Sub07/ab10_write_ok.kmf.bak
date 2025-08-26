@@ -1,0 +1,54 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	
+	Process = chkRequest(Request("Process"),"x")
+	lrgCd = chkRequest(Request("lrgCd"),"x")
+	midCd = chkRequest(Request("midCd"),"x")
+	mnuCd = chkRequest(Request("mnuCd"),"x")
+	mnuNm = chkRequest(Request("mnuNm"),"x")
+	route = chkRequest(Request("route"),"x")
+	folder = chkRequest(Request("folder"),"x")
+	depth = chkRequest(Request("depth"),"x")
+	pgNm = chkRequest(Request("pgNm"),"x")
+	tabYn = chkRequest(Request("tabYn"),"x")
+	useYn = chkRequest(Request("useYn"),"x")
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+		'Response.write "sDef_1 = " & sDef & "<br>"
+		'Response.end
+Exec sp_tblmmenu 'C200' , 'A010' , '1' , '인사기초' , 'SUB01' , 'F:Dong_AppdwDongwoo' , 'SUB01' , 'aa10.kmf' , 'N' , 'Y' , 'C200' , ''
+	End if 
+	
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmmenu "
+	sDef = sDef & "					 '" & cmpCd & "' "
+	sDef = sDef & "					, '" & lrgCd & "' "
+	sDef = sDef & "					, '" & midCd & "' "
+	sDef = sDef & "					, '" & mnuCd & "' "
+	sDef = sDef & "					, '" & mnuNm & "' "
+	sDef = sDef & "					, '" & depth & "' "
+	sDef = sDef & "					, '" & route & "' "
+	sDef = sDef & "					, '" & folder & "' "
+	sDef = sDef & "					, '" & pgNm & "' "
+	sDef = sDef & "					, '" & tabYn & "' "
+	sDef = sDef & "					, '" & useYn & "' "
+	sDef = sDef & "					, '" & session("userId") & "' "
+	sDef = sDef & "					, '" & Process & "' "
+	
+ If (Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+		'Response.write sDef & "<br>"
+		'Response.end
+	End if 
+
+	Dbcon.Execute (sDef)
+
+%>
+
+<!--#include virtual="/include/dbclose.html" -->
+  
+<script langauge="javascript">
+location.href = "ab10_write.kmf";
+</script>

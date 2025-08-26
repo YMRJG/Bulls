@@ -1,0 +1,346 @@
+
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	Ref_Key1 = request("Ref_Key1")
+	Ref_Key2 = request("Ref_Key2")
+	lrgCd = request("lrgCd")
+	smlCd = request("smlCd")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where lrgCd = '"&lrgCd&"' and smlCd = '"&smlCd&"'"
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+	smlNm=Rs("smlNm")
+	Ref_Key1=Rs("Ref_Key1")
+	Ref_Key2=Rs("Ref_Key2")
+	use_yn=Rs("use_yn")
+	item_sqnNmb=Rs("Ref_Key3")
+End If
+Rs.close
+Set Rs = nothing
+%> 
+<script language="javascript">
+
+	function Row_Search(){ 
+		sform.action = "aa40.kmf";
+		sform.submit(); 
+	}
+
+	function Row_Save(){
+		
+		if(sform.smlCd.value == "") {
+			alert("세부분류코드는 필수입력 항목입니다.");
+			sform.smlCd.focus();
+			return;
+		}
+
+		if(sform.smlNm.value == "") {
+			alert("세부분류코드명은 필수입력 항목입니다.");
+			sform.smlNm.focus();
+			return;
+		}
+
+		if(sform.Ref_Key1.value == "") {
+			alert("대분류는 필수입력 항목입니다.");
+			sform.Ref_Key1.focus();
+			return;
+		}
+		if(sform.Ref_Key2.value == "") {
+			alert("중분류는 필수입력 항목입니다.");
+			sform.Ref_Key2.focus();
+			return;
+		}
+		//if(sform.item_sqnNmb.value == "") {
+		//	alert("급여매칭항목은 필수입력 항목입니다.");
+		//	sform.item_sqnNmb.focus();
+		//	return;
+		//}
+
+
+		if(confirm("코드를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa40_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa40_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa40.kmf";
+		sform.submit();
+	}
+
+	function lrgCd_OnClick(f){ 
+		var frm = document.sform;
+		frm.lrgCd_div.value = f;			 		
+	}
+
+	function chglrg(val) {
+//ajax
+//alert(val);
+	   param="lrgClass="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/midclass_ajax.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+		//form.action = "aa10.exp";
+		//form.submit();
+		return;
+	}
+ 
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>세부코드등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">세부코드등록</li>
+      </ol>
+   </section>
+
+	
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa41.kmf">대분류</a></span></li>
+					<li class=""><span><a class="tab" href="aa42.kmf">중분류</a></span></li>
+					<li class="current"><span><a class="tab" href="aa40.kmf">세부분류</a></span></li>
+				</ul>  
+			</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			<form name="sform">
+					<h2 class="page-header">분류코드관리</h2>	
+					<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+
+							</colgroup>
+							<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400">세부분류코드</span></th>
+								<td class="text-left">
+									<input size="13" class="form-control" name="smlCd" value="<%=smlCd%>" maxlength="4" >
+								</td>		
+								<th><span style="font-weight: 400">세부분류코드명</span></th>
+								<td class="text-left">
+									<input size="13" class="form-control" name="smlNm" value="<%=smlNm%>" maxlength="12" >
+								</td> 
+							</tr>				 
+							<tr align="center">
+								<th><span style="font-weight: 400">대분류</span></th>
+								<td class="text-left">
+									<select name="Ref_Key1" class="form-control"  onchange="chglrg(this.value);"> 
+										<option value=""></option>
+<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			smlCd,smlNm "
+										sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_hada "
+										sDef = sDef & " Where "
+										sDef = sDef & "			lrgCd='contract_lrg' "
+										sDef = sDef & "		and cmpCd = 'C200'"
+										
+										Set Rs1 = Dbcon.Execute (sDef)
+										
+										If Not (Rs1.EOF or Rs1.BOF) Then
+										
+											While Not Rs1.EOF
+%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If Ref_Key1 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+<%
+											Rs1.MoveNext
+											Wend
+							
+										End If
+							
+										Set Rs1 = Nothing
+%>
+									</select>   
+								</td>		
+								<th><span style="font-weight: 400">중분류</span></th>
+								<td class="text-left">
+							    <%If Ref_Key2 = "" then%>
+									<select id="midInc" class="form-control" name="Ref_Key2">
+										
+									</select>
+								<%else%>
+									<select name="Ref_Key2" class="form-control"  onchange="chglrg(this.value);"> 
+										<option value=""></option>
+<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			smlCd,smlNm "
+										sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_hada "
+										sDef = sDef & " Where "
+										sDef = sDef & "			lrgCd='contract_mid' "
+										sDef = sDef & "		and cmpCd = 'C200'"
+										
+										Set Rs1 = Dbcon.Execute (sDef)
+										
+										If Not (Rs1.EOF or Rs1.BOF) Then
+										
+											While Not Rs1.EOF
+%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If Ref_Key2 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+<%
+											Rs1.MoveNext
+											Wend
+							
+										End If
+							
+										Set Rs1 = Nothing
+%>
+									</select>   
+								<%End if%>
+								</td> 
+							</tr>				 
+							<tr align="center">
+								<th><span style="font-weight: 400">급여지급매칭</span></td>
+								<td class="text-left">
+								<select class="form-control" name="item_sqnNmb">
+										<option value=""></option>
+<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			item_sqnNmb as smlCd,item_name as smlNm "
+										sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_habb "
+										sDef = sDef & " Where "
+										sDef = sDef & "			sqnNmb='A001' "
+										sDef = sDef & "		and cmpCd = 'C200'"
+										
+										Set Rs1 = Dbcon.Execute (sDef)
+										
+										If Not (Rs1.EOF or Rs1.BOF) Then
+										
+											While Not Rs1.EOF
+%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If item_sqnNmb = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+<%
+											Rs1.MoveNext
+											Wend
+							
+										End If
+							
+										Set Rs1 = Nothing
+%>
+								</select>
+								</td>		 
+								<th><span style="font-weight: 400">사용여부</span></th>
+								<td class="text-left">
+									<select name="use_yn" class="form-control">
+										<option value=""></option>
+										<option value="Y" <%If use_yn = "Y" Then Response.Write "selected" End If%>>예</option>
+										<option value="N" <%If use_yn = "N" Then Response.Write "selected" End If%>>아니오</option>
+									</select>           
+								</td> 
+							</tr>		
+							<tr align="center">
+								<th><span style="font-weight: 400">산출내역</span></td>
+								<td class="text-left"><input class="form-control" name="ref_key4" value="<%=ref_key4%>">
+								</td>		 
+								<th></th>
+								<td class="text-left"></td> 
+							</tr>		
+						</table>
+					</div> 
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<%If Display_Yn="Y" then%>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<%End if%>
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Search()<% Else %>#<% End If %>;">조회</button>
+					</div>
+					<br>
+					<div class="tb_list">
+						<table id="sub09aa40" class="table table-striped">
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="*">
+							</colgroup>
+							<thead>
+								<tr align="center">
+									<th><span style="font-weight: 400">대분류</span></th>	
+									<th><span style="font-weight: 400">중분류</span></th>	
+									<th><span style="font-weight: 400">코드</span></th>						
+									<th><span style="font-weight: 400">코드명</span></th>						
+									<th><span style="font-weight: 400">급여지급매칭</span></th>	
+									<th><span style="font-weight: 400">사용여부</span></th>						
+								</tr>
+							</thead>
+						</table>
+					</div> 
+					<input type="hidden" name="Process" value="<%=Process%>">
+					
+				</form>	
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub09aa40').DataTable({
+        "ajax": "/data/sub09aa40_query.kmf?Ref_Key1=<%=Ref_Key1%>&Ref_Key2=<%=Ref_Key2%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

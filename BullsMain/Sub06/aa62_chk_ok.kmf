@@ -1,0 +1,188 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<%
+chk=request("chk")
+'Response.write chk
+'Response.end
+archk=Split(chk,",")
+acptLevel=request("acptLevel")
+cmpCd=session("cmpCd")
+
+
+For i=0 To UBound(archk)
+
+sDef=""
+sDef=sDef&" select *,isnull(a.startTime,'') as startTime,isnull(a.endTime,'') as endTime,c.smlNm as holyTypeNm "
+sDef=sDef&" from vctList a "
+sDef=sDef&" inner Join tbl_t_baab b On a.cmpCd=b.cmpCd And a.empCd=b.empCd "
+sDef=sDef&" left outer Join tbl_m_hada c On a.cmpCd=c.cmpCd And c.lrgCd='holyType' and a.holyType=c.smlCd "
+sDef=sDef&" where a.idx='"&Trim(archk(i))&"'"
+'Response.write sDef
+'Response.end
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+	idx=Trim(archk(i))
+	manager1=Trim(Rs("manager1"))
+	manager2=Trim(Rs("manager2"))
+	manager3=Trim(Rs("vtr"))
+
+	gType=Trim(Rs("gType"))
+	holyType=Trim(Rs("holyType"))
+	holyTypeNm=Trim(Rs("holyTypeNm"))
+
+	bsDt=Trim(Rs("bsDt"))
+	startDt=Trim(Rs("startDt"))
+	startTime=Trim(Rs("startTime"))
+	endDt=Trim(Rs("endDt"))
+	endTime=Trim(Rs("endTime"))
+
+	realempCd=Trim(Rs("empCd"))
+	nmKrn=Trim(Rs("nmKrn"))
+
+beforebsDt = dateadd("d",-1,bsDt)
+'이전일자 workPattenbuf 를 셋팅 
+sDef=""
+sDef=sDef&" select top 1isnull(workPattenbuf,'') as workPattenbuf "
+sDef=sDef&" from absnAndTrdn "
+sDef=sDef&" where cmpCd = '" & cmpCd & "' "
+sDef=sDef&" And empCd = '" & realempCd & "' "
+sDef=sDef&" And wrkToday <= '" & beforebsDt &"' "
+sDef=sDef&" And workPatten in ('근무','연차','휴무','반전','반후','반차(오전)','반차(오후)','포상','공가','경조')"
+sDef=sDef&" order by wrkToday desc;"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+bworkPattenbuf="일반"
+If Not(Rs.eof And Rs.bof) Then
+bworkPattenbuf="일반"'Rs(0)
+End If
+Rs.close
+Set Rs = Nothing
+
+'Response.write "aa" & gType & "aa" & holyType
+'Response.end
+	'승인단계 찾기
+	If manager1=session("loginempCd") And manager2<>"" Then
+	acptLevel="1"
+	End if
+	If manager2=session("loginempCd") And manager3<>"" Then
+	acptLevel="2"
+	End if
+	If manager1=session("loginempCd") And manager2="" Then
+	acptLevel="Y"
+	End if
+	If manager2=session("loginempCd") And manager3="" Then
+	acptLevel="Y"
+	End if
+	If manager3=session("loginempCd") Then
+	acptLevel="Y"
+	End If
+If acptLevel="" Then
+acptLevel="N"
+End if
+	sDef = ""
+	sDef = sDef & " Update vctList "
+	sDef = sDef & " Set acpt = '" & acptLevel & "'"
+	sDef = sDef & " ,acptDt = '" & now() & "'"
+	sDef = sDef & " Where  idx = '" & idx & "'"
+
+	dbcon.execute(sDef)
+
+If acptLevel="Y" then'최종승인시 일일근태에 업데이트
+
+	If gType="휴가" And holyType="A001" then
+		aa=datediff("d",startDt,endDt)
+
+
+		for j=0 to aa
+		ddd = dateadd("d",j,startDt)
+
+			sDef = ""
+			sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & realempCd & "' And wrkToday = '" & ddd &"') = 0 "
+			sDef = sDef & " Begin "
+			sDef = sDef & " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenbuf,goMethod) "
+			sDef = sDef & " values('bulls/sub06/aa62_chk_ok/1','"&nmKrn&"','1','','"&realempCd&"','"&cmpCd&"','"&ddd&"','','','','','86','','','','YY','"&Session("userId")&"','"&now()&"','','','', '', '"&holyTypeNm&"', '"&bworkPattenbuf&"','AGREE') "
+			sDef = sDef & " End "
+			
+			Dbcon.Execute(sDef)
+		Next
+	elseIf gType="휴반" then
+		aa=datediff("d",startDt,endDt)
+
+
+		for j=0 to aa
+		ddd = dateadd("d",j,startDt)
+
+			sDef = ""
+			sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & realempCd & "' And wrkToday = '" & ddd &"') = 0 "
+			sDef = sDef & " Begin "
+			sDef = sDef & " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenbuf,goMethod) "
+			sDef = sDef & " values('bulls/sub06/aa62_chk_ok/2','"&nmKrn&"','1','','"&realempCd&"','"&cmpCd&"','"&ddd&"','','','','','86','','','','YY','"&Session("userId")&"','"&now()&"','','','', '', '근무', '"&bworkPattenbuf&"','RAGREE') "
+			sDef = sDef & " End "
+			sDef = sDef & " Else "
+			sDef = sDef & " Begin "
+				sDef = sDef & " update absnAndTrdn set workPatten = '근무' , bigo1='bulls/sub06/aa62_chk_ok/1수정'"
+			sDef = sDef & " ,gngHour = '1' "
+				sDef = sDef & " ,mdfer = '"&Session("userId")&"',mdfDt = '"&now()&"' Where cmpCd = '"&cmpCd&"' and empCd = '"&realempCd&"' and wrkToday = '"&ddd&"'"
+			sDef = sDef & " End "
+'Response.write sDef
+			
+			Dbcon.Execute(sDef)
+		Next
+	Else'휴가 연차 이외 모두
+		If endDt<> "" then
+		aa=datediff("d",startDt,endDt)
+		Else
+		aa=0
+		End if
+
+
+		for j=0 to aa
+		ddd = dateadd("d",j,startDt)
+			sDef = ""
+			sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & realempCd & "' And wrkToday = '" & ddd &"') = 0 "
+			sDef = sDef & " Begin "
+			sDef = sDef & " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, scmpCd,workPatten,workPattenbuf,goMethod,addsTime,addeTime) "
+			sDef = sDef & " values('bulls/sub06/aa62_chk_ok/3','"&nmKrn&"','','','"&realempCd&"','"&cmpCd&"','"&ddd&"','','','','','86','','','','YY','"&Session("userId")&"','"&now()&"','','','', '', '"&holyTypeNm&"', '"&bworkPattenbuf&"','AGREE', '"&startTime&"', '"&endTime&"') "
+			sDef = sDef & " End "
+			sDef = sDef & " Else "
+			sDef = sDef & " Begin "
+			sDef = sDef & " update absnAndTrdn set workPatten = '"&holyTypeNm&"' , bigo1='bulls/sub06/aa62_chk_ok/2수정'"
+			sDef = sDef & " ,gngHour = case when isnull(gngHour,'')='' then  '1' else gngHour end "',qtngTime=case when isnull(qtngTime,'')='' then  '1' else qtngTime end "
+			sDef = sDef & " ,mdfer = '"&Session("userId")&"',mdfDt = '"&now()&"' Where cmpCd = '"&cmpCd&"' and empCd = '"&realempCd&"' and wrkToday = '"&ddd&"'"
+			sDef = sDef & " End "
+			'response.write sDef
+			'response.end
+			Dbcon.Execute(sDef)
+		Next
+	
+	
+	End If
+'Response.end
+	sDef = ""
+	sDef = " if ( select count(*) from absnAndTrdn Where cmpCd = '" & cmpCd & "' And empCd = '" & realempCd & "' And wrkToday = '" & startDt &"') > 0 and '"&startTime&"'<>'' "'시간외 업데이트
+	sDef = sDef & " Begin "
+	sDef = sDef & " update absnAndTrdn set addsTime = '"&startTime&"' ,addeTime = '"&endTime&"', bigo1='bulls/sub06/aa62_chk_ok/3수정' "
+	sDef = sDef & " ,workPatten = '근무' "
+	'sDef = sDef & " ,workPattenbuf = '"&bworkPattenbuf&"' "
+	sDef = sDef & " ,mdfer = '"&Session("userId")&"',mdfDt = '"&now()&"' Where cmpCd = '"&cmpCd&"' and empCd = '"&realempCd&"' and wrkToday = '"&startDt&"'"
+	sDef = sDef & " End "
+	
+	Dbcon.Execute(sDef)
+'Response.write sDef
+'Response.end
+End if
+
+End if
+Next
+'Response.end
+
+%>
+<form name='form' action='aa62.kmf'>
+</form>
+<script language='javascript'>
+alert("승인 처리 하였습니다.");
+	form.submit();
+</script>

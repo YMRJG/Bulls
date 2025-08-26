@@ -1,0 +1,259 @@
+<%
+Process = chkRequest(Request("Process"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+prvDtType = chkRequest(Request("prvDtType"),"x")
+Del_Gubun = chkRequest(Request("Del_Gubun"),"x")
+Search_Date = chkRequest(Request("Search_Date"),"x")
+
+If Process="BackUp" or Process="Delete" or Process="PayData" Then
+
+%>
+<script language="javascript">
+function Go_List() {
+	document.location = "aa91.kmf?Del_Gubun=<%=Del_Gubun%>&Search_Date=<%=Search_Date%>"
+	}
+</script>
+<div class="right_content"> 
+
+<div class="left_list mt20">
+	<table>
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:25%">
+			<col style="width:25%">
+			<col style="width:25%">
+			<col style="width:25%">
+		</colgroup>
+		<thead>
+		<tr> 
+    	  <th colspan="4">급여 History 현황</td>
+  		</tr>
+  		<tr> 
+    	  <th>급상여구분</td>
+      	  <th>지급일자</td>
+    	  <th>급여데이타</td>
+    	  <th>급여History</td>
+  		</tr>
+  		<%
+
+	if cmpCd = "A084" then
+
+	end if
+
+  		  Select Case Process
+
+		  Case "BackUp"
+		  
+
+		
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_t_cbac "
+			sDef = sDef & " Select "
+			sDef = sDef & "			* "
+			sDef = sDef & " From "
+			sDef = sDef & "			tbl_t_cbab "
+			sDef = sDef & " Where "
+			sDef = sDef & " 			cmpCd = '"& cmpCd &"'"
+			sDef = sDef & "			and prvYymm = '"& prvYymm &"'"
+			sDef = sDef & "			and sqnNmb = '"& sqnNmb &"'"
+		
+			If prvDtType = "" Then
+				sDef = sDef & "		and IsNull(prvDtType,'') = '"& prvDtType &"'"
+			ElseIf prvDtType <> "" Then
+				sDef = sDef & "		and prvDtType = '"& prvDtType &"'"
+			End If
+
+
+		
+			Dbcon.Execute(sDef)
+				  	
+		  Case "Delete"
+		  
+
+		
+			sDef = ""
+			sDef = sDef & " Delete"
+			sDef = sDef & "	From "
+			sDef = sDef & " 		tbl_t_cbac"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+			sDef = sDef & "		and prvYymm = '"& prvYymm &"'"
+			sDef = sDef & "		and sqnNmb = '"& sqnNmb &"'"
+		
+			If prvDtType = "" Then
+				sDef = sDef & "		and IsNull(prvDtType,'') = '"& prvDtType &"'"
+			ElseIf prvDtType <> "" Then
+				sDef = sDef & "		and prvDtType = '"& prvDtType &"'"
+			End If
+		
+			Dbcon.Execute(sDef)
+		  	
+		  Case "PayData"
+		
+			
+			sDef = ""
+			sDef = sDef & " SELECT 																						"
+			sDef = sDef & " 			 cmpCd                                                                     	"
+			sDef = sDef & " 			,prvYymm                                                                   	"
+			sDef = sDef & " 			,sqnNmb                                                                       	"
+			sDef = sDef & " 			,SUM(ISNULL(CASE WHEN ISNULL(CNT,0) > 0 THEN 1 ELSE 0 END,0)) AS prv_Count  	"
+			sDef = sDef & " FROM	(                                                                             		"
+			sDef = sDef & " 				SELECT                                                                      "
+			sDef = sDef & " 						 cmpCd                                                           "
+			sDef = sDef & " 						,prvYymm                                                         "
+			sDef = sDef & " 						,sqnNmb                                                             "
+			sDef = sDef & " 						,prvDtType                                                    "
+			sDef = sDef & " 						,COUNT(*)			CNT                                             "
+			sDef = sDef & " 				FROM	payroll.dbo.tbl_t_cbab                                                              "
+			sDef = sDef & " 				WHERE	1=1                                                                 "
+			sDef = sDef & " 				AND		cmpCd = '"& cmpCd &"'                                         "
+			sDef = sDef & " 				AND		prvYymm = '"& prvYymm &"'                                     "
+			sDef = sDef & " 				AND		sqnNmb = '"& sqnNmb &"' 				                            "
+			sDef = sDef & " 				GROUP BY                                                                    "
+			sDef = sDef & " 						 cmpCd                                                           "
+			sDef = sDef & " 						,prvYymm                                                         "
+			sDef = sDef & " 						,sqnNmb                                                             "
+			sDef = sDef & " 						,prvDtType                                                    "
+			sDef = sDef & " 			) A                                                                             "
+			sDef = sDef & " GROUP BY                                                                            		"
+			sDef = sDef & " 		 cmpCd                                                                       	"
+			sDef = sDef & " 		,prvYymm                                                                     	"
+			sDef = sDef & " 		,sqnNmb                                                                         	"
+	'Response.write sDef
+	'Response.end
+
+	
+			
+			Set Rs = Dbcon.Execute(sDef)	
+			
+			If Not (Rs.EOF and Rs.BOF) Then			
+			
+				prv_Count	 = Rs("prv_Count")
+			
+			End If 
+			
+			Set Rs = Nothing			
+
+		
+			sDef = ""
+			sDef = sDef & " Delete From "
+			sDef = sDef & "			tbl_t_cbab"
+			sDef = sDef & " Where "
+			sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+			sDef = sDef & "		and prvYymm = '"& prvYymm &"'"
+			sDef = sDef & "		and sqnNmb = '"& sqnNmb &"'"
+		
+			If prvDtType = "" Then
+				sDef = sDef & "		and IsNull(prvDtType,'') = '"& prvDtType &"'"
+			ElseIf prvDtType <> "" Then
+				sDef = sDef & "		and prvDtType = '"& prvDtType &"'"
+			End If
+		
+			Dbcon.Execute(sDef)
+			
+			
+		If prv_Count	= "1" Then 
+		
+			sDef = ""
+			sDef = sDef & " Delete										"
+			sDef = sDef & " From	tbl_m_habc				"						
+			sDef = sDef & " Where	1=1									"
+			sDef = sDef & " And		cmpCd = '"& cmpCd &"'			"
+			sDef = sDef & " And		prvYymm = '"& prvYymm &"'		"
+			sDef = sDef & " And		sqnNmb = '"& sqnNmb &"'				"		
+			
+			Dbcon.Execute(sDef)					
+		
+		
+			sDef = ""
+			sDef = sDef & " Delete										"
+			sDef = sDef & " From	tbl_m_hacc				"						
+			sDef = sDef & " Where	1=1									"
+			sDef = sDef & " And		cmpCd = '"& cmpCd &"'			"
+			sDef = sDef & " And		prvYymm = '"& prvYymm &"'		"
+			sDef = sDef & " And		sqnNmb = '"& sqnNmb &"'				"				
+			
+			Dbcon.Execute(sDef)								
+		
+		End If 
+			
+		
+		  End Select	
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		Case	When A.sqnNmb = 'A001' Then '급여' "
+		sDef = sDef & " 			  	When A.sqnNmb = 'A002' Then '상여' "
+		sDef = sDef & " 			  	When A.sqnNmb = 'A003' Then '퇴직급여' "
+		sDef = sDef & " 			  	When A.sqnNmb = 'A004' Then '기타급1' "
+		sDef = sDef & " 			  	When A.sqnNmb = 'A005' Then '기타급2' "
+		sDef = sDef & " 			 	When A.sqnNmb = 'A010' Then '기타급3' End							as Seq_Name,"
+		sDef = sDef & " 		Case 	When IsNull(C.smlNm,'') = '' or C.smlNm = '' Then '' "
+		sDef = sDef & " 				Else C.smlNm + ' 일' 	End										as Date_Name,"
+		sDef = sDef & " 		A.sqnNmb				as sqnNmb,"
+		sDef = sDef & " 		Count(A.empCd)			as tbl_t_cbab_Count,"
+		sDef = sDef & " 		Count(B.empCd)			as tbl_t_cbac_Count"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_t_cbab A"
+		sDef = sDef & " 		Left Outer Join tbl_t_cbac B"
+		sDef = sDef & " 	On 	A.cmpCd = B.cmpCd"
+		sDef = sDef & " 	and A.prvYymm = B.prvYymm"
+		sDef = sDef & " 	and A.sqnNmb = B.sqnNmb"
+		sDef = sDef & " 	and A.empCd = B.empCd"
+		sDef = sDef & " 	and IsNull(A.prvDtType,'') = IsNull(B.prvDtType,'')"
+		sDef = sDef & " 		Left Outer Join tbl_m_hada C"
+		sDef = sDef & " 	On 	A.cmpCd = C.cmpCd"
+		sDef = sDef & " 	and IsNull(A.prvDtType,'') = C.smlCd"
+		sDef = sDef & " 	and C.lrgCd = 'prvDtType'"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	and A.prvYymm = '"& prvYymm &"'"
+		sDef = sDef & " Group By"
+		sDef = sDef & " 		C.smlNm,A.sqnNmb,IsNull(A.prvDtType,''),IsNull(B.prvDtType,'')"
+		sDef = sDef & " Order By"
+		sDef = sDef & " 		sqnNmb"	
+		'Response.write sDef
+		'Response.end
+		Set Rs1 = Dbcon.Execute(sDef)
+			
+		While Not Rs1.EOF		
+		%>
+  		<tr> 
+    	  <td><%=Rs1("Seq_Name")%>　</td>
+    	  <td><%=Rs1("Date_Name")%>　</td>
+    	  <td><%=Rs1("tbl_t_cbab_Count")%>　</td>
+    	  <td><%=Rs1("tbl_t_cbac_Count")%>　</td>
+  		</tr>
+  		<%
+	        Rs1.MoveNext
+		Wend
+
+        Set Rs1 = Nothing
+        %>
+	  </table>
+</div>
+<div class="list_header mt20">
+	<span class="pull-right">
+	<button type="button" class="btn_sky_s ml10" onclick="javascript:Go_List();"><i class="icon-exit3" style="vertical-align:-2px; color:#fff"></i> 목록</button>
+	</span>   
+</div>
+<form name="form" action="aa91.kmf" method="post">
+<input type="hidden" name="del_gubun" value="<%=del_gubun%>">
+<input type="hidden" name="search_date" value="<%=search_date%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>
+<%
+Else
+%>
+		<script language="javascript">
+			alert("오류가 발생했습니다. 다시 확인해 주십시요.")
+			document.location = "aa91.kmf?Del_Gubun=<%=Del_Gubun%>&Search_Date=<%=Search_Date%>"
+		</script>
+<% End If %>
+
+</div>
+
+</div>

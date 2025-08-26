@@ -1,0 +1,58 @@
+<%
+Process = MyRequest(Request("Process"),"x")
+Pay_Item_sqnNmb = MyRequest(Request("Pay_Item_sqnNmb"),"9")
+sqnNmb = MyRequest(Request("sqnNmb"),"x")
+lrgCd = MyRequest(Request("lrgCd"),"x")
+smlCd = MyRequest(Request("smlCd"),"x")
+Cal_Expr = Request("Cal_Expr")
+scope = MyRequest(Request("scope"),"x")
+'Response.write "aa" & scope
+'Response.end
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			Count(*)"
+sDef = sDef & "	From"
+sDef = sDef & "			tbl_m_hafd"
+sDef = sDef & "	Where"
+sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "		and	Pay_Item_sqnNmb = '" & Pay_Item_sqnNmb & "'"
+sDef = sDef & "		and	lrgCd = '" & lrgCd & "'"
+sDef = sDef & "		and	smlCd = '" & smlCd & "'"
+sDef = sDef & "		and	scope = '" & scope & "'"
+	
+Set Rs = Dbcon.Execute (sDef)
+
+Dupl = Rs(0)
+
+Set Rs = Nothing
+
+If Process = "Insert" and Dupl <> "0" Then
+%>	
+<script>
+alert("값이 중복되어 저장 하실 수 없습니다.");
+location.href = "aa32_detail.kmf?Pay_Item_sqnNmb=<%=Pay_Item_sqnNmb%>";
+</script>
+<%
+Else
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmhafd "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & sqnNmb & "'"
+	sDef = sDef & "					,'" & Pay_Item_sqnNmb & "'"
+	sDef = sDef & "					,'" & lrgCd & "'"
+	sDef = sDef & "					,'" & smlCd & "'"
+	sDef = sDef & "					,'" & Cal_Expr & "'"
+	sDef = sDef & "					,'" & Session("User_ID") & "'"
+	sDef = sDef & "					,'" & Process & "'"
+	sDef = sDef & "					,'" & scope & "'"
+'Response.write sdef
+'Response.end
+	Dbcon.Execute (sDef)
+End If
+
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<script>
+location.href = "aa32.kmf?Pay_Item_sqnNmb=<%=Pay_Item_sqnNmb%>";
+</script>

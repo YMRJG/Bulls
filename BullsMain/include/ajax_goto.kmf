@@ -1,0 +1,543 @@
+<!--#include virtual="/Payrollinc/dbcon.asp"-->
+<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+
+	empCd = request("empCd")
+'Response.write "aa" & bonsa
+	nmKrn = request("nmKrn")
+	bsYymm = Trim(Request("bsYymm"))
+
+%>
+<div class="content-wrapper11">
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--include file="tab.kmf"-->
+		      <!-- /.box-header -->
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+<%
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update_C107 'C107','','"&Left(wrkToday,7)&"'"
+
+'dbcon.execute(sDef)
+'출근 카운트 하기
+sDef=""
+sDef=sDef&" select sum(case when isnull(crtMng,'')='YY' then 1 else 0 end) as crtCnt "
+sDef=sDef&" ,sum(case when isnull(crtMng,'')<>'YY' then 1 else 0 end) as nonCrtCnt"
+sDef=sDef&" , sum(case when isnull(gngHour,'')='0' and (right(isnull(crtMng1,''),1)='Y') then 1 else 0 end) as qcrtCnt "
+sDef=sDef&" ,sum(case when isnull(qtngTime,'')<>'' and right(isnull(crtMng1,''),1)<>'Y' then 1 else 0 end) as qnonCrtCnt"
+sDef = sDef & " From tbl_t_baab a "
+sDef = sDef & " Left Outer Join (select cmpCd,empCd,wrkToday,min(crtMng) as crtMng,max(crtMng) as crtMng1,min(gngHour) as gngHour,max(qtngTime) as qtngTime from absnAndTrdn group by cmpCd,empCd,wrkToday ) c "
+sDef = sDef & " on a.cmpCd = c.cmpCd and a.empCd = c.empCd "
+sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+'sDef = sDef & " Left Outer Join tbl_d_haac d on a.cmpCd = d.cmpCd and a.fctCd=d.fctCd"
+sDef = sDef & " Where a.cmpCd = '" & session("cmpCd") & "'"
+sDef = sDef & " And left(c.wrkToday,7) = '"& bsYymm &"' "'and isnull(a.work_state,'')<>'A005' "' and len(a.empCd)='7'"
+
+'If session("idLev")="A003" Then'매니져권한
+'	sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+'End if
+'If session("userId")="C107001" Then
+'	sDef = sDef & " and A.fctCd in ('A002','A003')"
+'End if
+'If session("userId")="C107002" Then
+'	sDef = sDef & " and A.fctCd in ('A001')"
+'End if
+If empCd <> "" Then
+	sDef = sDef & " And a.empCd = '"& empCd &"'"
+End If
+If nmKrn <> "" Then
+	sDef = sDef & " And a.nmKrn like '%"& nmKrn &"%'"
+End If
+'If emp_sdprCd<>"" Then
+'	sDef = sDef & " And a.dprCd = '"& emp_sdprCd &"'"
+'End if
+sDef=sDef&" group by c.wrkToday "
+
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End If
+
+Set eRs = Dbcon.Execute(sDef)
+
+
+
+
+crtCnt=0
+noncrtCnt=0
+qcrtCnt=0
+qnoncrtCnt=0
+'tcnt=0
+If Not(eRs.eof And eRs.bof) Then
+crtCnt=eRs("crtCnt")
+noncrtCnt=eRs("noncrtCnt")
+qcrtCnt=eRs("qcrtCnt")
+qnoncrtCnt=eRs("qnoncrtCnt")
+'tcnt=eRs("tcnt")
+End If
+eRs.close
+Set eRs = Nothing
+
+'카운트 하기
+sDef=""
+sDef=sDef&" select count(*) as tcnt from tbl_t_baab A"
+sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+
+'If session("idLev")="A003" Then'매니져권한
+'	sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+'End if					
+'If session("userId")="C107001" Then
+'	sDef = sDef & " and A.fctCd in ('A002','A003')"
+'End if
+'If session("userId")="C107002" Then
+'	sDef = sDef & " and A.fctCd in ('A001')"
+'End if
+					If fctCd <> "" Then
+							sDef = sDef & "	and	A.fctCd = '" & fctCd & "'"
+
+							If dprCd <> "" Then
+								sDef = sDef & "	and	A.dprCd = '" & dprCd & "'"
+							End If
+					End If
+
+If empCd <> "" Then
+	sDef = sDef & " And a.empCd = '"& empCd &"'"
+End If
+					If nmKrn <> "" Then
+						sDef = sDef & " And a.nmKrn like '%"& nmKrn &"%' "
+					End If
+
+'If emp_sdprCd<>"" Then
+'	sDef = sDef & " And a.dprCd = '"& emp_sdprCd &"'"
+'End If
+
+Set eRs = Dbcon.Execute(sDef)
+tcnt=0
+If Not(eRs.eof And eRs.bof) Then
+tcnt=eRs("tcnt")
+End If
+eRs.close
+Set eRs = Nothing
+
+crt=CInt(crtCnt)+CInt(noncrtCnt)
+qcrt=CInt(qcrtCnt)+CInt(qnoncrtCnt)
+
+bblink=""
+'Response.write "aa" & wrkToday & wrkToday1
+if Trim(wrkToday)=Trim(wrkToday1) then
+If crt<>tcnt Then
+bblink="on"
+Else
+bblink=""
+End If
+End if
+qbblink=""
+'Response.write "aa" & wrkToday & wrkToday1
+if Trim(wrkToday)=Trim(wrkToday1) then
+If qcrt<>tcnt Then
+qbblink="on"
+Else
+qbblink=""
+End If
+End if
+%>				
+
+
+
+
+   
+				<div class="box-body table-responsive">
+
+				<!--<div class="list_header mt20">
+					<ul>
+						<li>
+							대상자 : <%=tcnt%> / 미출근자 생성 건수 : <%=crtCnt%> / 셀프출근자 : <%=noncrtCnt%>
+						</li>	
+						<li>
+							 대상자 : <%=tcnt%> / 미퇴근자 생성 건수 : <%=qcrtCnt%> / 셀프퇴근자 : <%=qnoncrtCnt%>
+						</li>	
+					</ul>
+					<span></span>	
+				</div>-->
+				<div class="tb_list">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:19%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+					</colgroup>
+					<thead>
+						<tr>
+							<th><input type="checkbox" name="allchk" id="allchk"></th>
+							<th>고객사</th>
+							<th>매니져</th>
+							<th>사원번호</th>
+							<th>성명</th>
+							<th>출근일</th>
+							<th>출근지</th>
+							<th>출퇴근</th>
+							<th>연장근로</th>
+							<th>연장시간</th>
+							<th>근무상태</th>
+							<th>직무상태</th>
+						</tr>
+					</thead>
+					</table>
+				</div>
+				<div class="tb_list left_side1" style="height:50%;overflow:scroll;">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:19%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+					</colgroup>
+					<tbody>
+				<%
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " a.empCd	as	empCd1 "
+					sDef = sDef & " ,a.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as strNm "
+					sDef = sDef & " ,a.enter_date "
+					sDef = sDef & " ,a.job "
+					sDef = sDef & " ,isnull(z.gngHour,'') as	gngHour "
+					sDef = sDef & " ,isnull(cc.qtngTime,'') as	qtngTime "
+					sDef = sDef & " ,isnull(c.addsTime,'') as	addsTime "
+					sDef = sDef & " ,isnull(c.addeTime,'') as	addeTime "
+					sDef = sDef & " ,convert(varchar(5),case when len(isnull(c.addsTime,''))='5' and len(isnull(c.addeTime,''))='5' then datediff(hour,isnull(c.addsTime,''),isnull(c.addeTime,'')) else '' end) as exten_time "
+					sDef = sDef & " ,isnull(c.wrkToday,'')	as	wrkToday "
+					sDef = sDef & " ,isnull(c.workPatten,'')	as	workPatten "
+					sDef = sDef & " ,isnull(c.workPattenbuf,'')	as	workPattenbuf "
+					sDef = sDef & " ,isnull(c.finishYn,'')	as	finishYn "
+					sDef = sDef & " ,b.cmpGngHour as	cmpGngHour "
+					sDef = sDef & " ,b.cmpQtngHour as	cmpQtngHour "
+					sDef = sDef & " ,d.fctNm as	fctNm "
+					sDef = sDef & " ,isnull(e.scmpNm,'') as	scmpNm "
+					sDef = sDef & " ,isnull(AA.nmKrn,'') as manager1 "
+					sDef = sDef & " ,C.crtMng as		crtMng "
+					sDef = sDef & " ,isnull(C.latitude,'') as		latitude "
+					sDef = sDef & " ,isnull(C.longitude,'') as		longitude "
+					sDef = sDef & " ,isnull(C.idx,999999) as		idx "
+					sDef = sDef & " ,isnull(CC.idx,999999) as		iidx "
+					sDef = sDef & " ,isnull(C.goMethod,'') as		goMethod "
+					sDef = sDef & " ,C1.cnt as		cnt "
+					sDef = sDef & " ,f.dprNm as		dprNm "
+					sDef = sDef & " From tbl_t_baab a "
+					sDef = sDef & " Left Outer Join tbl_t_baab aa on a.cmpCd = aa.cmpCd and a.manager1=aa.empCd"
+'출근데이타
+'출근데이타
+						sDef = sDef & " Left Outer Join "
+						sDef = sDef & " (select cmpCd,empCd,wrkToday "
+						sDef = sDef & " ,min(idx) as idx,sum(case when crtMng='YY' or gngHour='' or gngHour='1' then 0 else 1 end) as cnt "
+						sDef = sDef & " from absnAndTrdn Where cmpCd = '" & cmpCd & "' And left(wrkToday,7) = '"& bsYymm &"'  and isnull(gngHour,'')<>'0' "
+						sDef = sDef & " group by cmpCd,empCd,wrkToday )		 "			
+						sDef = sDef & " c1 on a.cmpCd = c1.cmpCd and a.empCd = c1.empCd "
+
+						sDef = sDef & " left outer Join absnAndTrdn c on c1.idx = c.idx "
+						sDef = sDef & " left outer Join (select cmpCd,empCd,wrkToday,min(gngHour) as gngHour from absnAndTrdn where cmpCd='"&cmpCd&"' And  left(wrkToday,7) = '"& bsYymm &"' and len(isnull(gngHour,0))=5 group by cmpCd,empCd,wrkToday) z on c1.cmpCd=z.cmpCd and c1.empCd=z.empCd and  c1.wrkToday=z.wrkToday "
+
+'출근데이타
+						sDef = sDef & " Left Outer Join "
+						sDef = sDef & " (select cmpCd,empCd,wrkToday "
+						sDef = sDef & " ,max(idx) as idx ,count(*) as cnt"
+						sDef = sDef & " from absnAndTrdn Where cmpCd = '" & cmpCd & "' And  left(wrkToday,7) = '"& bsYymm &"' and isnull(gngHour,'')='0'"
+						sDef = sDef & " group by cmpCd,empCd,wrkToday )		 "			
+						sDef = sDef & " cc1 on a.cmpCd = cc1.cmpCd and a.empCd = cc1.empCd  and c1.wrkToday=cc1.wrkToday"
+
+						sDef = sDef & " left outer Join absnAndTrdn cc on cc1.idx = cc.idx "
+
+					sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+					sDef = sDef & " Left Outer Join tbl_m_haac d on a.cmpCd = d.cmpCd and a.fctCd=d.fctCd"
+					sDef = sDef & " Left Outer Join tbl_m_haah e on a.cmpCd = e.cmpCd and c.scmpCd=e.scmpCd"
+					sDef = sDef & " Left Outer Join tbl_m_haad f on a.cmpCd = f.cmpCd and a.dprCd=f.dprCd"
+					sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+					sDef = sDef & " And left(c.wrkToday,7) = '"& bsYymm &"' "' and isnull(a.work_state,'')<>'A005' "' and len(a.empCd)='7'"
+					
+'					If session("idLev")="A003" Then'매니져권한
+'					sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+'					End If
+
+'					If session("idLev")="A003" Then'매니져권한
+'					sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+'					End If
+					
+					If empCd <> "" Then
+						sDef = sDef & " And a.empCd = '"& empCd &"' "
+					End If
+					'If nmKrn <> "" Then
+					'	sDef = sDef & " And a.nmKrn like '%"& nmKrn &"%' "
+					'End If
+					'If dprCd <> "" Then
+					'	sDef = sDef & " And a.dprCd = '"& dprCd &"'"
+					'End If
+
+'					If emp_sdprCd<>"" Then
+'						sDef = sDef & " And a.dprCd = '"& emp_sdprCd &"'"
+'					End if
+
+					
+					'If empCd <> "" Then
+					'	sDef = sDef & " And a.empCd = '"& empCd &"'"
+					'End If
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End if					
+					Set Rs = Dbcon.Execute(sDef)
+					
+
+						If Rs.EOF and Rs.BOF Then
+						%>
+						<tr>
+							<td class="text-center" colspan="17">자료가 없습니다.</td>
+						</tr>
+						<% 
+						Else
+
+						finishYn=Rs("finishYn")
+						vLoop=1
+indiYn=""
+totExten_Time=0
+While Not Rs.EOF
+						
+						fYn=Rs("finishYn")
+						If fYn="Y" Then
+							indiYn="Y"
+						End if
+						workPatten=Rs("workPatten")
+						workPattenbuf=Rs("workPattenbuf")
+						goMethod=Rs("goMethod")
+						exten_time=Rs("exten_time")
+totExten_Time=totExten_Time+CDbl(exten_time)
+						If exten_time="0" Then
+						exten_time=""
+						End if
+						
+
+						sDef=""
+						sDef=sDef&" select * from vctList where cmpCd='C107' "
+						sDef=sDef&" and empCd='"&Rs("empCd1")&"' "
+						sDef=sDef&" and startDt >='"&Rs("wrkToday")&"' and endDt <='"&Rs("wrkToday")&"'"
+						sDef=sDef&" and acpt='Y'"
+
+						Set iRs = dbcon.execute(sDef)
+
+
+						If Not(iRs.eof And iRs.bof) Then
+							'If iRs("holyType")="A001" Then
+							'workPatten="연차"
+							'End if
+							'If iRs("holyType")="A002" Then
+							'workPatten="반차(오전)"
+							'End if
+							'If iRs("holyType")="A003" Then
+							'workPatten="반차(오후)"
+							'End if
+							'If iRs("holyType")="A004" Then
+							'workPatten="포상"
+							'End if
+							'If iRs("holyType")="A005" Then
+							'workPatten="공가"
+							'End if
+							'If iRs("holyType")="A006" Then
+							'workPatten="경조"
+							'End if
+							'If iRs("holyType")="A007" Then
+							'workPatten="기타"
+							'End if
+						End If
+						iRs.close
+						Set iRs = nothing
+
+scmpNm=Rs("scmpNm")
+latitude=Rs("latitude")
+longitude=Rs("longitude")
+If scmpNm="" Then
+a = latitude & "/" & longitude
+Else
+a=scmpNm
+End if
+
+
+
+				%>
+
+
+							<tr <%If fYn="Y" then%>style="background-color:#e4e4e4;"<%End if%>>
+							<input type="hidden" name = 'RowCnt' value=<%=vLoop%>/>
+							<input type='hidden' name ='empCd1' value="<%=Rs("empCd1")%>"/>
+							<input type='hidden' name ='wrkToday2' value="<%=Rs("wrkToday")%>"/>
+							<input type="hidden" id="tdArr" name="tdArr" value="">
+							<input type="hidden" id="process" name="process" value="">
+							
+							<td style="margin:auto 0;"><input type='hidden' name ='idx' id='idx<%=vLoop%>' value="<%=Rs("idx")%>"/>
+							<input type='hidden' name ='iidx' id='iidx<%=vLoop%>' value="<%=Rs("iidx")%>"/>
+							<input type="checkbox" name="chk"  id="chk<%=vLoop%>" value="<%=Rs("idx")%>"> <%=goMethod%></td>
+							<td><%=Rs("fctNm")%><br><%=Rs("dprNm")%></td>
+							<td><%=Rs("manager1")%></td>
+							<td style='<%If Left(Rs("crtMng"),1) = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' ><%=Rs("empCd1")%></td>
+							<td style='<%If Left(Rs("crtMng"),1) = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' ><%=Rs("strNm")%> </td>
+							<td><%=Rs("wrkToday")%></td>
+							<td><%=a%><br>
+							<small class="label bg-purple" style="cursor:hand;" data-toggle="modal" data-target="#modal-upload" onclick="goMap('<%=latitude%>','<%=longitude%>');" >지도보기</small>&nbsp;&nbsp;&nbsp;&nbsp;<%If Rs("cnt") > 1 then%><small class="label bg-maroon" style="cursor:hand;" onclick="goPage('aaF60_view.kmf','<%=Rs("empCd1")%>','<%=Rs("wrkToday")%>');" ><%=Rs("cnt")%>곳</small><%End if%>
+							</td>
+
+							<td><input type="text" class='input_s_80' style='text-align:center;' id="gngHour<%=vLoop%>" name='gngHour' <%If fYn="Y" then%>readonly<%End if%> value='<%=Rs("gngHour")%>' onkeyup='chkchk(this.value,<%=vLoop%>);' onFocus="this.select();"/><br>
+								<input type="text" class='input_s_80' style='text-align:center;' id="qtngTime<%=vLoop%>" name='qtngTime' <%If fYn="Y" then%>readonly<%End if%> value='<%=Rs("qtngTime")%>' onkeyup='chkchk(this.value,<%=vLoop%>);' onFocus="this.select();"/>
+							</td>
+							<td><input type="text" class='input_s_80' style='text-align:center;' id="addsTime<%=vLoop%>" name='addsTime' <%If fYn="Y" then%>readonly<%End if%> value='<%=Rs("addsTime")%>' onkeyup='chkchk(this.value,<%=vLoop%>);' onFocus="this.select();"/><br>
+								<input type="text" class='input_s_80' style='text-align:center;' id="addeTime<%=vLoop%>" name='addeTime' <%If fYn="Y" then%>readonly<%End if%> value='<%=Rs("addeTime")%>' onkeyup='chkchk(this.value,<%=vLoop%>);' onFocus="this.select();"/>
+							</td>
+							<td><%=exten_time%></td>
+							<td>
+							<%
+							If workPatten="연차" Or workPatten="반차(오전)" Or workPatten="반차(오후)" Or workPatten="포상" Or workPatten="공가" Or workPatten="경조" Or workPatten="경조사" Or workPatten="훈련" Or workPatten="대휴" Or workPatten="유결" Then
+							aYn="Y"
+							Else
+							aYn=""
+							End if
+							
+							If fYn="Y" Or aYn="Y" then%>
+
+							<%=workPatten%><input type="hidden" style='text-align:center;' name='workPatten<%=vLoop%>' id='workPatten' readonly value="<%=workPatten%>">
+							<%else%>
+								<select name="workPatten"  id='workPatten<%=vLoop%>' class="form-control">
+									<option value="근무" <%if workPatten="근무" then%>selected<%End if%>>근무</option>
+									<!--<option value="연차" <%if workPatten="연차" then%>selected<%End if%>>연차</option>
+									<option value="반전" <%if workPatten="반전" then%>selected<%End if%>>반차(오전)</option>
+									<option value="반후" <%if workPatten="반후" then%>selected<%End if%>>반차(오후)</option>
+									<option value="포상" <%if workPatten="포상" then%>selected<%End if%>>포상</option>
+									<option value="공가" <%if workPatten="공가" then%>selected<%End if%>>공가</option>
+									<option value="경조" <%if workPatten="경조" then%>selected<%End if%>>경조</option>
+									<option value="훈련" <%if workPatten="훈련" then%>selected<%End if%>>훈련</option>
+									<option value="대휴" <%if workPatten="대휴" then%>selected<%End if%>>대휴</option>
+									<option value="유결" <%if workPatten="유결" then%>selected<%End if%>>유결</option>-->
+									<option value="결근" <%if workPatten="결근" then%>selected<%End if%>>결근</option>
+									<option value="휴무" <%if workPatten="휴무" then%>selected<%End if%>>휴무</option>
+									<option value="무결" <%if workPatten="무결" then%>selected<%End if%>>무급휴직</option>
+									<option value="휴근" <%if workPatten="휴근" then%>selected<%End if%>>휴일근무</option>
+									<option value="육휴" <%if workPatten="육휴" then%>selected<%End if%>>육아휴직</option>
+									<option value="산휴" <%if workPatten="산휴" then%>selected<%End if%>>출산휴가</option>
+									<option value="출휴" <%if workPatten="출휴" then%>selected<%End if%>>배우자출산</option>
+									<option value="돌봄" <%if workPatten="돌봄" then%>selected<%End if%>>가족돌봄</option>
+									<option value="상병" <%if workPatten="상병" then%>selected<%End if%>>상병휴직</option>
+									<option value="공상" <%if workPatten="공상" then%>selected<%End if%>>공상휴직</option>
+									<option value="산재" <%if workPatten="산재" then%>selected<%End if%>>산재휴직</option>
+									<option value="일휴" <%if workPatten="일휴" then%>selected<%End if%>>일반휴직</option>
+								</select>
+							<%End if%>
+							<%If fYn="Y" then%>(마감)<%End if%>
+							</td>
+							<td>
+							<%If fYn="Y" Then
+							Select Case UCase(workPattenbuf)
+							Case "팀장"
+								workPattenbufNm="sp팀장"
+							Case "K행"
+								workPattenbufNm="KA행사"
+							Case "K순"
+								workPattenbufNm="KA순회"
+							Case "K고"
+								workPattenbufNm="KA고정"
+							Case "D순"
+								workPattenbufNm="DB순회"
+							Case "일반"
+								workPattenbufNm="일반"
+							Case Else
+								workPattenNm=""
+							End select
+							%>
+							<%=workPattenbufNm%><input type="hidden" style='text-align:center;' name='workPattenbuf' id='workPattenbuf<%=vLoop%>' readonly value="<%=workPattenbuf%>">
+							<%else%>
+								<select name="workPattenbuf" id='workPattenbuf<%=vLoop%>' class="form-control">
+									<option value="일반" <%if UCase(workPattenbuf)="일반" then%>selected<%End if%>>일반</option>
+									<option value="팀장" <%if UCase(workPattenbuf)="팀장" then%>selected<%End if%>>SP팀장</option>
+									<option value="K행" <%if UCase(workPattenbuf)="K행" then%>selected<%End if%>>KA행사</option>
+									<option value="K순" <%if UCase(workPattenbuf)="K순" then%>selected<%End if%>>KA순회</option>
+									<option value="K고" <%if UCase(workPattenbuf)="K고" then%>selected<%End if%>>KA고정</option>
+									<option value="D순" <%if UCase(workPattenbuf)="D순" then%>selected<%End if%>>DB순회</option>
+								</select>
+							<%End if%>
+							<%If fYn="Y" then%>(마감)<%End if%>
+							</td>
+						</tr>
+
+				<%
+								
+								Rs.MoveNext
+								vLoop = vLoop + 1
+	
+							Wend
+						End If
+						
+						Rs.Close
+						Set Rs = Nothing
+				%>
+					</tbody>
+					</table>
+					</form>
+				</div> 
+				<div class="pull-right">총연장시간 : <%=totExten_Time%> </div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+</div>
+<script>
+
+	function goMap(lati,longi){
+
+	   //var param = $("form[name=form]").serialize();
+	   param="latitude="+lati+"&longitude="+longi;
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/common_Files/mapView.html",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#mapContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+
+	  
+
+	}
+
+</script>

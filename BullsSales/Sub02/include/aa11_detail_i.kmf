@@ -1,0 +1,806 @@
+<% 
+	
+	cusCd = Request("cusCd")
+	scmpCd = Request("scmpCd")
+ 
+If scmpCd="" Then
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			convert(int,isnull(max(right(scmpCd,5)),'0')) as max_scmpcd  "
+		
+		sDef = sDef & "	 From tbl_m_haah h "
+
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "' and left(scmpCd,1)='Z'"'고객사 무시하고 일련번호로 매김
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF or Rs.BOF) Then
+
+			MAX_scmpCd=CInt(Rs("MAX_scmpCd"))+1
+			MAX_scmpCd_LEN = Len(MAX_scmpCd)
+
+
+			If MAX_scmpCd_LEN = "5" Then
+				MAX_scmpCd = MAX_scmpCd
+			ElseIf MAX_scmpCd_LEN = "4" Then
+				MAX_scmpCd = "0"&MAX_scmpCd
+			ElseIf MAX_scmpCd_LEN = "3" Then
+				MAX_scmpCd = "00"&MAX_scmpCd
+			ElseIf MAX_scmpCd_LEN = "2" Then
+				MAX_scmpCd = "000"&MAX_scmpCd
+			ElseIf MAX_scmpCd_LEN = "1" Then
+				MAX_scmpCd = "0000"&MAX_scmpCd
+			End If
+		scmpCd="Z"&MAX_scmpCd
+		End If
+		Rs.close
+		Set Rs = nothing
+
+else'scmpCd
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			*,isnull(h.zesagent,'') as zesagent "
+		
+		sDef = sDef & "	 From tbl_m_haah h "
+
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+		'sDef = sDef & "		and cusCd = '" & cusCd & "' "
+		
+		sDef = sDef & "		and scmpCd = '" & scmpCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF or Rs.BOF) Then
+			scmpCd = Rs("scmpCd")
+			scmpNm = Rs("scmpNm")
+			channel = Rs("channel")
+			store = Rs("store")
+			area = Rs("area")
+			bunryu = Rs("bunryu")
+			mbunryu = Rs("mbunryu")
+			sbunryu = Rs("sbunryu")
+			zesagent = Rs("zesagent")
+			jigum = Rs("jigum")
+			mgNm = Rs("mgNm")
+			spNm = Rs("spNm")
+			sido = Rs("sido")
+			gugun = Rs("gugun")
+			xCoordi = Rs("xCoordi")
+			yCoordi = Rs("yCoordi")
+			scmpZip = Rs("scmpZip")
+			scmpAddr = Rs("scmpAddr")
+			gotoMethod = Rs("gotoMethod")
+			gotoStart = Rs("gotoStart")
+			gotoEnd = Rs("gotoEnd")
+			memo = Rs("memo")
+			shape = Rs("shape")
+			teamNo = Rs("teamNo")
+			team = Rs("team")
+			storeGu = Rs("storeGu")
+			scmpScale = Rs("scmpScale")
+			scmpPos = Rs("scmpPos")
+			historyMent = Rs("historyMent")
+			chongpanGu = Rs("chongpanGu")
+			marketgu1 = Rs("marketgu1")
+			marketgu2 = Rs("marketgu2")
+			baljuTarget = Rs("baljuTarget")
+			Process = "Save"
+		Else
+			scmpCd = ""
+			scmpNm = ""
+			Process = "Insert"
+		End If
+
+ 
+	Set Rs = Nothing
+End If
+'Response.write sDef
+%>
+<script language="javascript">
+$(function() {
+
+	setCookie( 'sid', '<%=session("userId")%>' , 1 );
+
+});
+	function Row_Save(){
+
+//alert(form.scmpCd.value);
+		if(form.scmpCd.value == "") {
+			alert("매장 코드는 필수입력 항목입니다.");
+			form.scmpCd.focus();
+			return;
+		}	
+
+		if(form.scmpNm.value == "") {
+			alert("매장명은 필수입력 항목입니다.");
+			form.scmpNm.focus();
+			return;
+		}
+		if(confirm("수정 하시겠습니까?")) {
+			form.Process.value = "Save";
+			form.action = "aa11_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			form.Process.value = "Delete";
+			form.action = "aa11_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		form.action = "aa11.kmf";
+		form.submit();
+	}
+
+	function SearchPost(scmpZip, scmpAddr) {
+		window.open("../Common_Files/SearchPost.html?scmpZip="+scmpZip+"&scmpAddr="+scmpAddr ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.scmpBoss_Id1.value.length == 6) {
+				el.scmpBoss_Id2.focus();
+			}
+		}
+
+		return;
+	}
+
+function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('sido').value = siNm;
+	//document.getElementById('gugun').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	//alert(id);
+	/*
+	id=getCookies("sid");
+	var _params={userId:id};
+	//alert(_params);
+	$.ajax({
+		type:"POST",
+		url: "/tmpLogin_Ok.kmf",
+		data: _params,
+		success:function() {
+			//alert('aa');
+			},
+		error:function(request,status,error){
+			alert("오류가 발생 했습니다");
+		   }
+	});	
+	*/
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#sido").val(siNm);
+			$("#gugun").val(sggNm);
+			$("#"+zip).val(zipNo);
+} 
+function jusoCallBack1(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('sido').value = siNm;
+	//document.getElementById('gugun').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#"+zip).val(zipNo);
+} 
+
+	 
+	function goZipcode(val,val1,val2){
+		var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+		//var pop = window.open("/include/zipcode.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+
+	function Cng_FacCode() {
+		form.submit();
+	}
+/*주소로 좌표 얻기 */
+function searchAddressToCoordinate(address) {
+  naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],
+      point = new naver.maps.Point(item.x, item.y);
+	  $('#xCoordi').val(item.x);
+	  $('#yCoordi').val(item.y);
+	//alert(item.x+':'+item.y);
+    if (item.roadAddress) {
+      htmlAddresses.push('[도로명 주소] ' + item.roadAddress);
+    }
+
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      '<h4 style="margin-top:5px;">검색 주소 : '+ address +'</h4><br />',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+    map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+function csSelect(val) {
+//alert(document.form.scmpNm.nm);
+
+//alert($('#channel').text().trim());
+//alert($('#store').text().trim());
+$('#scmpNm').val($('#channel').text().trim() + val);
+/*
+$.ajax({
+	type: "POST",
+	url: "/ajax/ajax_store.kmf",
+	data: { 'store': val },
+	dataType:"json",
+	async: false,
+	cache: false,
+	success: function (data) {
+		
+		//alert(data.ResultMessage);
+		if (data.ResultType == "Y") {
+		//alert(data.ResultData);
+			$('#scmpNm').val($('#channel').text().trim() + data.ResultData);
+		} else {
+		//alert(data.ResultData);
+		}
+	}
+});
+*/
+}
+function csClear() {
+
+}
+// 페이지 초기화 재귀 Submit
+function Init_Page_Submit() {
+	//sform.Page.value = "";
+	//sform.emp_Work_State.checked = false;
+	//sform.fctCd.value = '';
+	form.submit();
+}
+function brSelect(val) {
+//alert(val);
+//이후 ajax
+       $.ajax({
+            type: "POST",
+            url: "/ajax/ajax_bunryu.kmf",
+            data: { 'channel': val },
+			dataType:"json",
+            async: false,
+            cache: false,
+            success: function (data) {
+                
+					//$("#bunryu").append("<option value=''></option>");
+				
+                if (data.ResultType == "Y") {
+					$('#bunryu option:first').remove();
+					$("#bunryu").append("<option value='"+data.ResultData+"'>"+data.ResultDataNm+"</option>");
+				} else {
+					alert(data.ResultMessage);
+					$('#bunryu option:first').remove();
+				}
+			}
+        });
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>매장관리<%'=sDef%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">매장관리</li>
+      </ol>
+   </section>
+<%
+'Response.write sDef
+%>
+	<form name="form" name="aa11_detail.kmf" method="post">
+	<input type="hidden" name="Process" value="<%=Process%>">
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<!--<input type="hidden" name="scmpCd" value="<%=Right(scmpCd,4)%>">-->
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+							<tr align="center">
+								<th><span ><i class="fa fa-check" style="color:red;"></i>매장코드</span></td>
+								<td class="text-left"><input size="4" class="form-control" name="scmpCd" value="<%=scmpCd%>" maxlength="4" readonly></td>
+								<th><span ><i class="fa fa-check" style="color:red;"></i>매장명</span></td>
+								<td class="text-left"><input class="form-control" name="scmpNm" id="scmpNm" value="<%=scmpNm%>" readonly></td>
+								<th></td>
+								<td class="text-left"></td>
+							</tr>
+							<tr>
+								<th><span >채널</span></td>
+								<td class="text-left">
+						
+		  <%If channel="" then%>
+			<select class="form-control select2" name='channel' id="channel" title="channel" onchange="brSelect(this.value);">
+
+		    </select>      
+		  <%else%>
+			  <select class="form-control select2" name='channel' id="channel" title="channel" onchange="brSelect(this.value);">
+			  <%
+			  sDef="select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='channel'"' and fctCd in ('A184','A185','A190','A191','A192','A193','A194')"
+			  Set sRs = Dbcon.execute(sDef)
+			  If Not(sRs.eof And sRs.bof) Then
+			  Do Until sRs.eof
+			  %>
+			  <option <%If channel=sRs("smlCd") then%>selected<%End if%> value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+			  <%
+			  sRs.movenext
+			  Loop
+			  End If
+			  sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		  <%End If%>
+
+						
+
+								</td>
+								<th><span >도매처</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="zesagent" value="<%=zesagent%>"></td>
+								<th>형태</td>
+								<td class="text-left"><input type="text" class="form-control" name="shape" value="<%=shape%>"></td>
+							</tr>
+
+							<!--<tr align="center">
+								<th><span >불스원서비스<br><br>담당자</span></td>
+								<td class="text-left">
+								<input size="13" class="form-control" name="mgNm" value="<%=mgNm%>" maxlength="13"></td>
+								<th><span >영업사원</span></td>
+								<td class="text-left">
+								<input size="13" class="form-control" name="spNm" value="<%=spNm%>"></td>
+								<th></th>
+								<td class="text-left"></td>
+												
+							</tr>-->
+							<tr align="center">
+
+								<th><span >구분</span></td>
+								<td class="text-left">
+		  <%If storeGu="" then%>
+			<select class="form-control select2" name='storeGu' id="storeGu" title="storeGu">
+
+		    </select>      
+		  <%else%>
+			  <select class="form-control select2" name='storeGu' id="storeGu" title="storeGu">
+			  <%
+			  sDef="select distinct storeGu  from tbl_m_haah where cmpCd='"&cmpCd&"' and left(scmpCd,1)='Z'"' and fctCd in ('A184','A185','A190','A191','A192','A193','A194')"
+			  Set sRs = Dbcon.execute(sDef)
+			  If Not(sRs.eof And sRs.bof) Then
+			  Do Until sRs.eof
+			  %>
+			  <option <%If storeGu=sRs("storeGu") then%>selected<%End if%> value="<%=sRs("storeGu")%>"><%=sRs("storeGu")%></option>
+			  <%
+			  sRs.movenext
+			  Loop
+
+			  End If
+			  sRs.close
+			  Set sRs = nothing		  
+			  %>				
+			  </select>
+		  <%End If%>
+
+
+								</td>								
+								<th><span >No</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="teamNo" value="<%=teamNo%>"></td>								
+								<th><span >팀</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="team" value="<%=team%>"></td>
+							</tr>
+							<tr align="center">
+
+								<th><span >규모</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="scmpScale" value="<%=scmpScale%>"></td>								
+								<th><span >POS</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="scmpPos" value="<%=scmpPos%>"></td>								
+								<th><span >이력</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="historyMent" value="<%=historyMent%>"></td>
+							</tr>
+							<tr align="center">
+
+								<th><span >총판구분</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="chongpanGu" value="<%=chongpanGu%>"></td>								
+								<th><span >시장구분1</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="marketgu1" value="<%=marketgu1%>"></td>								
+								<th><span >시장구분2</span></td>
+								<td class="text-left"><input type="text" class="form-control" name="marketgu2" value="<%=marketgu2%>"></td>
+							</tr>
+							<tr align="center">
+								<th><span >발주대상</span></td>
+								<td class="text-left"><input type="text" class="form-control" id="baljuTarget" name="baljuTarget" value="<%=baljuTarget%>"></td>
+								<th>지역</th>
+								<td>
+								<select name="area" class="form-control" disabled>
+								<option <%If area = "" then%>selected<%End if%> value="">저장시 지역 자동선택 됩니다.</option>
+<%
+sDef=""
+sDef="select * from tbl_m_hada a where cmpCd='"&cmpCd&"' and lrgCd='area'"
+
+Set eRs = dbcon.execute(sDef)
+
+If Not(eRs.eof And eRs.bof) Then
+Do Until eRs.eof
+%>
+								<option <%If area = eRs("smlCd") then%>selected<%End if%> value="<%=eRs("smlCd")%>"><%=eRs("smlNm")%></option>
+<%
+eRs.movenext
+Loop
+End If
+eRs.close
+Set eRs = nothing
+%>
+								</select>
+								</td>
+								
+								<th><span >지점</span></td>
+								<td class="text-left">
+								<select name="jigum" class="form-control" disabled>
+								<option <%If area = "" then%>selected<%End if%> value="">저장시 지점 자동선택 됩니다.</option>
+<%
+sDef=""
+sDef="select * from tbl_m_hada a where cmpCd='"&cmpCd&"' and lrgCd='jigum'"
+
+Set eRs = dbcon.execute(sDef)
+
+If Not(eRs.eof And eRs.bof) Then
+Do Until eRs.eof
+%>
+
+								<option <%If jigum=eRs("smlCd") then%>selected<%End if%> value="<%=eRs("smlCd")%>"><%=eRs("smlNm")%></option>
+<%
+eRs.movenext
+Loop
+End If
+eRs.close
+Set eRs = nothing
+%>
+								</select>
+								</td>
+								
+							</tr>
+							<tr align="center">
+								<th><span ><i class="fa fa-check" style="color:red;"></i>우편번호</span></td>
+								<td class="text-left">		
+									<div class="input-group input-group-sm">
+										<input type="text" class="form-control" id="scmpZip" name="scmpZip" readonly value="<%=scmpZip%>"> 
+										<span class="input-group-btn">
+										<button type="button" class="btn btn-info btn-flat"  Onclick="goZipcode('scmpZip','scmpAddr','scmpAddr1');">검색</button>
+										</span>
+									</div>
+								</td>
+								<th><i class="fa fa-check" style="color:red;"></i>주소</td>
+								<td><input ID="scmpAddr" class="form-control" name="scmpAddr" readonly value="<%=scmpAddr%>"></td>
+								<td><input ID="scmpAddr1" class="form-control" name="scmpAddr1" value="<%=scmpAddr1%>"></td>
+							</tr>
+							<tr>
+							  <th><i class="fa fa-check" style="color:red;"></i>x좌표(경도)</td>
+							  <td>
+								<input type="text" class="form-control" name="xCoordi" id="xCoordi" readonly value="<%=xCoordi%>">
+							  </td>
+							  <th><i class="fa fa-check" style="color:red;"></i>y좌표(위도)</td>
+							  <td>
+								<input type="text" class="form-control" Name="yCoordi"  id="yCoordi" readonly value="<%=yCoordi%>">
+							  </td>
+							  <th><i class="fa fa-check" style="color:red;"></i>지역2</td>
+							  <td>
+								<input type="text" class=input_s_30 Name="sido"  id="sido" readonly value="<%=sido%>"> / <input type="text" class=input_s_30 Name="gugun"  id="gugun" readonly value="<%=gugun%>">
+							  </td>
+							</tr>
+							<%If xCoordi<>"" then%>
+							<tr>
+							  <th colspan="6">
+									<div id="map" style="width:100%;height:100px;"></div>
+									<code id="snippet" class="snippet"></code>
+							  </th>
+							</tr>
+							<%End if%>
+							<tr>
+							   <th>메모</td>
+								<td colspan="5"><textarea name="memo" style="width:100%" rows="5"><%=memo%></textarea></td>
+							</tr>
+						</table>
+					</div>
+			<h2 class="page-header">*환경설정</h2>
+			<div class="tb_list">
+			<table>
+			<caption>매장</caption>
+			<colgroup>
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+				<col style="width:16.6666666667%;">
+			</colgroup>
+			<tbody>
+				<tr>
+					<th>출퇴근방법</th>
+					<td>
+						<input type="radio" id="gotoMethod" name="gotoMethod" <%If gotoMethod="1" then%>checked<%End if%> value="1">GPS&nbsp;&nbsp;&nbsp;&nbsp;
+						<input type="radio" id="gotoMethod" name="gotoMethod" <%If gotoMethod="2" then%>checked<%End if%> value="2">QR 코드<br>
+						<input type="radio" id="gotoMethod" name="gotoMethod" <%If gotoMethod="3" then%>checked<%End if%> value="3">로그인
+						<input type="radio" id="gotoMethod" name="gotoMethod" <%If gotoMethod="4" then%>checked<%End if%> value="4">장부사용
+					</td>
+					<th>오픈시간</th>
+					<td>
+						<input type="text" class="form-control" id="gotoStart" name="gotoStart" value="<%=gotoStart%>" placeholder="예) 09:00">
+					</td>
+					<th>종료시간</th>
+					<td>
+						<input type="text" class="form-control" id="gotoEnd" name="gotoEnd" value="<%=gotoEnd%>" placeholder="예) 18:00">
+					</td>
+				</tr>
+
+				</tbody>
+				</table>
+				</div>
+			<br>
+			<br>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<!--include virtual="/include/select2Js.kmf"-->
+<script>
+var map = new naver.maps.Map('map', {
+    center: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    zoom: 15
+});
+
+var marker = new naver.maps.Marker({
+    position: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    map: map
+});
+
+
+var infoWindow = new naver.maps.InfoWindow({
+  anchorSkew: true
+});
+
+map.setCursor('pointer');
+
+    //Date picker
+    $('#buildDay').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    });
+</script>
+
+<script>
+	$("#channel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "channel을 선택하세요",
+
+		allowClear: true
+
+
+	});
+	$("#zesagent").select2({
+		
+			ajax: {
+			  url: '/data/select2_zesagent.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "제스프리 거래처를 선택하세요",
+
+		allowClear: true
+
+
+	});
+	$("#storeGu").select2({
+		
+			ajax: {
+			  url: '/data/select2_storeGu.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "구분를 선택하세요",
+
+		allowClear: true
+
+
+	});
+	$("#mbunryu").select2({
+		
+			ajax: {
+			  url: '/data/select2_mbunryu.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "분류를 선택하세요",
+
+		allowClear: true
+
+
+	});
+	$("#sbunryu").select2({
+		
+			ajax: {
+			  url: '/data/select2_sbunryu.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "분류를 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+/*
+	$("#store").select2({
+		
+			ajax: {
+			  url: '/data/select2_store.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "store를 선택하세요",
+
+		allowClear: true
+
+
+	});
+	*/
+</script>

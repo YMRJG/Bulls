@@ -1,0 +1,62 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+
+hand_phone=request("hand_phone")
+passno=request("passno")
+cmpCd=session("cmpCd")
+
+If passno="N" then
+	sDef=""
+	sDef=sDef&" select * "
+	sDef=sDef&" from tbl_t_interview a "
+	sDef=sDef&" where a.cmpCd='C107' and hand_phone='" & hand_phone & "' "
+
+	Set oRs = Server.CreateObject("ADODB.Recordset")
+	oRs.Open sDef, dbcon, 1,3
+
+	ResultType=""
+	if Not(oRs.eof And oRs.bof) Then
+
+		ResultType="Y"
+		ResultMessage="불합격처리 취소되었습니다."
+
+		oRs("passYn")=""
+		oRs.update
+	else
+		ResultType="N"
+		ResultMessage="자료확인요망"
+	End if
+
+	oRs.close
+	Set oRs = Nothing
+Else
+	sDef=""
+	sDef=sDef&" select * "
+	sDef=sDef&" from tbl_t_interview a "
+	sDef=sDef&" where a.cmpCd='C107' and hand_phone='" & hand_phone & "' "
+'Response.write sDef
+	Set oRs = Server.CreateObject("ADODB.Recordset")
+	oRs.Open sDef, dbcon, 1,3
+
+	ResultType=""
+	if Not(oRs.eof And oRs.bof) Then
+
+		ResultType="Y"
+		ResultMessage="합격처리 취소되었습니다."
+
+		oRs("passYn")=""
+		oRs.update
+	else
+		ResultType="N"
+		ResultMessage="자료확인요망"
+	End if
+
+	oRs.close
+	Set oRs = Nothing
+
+End if
+
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>"}

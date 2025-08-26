@@ -1,0 +1,200 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+%>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+<style type="text/css">
+	.imagePreview{
+	width: 180px;
+	height: 180px;
+	  background-position: center center;
+	  background-size: cover;
+	  -webkit-box-shadow: 0 0 1px 1px rgba(0, 0, 0, .3);
+	  display: inline-block;
+	}
+</style>
+<script	src="/js/jquery-1.11.1.min.js"></script>
+ 
+<script src="/js/jquery.nailthumb.1.1.min.js"></script>
+<link rel="stylesheet" href="/css/jquery.nailthumb.1.1.min.css">
+<script>
+// html5의 Canvas를 사용해서 이미지 리사이징이 가능한지 판별하는 메소드
+//function isImageResizable() {
+//	var isCanvasUsable = !!document.createElement('canvas').getContext;
+//	var isLowerIE = false;
+//
+//	if($.browser.msie) {
+//		if($.browser.version < 10) {	// IE9은 Canvas는 쓸 수 있지만 file input에서 file Object를 가져오지 못해 제외
+//			isLowerIE = true;
+//		}
+//	}
+//
+//	return isCanvasUsable && !isLowerIE;
+//}
+
+$(function() {
+	function rand(min, max) {
+	  return Math.floor(Math.random() * (max - min + 1)) + min;
+	}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	function resizeImg(file,nm) {
+					
+					if(file.type.match(/image.*/)) {
+						// Load the image
+						var reader = new FileReader();
+						
+						reader.onload = function (readerEvent) {
+							var image = new Image();
+							image.onload = function (imageEvent) {
+
+								// Resize the image
+								var canvas = document.createElement('canvas'),
+								max_size = 1280,
+								width = image.width,
+								height = image.height;
+
+								if (width > height) {
+									if (width > max_size) {
+										height *= max_size / width;
+										width = max_size;
+									}
+								} else {
+									if (height > max_size) {
+										width *= max_size / height;
+										height = max_size;
+									}
+								}
+								canvas.width = width;
+								canvas.height = height;
+								canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+								var dataUrl = canvas.toDataURL('image/jpeg');
+								//var dataUrl = canvas.toDataURL('image/jpeg', 0.90);	// 이미지 퀄리티 조절도 가능...
+								var resizedImage = dataURLToBlob(dataUrl);	// 이미지를 바이너리 형태로 변환?
+									// 이미지가 리사이즈 되었으면 파일 업로드하는 메소드 호출
+									$.event.trigger({
+										type: "imageResized",
+										blob: resizedImage,
+										url: dataUrl,
+										nm: nm
+									});
+								return false;
+							}//image.onload = function (imageEvent) 
+							image.src = readerEvent.target.result;
+						}//reader.onload = function (readerEvent) 
+						reader.readAsDataURL(file);
+				}//if(file.type.match(/image.*/))
+	}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// fileInput Object에 값이 변경될 때
+		$("#_inputFile").click(function(){
+			// 이미지 리사이즈 가능한 브라우져가 아니라면 일반적인 업로드로...
+		//1번
+				if ($("#file").val() != "")
+				{
+					var file = $("#file").prop('files')[0];	// file Object get... 
+					resizeImg(file,"jFilename");
+				}
+				if ($("#file1").val() != "")
+				{
+					var file1 = $("#file1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"jFilename1");
+				}
+				alert("저장완료");
+
+		});//$("#_inputFile").click(function(){
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		// String to Binary 메소드 같은데 구글링으로 얻어온 것이라 자세한 내용은 모름 ㅎㅎ
+		var dataURLToBlob = function(dataURL) {
+			var BASE64_MARKER = ';base64,';
+			if (dataURL.indexOf(BASE64_MARKER) == -1) {
+				var parts = dataURL.split(',');
+				var contentType = parts[0].split(':')[1];
+				var raw = parts[1];
+
+				return new Blob([raw], {type: contentType});
+			}
+
+			var parts = dataURL.split(BASE64_MARKER);
+			var contentType = parts[0].split(':')[1];
+			var raw = window.atob(parts[1]);
+			var rawLength = raw.length;
+
+			var uInt8Array = new Uint8Array(rawLength);
+
+			for (var i = 0; i < rawLength; ++i) {
+				uInt8Array[i] = raw.charCodeAt(i);
+			}
+
+			return new Blob([uInt8Array], {type: contentType});
+		}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+		$(document).on("imageResized", function (event) {
+			var today = new Date();   
+			var year = today.getFullYear();
+			var month = ('0' + (today.getMonth() + 1)).slice(-2);
+			var day = ('0' + today.getDate()).slice(-2);
+			var dateString = year + month + day;
+
+			var hours = ('0' + today.getHours()).slice(-2); 
+			var minutes = ('0' + today.getMinutes()).slice(-2);
+			var seconds = ('0' + today.getSeconds()).slice(-2); 
+
+			var timeString = hours+ minutes+ seconds;
+			var i = rand(1, 100);
+			var data = new FormData($("form[id*='_imageUploadForm']")[0]);
+			if (event.blob && event.url) {
+				// 리사이즈 된 이미지 첨부, 파일명은 실제 선택한 파일명을 넘겨 서버단에서 처리하도록...
+				data.append('Filedata', event.blob, dateString+'_'+timeString+'_'+i+'.png');
+				data.append('file_name', event.nm);
+		//alert(data.file_name);
+				$.ajax({
+					url: "up_ok2.kmf",
+					enctype: 'multipart/form-data', 
+					data: data,
+					cache: false,
+					contentType: false,
+					processData: false,
+					type: 'POST',
+					success:function() {
+						//form.submit();
+						//alert("저장완료1.");
+						
+						},
+					error : function(err){
+						alert("파일 업로드를 할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+					}
+				});
+			}
+		});
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+});//$(function() 
+</script> 
+</head>
+
+<body>
+<!-- file input을 form 밖에 두는 이유는 리사이징 한 내용을 동적으로 form 안에 넣어 submit 하기 위함 -->
+<form id="_imageUploadForm" name="form">
+<input type="file" name="Filedata1" id="file" title="사진등록"><br>
+<input type="file" name="Filedata1" id="file1" title="사진등록"><br>
+</form>
+<button type="button" id="_inputFile">올리기</button>
+
+</body>

@@ -1,0 +1,543 @@
+
+<script language="javascript">
+function goPage(val,val1){
+	sform.fctCd.value=val1;
+	sform.action=val;
+	sform.submit();
+}
+// 이전 페이지
+function Prev_page(page){
+	if (page < 1) {
+		xform.page.value = 1;
+	} else {
+		xform.page.value = page;
+	}
+	xform.submit();
+}
+
+// 다음 페이지
+function Next_page(page) {
+	if (parseInt(page) > parseInt(xform.Totalpage.value)){
+		xform.page.value = xform.Totalpage.value;
+	} else {
+		xform.page.value = page;
+	}
+	xform.submit();
+}
+
+// 선택 페이지
+function Go_page(page){
+	xform.where.value = 'page';
+	xform.page.value = page;
+	xform.submit();
+}
+
+// 페이지 초기화 재귀 Submit
+function Init_page_Submit() {
+	xform.page.value = "";
+	xform.wrkState_S.checked = false;
+	xform.submit();
+}
+
+function Row_New() {
+	var frm = document.sform;
+	if(frm.fctCd.value == ""){
+		alert("사업장을 넣어주세요");
+		return;
+	}
+	if(frm.psf.value == ""){
+		alert("직종분류를 넣어주세요");
+		return;
+	}
+	if(frm.yymm.value == ""){
+		alert("기준년월을 넣어주세요");
+		return;
+	}
+	if(frm.sortName.value == ""){
+		alert("구분을 넣어주세요");
+		return;
+	}
+	if(frm.supplyAmt.value == ""){
+		alert("공급가액을 넣어주세요");
+		return;
+	}
+	if(frm.taxAmt.value == ""){
+		alert("세액을 넣어주세요");
+		return;
+	}
+	if(frm.totalAmt.value == ""){
+		alert("합계를 넣어주세요");
+		return;
+	}
+	if(confirm("저장하시겠습니까?")) {
+		sform.action="aa20_write_ok.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function go_edit(idx,yymm,psf,contract_lrg,contract_mid,sortName,person,contractAmt,supplyAmt,taxAmt,totalAmt,bigo){
+	var frm = document.sform;
+	frm.idx.value = idx;
+	frm.yymm.value = yymm;
+	frm.psf.value = psf;
+	frm.sRef_Key1.value = contract_lrg;
+	frm.sRef_Key2.value = contract_mid;
+	frm.sortName.value = sortName;
+	frm.person.value = person;
+	frm.contractAmt.value = contractAmt;
+	frm.supplyAmt.value = supplyAmt;
+	frm.taxAmt.value = taxAmt;
+	frm.totalAmt.value = totalAmt;
+	frm.bigo.value = bigo;
+}
+
+function go_del(idx){
+	if(confirm("해당정보를 삭제하시겠습니까?")){
+		location.href = "/Sub08/aa20_write_ok.kmf?process=delete&idx="+idx;
+	}
+	return;
+}
+function onlyNum() {
+
+	if(event.keyCode<48 || event.keyCode>57){ // keyCode 아스키코드 값을 리턴해주느 함수
+
+		if(navigator.appName=="Netscape")
+
+			event.preventDefault(); //FF(이벤트를 무효화시킴) -> 숫자외에 입력을 불가능하게 한다는 말
+
+		else
+
+			event.returnValue=false; // IE(이벤트를 무효화시킴)
+
+	}
+
+}
+function chgLrg1(val) {
+		
+	   param="Ref_Key1="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/midclass.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midClassInc").html(data) ;
+				document.Nform.action="aa31.kmf";
+				document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function chgLrg(val) {
+	document.Nform.sRef_Key2.value="";
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+function chgMid(val) {
+	document.Nform.action="aa31.kmf";
+	document.Nform.submit();
+}
+</script>
+
+<%
+cmpCd="C200"'request("cmpCd")
+fctCd=request("fctCd")
+tfctCd=request("fctCd")
+'Response.write "aa" & fctCd
+'Response.end
+		%>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>대금청구등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">대금청구</a></li>
+        <li class="active">대금청구등록</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa20.kmf" method="post">
+   <input type="hidden" name="process" value="Save" />
+   <input type="hidden" name="tfctCd" value="<%=fctCd%>">
+   <input type="hidden" name="page" value="<%=page%>" />
+   <input type="hidden" name="cmpCd" value="C200" />
+   <input type="hidden" id="idx" name="idx" />
+
+
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-body">
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td><div class="form-group">
+								 <div class="input-group date">
+									<div class="input-group-addon">
+									  <i class="fa fa-calendar"></i>
+									</div>
+									<input type="text" class="form-control" id="yymm" name="yymm"  value="<%=yymm%>" onChange="javascript:Name_Search()">
+								 </div>
+							  </div></td>
+							  <th>사업장명</th>
+							  <td colspan="3">	
+							    <%If fctCd="" then%>
+									<select class="form-control select2" name="fctCd" id="tfctCd"style='width:100%;' onchange="goPage('aa20_write.kmf');">
+										
+									</select>
+								<%else%>
+									<select class="form-control select2" name="fctCd" id="tfctCd" style='width:100%;' onchange="goPage('aa20_write.kmf');">
+
+								<%
+									sDef="select * from tbl_d_haac where cmpCd='C200' "
+									Set Rs = Dbcon.execute(sDef)
+									If Not(Rs.eof And Rs.bof) Then
+									Do Until Rs.eof
+								%>
+										<option value="<%=Rs("fctCd")%>"<%If fctCd= Rs("fctCd") then%>selected<%End if%>><%=Rs("fctNm")%></option>
+								<%
+									Rs.movenext
+									Loop
+									End If
+									Rs.close
+									Set Rs = nothing
+								%>		  
+									</select>
+								<%End if%>	</td>
+							</tr>
+							<tr align="center">
+								<th>직종분류<br>(대금청구단위)</th>
+								<td>
+										<select name="psf" id="psf" class="form-control select2">
+											<option value="">직종분류를 선택하세요</option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where "
+												sDef = sDef & "			lrgCd='psf' "
+												sDef = sDef & "		and cmpCd = 'C200'"
+												
+												Set Rs1 = Dbcon.Execute (sDef)
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If psf = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												
+												End If
+												
+												Set Rs1 = Nothing
+					%>
+										</select>  									
+								</td>
+							  <th>대분류</th>
+							  <td>
+								<%
+								sDef=""
+								'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+								sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_lrg'"
+								Set Rs = dbcon.execute(sDef)
+								%>
+								  <select class="form-control" name="sRef_Key1" id="lrgClassInc" onChange="chgLrg1(this.value);">
+									 <option value="">대분류를 선택 하세요</option>
+									 <%
+									 Do Until Rs.eof
+									 %>
+									 <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key1 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+									<%
+									Rs.movenext
+									Loop
+									Rs.close
+									Set Rs = nothing
+									%>
+								  </select>
+							  </td>
+							  <th>중분류<br>(대금청구단위)</th>
+							  <td>
+									<%If sRef_Key1="" then%>
+													  <select class="form-control" name="sRef_Key2" id="midClassInc">
+													  </select>
+									<%else%>
+													<%
+													sDef=""
+													'sDef=sDef&"select * from tbl_m_code where cmpCd='HHHH' and lrgCd='pck_type'"
+													sDef=sDef&"select * from tbl_m_hada where cmpCd='C200' and lrgCd='contract_mid' and Ref_Key1='"&sRef_Key1&"'"
+													Set Rs = dbcon.execute(sDef)
+													%>
+													  <select class="form-control" name="sRef_Key2" id="midClassInc" onChange="chgMid(this.value);">
+														 <option value="">중분류를 선택 하세요</option>
+														 <%
+														 Do Until Rs.eof
+														 %>
+														 <option value="<%=Rs("smlCd")%>" <%If Rs("smlCd")=sref_key2 then%>selected<%End if%>><%=Rs("smlNm")%></option>
+														<%
+														Rs.movenext
+														Loop
+														Rs.close
+														Set Rs = nothing
+														%>
+													  </select>
+									<%End if%>
+							  </td>
+							  <!--<th>소분류</th>
+							  <td>
+									 									
+							  </td>-->
+
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa20_write.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa20_write.kmf');">초기화</a>
+            </div>
+		      <!-- /.box-header -->
+            <div class="box-body">
+
+						<div class="tb_list">
+	<table>
+		<colgroup>
+		<col style="width:*;">
+		<col style="width:16%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		</colgroup>
+
+		<tr align="center">
+			<th>품목</th>
+			<th>인원</th>
+			<th>계약금액</th>
+			<th>공급가액</th>
+			<th>세액</th>
+			<th>합계</th>
+			<th>비고</th>
+			<th rowspan="2">
+				<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+			</th>
+		</tr>
+		<tr>
+			<td><input type="text" class="form-control" id="sortName" name="sortName" /></td>
+			<td><input type="text" class="form-control" id="person" name="person" /></td>
+			<td><input type="text" class="form-control" id="contractAmt" name="contractAmt" onkeypress="onlyNum();"/></td>
+			<td><input type="text" class="form-control" id="supplyAmt" name="supplyAmt"  onkeypress="onlyNum();"/></td>
+			<td><input type="text" class="form-control" id="taxAmt" name="taxAmt"  onkeypress="onlyNum();"/></td>
+			<td><input type="text" class="form-control" id="totalAmt" name="totalAmt"  onkeypress="onlyNum();"/></td>
+			<td><input type="text" class="form-control" id="bigo" name="bigo" /></td>
+		</tr>
+
+	</table>
+			</div>
+			</div><!--//box-body-->
+
+		      <!-- /.box-header -->
+            <div class="box-body">
+
+						<div class="tb_list">
+<table>
+		<colgroup>
+		<col style="width:8%;">
+		<col style="width:10%;">
+		<col style="width:6%;">
+		<col style="width:6%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:10%;">
+		<col style="width:16%;">
+		<col style="width:*;">
+		</colgroup>
+
+		<tr align="center">
+			<th>기준년월</th>
+			<th>품목</th>
+			<th>직종</th>
+			<th>분류</th>
+			<th>인원</th>
+			<th>계약금액</th>
+			<th>공급가액</th>
+			<th>세액</th>
+			<th>합계</th>
+			<th>비고</th>
+			<th></th>
+		</tr>
+
+	<%
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 * ,b.smlNm as sRef_Key1Nm,c.smlNm as sRef_Key2Nm"
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_d_charge a "
+		sDef = sDef & " 		inner join tbl_m_hada b on b.cmpCd='C200' and b.lrgCd='psf' and a.psf=b.smlCd"
+		sDef = sDef & " 		inner join tbl_m_hada c on c.cmpCd='C200' and c.lrgCd='contract_mid' and a.contract_mid=c.smlCd"
+		sDef = sDef & " Where "
+		sDef = sDef & " 		a.cmpCd = '"&cmpCd&"' and a.fctCd = '"&fctCd&"' "'and del_chk = 'N' "
+		sDef = sDef & " Order by yymm Desc "
+
+		'Response.write sDef
+		'Response.end
+		
+		Set Rs = dbcon.execute(sDef)
+
+		'Rs.pageSize = 20
+		'Rs.Open sDef,Dbcon,1
+	If Not (Rs.EOF or Rs.BOF) Then
+		'Totalpage = Rs.pageCount
+		'Rs.absolutepage = page
+		i = 1
+
+		While Not Rs.EOF
+	%>
+	<tr>
+		<td class="text-center"><%=Rs("yymm")%></td>
+		<td class="text-center"><a href="javascript:go_edit('<%=Rs("idx")%>','<%=Rs("yymm")%>','<%=Rs("psf")%>','<%=Rs("contract_lrg")%>','<%=Rs("contract_mid")%>','<%=Rs("sortName")%>','<%=Rs("person")%>','<%=Rs("contractAmt")%>','<%=Rs("supplyAmt")%>','<%=Rs("taxAmt")%>','<%=Rs("totalAmt")%>','<%=Rs("bigo")%>');"><%=Rs("sortName")%></a></td>
+		<td class="text-center"><%=Rs("sRef_Key1Nm")%></td>
+		<td class="text-center"><%=Rs("sRef_Key2Nm")%></td>
+		<td class="text-center"><%=Rs("person")%></td>
+		<td class="text-center"><%=FormatNumber(Rs("contractAmt"),0)%></td>
+		<td class="text-center"><%=FormatNumber(Rs("supplyAmt"),0)%></td>
+		<td class="text-center"><%=FormatNumber(Rs("taxAmt"),0)%></td>
+		<td class="text-center"><%=FormatNumber(Rs("totalAmt"),0)%></td>
+		<td class="text-center"><%=Rs("bigo")%></td>
+		<td class="text-center"><a href="javascript:go_del('<%=Rs("idx")%>');"><u>삭제</u></a></td>
+	</tr>
+	<%
+			Rs.MoveNext
+			i = i + 1
+		Wend
+	Else
+	%>
+	<tr>
+		<td colspan="9" class="text-center">해당자료가 없습니다</td>
+	</tr>
+	<%
+	End If
+	%>
+</table>
+
+						</div>
+						</div>
+					<div class="box-footer clearfix">
+					  <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa10.kmf');">이전화면</a>
+					  <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa10.kmf');">대량업로드</a>
+					</div>
+				</div> 
+              </div>
+            </div>
+          </div>
+        </div>
+     </div>
+   </section>
+	</form>
+
+</div>
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+
+
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#yymm').monthpicker(options);
+    $('#schSignYM').monthpicker(options);
+
+	$('#btn_yymm').bind('click', function () {
+		$('#yymm').monthpicker('show');
+	});
+
+	$('#btn_schSignYM').bind('click', function () {
+		$('#schSignYM').monthpicker('show');
+	});
+</script>
+<script>
+ 
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_yymm {
+	background: url('/image/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

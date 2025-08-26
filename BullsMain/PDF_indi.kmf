@@ -1,0 +1,290 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<script language="javascript" runat="server" src="/js_pdfdown/JSON_JS.asp"></script>
+<script type="text/javascript" src="/js_pdfdown/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js_pdfdown/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js_pdfdown/json2.js"></script>
+<script language="javascript" src="/js_pdfdown/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js_pdfdown/pbkdf2.js" ></script>
+<!--사번검색으로 추가함-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+<script src="//code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="//code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<!--tab menu -->
+<!--include virtual="/common/tab_menu_0142.asp"-->
+<!--tab menu end-->
+<!--1st table-->
+<%
+
+'Dim	empCd,		docno,		sDef
+
+'empCd = Request("empCd")
+'docno = Request("docno")
+
+PP = Request("PP")
+If pp="" Then
+pp=0
+End if
+cmpCd = Request("cmpCd")
+fctCd = Request("fctCd")
+dprCd = Request("dprCd")
+docno = Request("docno")
+
+'/*********************** 메인쿼리 시작 ************************/
+
+sDef = ""
+sDef = sDef & " select top 200 a.cmpCd,a.empCd,a.docNo,a.docid,a.swYY+a.swMM as swYM,b.nmKrn "
+sDef = sDef & " from tbl_t_contract a"
+sDef = sDef & " inner join tbl_t_baab b  on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+sDef = sDef & " left outer join tbl_m_haac c  on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd "
+sDef = sDef & " left outer join tbl_m_haad d  on b.cmpCd=d.cmpCd and b.dprCd=d.dprCd "
+sDef = sDef & " where a.cmpCd='"&cmpCd&"'"
+'If empCd1<>"" Then
+'sDef = sDef & " and a.empCd='"&empCd1&"'"
+'End if
+sDef = sDef & " and a.docno='"&docno&"' and a.swYY='2024' and len(isnull(a.signImg,0)) > 100 "
+sDef = sDef & " 	and a.docid not in ("
+sDef = sDef & " 							SELECT TOP (0+"&CInt(PP)&") a.docid FROM tbl_t_contract a"
+sDef = sDef & "							inner join tbl_t_baab b  on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+sDef = sDef & "							left outer join tbl_m_haac c  on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd "
+sDef = sDef & "							left outer join tbl_m_haad d  on b.cmpCd=d.cmpCd and b.dprCd=d.dprCd "
+sDef = sDef & " 							where a.cmpCd = '"&cmpCd&"'	"
+'If empCd1<>"" Then
+'sDef = sDef & " and a.empCd='"&empCd1&"'"
+'End if
+sDef = sDef & " 							AND a.docno = '"&docno&"'  and a.swYY='2024' and len(isnull(a.signImg,0)) > 100 "
+sDef = sDef & " 							order by a.docid"
+sDef = sDef & " 						) "
+sDef = sDef & " 							order by a.docid"
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)	
+vLoop=0
+Do Until Rs.eof
+docno=Rs("docno")
+empCd=Rs("empCd")
+docid=Rs("docid")
+cmpCd=Rs("cmpCd")
+swYM=Rs("swYM")
+nmKrn=Rs("nmKrn")
+
+%>
+<script>
+//alert("aa");
+$(function() {
+	exportFile("<%=cmpCd%>","<%=empCd%>","<%=docno%>","<%=docid%>","<%=swYM%>","<%=nmKrn%>");
+//alert("bb");
+});
+</script>
+<%
+
+sDef=""
+sDef=sDef&" insert into tbl_t_pdf (cmpCd,empCd,docno,PP,wrker,wrkTime) "
+sDef=sDef&" values "
+sDef=sDef&" ('"&cmpCd&"','"&empCd&"','"&docno&"','"&PP&"','"&session("User_Id")&"',getdate()) "
+'Dbcon.execute(sDef)
+
+Rs.moveNext
+vLoop=vLoop+1
+Loop
+Rs.close
+Set Rs = nothing
+'/************************ 메인쿼리 끝 ************************/
+	
+%>
+
+<script>
+//alert("aa");
+$(function() {
+	alert(<%=vLoop%>+"건 작업완료");
+//document.sform.submit();
+});
+</script>
+<script language = "javascript">
+	exportFile = function(val,val1,val2,val3,val4,val5)
+	{	
+		var _exportStartDate = new Date();
+		//var _params = {PROJECT_NAME:"YEAREND",FORM_ID:"yearend_rpt01",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+			var _params = {PROJECT_NAME:"BULLS",FORM_ID:"contractID"+val2,METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+
+			var _ubparams = {};
+			_params.UB_EXPORT_FILE_PATH = "C:/Temp/";			//저장할 파일 경로
+			_params.UB_EXPORT_FILE_NAME = val2+"_"+val1+"_"+val5+"_"+val4+".pdf";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+			_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+			_params.CIRCULATION = "1";						//부수
+			_params.FILE_NAME = "Mview.ubx";
+				_ubparams.cmpCd=val; //파라미터 
+				_ubparams.schYM=val4; //파라미터 
+				_ubparams.docno=val2; //파라미터
+				_ubparams.empCd=val1; //파라미터 
+				_ubparams.docid=val3; //파라미터
+			var _jsonParams = JSON.stringify(_ubparams);
+			_params.UBPARAMS = _jsonParams;
+				
+			var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+		//var _url = "//report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp"; 
+		$.support.cors = true;
+		 $.ajax({
+				url:_url,
+				type:'post',
+				data:_params,
+				success:function(data){
+					var _date = new Date();
+					
+					var diff = _date.getTime() - _exportStartDate.getTime();
+					var diffSec = Math.floor( diff / 1000% 60 );         
+					var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+					
+					var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+					var _item = JSON.parse(  decodeURIComponent(data) );
+					var _data = _item.Data;
+					// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+					//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+					//$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+				   
+					//console.log(_data);
+			        //getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+			        //console.log(_data.filePath + _data.fileName);
+
+					//getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+					//getDownLoadFile2( _data.filePath + _data.fileName);
+					//alert("작업완료");
+				},
+			   error:function(request,status,error){
+				   //alert(_params);
+				alert("code:"+request.status+"\n"+"message:"+request.responseText+"\n"+"error:"+error);
+			   }
+
+
+			});
+			
+		};
+
+		// UBIFORNM 다운로드 메소드를 호출하여 저장된 파일을 호출 하도록 하는 샘플
+		getDownLoadFile = function(_path)
+		{
+
+			//alert('==getDownLoadFile =A998000042==');
+
+			var _params = {METHOD_NAME:"downloadFile",CALL:"VIEWER5",FILE_TYPE:"exec"};
+			_params.URL = base64Encode(_path);										// 유비폼 파일 다운로드 URL전달시에는  BASE64인코딩된 문자로 전달해야 서버에서 Decode하여 파일을 로드하기 때문에 Base64Encode 처리 
+			
+				var _url = "//report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";			// 유비폼 URL
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile");
+		};
+		
+		// 샘플로 작성된 파일다운로드 서비스를 호출하여 다운로드 받는 샘플
+		getDownLoadFile2 = function(_path)
+		{
+
+			//alert('==getDownLoadFile2 =A998000042==');
+
+			var _params = {};
+			_params.URL = encodeURIComponent(_path);
+			console.log('_path');
+				var _url = "//report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile2");
+		}
+		//  IFRAME에서 받아서 오픈할수 잇도록 서비스 호출  
+		function OpenWindowWithPost(url, params)
+		{
+
+			//alert('==OpenWindowWithPost =A998000042==');
+			//alert('==OpenWindowWithPost =A998000042==' + url);
+			//alert('==OpenWindowWithPost =A998000042==' + params);
+
+			console.log("OpenWindowWithPost");
+			// 서버에 전송할 Parameter 처리 
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", url);
+		    
+			for (var i in params)
+			{
+				if (params.hasOwnProperty(i))
+				{
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = i;
+					input.value = params[i];
+					form.appendChild(input);
+				}
+			}
+
+			document.body.appendChild(form);
+			
+			// PDF파일을 받을수 있도록 IFrame를 Form에 Target로 지정
+			form.setAttribute("target", "pdfIframe");					// 생성되어 있는 IFrame의 이름으로 지정
+			
+			// FORM 전송
+			form.submit();
+			
+			// 전송 완료후 Form 제거 
+			document.body.removeChild(form);
+
+			console.log("OpenWindowWithPost");
+		}
+		
+		// BASE64 인코딩 처리 
+		function initBase64() {
+		    enc64List = new Array();
+		    dec64List = new Array();
+		    var i;
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(65 + i);
+		    }
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(97 + i);
+		    }
+		    for (i = 0; i < 10; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(48 + i);
+		    }
+		    enc64List[enc64List.length] = "+";
+		    enc64List[enc64List.length] = "/";
+		    for (i = 0; i < 128; i++) {
+		        dec64List[dec64List.length] = -1;
+		    }
+		    for (i = 0; i < 64; i++) {
+		        dec64List[enc64List[i].charCodeAt(0)] = i;
+		    }
+		}
+		
+		function base64Encode(str) {
+		    initBase64();
+		    var c, d, e, end = 0;
+		    var u, v, w, x;
+		    var ptr = -1;
+		    var input = str.split("");
+		    var output = "";
+		    while(end == 0) {
+		        c = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end = 1) ? 0 : 0);
+		        d = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        e = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+		            ((end += 1) ? 0 : 0);
+		        u = enc64List[c >> 2];
+		        v = enc64List[(0x00000003 & c) << 4 | d >> 4];
+		        w = enc64List[(0x0000000F & d) << 2 | e >> 6];
+		        x = enc64List[e & 0x0000003F];
+		        if (end >= 1) {x = "=";}
+		        if (end == 2) {w = "=";}
+		        if (end < 3) {output += u + v + w + x;}
+		    }
+		    var formattedOutput = "";
+		    var lineLength = 76;
+		    while (output.length > lineLength) {
+		     formattedOutput += output.substring(0, lineLength) + "\n";
+		     output = output.substring(lineLength);
+		    }
+		    formattedOutput += output;
+		    return formattedOutput;
+		}
+
+</script>

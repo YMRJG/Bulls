@@ -1,0 +1,60 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	arDate = Request("arDate")
+	empCd = Request("empCd")
+	scmpCd = Request("scmpCd")
+	memo = Request("memo")
+	workPatten = Request("workPatten")
+'Response.write "aa" & arDate & "bb" & scmpCd
+'Response.End
+arscmpCd=Split(scmpCd,",")
+
+For i=0 To ubound(arscmpCd)
+
+sDef=""
+sDef=sDef&" select isnull(max(seq),'0') as seq from tbl_t_planbulls where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and arDate = '"&arDate&"'"
+'Response.write sDef
+'Response.end
+Set eRs = dbcon.execute(sDef)
+If Not(eRs.eof And eRs.bof) Then
+seq=CInt(eRs("seq"))+1
+Else
+seq="1"
+End if
+
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltplanbulls "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& arDate &"'"
+			sDef = sDef & " 				   ,'"& Trim(arscmpCd(i)) &"'"
+			sDef = sDef & " 				   ,'"& seq &"'"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,'"& memo &"'"
+			sDef = sDef & " 				   ,'"& spboss &"'"
+			sDef = sDef & " 				   ,'"& fctCd &"'"
+			sDef = sDef & " 				   ,'"& fctNm &"'"
+			sDef = sDef & " 				   ,'"& workPatten &"'"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,''"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+Next
+
+
+			'Response.end
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<script>
+alert("정상등록되었습니다.");
+location.href="aa11.exp";
+</script>

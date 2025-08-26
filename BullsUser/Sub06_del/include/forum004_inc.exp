@@ -1,0 +1,133 @@
+<%
+	vSql = "select *"
+	vSql = vSql & " from faq where qForumID = 'A004'"
+   'if Find = "1" then
+     vSql = vSql & " and (qSubj like '%" & search & "%'"
+   'end if
+   ''if Find = "2" then
+   '  vSql = vSql & " and nickname like '%" & search & "%'"
+   'end if
+   'if Find = "2" then
+     vSql = vSql & " or qContent like '%" & search & "%')"
+   'end if
+   vSql = vSql & "  order by qRegdate desc;"
+'Response.write vSql
+'Response.end
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 10
+   oRs.cursorlocation = 3
+   oRs.Open vSql, Dbcon, 1
+
+   aa=oRs.RecordCount
+
+   if Not oRs.BOF and Not oRs.EOF then
+       createPage("page")
+       page.init 10, 10, oRs.RecordCount
+       page.go(article)	
+
+       oRs.PageSize = page.listSize
+       oRs.AbsolutePage = page.currPage
+%>
+					<table  class="table table-bordered table-striped">
+					<colgroup>
+						<col width="*" />
+                        <col width="20%" />
+					</colgroup>
+<%
+        
+'dim vName, vDate, vSubj, i, i2,qID
+vLoop = 1
+For i = page.startArticle To page.endArticle
+	qID = (oRs("qID"))
+	vReadno = (oRs("qReadno"))
+	vDate = Left(oRs("qRegDate"), 10)
+	vSubj = Replace(oRs("qSubj"), "&quot;", "'")
+	nickname = (oRs("nickname"))
+	               
+	If Len(vSubj) > 200 Then
+	vSubj = Mid(vSubj, 1, 200) & "..."
+	End If
+	    
+   content = GetCheckWord(trim(oRs("qContent")))
+   content = Replace(content,"<P>", "")
+   content = Replace(content,"</P>", "<br>")	    
+%>
+							<tr>
+								<td>
+											<a href="#aa" onclick="fn_goView('<%=qID%>');return false;"><%=vsubj%></a>
+								</td>
+							</tr>
+
+							<tr>
+								<td class="left" style="padding-left:10px;color:#434343;height:100%;display:none;" id="cont<%=qID%>">
+											
+											<%=content%>
+									
+								</td>
+							</tr>
+<%
+vLoop=vLoop+1
+oRs.MoveNext
+Next
+
+ '   dim pageList, nextArticle, prevArticle
+	pageList = ""
+
+	'이전페이지 설정
+	prevArticle = page.prev()
+	'Response.write "**" & prevArticle
+	If prevArticle Then
+		pageList = pageList & "<li><a href=#>&laquo;</a></li>"
+	else
+
+		pageList = pageList & "<li><a href=" & Request.servervariables("script_name") & "?article=" & page.currPage-10 & "&ForumID=A004&qnaCatID=" & intqnaCatID & ">&laquo;</a></li>"
+	End If
+
+	For i = page.startPage To page.endPage
+		If i = page.currPage Then
+			pageList = pageList & "<li><a href='#'>" & i & "</a></li>"
+		Else
+			pageList = pageList & "<li><a href=" & Request.servervariables("script_name") & "?article=" & page.baseArticle(i) & "&ForumID=A004&qnaCatID=" & intqnaCatID & " class=style01> " & i & " </a></li>"
+		End If
+	Next
+
+	'다음페이지 설정
+	nextArticle = page.next()
+	'Response.write "**" & nextArticle
+	If nextArticle Then
+		pageList = pageList & "<li><a href=#>&raquo;</a></li>"
+	else
+		pageList = pageList & "<li><a href=" & Request.servervariables("script_name") & "?article=" & page.currPage+10 & "&ForumID=A004&qnaCatID=" & intqnaCatID & ">&raquo;</a></li>"
+	End If
+%>
+<%
+End if
+oRs.Close
+'Dbcon.Close
+Set oRs = Nothing
+'Set Dbcon = Nothing
+%>
+							<tr>
+								<td></td>
+							</tr>
+					</table>
+<!--=================페이징==================================-->
+<!--include virtual="/include/paging.asp"-->
+				<!-- paging -->
+				<div class="box-footer clearfix">
+					<%If session("Emp_No")="000547" then%>
+				<div class="btn-group">
+				<button type="button"  class="btn btn-block bg-navy btn-sm" onclick="SendIt()">글쓰기</button>
+				</div>
+					<%End if%>
+				<div class="pull-right">
+					<ul class="pagination pagination-sm no-margin pull-right">
+
+
+						<!--<a href="#" onclick="fn_linkPage(2); return false;"><<</a>&#160;<a href="#" onclick="fn_linkPage(2); return false;"><</a>&#160;<strong>1</strong>&#160;<a href="#" onclick="fn_linkPage(2); return false;">2</a>&#160;<a href="#" onclick="fn_linkPage(3); return false;">3</a>&#160;<a href="#" onclick="fn_linkPage(2); return false;">></a>&#160;<a href="#" onclick="fn_linkPage(2); return false;">>></a>&#160;-->
+<%=pagelist%>
+						</ul>
+					</div>	
+				</div>	
+				<!--//paging -->
+<!--=================페이징==================================-->

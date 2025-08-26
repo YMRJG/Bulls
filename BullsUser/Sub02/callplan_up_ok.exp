@@ -1,0 +1,248 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+
+<%
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+  Set theFields = File 'UploadForm("qFileName")(1)
+
+  if theFields.FileExists then
+    qFileName = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(qFileName, ".") <> 0 then
+      FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+      ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+    else
+      FileOnly = qFileName
+      ExtOnly  = ""
+    end if
+	If Not (Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".jpeg" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".docx"  or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".xlsx") Then
+		response.write "<script language='javascript'>"
+		response.write "alert('확장자가 .jpg .jpeg .gif .bmp .png .pdf .xls .xlsx .doc .hwp와같은 파일만 업로드 가능 합니다.');"
+		response.write "history.back(-2);"
+		response.write "</script>"
+		response.end
+	End If
+  
+    Path2 = Path1 & "\" & qFileName
+  
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  qFilename = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+' Response.Write Path2 & " 저장완료<br>"
+      theFields.Save Path2
+
+	  'response.end
+    end if
+  end if
+ If UploadForm("mode") = "0" Then'문의 처음 쓸때
+	idx=iMaxidx
+	email=session("Email")
+	empCd=session("empCd")
+ else'답변달때
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+ End If
+'파일끝
+	FileAdd = Path2
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+
+Response.buffer = true
+Response.Expires = 0
+ 
+Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 500
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+Dim ExcelCon   : Set ExcelCon = Server.CreateObject("ADODB.Connection")
+Dim strExcCon, ExcelRs, sDef, subsDef
+Dim arrInsertSQL()
+
+Process = UploadForm("Process")
+
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+	
+'Path1 = SERVER.MapPath("\upload")
+Path1 = SERVER.MapPath("\upload\" & session("empCd") & "")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+
+qfilename=UploadForm("filename")(1)
+
+if InStrRev(qFileName, ".") <> 0 then
+  FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+  ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+else
+  FileOnly = qFileName
+  ExtOnly  = ""
+end if
+	If Not (Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".jpeg" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".docx"  or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".xlsx") Then
+		response.write "<script language='javascript'>"
+		response.write "alert('확장자가 .jpg .jpeg .gif .bmp .png .pdf .xls .xlsx .doc .hwp와같은 파일만 업로드 가능 합니다.');"
+		response.write "history.back(-2);"
+		response.write "</script>"
+		response.end
+	End If
+
+nFile = FileAdd(UploadForm("filename")(1))
+
+'테스트
+'Path2 = "D:\WebSite\reserveday_sample.xlsx"
+'Response.write "aa" & nFile
+'Response.end
+If ExtOnly = ".xlsx" Then
+    strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & nFile &"';Extended Properties='Excel 12.0 Xml;HDR=Yes;IMEX=1'"
+Else
+    strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & nFile & "';Extended Properties='Excel 8.0;'"
+End If
+ 
+'Response.write "aa" & ExtOnly
+'Response.end
+ExcelCon.Open strExcCon
+
+set rs = Server.CreateObject("ADODB.RecordSet")
+
+sDef = "SELECT * FROM [Sheet1$] "
+
+rs.Open sDef, ExcelCon, 3, 3
+
+If Not(rs.eof And Rs.bof) Then
+'Response.write "dd" & vLoop & ":" & rs(0) & "<br>"
+'Response.end
+bufRs1=""
+vLoop=0
+i=0
+k=0
+
+Dim arrcolNm(200)
+Dim arrResultValue(100,200)
+'rs.movefirst
+Do until rs.eof
+
+'Response.end
+
+	If vLoop = 0 Then'제목
+
+		If rs(0) <> "사원번호" Then 
+		%>
+	<script language="javascript">
+	alert("업로드 양식이 올바르지 않습니다.");
+	document.location = "aa11.exp";
+	</script>
+	<%
+		Response.end
+		End If 
+
+		For i=0 To 20
+		If rs(i)<>"end" then
+			k=k+1
+			arrcolNm(i)=rs(i)
+		Else
+			Exit for
+		End if
+		Next
+	End if
+
+	If vLoop > 0  Then  'vLoop = 1 이었던것 0 보다 큰 것으로 바꿈 다중 결과 저장  
+		'seq 구하기
+		arDate=rs(3)
+		'Response.write "aa" & arDate & "bb" & bufarDate & "<br>"
+		If arDate<>bufarDate Then
+		l=1
+		End If
+		
+
+		For i=0 To k
+
+				arrResultValue(vLoop,i)=rs(i)
+				
+		Next
+
+		If arrResultValue(vLoop,4)="" Then
+			scmpCd="999999"
+		Else
+			scmpCd=arrResultValue(vLoop,4)
+		End if
+
+		sDef=""
+		sDef=sDef&" select * from tbl_t_planbulls "
+		sDef=sDef&" where cmpCd='"&cmpCd&"' "
+		sDef=sDef&" and empCd='"&session("empCd")&"' "
+		sDef=sDef&" and arDate='"&arrResultValue(vLoop,3)&"' "
+		sDef=sDef&" and scmpCd='"&scmpCd&"'"
+
+		Set oRs = dbcon.execute(sDef)
+
+		If oRs.eof And oRs.bof Then
+		
+		sDef=""
+		sDef=sDef&" insert into tbl_t_planbulls "
+		sDef=sDef&" (cmpCd,empCd,arDate,scmpCd,seq,memo,workPatten,regDate,regId) "
+		sDef=sDef&" values "
+		sDef=sDef&" ('"&cmpCd&"'"
+		sDef=sDef&" ,'"&session("empCd")&"'"
+		sDef=sDef&" ,'"&arrResultValue(vLoop,3)&"'"
+		sDef=sDef&" ,'"&scmpCd&"'"
+		sDef=sDef&" ,'"&l&"'"
+		sDef=sDef&" ,'"&arrResultValue(vLoop,5)&"'"
+		sDef=sDef&" ,'"&arrResultValue(vLoop,6)&"'"
+		sDef=sDef&" ,getdate()"
+		sDef=sDef&" ,'"&session("userId")&"'"
+		sDef=sDef&" )"
+'Response.write sDef & "<br>"
+		Dbcon.execute(sDef)
+		Else
+		End if
+
+	End if'Vloop = 1
+	 l=l+1
+	 bufarDate=arrResultValue(vLoop,3)
+	 vLoop=vLoop+1
+     rs.movenext
+Loop
+'Response.end
+End If
+rs.close
+Set rs = nothing
+'Response.end
+Dbcon.Close
+Set Dbcon = Nothing
+%>
+<script language="javascript">
+alert("정상적으로 저장되었습니다.");
+document.location = "aa11.exp";
+</script>
+
+<!--</body>
+</html>-->

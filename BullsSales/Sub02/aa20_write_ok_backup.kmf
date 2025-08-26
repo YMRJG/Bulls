@@ -1,0 +1,112 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	empCd = Request("empCd")
+	Process = Request("Process")
+	chk = Request("chk")
+'Response.write "aa" & chk
+'Response.end
+	
+	archk=Split(chk,",")
+
+	newidx = request("newidx")
+	dprCd = request("dprCd")
+	dprNm = request("dprNm")
+
+If request("scmpCd1")<>"" Then
+newidx=1
+End if
+If request("scmpCd2")<>"" Then
+newidx=2
+End if
+If request("scmpCd3")<>"" Then
+newidx=3
+End if
+If request("scmpCd4")<>"" Then
+newidx=4
+End if
+If request("scmpCd5")<>"" Then
+newidx=5
+End if
+'Response.write "aa" & arDate & "ㅠㅠ" & newidx
+'R'esponse.end
+%>
+<form name="sform" action="aaF20_write.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>"/>
+</form>
+<%
+If Process="Save" then
+	For i = 1 To newidx
+
+		scmpCd = Request("scmpCd"&i)
+		memo = Request("memo"&i)
+		If scmpCd <> "" Then
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltdamdang "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& scmpCd &"'"
+			sDef = sDef & " 				   ,'"& i &"'"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,'"& memo &"'"
+			sDef = sDef & " 				   ,'"& spboss &"'"
+			sDef = sDef & " 				   ,'"& dprCd &"'"
+			sDef = sDef & " 				   ,'"& dprNm &"'"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,''"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+
+		End If
+
+	Next
+End If
+If Process="Delete" Then
+
+	For i = 0 To Ubound(archk)
+
+
+		If archk(i) <> "" Then
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltdamdang "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& archk(i) &"'"
+			sDef = sDef & " 				   ,'"& i &"'"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,''"
+			sDef = sDef & " 				   ,''"
+			sDef = sDef & " 				   ,''"
+			sDef = sDef & " 				   ,''"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,'del'"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+
+		End If
+
+	Next
+End If
+
+			'Response.end
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+
+<script language="javascript">
+////parent.fixture.document.location.href = "/include/Emp_List.exp";
+	document.sform.submit();
+	sform.submit();
+</script>

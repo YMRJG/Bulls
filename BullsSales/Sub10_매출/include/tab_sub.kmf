@@ -1,0 +1,31 @@
+<!--tab menu 하위-->
+<%
+				sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y' and (isnull(groupdocno,'') like '%"&request("groupdocno")&"%' or no='"&request("no")&"' or isnull(groupdocno,'')='all')"
+				sDef=sDef & " order by case "
+				sDef=sDef & " when title like '%근로계약서%' then '1'  "
+				sDef=sDef & " when title like '파견근로%' then '2' "
+				sDef=sDef & " when title like '입사서약서%' then '3' "
+				sDef=sDef & " when title like '개인정보%' then '4' "
+				sDef=sDef & " else '5' end"
+				'Response.write sDef
+				Set Rs = Dbcon.Execute (sDef)
+				If Not(Rs.eof And Rs.bof) Then
+				
+%>
+<ul class="tab">
+			<% 	While Not Rs.EOF 
+				gdno=Rs("groupdocno")
+				dno=Rs("no")
+				title=Rs("title")			
+			%>
+	<li <%If request("no")=dno then%>class="current"<%else%>class=""<%End if%>><span><a class="tab" href="aa70.kmf?no=<%=dno%>&groupdocno=<%=request("groupdocno")%>&empCd=<%=empCd%>&schYM=<%=schYm%>"><%=title%></a></span></li>
+			<%
+					Rs.MoveNext 
+				wEnd 	
+			%>
+</ul>
+<%
+				End if
+				Set Rs = Nothing
+%>
+<!--tab menu end-->

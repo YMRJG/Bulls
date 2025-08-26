@@ -1,0 +1,46 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+
+
+<%
+
+
+	Dim UniqueDBTYPE, ServerID, UID ,PWD
+	Dim Connection_Session
+	Dim SERV_TYPE, bsYr, sqnNmb
+
+	Response.CharSet="utf-8" 
+	Session.codepage="65001" 
+	Response.codepage="65001" 
+	Response.ContentType="text/html;charset=utf-8" 
+
+	process = request("process")
+	idx = request("idx")
+	hosCd = request("hosCd")
+	docid = request("docid")
+	docno = request("docno")
+
+%>
+<!--#include virtual="/test/fileup.kmf"-->
+<%
+
+path0=Server.MapPath("\")
+
+	sDef = ""
+	sDef = sDef & " Exec sp_tbltcontract_sign "
+
+	sDef = sDef & "					'" & process & "'"'27
+	sDef = sDef & "					,'" & hosCd & "'"'27
+	sDef = sDef & "					,'" & idx & "'"'27
+	sDef = sDef & "					,'" & docid & "'"'27
+	sDef = sDef & "					,'" & docno & "'"'27
+	sDef = sDef & "					,'" & path0 & "'"'27
+	sDef = sDef & "					,'" & path2 & "'"'27
+'Response.write sDef
+'Response.end
+	Dbcon.Execute (sDef)
+
+%>
+<!--#include virtual="/include/dbClose.html" -->

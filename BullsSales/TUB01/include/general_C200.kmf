@@ -1,0 +1,120 @@
+<%If Rs("work_state")="A009" then%>
+	<%If cmpcd ="C107" And (Rs("empcd") = "A019000036" Or Rs("empcd") = "A017000072" ) then%>
+		
+	<%Else%>
+		<tr>
+			<td>X</td>
+			<td>
+			<b>오류</b>
+			<br><%=Rs("dprNm")%></td>
+			<% If cmpCd="C015" Then '에이큐는 계약년월 contractYM %>
+			<td><%=Rs("contractYM")%></td>
+			<% Else %>
+			<td><%=Rs("swYM")%></td>
+			<% End If %>
+			<td><%=Rs("nmKrn")%><br><%=Rs("empCd")%></td>
+			<td><%=Left(Rs("Jumin_No"),6)%></td>
+			<!--<td><%'=Rs("Dept_Name")%></td>-->
+			<td><%=Rs("Enter_Date")%></td>
+			<td><%=Rs("Hand_Phone")%></td>
+			<td><%=Rs("title")%><br>카톡:<%=Rs("smsCnt")%><%If sendNm<>"" then%>(<%=sendNm%>)<%End if%>,메일:<%=Rs("mailCnt")%></td>
+			<td>x</td>
+			<%If Trim(signCnt)="3" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="2" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%else%>
+			<td><%If cint(Rs("a21")) > 50 Or cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%End if%>
+			
+		</tr>
+	<%End If%>
+<%else'정상%>
+		<tr>
+		<%If cmpCd="C107" And Rs("contractYM")="" And docid<>"" then'중간저장 즉 실제계약서쓴날을 입력 안하면 중간저장이라 카톡 못보냄%>
+			<td>X</td>
+			<td>
+			<a href="#"  onclick="javascript:exportFileSave('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>');"><%=Rs("docid")%></a>
+			<br>(중간저장상태 입니다)</td>
+		<%else%>
+			<td><%If chkYN="1" then%><input type="checkbox" name="chk" value="<%=Rs("docid")%>"><%else%>X<%End if%></td>
+			<td>
+			<%If cmpCd="C034" then%>
+				<%=Rs("docid")%>
+			<%Else%>
+				<a href="#"  onclick="javascript:exportFileSave('<%=Rs("empCd")%>','<%=docno%>','<%=docid%>');"><%=Rs("docid")%></a>	
+			<%End if%>
+			<br><%=Rs("dprNm")%></td>
+		<%End if%>
+			<%If cmpCd="C009" Or cmpCd="C015" Or cmpCd="C031" then%>
+			<td><%=Rs("contractYM")%></td>
+			<%else%>
+			<td><%=Rs("swYM")%></td>
+			<%End if%>
+			<td>
+				<%If cmpCd="C034" then%>
+				<%=Rs("nmKrn")%><br><%=Rs("empCd")%>
+				<%else%>	
+				<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><%=Rs("nmKrn")%><br><%=Rs("empCd")%></a>
+				<%End if%>
+			</td>
+			<td>
+				<%If cmpCd="C034" Or cmpCd="C019" then%>
+				<%=Left(Rs("Jumin_No"),6)%>
+				<%else%>	
+				<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><%=Left(Rs("Jumin_No"),6)%></a>
+				<%End if%>
+			</td>
+			<!--<td><%'=Rs("Dept_Name")%></td>-->
+			<td><%=Rs("Enter_Date")%><br><%=Left(sendDate,10)%></td>
+			<td>
+				<%If cmpCd="C034" then%>
+					<%=Rs("Hand_Phone")%><br><%=Left(signDate,10)%>
+				<%else%>	
+					<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><%=Rs("Hand_Phone")%><br><%=Left(signDate,10)%></a>			
+				<%End if%>
+			</td>
+			<td>
+				<%If cmpCd="C034" then%>
+					<%=Rs("title")%></a><br>카톡:<%=Rs("smsCnt")%><%If sendNm<>"" then%>(<%=sendNm%>)<%End if%>,메일:<%=Rs("mailCnt")%>
+				<%else%>	
+					<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><%=Rs("title")%></a><br>카톡:<%=Rs("smsCnt")%><%If sendNm<>"" then%>(<%=sendNm%>)<%End if%>,메일:<%=Rs("mailCnt")%>
+				<%End if%>
+				
+			</td>
+			<td>
+			<%If cmpCd="C034" then%>
+				<font color="red"><%If Rs("startDt1") <> "" then%>O<%else%>x<%End if%></font><br>
+			<%else%>	
+				<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&groupdocno=<%=groupdocno%>&no=<%=docno%>&docid=<%=docid%>&schYM=<%=Rs("swYM")%>"><font color="red"><%If Rs("startDt1") <> "" then%>O<%else%>x<%End if%></font></a><br>
+			<%End if%>	
+			<%If cmpCd="C003" then%>
+				<button type="button" class="btn_blue ml5" onclick="javascript:newContract_copy('<%=Rs("empCd")%>','A001','<%=groupdocno%>','<%=Rs("swYY")%>','<%=Rs("swMM")%>');">신규</button> 
+			<%else%>
+				<%'If finishGu="N" then%>
+					<button type="button" class="btn_blue ml5" onclick="javascript:newContract_copy('<%=Rs("empCd")%>','<%=docno%>','<%=groupdocno%>','<%=Rs("swYY")%>','<%=Rs("swMM")%>');">신규</button> 
+				<%'End if%>
+			<%End if%>
+			</td>
+
+			<%If Trim(signCnt)="7" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a27")) > 50 then%>o<%else%>x<%End if%></td>
+
+
+			<%elseIf Trim(signCnt)="6" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a26")) > 50 then%>o<%else%>x<%End if%></td>
+			
+			<%elseIf Trim(signCnt)="5" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a25")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="4" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%><br><%If cint(Rs("a24")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="3" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a23")) > 50 then%>o<%else%>x<%End if%></td>
+			<%elseIf Trim(signCnt)="2" then%>
+			<td><%If cint(Rs("a21")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%else%>
+			<td><%If cint(Rs("a21")) > 50 Or cint(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			<%End if%>
+			
+		</tr>
+<%End if%>

@@ -1,0 +1,214 @@
+<%
+sdprCd=request("emp_sdprCd")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+FromDate=request("FromDate")
+ToDate=request("ToDate")
+scmpCd=request("scmpCd")
+gubun=request("gubun")
+onlypic=request("onlypic")
+channel=request("channel")
+
+	sDef = ""
+	sDef = sDef & " Select a.*,b.scmpNm "
+	sDef = sDef & " From "
+	sDef = sDef & " 			tbl_t_board a "
+	sDef = sDef & " 			left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+	sDef = sDef & " Where "
+	sDef = sDef & " 			a.cmpCd = '"&session("cmpCd")&"'"
+
+	If session("idLev")="A003" then
+		sDef = sDef & " 		And a.dprCd = '"&session("dprCd")&"'"
+	else
+	
+		If sdprCd <> "" Then
+			sDef = sDef & " 		And a.dprCd = '"&sdprCd&"'"
+		End If
+	End if
+
+	
+	If sempCd<>"" Then
+	sDef = sDef & " and (A.empCd='"&sempCd&"' or A.nmKrn='"&snmKrn&"' ) "
+	End if
+	If FromDate<>"" And ToDate="" Then
+	sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+	End if
+	If FromDate<>"" And ToDate<>"" Then
+	sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+	End if
+If channel<>"" Then
+sDef = sDef & " and isnull(b.channel,'')='"&channel&"' "
+End if
+	'sDef = sDef & " 		And prvYymm ='2022-06'"
+	sDef = sDef & " Order by bogoDate asc; "
+
+'Response.write sDef
+Set Rs = Dbcon.Execute(sDef)
+gnm1=""
+gnm2=""
+If gubun="jasa" Then
+gnm1="자사동향"
+gnm2="자사이미지"
+End if
+If gubun="tasa" Then
+gnm1="타사동향"
+gnm2="타사이미지"
+End if
+If gubun="sobija" Then
+gnm1="소비자동향"
+gnm2="소비자이미지"
+End if
+If gubun="jean" Then
+gnm1="제안/건의"
+gnm2="이미지"
+End if
+If gubun="claim" Then
+gnm1="클레임"
+gnm2="이미지"
+End if
+%>
+<body>
+<table  border=1 cellpadding=0 cellspacing=0 width=320 style="display:none;"id ="testTbl">
+	<tr height=18 style='height:13.5pt'>
+		<td>사번 </td>
+		<td>성명 </td>
+		<td>보고일자 </td>
+		<td>업체 </td>
+		<td>매장명 </td>
+		<%If onlypic<>"Y" then%><td><%=gnm1%> </td><%End if%>
+		<td colspan="5" style="width:665px;"><%=gnm2%> </td>
+	</tr>
+<%
+Do Until Rs.eof
+Filename=""
+Filename1=""
+Filename2=""
+Filename3=""
+Filename4=""
+cont=""
+If gubun="jasa" then
+Filename=Rs("jFilename")
+Filename1=Rs("jFilename1")
+Filename2=Rs("jFilename2")
+Filename3=Rs("jFilename3")
+Filename4=Rs("jFilename4")
+cont=Rs("jasa")
+End if
+If gubun="tasa" then
+Filename=Rs("tFilename")
+Filename1=Rs("tFilename1")
+Filename2=Rs("tFilename2")
+Filename3=Rs("tFilename3")
+Filename4=Rs("tFilename4")
+cont=Rs("tasa")
+End if
+If gubun="sobija" then
+Filename=Rs("sFilename")
+Filename1=Rs("sFilename1")
+Filename2=Rs("sFilename2")
+Filename3=Rs("sFilename3")
+Filename4=Rs("sFilename4")
+cont=Rs("sobija")
+End if
+If gubun="jean" then
+Filename=Rs("pFilename")
+Filename1=Rs("pFilename1")
+Filename2=Rs("pFilename2")
+Filename3=Rs("pFilename3")
+Filename4=Rs("pFilename4")
+cont=Rs("jean")
+End if
+If gubun="claim" then
+Filename=Rs("cFilename")
+Filename1=Rs("cFilename1")
+Filename2=Rs("cFilename2")
+Filename3=Rs("cFilename3")
+Filename4=Rs("cFilename4")
+cont=Rs("claim")
+End if
+
+empCd=Rs("empCd")
+%>
+	<tr height=18 style='height:80pt'>
+		<td><%=Rs("empCd")%></td>
+		<td><%=Rs("nmKrn")%></td>
+		<td><%=Rs("bogoDate")%></td>
+		<td>불스원</td>
+		<td><%=Rs("scmpCd")%></td>
+		<%If onlypic<>"Y" then%><td><%=GetCheckWord1Line(cont)%></td><%End if%>
+				<%If Filename<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If Filename1<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename1%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename1%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If Filename2<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename2%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename2%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If Filename3<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename3%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename3%>" target="_blank">
+							[보기]
+						</a>
+			</div>	
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+				<%If Filename4<>"" then%>
+		<td  style='width=160px;'>
+			<div align="center">
+						<img src="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename4%>" width="133" height="133" align="center">
+						<br><br>
+						<a href="http://mbulls.paybell.kr/upload/bogo/<%=empCd%>/<%=Filename4%>" target="_blank">
+							[보기]
+						</a>
+			</div>
+		</td>
+				<%else%>
+		<td  style='width=160px;'></td>
+				<%End if%>
+
+	</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+</table>
+</body>

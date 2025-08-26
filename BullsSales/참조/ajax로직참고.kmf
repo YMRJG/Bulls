@@ -1,0 +1,55 @@
+<script>
+function chgLrg1(val) {
+		
+	   param="Ref_Key1="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/midclass.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#midClassInc").html(data) ;
+				document.Nform.action="aa31.kmf";
+				document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+</script>
+
+<select class="form-control" name="sRef_Key1" id="lrgClassInc" onChange="chgLrg1(this.value);">
+
+<!-----==========================================================================================================================>
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+Ref_Key1=request("Ref_Key1")
+%>
+							<option value=""></option>
+	<%
+								sDef = ""
+								sDef = sDef & " Select *  "
+								sDef = sDef & " From tbl_m_hada "
+								sDef = sDef & " Where cmpcd='C007' and lrgCd = 'contract_mid'  "
+								sDef = sDef & "   and ref_key1 ='" & Ref_Key1 & "' "
+
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" <%If Ref_Key2 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+<!--==========================================================================================================================-->

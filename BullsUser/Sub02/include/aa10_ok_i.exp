@@ -1,0 +1,392 @@
+
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+
+<%
+
+Dim UniqueDBTYPE, ServerID, UID ,PWD
+'Dim Connection_Session
+Dim SERV_TYPE, bsYr, sqnNmb
+
+Response.CharSet="utf-8" 
+Session.codepage="65001" 
+Response.codepage="65001" 
+Response.ContentType="text/html;charset=utf-8" 
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+
+Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 100
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+cmpCd = session("cmpCd")
+empCd = session("empCd")
+'docid = UploadForm("docid")
+'userId = UploadForm("UserId")
+
+'Response.write "aa" & UploadForm("filename1")(1)
+'Response.end
+userId = Session("User_Id")
+Dim SMS_NoSend
+Process = UploadForm("Process")(1)
+agree = UploadForm("agree")(1)
+empCd = UploadForm("empCd")(1)
+'Response.write "aa" & Process
+'Response.end
+If Process = "Insert" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			empCd "
+
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+
+	sDef = sDef & " From  tbl_t_baab "
+	
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and empCd = '" & empCd & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.Eof Or Rs.Bof) Then
+	%>
+		<script language="javascript">
+			alert("동일 사원번호가 있습니다.");
+			history.back();
+		</script>	
+	<%
+		Response.End
+	Else
+		Process = "Save"
+	End If
+End If
+
+
+fctCd = UploadForm("fctCd")(1)
+dprCd = UploadForm("dprCd")(1)
+nmKrn = UploadForm("nmKrn")(1)
+First_Name = UploadForm("First_Name")(1)
+Last_Name = UploadForm("Last_Name")(1)
+C_Name = UploadForm("C_Name")(1)
+Work_State = UploadForm("Work_State")(1)
+rank = UploadForm("rank")(1)
+payStp = UploadForm("payStp")(1)
+jobGrp = UploadForm("jobGrp")(1)
+pst = UploadForm("pst")(1)
+ofcRsp = UploadForm("ofcRsp")(1)
+psf = UploadForm("psf")(1)
+job = UploadForm("job")(1)
+idNmb1 = UploadForm("idNmb1")(1)
+idNmb2 = UploadForm("idNmb2")(1)
+
+Birth_Date = UploadForm("Birth_Date")(1)
+
+Birth_Date_U = UploadForm("Birth_Date_U")(1)
+
+Marry_Type = UploadForm("Marry_Type")(1)
+
+Marry_Date = UploadForm("Marry_Date")(1)
+
+Enter_Date = UploadForm("Enter_Date")(1)
+ReEnter_Date = UploadForm("ReEnter_Date")(1)
+
+
+
+Retire_Date = UploadForm("Retire_Date")(1)
+Level_Up_Date = UploadForm("Level_Up_Date")(1)
+Grade_Date = UploadForm("Grade_Date")(1)
+Transfer_Date = UploadForm("Transfer_Date")(1)
+
+
+Enter_Type = UploadForm("Enter_Type")(1)
+Last_Educ = UploadForm("Last_Educ")(1)
+Zip_Code = UploadForm("Zip_Code")(1)
+Address = UploadForm("Address")(1)
+Hand_Phone = UploadForm("Hand_Phone")(1)
+Tel = UploadForm("Tel")(1)
+Office_Tel = UploadForm("Office_Tel")(1)
+
+
+
+Email = UploadForm("NewEmail")(1)
+
+
+
+vtr = UploadForm("vtr")(1)
+Handicap_Type = UploadForm("Handicap_Type")(1)
+Religion = UploadForm("Religion")(1)
+Hobby = UploadForm("Hobby")(1)
+Spec_Skill = UploadForm("Spec_Skill")(1)
+Height = UploadForm("Height")(1)
+Weight = UploadForm("Weight")(1)
+'See_Left =UploadForm("See_Left")
+'See_Right = MyIf(UploadForm("See_Right"),"","0",UploadForm("See_Right")),"9")
+Blood = UploadForm("Blood")(1)
+Color_Blind = UploadForm("Color_Blind")(1)
+Military_Type = UploadForm("Military_Type")(1)
+Exemption_Cause = UploadForm("Exemption_Cause")(1)
+Military_Grade = UploadForm("Military_Grade")(1)
+Foreign_Language = UploadForm("Foreign_Language")(1)
+'pwd = UploadForm("pwd")(1)
+
+bank_code = UploadForm("bank_code")(1)
+bank_no = UploadForm("bank_no")(1)
+
+
+sDef = ""
+
+sDef = sDef & " Exec sp_Tbltbaab_C104 "
+sDef = sDef & "					 '" & cmpCd & "'"
+sDef = sDef & "					,'" & empCd & "'"
+sDef = sDef & "					,'" & fctCd & "'"
+sDef = sDef & "					,'" & dprCd & "'"
+sDef = sDef & "					,'" & nmKrn & "'"
+sDef = sDef & "					,'" & First_Name & "'"
+sDef = sDef & "					,'" & Last_Name & "'"
+sDef = sDef & "					,'" & C_Name & "'"
+sDef = sDef & "					,'" & Work_State & "'"
+sDef = sDef & "					,'" & rank & "'"
+sDef = sDef & "					,'" & payStp & "'"
+sDef = sDef & "					,'" & jobGrp & "'"
+sDef = sDef & "					,'" & pst & "'"
+sDef = sDef & "					,'" & ofcRsp & "'"
+sDef = sDef & "					,'" & psf & "'"
+sDef = sDef & "					,'" & job & "'"
+sDef = sDef & "					,'" & idNmb1 & "'"
+sDef = sDef & "					,'" & idNmb2 & "'"
+sDef = sDef & "					,'" & Birth_Date & "'"
+sDef = sDef & "					,'" & Birth_Date_U & "'"
+sDef = sDef & "					,'" & Marry_Type & "'"
+sDef = sDef & "					,'" & Marry_Date & "'"
+sDef = sDef & "					,'" & Enter_Date & "'"
+sDef = sDef & "					,'" & ReEnter_Date & "'"
+sDef = sDef & "					,'" & Retire_Date & "'"
+sDef = sDef & "					,'" & Level_Up_Date & "'"
+sDef = sDef & "					,'" & Grade_Date & "'"
+sDef = sDef & "					,'" & Transfer_Date & "'"
+sDef = sDef & "					,'" & Enter_Type & "'"
+sDef = sDef & "					,'" & Last_Educ & "'"
+sDef = sDef & "					,'" & Zip_Code & "'"
+sDef = sDef & "					,'" & Address & "'"
+sDef = sDef & "					,'" & Hand_Phone & "'"
+sDef = sDef & "					,'" & Tel & "'"
+sDef = sDef & "					,'" & Office_Tel & "'"
+sDef = sDef & "					,'" & Email & "'"
+sDef = sDef & "					,'" & vtr & "'"
+sDef = sDef & "					,'" & Handicap_Type & "'"
+sDef = sDef & "					,'" & Religion & "'"
+sDef = sDef & "					,'" & Hobby & "'"
+sDef = sDef & "					,'" & Spec_Skill & "'"
+sDef = sDef & "					,'" & Height & "'"
+sDef = sDef & "					,'" & Weight & "'"
+sDef = sDef & "					,1"
+sDef = sDef & "					,1"
+sDef = sDef & "					,'" & Blood & "'"
+sDef = sDef & "					,'" & Color_Blind & "'"
+sDef = sDef & "					,'" & Military_Type & "'"
+sDef = sDef & "					,'" & Exemption_Cause & "'"
+sDef = sDef & "					,'" & Military_Grade & "'"
+sDef = sDef & "					,'" & Foreign_Language & "'"
+sDef = sDef & "					,'" & upche & "'"
+sDef = sDef & "					,'" & bank_code & "'"
+sDef = sDef & "					,'" & bank_no & "'"
+sDef = sDef & "					,'" & idNmb1 & "'"
+
+
+sDef = sDef & "					,'" & SMS_NoSend & "'"
+
+sDef = sDef & "					,'" & User_ID & "'"
+sDef = sDef & "					,'" & Process & "'"
+sDef = sDef & "					,'" & agree & "'"
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130" Then
+'Response.write sDef
+'Response.end
+End If 
+
+
+
+	Dbcon.Execute (sDef)
+
+'엠피에스 요청으로 계약서 내용도 입력받음
+docid = UploadForm("docid")(1)
+stime = UploadForm("stime")(1)
+If stime <> "" And Len(stime) = 5 Then
+srHour = Left(stime,2)
+srMin = Right(stime,2)
+End If
+etime = UploadForm("etime")(1)
+If etime <> "" And Len(etime) = 5 Then
+erHour = Left(etime,2)
+erMin = Right(etime,2)
+End If
+hPayAmt = UploadForm("hPayAmt")(1)
+
+
+'============================================================================================================================================
+If  cmpCd = "" or empCd = "" Then
+	Session.Abandon
+%>
+	<script language="javascript">
+	alert("정상적인 경로로 접근하지 않으셨습니다.\n클라이언트 주소 :<%=Client%>\n클라이언트 IP Address : <%=Client_Ip%>\n접속시도 시간 : <%=Now()%>");
+	parent.location.href = "/";
+	</script>
+<%
+	sDef = ""
+	sDef = sDef & " Insert Into tbl_m_jdaa ("
+	sDef = sDef & "						Host_Name,"
+	sDef = sDef & "						Client_Ip,"
+	sDef = sDef & "						Connect_Time,"
+	sDef = sDef & "						Connect_Page"
+	sDef = sDef & "						)"
+	sDef = sDef & "					Values"
+	sDef = sDef & "						("
+	sDef = sDef & "					'" & Host & "',"
+	sDef = sDef & "					'" & Client_Ip & "',"
+	sDef = sDef & "					Convert(Varchar(20),GetDate(),120),"
+	sDef = sDef & "					'" & Host & Url & "'"
+	sDef = sDef & "						)"
+
+	Dbcon.Execute (sDef)
+	Response.End
+End If
+'============================================================================================================================================
+
+
+%>
+<!--#include virtual="/include/file1.exp"-->
+<!--#include virtual="/include/file2.exp"-->
+<!--#include virtual="/include/file3.exp"-->
+<!--#include virtual="/include/file4.exp"-->
+<!--#include virtual="/include/file5.exp"-->
+<%
+result=0
+If cmpCd="C018" Or cmpCd="C020" Then
+result=1
+End If
+'Response.write "aa1" & filename1 & "<br>"
+'Response.write "aa2" & filename2 & "<br>"
+'Response.write "aa3" & filename3 & "<br>"
+'Response.write "aa4" & filename4 & "<br>"
+'Response.write "aa5" & filename5 & "<br>"
+'Response.end
+If filename1<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename1 & "'"
+	vSql = vSql & ",'통장사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename2<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename2 & "'"
+	vSql = vSql & ",'신분증사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename3<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename3 & "'"
+	vSql = vSql & ",'본인사진')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename4<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename4 & "'"
+	vSql = vSql & ",'부모동의서')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename5<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename5 & "'"
+	vSql = vSql & ",'보건증')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+
+Set Fso = Nothing
+Set Rs = Nothing
+Set Up_Load = Nothing
+%>
+<form name="sform" action="aa10.exp" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="pcity" value="<%=pcity%>">
+</form>
+<%
+If result=1 then
+%>
+	<script language='javascript'>
+		alert("정상적으로 처리되었습니다");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%Else %>
+	<script language='javascript'>
+		alert("자료가 업로드 되지 않았습니다.");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%
+End If
+%>
+
+<!--#include virtual="/include/dbClose.html" -->
+<body>
+</body>

@@ -1,0 +1,134 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Server.ScriptTimeOut = 600
+
+Base_Qurt = MyRequest(Request("Base_Qurt"),"x")
+Base_Year = Left(Base_Qurt,4)
+Tax_Office = MyRequest(Request("Tax_Office"),"x")
+Produce_Date = MyRequest(Replace(Request("Produce_Date"),"-",""),"x")		'제출일자
+Output_Type = "8039"'MyRequest(Request("Output_Type"),"x")							'소득구분
+fctCd = MyRequest(Request("fctCd"),"x")
+HomeTax_ID = MyRequest(Request("HomeTax_ID"),"x")							'홈택스아이디
+
+Select Case Output_Type
+	
+	Case "8039"
+		Down_Msg = "일용직 지급조서"
+		F_Chr = "I"		
+	Case Else
+		Down_Msg = "오류입니다"
+		F_Chr = ""
+End Select
+
+'/********** 사업자 등록 정보를 구한다 ************/
+If fctCd <> "" Then
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			B.fctRegi_No		as Regi_No"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_m_haac B"
+	sDef = sDef & " Where"
+	sDef = sDef & "			B.cmpCd = '" & cmpCd & "'"
+	sDef = sDef &" 		and B.fctCd = '" & fctCd & "'"
+
+	Fac_Type = "_Fac"		' 특정사업장 프로시져 호출'
+Else
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			A.Regi_No			as Regi_No"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_m_haab A"
+	sDef = sDef & " Where"
+	sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+
+	Fac_Type = "_All"		' 전체사업장 프로시져 호출
+End If
+
+Set Rs1 = Dbcon.Execute(sDef)
+
+If UCASE(SESSION("USER_ID"))="KEVIN10" Then
+Response.WRITE(SDEF)
+Response.END
+END IF
+
+If Not (Rs1.EOF or Rs1.BOF) Then
+	Regi_No = Replace(Trim(Rs1("Regi_No")),"-","")
+End If
+
+Set Rs1 = Nothing
+
+'파일명 생성
+Fn =  F_Chr & Mid(Regi_No,1,7) & "." & Mid(Regi_No,8,3)
+
+'파일 오브젝트 생성
+Set Fs = Server.CreateObject("Scripting.FileSystemObject")
+
+FilePath = "F:\New_App\NewMain_DW\Sub05\ESubmit\"& Base_Year 
+'Response.write fn & FilePath
+'Response.end
+Set FSO = CreateObject("Scripting.FilesystemObject")
+			
+	If FSO.FolderExists(FilePath) = "False" Then
+		FSO.CreateFolder(FilePath)
+	End If
+
+Set FSO = Nothing		
+		
+Set Fso = Fs.CreateTextFile(FilePath &"\" & Fn,True,False)
+
+sDef = ""
+sDef = sDef & " Exec Pr_" & Output_Type & "_" & Base_Year & Fac_Type
+sDef = sDef & " 		   '" & cmpCd & "'"
+sDef = sDef & " 		  ,'" & Base_Qurt & "'"
+sDef = sDef & " 		  ,'" & fctCd & "'"
+sDef = sDef & " 		  ,'" & Tax_Office & "'"
+sDef = sDef & " 		  ,'" & HomeTax_ID & "'"
+sDef = sDef & " 		  ,'" & Produce_Date & "'"
+
+
+'If UCASE(SESSION("USER_ID"))="KEVIN10" Then
+Response.WRITE(SDEF)
+Response.END
+'END IF
+
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not (Rs.EOF or Rs.BOF) Then
+	While Not Rs.EOF
+
+			IF ISNULL(RS(0)) = TRUE THEN
+				Fso.WriteLine("NULL")
+			ELSE
+				Fso.WriteLine(Rs(0))
+			END IF	
+			Rs.MoveNext
+	Wend
+Else
+	Down_Msg = "지급조서 작성 실패"
+End If
+
+Set Rs = Nothing
+
+Fso.Close
+Set Fso = Nothing
+
+Set Fs = Nothing
+%>
+<script language="javascript">
+	function Down(){
+		window.open ("Download.html?Fn=<%=Fn%>&Base_Year=<%=Base_Year%>&Ref=" + window.location,"","center=yes,border=thin,help=no,status=no,toolbar=no,width=100,height=100");
+	}
+</script>
+<table width="698" border="0" cellspacing="0" cellpadding="0">
+ <tr>
+	<td height="429" align="center">
+	<a href="javascript:Down();"><img border="0" src="../image/disk.gif" width="32" height="32"><br><%=Down_Msg%></a>
+	<br><br>※ 다운로드 이미지를 클릭하시고, 다운로드 대화창이 뜨면 <font color="#800080"><br>
+    파일형식</font>을 <font color="#008000"> 텍스트 문서에서 모든파일 </font>로 바꿔 주신 후<font color="#008080"> 저장 </font>버튼을&nbsp; 
+    눌러주십시오</td>
+ </tr>
+</table>

@@ -1,0 +1,99 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--상단 인클루드 -->
+<%
+'일반인 회원가입
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+
+
+cmpCd = "C107"
+
+sDef=""
+sDef=sDef&"select * from tbl_t_baab_convert_code"
+
+Set Rs = dbcon.execute(sDEf)
+
+Do Until Rs.eof
+
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+fctCd=Rs("fctCd")
+upche=Rs("upche")
+dprCd=Rs("dprCd")
+nmEng=Rs("nmEng")
+idNmb1=Rs("idNmb1")
+idNmb2=Rs("idNmb2")
+idNmb=Rs("idNmb")
+pst=Rs("pst")
+psf=Rs("psf")
+upmu=Rs("upmu")
+route=Rs("route")
+Work_State=Rs("Work_State")
+Hand_Phone=Rs("Hand_Phone")
+group_date=Rs("group_date")
+Enter_Date=Rs("Enter_Date")
+Retire_Date=Rs("Retire_Date")
+hobong=Rs("hobong")
+jobGrp=Rs("jobGrp")
+Birth_Date=Rs("Birth_Date")
+yearMethod=Rs("yearMethod")
+boostYn=Rs("boostYn")
+Process="Update"
+
+
+	sDef = ""
+	sDef = sDef & " Exec sp_Tbltbaab_C107_convert "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & empCd & "'"
+	sDef = sDef & "					,'" & fctCd & "'"
+	sDef = sDef & "					,'" & upche & "'"
+	sDef = sDef & "					,'" & dprCd & "'"
+	sDef = sDef & "					,'" & nmKrn & "'"
+	sDef = sDef & "					,'" & nmEng & "'"
+	sDef = sDef & "					,'" & Hand_Phone & "'"
+	sDef = sDef & "					,'" & Birth_Date & "'"
+	sDef = sDef & "					,'" & idNmb1 & "'"
+	sDef = sDef & "					,'" & idNmb2 & "'"
+	sDef = sDef & "					,'" & idNmb & "'"
+	sDef = sDef & "					,'" & psf & "'"
+	sDef = sDef & "					,'" & pst & "'"
+	sDef = sDef & "					,'" & hobong & "'"
+	sDef = sDef & "					,'" & upmu & "'"
+	sDef = sDef & "					,'" & work_state & "'"
+	sDef = sDef & "					,'" & Enter_Date & "'"
+	sDef = sDef & "					,'" & Group_Date & "'"
+	sDef = sDef & "					,'" & Retire_Date & "'"
+
+	sDef = sDef & "					,'" & Session("userId") & "'"
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+	sDef = sDef & "					,'" & jobGrp & "'"
+	sDef = sDef & "					,'" & route & "'"
+	sDef = sDef & "					,'" & yearMethod & "'"
+	sDef = sDef & "					,'" & boostYn & "'"
+	sDef = sDef & "					,'" & Process & "'"
+'Response.write sDef & "<br>"
+
+	DBCon.execute(sDef)
+
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+'Response.write sDef
+'Response.End
+
+
+%>
+<script language="javascript">
+alert("정상 처리되었습니다.")
+document.location = "/"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

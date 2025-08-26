@@ -1,0 +1,299 @@
+<%
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : 통화($) 변환 표시
+'	Usage : Convert_FormatNumber(1200000)
+'	Return Value : 1,200,000
+
+Private Function Convert_FormatNumber(Get_Num)
+
+	If Get_Num = "" or IsNull(Get_Num) Then
+		Convert_FormatNumber = 0
+	Else
+		Convert_FormatNumber = FormatNumber(Get_Num,0)
+	End If
+
+End Function
+
+Private Function FormatStr(Value)
+
+	If Value = "" Or IsNull(Value) Then
+		FormatStr = "."
+	End If
+	
+End Function
+
+Private Function RsFormatValue(Rs, FieldType, FieldName)
+
+	If Rs is Nothing Then
+   		If UCase(FieldType) = "N" Then
+			RsFormatValue = 0
+		Else
+			RsFormatValue = ""
+		End If
+	Else 
+		If (Rs.BOF and Rs.EOF) Then
+	   	    If UCase(FieldType) = "N" Then
+				RsFormatValue = 0
+			Else
+				RsFormatValue = ""
+			End If
+		Else
+	   	    If UCase(FieldType) = "N" Then
+	   	    	If IsNull(Rs(FieldName)) Then
+	 				RsFormatValue = 0
+				Else
+					RsFormatValue = FormatNumber(Rs(FieldName),0)
+				End If 	
+			Else
+				RsFormatValue = Rs(FieldName)
+			End If
+		End If
+	End If
+
+End Function
+
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : 조건에 맞는 선택 값
+'	Usage : MyIf(Comp1,Comp2,Val1,Val2)
+'			Comp1 과 Comp2 가 같을 경우 Val1 아니면 Val2를 반환
+
+Private Function MyIf(Comp1, Comp2, Val1, Val2)
+	If Comp1 = Comp2 Then
+		MyIf = Val1
+	Else
+		MyIf = Val2
+	End If
+
+End Function
+
+Private Function Add_Zero(Str)
+
+	Select Case Len(Str)
+	Case "0"
+	'Add_Zero = "00" & Str
+	Case "1"
+	Add_Zero = "0" & Str
+	Case else
+	Add_Zero = Str
+	End Select
+
+
+End Function
+
+Private Function Get_Len(Str)
+
+	If Len(Str) = 0 or IsNull(Str) = True Then
+		GetLen = 0
+	 	Exit Function
+	End If
+
+	Str_Len = 0
+
+	For i = 1 To Len(Str)
+		If Asc(Mid(Str, i, 1)) >= 0 And Asc(Mid(Str, i, 1)) <= 127 Then
+			Str_Len = Str_Len + 1	'영문인 경우
+		Else
+		 Str_Len = Str_Len + 2		'한글인 경우
+		End If
+	Next
+
+	Get_Len = Str_Len
+
+End Function
+
+'사용자 정의함수
+'	작성자 : 성남국
+'	함수명 : Request객체에서 SQL Injection을 방지하는 사용자 정의 함수
+'	Usage : chkRequest(Args,Data_Type)
+'			Args : Request로 받아들이는 변수값
+'			Data_Type : x -> 문자,   9 -> 숫자
+
+Private Function chkRequest(Args,Data_Type)
+	Args = Trim(Args)
+	Args = Replace(Args,"'","")
+	Args = Replace(Args,"/","")
+	Args = Replace(Args,"--","")
+	Args = Replace(Args,"?","")
+	Args = Replace(Args,";","")
+	Args = Replace(Args,"\","")
+
+
+	If Data_Type = "9" Then
+		If Args <> "" Then
+			If IsNumeric(Args) Then
+				Args = CDbl(Args)
+			Else
+				Response.Write "<script language='javascript'>" & vbCrLf
+				Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & Args & "'" & vbCrLf
+				Response.Write "</script>" & vbCrLf
+				Response.End 
+			End If
+		Else
+			Args = 0
+		End If
+	End If
+	
+	If Data_Type = "Date" and Args <> "" Then
+		If Not IsDate(Args) or Get_Len(Args) <> 10 Then
+			Response.Write "<script language='javascript'>" & vbCrLf
+			Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & Args & "'" & vbCrLf
+			'Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & Args & "'" & vbCrLf
+			Response.Write "</script>" & vbCrLf
+			Response.End 	
+		End If
+	End If
+
+	chkRequest = Args
+End Function
+
+
+
+'사용자 정의함수
+'	작성자 : 정원식
+'	함수명 : 파일업로드화면에서 파일명 필드에 웹쉘파일이 올라오는 것은 막는 함수
+'	Usage : chkString(fName)
+Private Function chkString(fName)
+
+	if  instr(fName,"'") <> 0 Or instr(fName,"/") <> 0 Or instr(fName,"--") <> 0 Or instr(fName,"?") <> 0 Or instr(fName,";") <> 0 Or instr(fName,"\") <> 0 Or instr(Ucase(fName),".ASP") <> 0 Or instr(Ucase(fName),".HTM") <> 0 Or instr(Ucase(fName),".EXE") <> 0 Or instr(Ucase(fName),".BAT") <> 0  Then
+ 
+ 			Response.Write "<script language='javascript'>" & vbCrLf
+			Response.Write "location.href = '/Common_Files/sysError.html?Error_Str=" & fName & "'" & vbCrLf
+			Response.Write "</script>" & vbCrLf
+			Response.End 	
+			
+	End	if
+
+	chkString = fName
+ 
+End Function
+
+Private Function logabsnAndTrdn(idx,wrker,action)
+
+	sDef=""
+	sDef=sDef & "insert into absnAndTrdn_log (strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng, mdfer, mdfDt, gngOut2, rtrn2, gngOut3, rtrn3, ip, wrkToday2, scmpCd, regId, regDate, sDate, eDate, bigo, workPatten, pinchHitter, pinchHitterNm, finishYn, goMethod, outMethod, goAddress, outAddress, gofctCd, outfctCd, goNm, outNm, seq, gosearchMethod, outsearchMethod, bigo1, workPattenbuf, homestart, dist, addsTime, addeTime, dprCd, sfinishYn, cardNo,orgIdx,action)"
+	sDef=sDef & " select strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy, crtMng,'"&wrker&"', convert(varchar(20),getdate(),120), gngOut2, rtrn2, gngOut3, rtrn3, ip, wrkToday2, scmpCd,regId, regDate, sDate, eDate, bigo, workPatten, pinchHitter, pinchHitterNm, finishYn, goMethod, outMethod, goAddress, outAddress, gofctCd, outfctCd, goNm, outNm, seq, gosearchMethod, outsearchMethod, bigo1, workPattenbuf, homestart, dist, addsTime, addeTime, dprCd, sfinishYn, cardNo ,idx,'"&action&"' From absnAndTrdn Where idx=" & idx
+
+'	Response.write "aa" & sDef
+'	Response.end
+	Dbcon.execute(sDef)
+	logabsnAndTrdn = "ok"
+
+End Function
+
+Private Function logInsert(cmpCd,empCd,docid,docno,title,action,ip,memo,iwhere,regid)
+
+	sDef=""
+	sDef=sDef & "insert into tbl_t_contract_log (cmpCd,empCd,docid,docno,title,action,ip,memo,iwhere,regid,regDate"
+	sDef=sDef & ") values ("
+	sDef=sDef & "'"&cmpCd&"'"
+	sDef=sDef & ",'"&empCd&"'"
+	sDef=sDef & ",'"&docid&"'"
+	sDef=sDef & ",'"&docno&"'"
+	sDef=sDef & ",'"&title&"'"
+	sDef=sDef & ",'"&action&"'"
+	sDef=sDef & ",'"&ip&"'"
+	sDef=sDef & ",'"&memo&"'"
+	sDef=sDef & ",'"&iwhere&"'"
+	sDef=sDef & ",'"&regid&"'"
+	sDef=sDef & ",convert(varchar(20),getdate(),120)"
+	sDef=sDef & ")"
+	Dbcon.execute(sDef)
+	logInsert = "ok"
+End Function
+
+Private Function IsHangul(str)
+    patrn = "[^가-힣]"
+    Dim regEx, match, matches
+
+    SET regEx = New RegExp
+
+    regEx.Pattern = patrn            ' 패턴을 설정합니다.
+    regEx.IgnoreCase = True      ' 대/소문자를 구분하지 않도록 합니다.
+    regEx.Global = True             ' 전체 문자열을 검색하도록 설정합니다.
+
+
+    SET Matches = regEx.Execute(str)
+
+    if 0 < Matches.count then
+        IsHangul = false
+    Else
+        IsHangul = true
+    end if
+
+End Function
+
+Private Function IsEng(str)
+    patrn = "[^-a-zA-Z]"
+    Dim regEx, match, matches
+
+    SET regEx = New RegExp
+
+    regEx.Pattern = patrn            ' 패턴을 설정합니다.
+    regEx.IgnoreCase = True      ' 대/소문자를 구분하지 않도록 합니다.
+    regEx.Global = True             ' 전체 문자열을 검색하도록 설정합니다.
+
+
+    SET Matches = regEx.Execute(str)
+
+    if 0 < Matches.count then
+        IsEng = false
+    Else
+        IsEng = true
+    end if
+
+End Function
+
+Private Function agreeInsert(cmpCd,empCd,nmKrn,dprCd,ok_Date,ok_step,ok_nmKrn,vctIdx,sDef1,user_ip,server_ip,user_agent,regId)
+
+	sDef=""
+	sDef=sDef & "insert into tbl_s_agreelog (cmpCd,empCd,nmKrn,dprCd,ok_Date,ok_step,ok_nmKrn,vctIdx,sDef,user_ip,regId,regDate"
+	sDef=sDef & ") values ("
+	sDef=sDef & "'"&cmpCd&"'"
+	sDef=sDef & ",'"&empCd&"'"
+	sDef=sDef & ",'"&nmKrn&"'"
+	sDef=sDef & ",'"&dprCd&"'"
+	sDef=sDef & ",convert(varchar(20),getdate(),120)"
+	sDef=sDef & ",'"&ok_step&"'"
+	sDef=sDef & ",'"&ok_nmKrn&"'"
+	sDef=sDef & ","&vctIdx&""
+	sDef=sDef & ",'"&sDef1&"'"
+	sDef=sDef & ",'"&user_ip&"'"
+'	sDef=sDef & ",'"&server_ip&"'"
+'	sDef=sDef & ",'"&user_agent&"'"
+	sDef=sDef & ",'"&regid&"'"
+	sDef=sDef & ",convert(varchar(20),getdate(),120)"
+	sDef=sDef & ")"
+	'Response.write sDef
+	'Response.end
+	Dbcon.execute(sDef)
+	agreeInsert = "ok"
+End Function
+
+
+Sub WriteLog(menuName, actionType, actionDesc)
+   
+
+    userId = Session("login_id")
+    userName = Session("login_name")
+    userIp = Request.ServerVariables("REMOTE_ADDR")
+
+    sql = "INSERT INTO tbl_user_log (user_id, user_name, menu_name, action_type, action_desc, action_ip) VALUES (" & _
+          "'" & Replace(userId,"'","''") & "'," & _
+          "'" & Replace(userName,"'","''") & "'," & _
+          "'" & Replace(menuName,"'","''") & "'," & _
+          "'" & Replace(actionType,"'","''") & "'," & _
+          "'" & Replace(actionDesc,"'","''") & "'," & _
+          "'" & Replace(userIp,"'","''") & "')"
+
+    DBcon.Execute sql
+    'DBcon.Close
+    'Set DBcon = Nothing
+End Sub
+
+'출처: https://neoryuee.tistory.com/69 [모두 함께 즐기는 세상]
+%>
+

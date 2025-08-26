@@ -1,0 +1,105 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+
+%>
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+<script language="Javascript">
+	function DelQuest(){
+		if (confirm("삭제 하시겠습니까?")){	
+			location.href = "BBs_Proc.kmf?idx=<%=idx%>&Process=Delete&<%=MainParam%>";
+		}	
+	}
+	function goList(){
+			location.href="aa90.kmf?<%=MainParam%>&Page=<%=Page%>&<%=SearchParam%>";
+	}
+
+	function goUpdate(){
+			location.href="aa90_update.kmf?idx=<%=idx%>&<%=MainParam%>";
+	}
+
+	function Download(FileName) {
+		var lcnt = FileName.length
+		for(var i=1;i<=lcnt;i++){
+			var special = FileName.substring(i,i+1);
+			
+			if (special == "&") {
+				FileName = FileName.replace("&","▦")
+			} else if (special == "%") {
+				FileName = FileName.replace("%","▩")
+			} else if (special == "+") {
+				FileName = FileName.replace("+","♨")
+			}
+		}
+		document.location.href = "../include/Download.kmf?cmpCd=<%=cmpCd%>&File_Name=" + FileName;
+	}
+</script>
+			<table>
+				<colgroup>
+					<col width="20%">
+					<col width="80%">
+				</colgroup>
+			  <tr>
+				<td colspan="2" class="text-left">
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:goList();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="javascript:goUpdate();">수정</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>	
+				</td>
+			  </tr>
+			  <tr>
+				<th>사용여부</td>
+				<td>&nbsp;<%=useYNNM%></td>
+			  </tr>
+			  <tr>
+				<th>작성자</td>
+				<td>&nbsp;<%=regId%></td>
+			  </tr>
+			  <tr>
+				<th>작성일</td>
+				<td>&nbsp;<%=regDate%></td>
+			  </tr>
+			  <tr>
+				<th>문서명(문서번호)</td>
+				<td>&nbsp;<%=title%>(<%=docno%>)</td>
+			  </tr>
+			  <tr>
+				<th>파일첨부</td>
+				<td>
+<%
+						If Filename <> "" Then
+%>
+							<a href="#" onclick="javascript:Download('<%=Filename%>')"><i class="icon-file-download"></i> <%=Filename%></a>
+<%
+						End if
+
+%> 
+				</td> 	            			
+			  </tr>
+
+			  <tr>
+
+				<td colspan="2"><%=Contents%></td>
+			  </tr>
+
+			  <tr>
+				<td colspan="2" class="text-left">
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:goList();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="javascript:goUpdate();">수정</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>	
+				</td>
+
+				<!--<td><a href="receive.kmf?<%=MainParam%>&Page=<%=Page%>&<%=SearchParam%>"><img src="images/Btn_List.gif" border=0></a></td>-->
+			  </tr>
+			</table>

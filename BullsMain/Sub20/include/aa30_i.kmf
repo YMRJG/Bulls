@@ -1,0 +1,154 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<script>
+function passok(val,val1) {
+
+		if (confirm("승인처리 하시겠습니까?"))
+		{
+			   $.ajax({
+					type: "POST",
+					url: "/ajax/ajax_agree.kmf",
+					data: { 'hand_phone': val, 'empCd': val1 },
+					dataType:"json",
+					async: false,
+					cache: false,
+					success: function (data) {
+					   
+						alert(data.ResultMessage);
+						document.Nform.submit();                
+					}
+				});
+
+		}
+
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>합격자 정보확인</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">채용관리</a></li>
+        <li class="active">합격자 정보확인</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+			<form name="form" method="POST" action="<%=request.servervariables("script_name")%>">
+			<input type="hidden" name="kakaoPass" value="Y">
+			<input type="hidden" name="Process" value="Insert">
+			</form>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-info">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa30.kmf">목록</a></span></li>
+				</ul>  
+				</div>
+
+            <div class="box-body table-responsive">
+                 <table class="table  table-bordered table-striped">
+                  <thead>                  
+                    <tr>
+                      <th>성명</th>
+                      <th>발송일</th>
+                      <th>수신</th>
+                      <th>입사일</th>
+                      <th>기본급</th>
+                      <th>식대</th>
+                      <th>직무수당</th>
+                      <th>고정연장</th>
+                      <th>신분증사본</th>
+                      <th>통장사본</th>
+                      <th>주민등록등본</th>
+					  <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+<%
+		sDef = ""
+		sDef = sDef & " select *,isnull(smsCnt,0) as smsCnt "
+		sDef = sDef & " from tbl_t_pass "
+		sDef = sDef & " where cmpCd='"&cmpCd&"'   order by sendDate desc"'and manager1='"&session("nmKrn")&"'"
+
+		Set sRs = dbcon.execute(sDef)
+
+		If Not(sRs.eof And sRs.bof) Then
+		vLoop=0
+		Do Until sRs.eof
+		empCd=sRs("empCd")
+		nmKrn=sRs("nmKrn")
+		sendDate=sRs("sendDate")
+		susin=""
+		hand_phone=Replace(sRs("hand_phone"),"-","")
+		deMandFile=sRs("demandFile")
+		filename1=sRs("filename1")
+		filename2=sRs("filename2")
+		filename3=sRs("filename3")
+		acceptYn=sRs("acceptYn")
+		enter_date=sRs("enter_date")
+		mPayAmt=sRs("mPayAmt")
+		sudangAmt1=sRs("sudangAmt1")
+		sudangAmt2=sRs("sudangAmt2")
+		sudangAmt3=sRs("sudangAmt3")
+
+'                      <th>성명</th>
+ '                     <th>발송일</th>
+  '                    <th>수신</th>
+   '                   <th>입사일</th>
+    '                  <th>기본급</th>
+     '                 <th>식대</th>
+      '                <th>직무수당</th>
+       '               <th>고정연장</th>
+        '              <th>신분증사본</th>
+         '             <th>통장사본</th>
+          '            <th>주민등록등본</th>
+           '           <th>~</th>
+
+%>
+					<tr>
+                      <th><%=nmKrn%></th>
+                      <th><%=sendDate%></th>
+                      <th><%=acceptYn%></th>
+                      <th><%=enter_date%></th>
+                      <th><%=FormatNumber(mPayAmt,0)%></th>
+                      <th><%=FormatNumber(sudangAmt2,0)%></th>
+                      <th><%=FormatNumber(sudangAmt1,0)%></th>
+                      <th><%=FormatNumber(sudangAmt3,0)%></th>
+                      <th><%If filename1<>"" then%><a href="/Down/down.asp?filename=<%=filename1%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename2<>"" then%><a href="/Down/down.asp?filename=<%=filename2%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th><%If filename3<>"" then%><a href="/Down/down.asp?filename=<%=filename3%>"><i class='fa fa-fw fa-save'></i></a><%End if%></th>
+                      <th>
+					  <button type="button" class="btn-sm btn-info" onclick="passok('<%=hand_phone%>','<%=empCd%>')">승인</button> 
+					  <button type="button" class="btn-sm btn-danger" onclick="passok('N','<%=hand_phone%>')">재요청</button></th>
+                    </tr>
+<%
+		sRs.movenext
+		vLoop=vLoop+1
+		Loop
+		End If
+		sRs.close
+		Set sRs = nothing
+
+%>
+
+                  </tbody>
+                </table>
+
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

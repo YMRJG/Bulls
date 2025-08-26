@@ -1,0 +1,65 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " select "
+	sDef = sDef & " 	b.empCd "
+	sDef = sDef & " 		, b.nmkrn "
+	sDef = sDef & " 		, b.idNmb1 "
+	sDef = sDef & " 		, b.idNmb2 "
+	sDef = sDef & " 		, b.enter_date "
+	sDef = sDef & " 		, b.retire_date "
+	sDef = sDef & " 		, b.address "
+	sDef = sDef & " 		, b.hand_phone "
+	sDef = sDef & " 		, d.bubCd "
+	sDef = sDef & " 		, d.bubNm "
+	sDef = sDef & " 		, c.fctCd "
+	sDef = sDef & " 		, c.fctNm, count(*) over() as cnt  "
+	sDef = sDef & " 	from tbl_t_baab b "
+	sDef = sDef & " 		left outer join tbl_d_haac c on b.cmpCd = c.cmpCd and b.fctCd = c.fctCd "
+	sDef = sDef & " 		left outer join tbl_d_haad d on c.cmpCd = d.cmpCd and c.bubCd=d.bubCd  "
+	sDef = sDef & " 	where b.cmpCd = '" & session("cmpCd") & "' "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			bubNm=Rs("bubNm")
+			fctNm=Rs("fctNm")
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			idNmb1=Rs("idNmb1")
+			idNmb2=Rs("idNmb2")
+			idNmb = idNmb1 & " - " & idNmb2
+			Address=Rs("Address")
+			Hand_Phone=Rs("Hand_Phone")
+			Enter_Date = Rs("Enter_Date")
+			Retire_Date=Rs("Retire_Date")
+%>
+		 [
+			"<%=bubNm%>",
+			"<%=fctNm%>",
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=idNmb%>",
+			"<%=Address%>",
+			"<%=Hand_Phone%>",
+			"<%=Enter_Date%>",
+			"<%=Retire_Date%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

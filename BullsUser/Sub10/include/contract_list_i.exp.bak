@@ -1,0 +1,394 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = -1
+Response.Buffer = true 
+
+
+Work_State_Type = MyIf(MyRequest(Request("Work_State_Type"),"x"),"","All",MyRequest(Request("Work_State_Type"),"x"))
+Work_State = MyRequest(Request("Work_State"),"x")
+    
+If Work_State="" Then
+	Work_State="A001"
+End if
+
+Work_State_S = MyRequest(Request("Work_State_S"),"x")
+
+If Work_State_S="" Then
+	Work_State_S="A001"
+End if
+
+Search_Dept = MyRequest(Request("Search_Dept"),"x")
+
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+
+gubun=request("gubun")
+
+%>
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+
+<script language="javascript">
+
+	var beforeStep = 0;   
+	var b_upper = 0;
+	var b_lower = 0;
+	var b_number = 0;
+	var b_special = 0;
+
+	function fncCommon(_paramStr) {
+		var aesUtil = new AesUtil(128);
+		var _encodeAesStr = aesUtil.encode( _paramStr);
+		var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )};
+		var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index.jsp";
+		var d = new Date();
+		var n = d.getTime();
+		 
+		var name = "UBF_" + n;
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", name); 
+		
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				//alert(param.value);
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("",name,"width=1100,height=800");
+
+		form.submit();
+		document.body.removeChild(form);
+	}													
+
+	function fnAesEncrypt(){
+	 
+		var aesUtil = new AesUtil(128);
+		var _encodeempCd = aesUtil.encode("201604");
+
+	}
+
+	function Print10(val,val1){
+		if(confirm("계약서를 미리보기 하시겠습니까?")){
+
+			//반가와요이고 사직서라면 
+			if (val =='I131' || val =='I141' || val =='I142'){
+				var _params_enc = {projectName:"DONGWOO_NEW",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			}
+			else if (val =='F143' || val =='M143' || val =='H143') {	 
+				//alert(123);
+				var _params_enc = {projectName:"DONGWOO_NEW",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			}
+			else if (val =='C200' || val =='D200' || val =='E200') {	 
+				//alert(123);
+				var _params_enc = {projectName:"DONGWOO_NEW",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			}
+			else{
+				var _params_enc = {projectName:"BULLS",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			}
+
+			var _paramStr= JSON.stringify(_params_enc);
+			//alert(_paramStr);
+			fncCommon(_paramStr);
+		}
+		return;
+	}
+
+	function Print11(val,val1,val2){
+		if(confirm("증명서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"DEMO_V2_ALL",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,aYear:val1,docid:val2}; 
+			//alert(_params_enc);
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+		}
+		return;
+	}
+
+	function Print12(val,val1,val2){
+		if(confirm("증명서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"SIGN_V2",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,aYear:val1,docid:val2}; 
+			//alert(_params_enc);
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+		}
+		return;
+	}
+
+	function SendIt() {
+		if(document.uform.filename1.value=="" && document.uform.prefile1.value=="") {
+			alert('통장사본을 업로드하여 주세요');
+			document.uform.filename1.focus();
+			return;
+		}		
+		if(document.uform.filename2.value=="" && document.uform.prefile2.value=="") {
+			alert('신분증사본을 업로드하여 주세요');
+			document.uform.filename2.focus();
+			return;
+		}
+		if (document.uform.filename1.value=="" && document.uform.filename2.value=="" && document.uform.filename3.value=="" && document.uform.filename4.value=="" && document.uform.filename5.value=="")
+		{
+			alert('업로드하려는 사진을 올려주세요.');
+			document.uform.filename1.focus();
+			return;
+		}
+		if(!document.getElementById("agree").checked){
+			alert("개인정보제공에 동의해 주세요.");
+			return false;
+		}	
+		if (confirm("사진을 등록하시겠습니까?")) {
+			document.uform.submit();
+		}
+	}
+
+</script>
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+
+<%
+	If UCase(gubun)="OLD" Then
+%>
+		<section class="content-header">
+			<h1>완료계약서현황 </h1>
+			<ol class="breadcrumb">
+			  <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+			  <li><a href="#">전자계약</a></li>
+			  <li class="active">완료계약서</li>
+			</ol>
+		</section>
+<%
+	Else
+%>
+		<section class="content-header">
+			<h1>신규계약서현황 </h1>
+			<ol class="breadcrumb">
+			  <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+			  <li><a href="#">전자계약</a></li>
+			  <li class="active">신규계약서</li>
+			</ol>
+		</section>
+<%
+	End If
+%>
+
+<section class="content">
+<form name="form" action="contract_list.exp" method="post">
+<input type="hidden" name="blank" value="N">
+	<div class="row">
+	  <div class="col-xs-12">
+		 <!-- nav-tabs-custom -->
+
+ <!-- Main content -->
+		 <div class="box">
+		 <!-- Custom Tabs -->
+			<!-- /.box-header -->
+			<div class="box-body table-responsive no-padding">
+			  <table id="example1" class="table table-hover">
+			  <!--<table id="example1" class="table table-bordered table-striped">-->
+				<tr>
+					<th>작성</th>
+					<th>서명</th>
+					<th>계약년월</th>
+					<th>계약서명</th>
+					<th>작성일</th>
+					<th>문서번호</th>
+				</tr>
+<% 
+	cmpCd=session("cmpCd")
+	
+	sDef = " "
+	sDef = sDef & " select no,title,signCnt,groupdocno " 
+
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+
+	sDef = sDef & "	from tbl_t_doc "
+	sDef = sDef & " where cmpCd = '"&session("cmpCd")&"' and useYN='Y'"
+
+	Set Rs1 = Dbcon.Execute(sDef)
+	tcnt = Rs1.RecordCount
+	vLoop=1
+	ctchk = True
+'Response.write sDef & "^" & cmpCd & "^" & Rs1.eof
+
+	While Not Rs1.eof
+		signCnt=Rs1("signCnt")
+		no=Rs1("no")
+	
+			vSql = "select a.*,b.jobGrp,aa.signImg3,aa.signImg4,aa.signImg5,aa.signImg6 from tbl_t_contract a "
+			vSql = vSql & " inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+
+				vSql = vSql & " left outer join tbl_t_contract_add aa on a.cmpCd=aa.cmpCd and a.docid=aa.docid "
+
+			vSql = vSql & " where a.cmpCd = '"&session("cmpCd")&"' "
+			vSql = vSql & " and a.empCd='"&session("empCd")&"' "
+			vSql = vSql & " and a.docNo='"&no&"' "
+			vSql = vSql & " and isnull(a.swYY,'')<>''"
+			'vSql = vSql & " and (charindex(b.jobGrp,'"&Rs1("groupdocno")&"') > 0 or '"&Rs1("groupdocno")&"'='all')"
+		
+		If UCase(gubun)="OLD" Then'계약완료건 신규건 구분
+			Select Case signCnt 
+			Case 1
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 "
+			Case 2
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50 "
+			Case 3
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50  and len(isnull(signImg2,0)) > 50 "
+			Case 4
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50  and len(isnull(signImg2,0)) > 50  and len(isnull(signImg3,0)) > 50 "
+			Case 5
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50  and len(isnull(signImg2,0)) > 50  and len(isnull(signImg3,0)) > 50  and len(isnull(signImg4,0)) > 50 "
+			Case 6
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50  and len(isnull(signImg2,0)) > 50  and len(isnull(signImg3,0)) > 50  and len(isnull(signImg4,0)) > 50  and len(isnull(signImg5,0)) > 50 "
+			Case 7
+			vSql = vSql & " and len(isnull(signImg,0)) > 50 and len(isnull(signImg1,0)) > 50  and len(isnull(signImg2,0)) > 50  and len(isnull(signImg3,0)) > 50  and len(isnull(signImg4,0)) > 50  and len(isnull(signImg5,0)) > 50  and len(isnull(signImg6,0)) > 50 "
+			End Select 
+		Else
+			Select Case signCnt 
+			Case 1
+			vSql = vSql & " and len(isnull(signImg,0)) < 50 "
+			Case 2
+			vSql = vSql & " and (len(isnull(signImg,0)) < 50 or len(isnull(signImg1,0)) < 50) "
+			Case 3
+			vSql = vSql & " and (len(isnull(signImg,0)) < 50 or len(isnull(signImg1,0)) < 50  or len(isnull(signImg2,0)) < 50) "
+			Case 4
+			vSql = vSql & " and len(isnull(signImg,0)) < 50 and len(isnull(signImg1,0)) < 50  and len(isnull(signImg2,0)) < 50  and len(isnull(signImg3,0)) < 50 "
+			Case 5
+			vSql = vSql & " and len(isnull(signImg,0)) < 50 and len(isnull(signImg1,0)) < 50  and len(isnull(signImg2,0)) < 50  and len(isnull(signImg3,0)) < 50  and len(isnull(signImg4,0)) < 50 "
+			Case 6
+			vSql = vSql & " and len(isnull(signImg,0)) < 50 and len(isnull(signImg1,0)) < 50  and len(isnull(signImg2,0)) < 50  and len(isnull(signImg3,0)) < 50  and len(isnull(signImg4,0)) < 50  and len(isnull(signImg5,0)) < 50 "
+			Case 7
+			vSql = vSql & " and len(isnull(signImg,0)) < 50 and len(isnull(signImg1,0)) < 50  and len(isnull(signImg2,0)) < 50  and len(isnull(signImg3,0)) < 50  and len(isnull(signImg4,0)) < 50  and len(isnull(signImg5,0)) < 50 and len(isnull(signImg6,0)) < 50 "
+			End Select 
+		End If
+
+		Set Rs = Dbcon.Execute(vSql)
+
+If (Request.ServerVariables("REMOTE_ADDR") = "121.141.233.130") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+	'Response.write vSql  &"<br><br>" 
+	'Response.end
+End if
+
+		If (rs.eof Or rs.bof) Then
+			If vLoop = tcnt And ctchk Then
+				If gubun="Old" Then 
+%>
+					<tr><td colspan="6" align="center">완료된 계약서가 없습니다.</td></tr>
+<%
+				Else
+%>
+					<tr><td colspan="6" align="center">서명할 계약서가 없습니다.</td></tr>
+<%
+				End If
+			End If
+		Else
+			ctchk = false
+
+			Do Until Rs.eof
+
+				docid=Rs("docid")
+
+				swYY=Rs("swYY")
+				swMM=Rs("swMM")
+				ewYY=Rs("ewYY")
+				regDate=Left(Rs("regDate"),10)
+	%>
+				<tr>
+					<td>
+						<%If Rs("swYY") <> "" then%>
+						<a href="#"  onclick="javascript:Print10('<%=Rs1("no")%>','<%=docid%>');">
+						<span class="label label-warning">작성완료(O)</span></a><%else%><span class="label label-danger">미작성(X)</span>
+						<%End if%><br>
+					</td>
+					<%If Trim(signCnt)="7" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg2")) > 50 then%>o<%else%>x<%End if%><br><%If Len(Rs("signImg3")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg4")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg5")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg6")) > 50 then%>o<%else%>x<%End if%></td>
+
+					<%elseIf Trim(signCnt)="6" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg2")) > 50 then%>o<%else%>x<%End if%><br><%If Len(Rs("signImg3")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg4")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg5")) > 50 then%>o<%else%>x<%End if%></td>
+
+					<%elseIf Trim(signCnt)="5" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg2")) > 50 then%>o<%else%>x<%End if%><br><%If Len(Rs("signImg3")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg4")) > 50 then%>o<%else%>x<%End if%></td>
+
+					<%elseIf Trim(signCnt)="4" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg2")) > 50 then%>o<%else%>x<%End if%><br><%If Len(Rs("signImg3")) > 50 then%>o<%else%>x<%End if%></td>
+
+					<%elseIf Trim(signCnt)="3" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg2")) > 50 then%>o<%else%>x<%End if%></td>
+
+					<%elseIf Trim(signCnt)="2" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;<%If Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%>&nbsp;&nbsp;</td>
+					<%elseIf Trim(signCnt)="1" then%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 Or Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%></td>
+					<%else%>
+					<td class="text-center"><%If Len(Rs("signImg")) > 50 Or Len(Rs("signImg1")) > 50 then%>o<%else%>x<%End if%></td>
+					<%End if%>
+					<td><%=Rs("swYY")%>-<%=Rs("swMM")%></td>
+					<td><%=Rs1("title")%></td>
+					<td><%=regDate%></td>
+					<td><%=Rs("docid")%></td>
+					
+				</tr>
+	<%
+			Rs.MoveNext
+			Loop
+
+		End If
+
+		Rs.Close
+		Set Rs = Nothing
+	
+		vLoop = vLoop +1
+		Rs1.MoveNext
+	Wend
+	
+	Rs1.Close
+	Set Rs1 = Nothing
+%>
+				<tr>
+				<% If UCase(gubun)="OLD" Then %>
+					<td colspan="6"><font color="red">※확인하시려는 계약서의 <span class="label label-warning">작성완료(O)</span> 버튼을 눌러주세요.</font></td>
+				<% Else %>
+					<td colspan="6"><font color="red">※서명하시려는 계약서의 <span class="label label-warning">작성완료(O)</span> 버튼을 눌러주세요.</font></td>
+				<% End If %>
+				</tr>
+
+	</table>
+</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+
+</div>
+</form>
+</section>
+
+	
+<%If UCase(gubun)="NEW" Then%>
+<form enctype="multipart/form-data" name="uform" action="contract_list_ok.exp" method="POST">
+	<input type="hidden" id="pcity" name="pcity" value="<%=pcity%>">
+	<div class="box">
+		<div class="box-body table-responsive no-padding">
+
+<% 
+		End If 
+%>
+

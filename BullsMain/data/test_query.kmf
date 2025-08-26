@@ -1,0 +1,243 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef=sDef&"Select "
+	sDef=sDef&" A.cmpCd, A.empCd ,A.nmKrn ,A.idNmb1 + '-' + A.idNmb2 AS idNmb ,A.Enter_Date ,A.Retire_Date ,A.Address ,A.Hand_Phone ,A.Work_State  "
+	sDef=sDef&" ,Case When Substring(A.idNmb2,1,1) in ('1','3','5') Then '남' "
+	sDef=sDef&" 		 		 	  When Substring(A.idNmb2,1,1) in ('2','4','6') Then '여' "
+	sDef=sDef&" 		 		 	  Else '' End as Gender  "
+	sDef=sDef&" 			 	, Len(isnull(B.signImg,0)) as a21, Len(isnull(B.signImg1,0)) as a22, Len(isnull(B.signImg2,0)) as a23, Len(isnull(BB.signImg3,0)) as a24 "
+	sDef=sDef&" 			 	, Len(isnull(BB.signImg4,0)) as a25 , Len(isnull(BB.signImg5,0)) as a26 , Len(isnull(BB.signImg6,0)) as a27 "
+	sDef=sDef&" 		 		, isnull(B.swYY,'') as startDt1  "
+	sDef=sDef&" 		 		, case when isnull(B.contractYY,'')<>'' then isnull(B.contractYY,'')+'-'+isnull(B.contractMM,'') else '' end as contractYM  "
+	sDef=sDef&" 		 		, case when isnull(B.swYY,'') <> '' then isnull(B.swYY,'')+'-'+isnull(B.swMM,'') else '' end as swYM  "
+	sDef=sDef&" 		 		, isnull(c.no,'') as docno  "
+	sDef=sDef&" 		 		, isnull(c.title,'') as title  "
+	sDef=sDef&" 		 		, isnull(c.signCnt,'1') as signCnt  "
+	sDef=sDef&" 		 		, isnull(b.docid,'') as docid  "
+	sDef=sDef&" 		 		, isnull(A.jobGrp,'') as jobGrp  "
+	sDef=sDef&" 		 		, isnull(B.swYY,'') as swYY  "
+	sDef=sDef&" 		 		, isnull(B.swMM,'') as swMM  "
+	sDef=sDef&" 		 		, isnull(B.smscnt,0) as smscnt  "
+	sDef=sDef&" 		 		, isnull(B.mailCnt,0) as mailCnt  "
+	sDef=sDef&" 		 		, isnull(A.idNmb,'') as idNmb  "
+	sDef=sDef&" 		 		, isnull(B.signDate,'') as signDate  "
+	sDef=sDef&" 		 		, isnull(s.sendDate,'') as sendDate  "
+	sDef=sDef&" 		 		, isnull(b.sendYn,'') as sendYn "
+	sDef=sDef&" 				,count(*) over() as cnt,c.groupdocno "
+	sDef=sDef&" 		 From tbl_t_baab A "
+	sDef=sDef&" 		 left outer join tbl_t_doc c on a.cmpCd=c.cmpCd and isnull(c.groupdocno,'')=c.no "
+	sDef=sDef&" 		 left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.docno=c.no "
+	sDef=sDef&" 		 left outer join tbl_t_contract_add bb on a.cmpCd=bb.cmpCd and b.docid=bb.docid "
+	sDef=sDef&" 		 left outer join (select cmpCd,empCd,docid,max(sendDate) as sendDate from tbl_t_send where docid is NOT NULL group by cmpCd,empCd,docid) s  "
+	sDef=sDef&" 			on a.cmpCd=s.cmpCd and a.empCd=s.empCd and b.docid=s.docid  "
+	sDef=sDef&" where a.cmpCd='C200'  "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+				chkYN="0"
+				If Rs("startDt1") <> "" Then
+						If Cint(Rs("a21")) <= 100 And Cint(Rs("a22")) <= 100 then
+							chkYN="1"
+						End If
+				End If
+
+				  docid=Rs("docid")
+				  empCd=Rs("empCd")
+				  docno=Rs("docno")
+				  swYM=Rs("swYM")
+				  nmKrn=Rs("nmKrn")
+				  groupdocno=Rs("groupdocno")
+				  docno=Rs("docno")
+				  idNmb=Rs("idNmb")
+				  enter_date=Rs("enter_date")
+				  signCnt=Rs("signCnt")
+				  sendDate=Rs("sendDate")
+
+				If sendDate="1900-01-01" Then
+					sendDate=""
+				End If
+					  Hand_Phone=Rs("Hand_Phone")
+					  signDate=Rs("signDate")
+				If signDate="1900-01-01" Then
+					signDate=""
+				End If
+
+				  title=Rs("title")
+				  startDt1=Rs("startDt1")
+				  a21=Rs("a21")
+				  a22=Rs("a22")
+				  a23=Rs("a23")
+				  a24=Rs("a24")
+				  a25=Rs("a25")
+				  a26=Rs("a26")
+
+				  If chkYN="1" then
+					a="<input type='checkbox' name='chk' value='"&docid&"'>"
+				  Else
+					a="X"
+				  End If
+				  b="<a href='#'  onclick='javascript:exportFileSave('"&empCd&"','"&docno&"','"&docid&"');'>"&docid&"</a><br>카톡:"&smsCnt&""
+				  c=swYM
+				  d="<a href='aa70.kmf?empCd="&empCd&"&nmKrn="&nmKrn&"&groupdocno="&groupdocno&"&no="&docno&"&docid="&docid&"&schYM="&swYM&"'>"&nmKrn&"<br>"&empCd&"</a>"
+				  e=Left(idNmb,6)
+				  f=enter_date & "<br>" & Left(sendDate,10)
+				  g=Hand_Phone & "<br>" & Left(signDate,10)
+				  h=title
+				  If startDt1 <> "" then
+					i="<font color='red'><a href=aa70.kmf?empCd="&empCd&"&nmKrn="&nmKrn&"&groupdocno="&groupdocno&"&no="&docno&"&docid="&docid&"&schYM="&swYM&">O</a></font><br><button type='submit' class='btn btn-default' onclick=javascript:newContract_copy('"&empCd&"','"&docno&"','"&groupdocno&"','"&swYY&"','"&swMM&"');>신규</button>"
+				  Else
+					i="<font color='red'><a href=aa70.kmf?empCd="&empCd&"&nmKrn="&nmKrn&"&groupdocno="&groupdocno&"&no="&docno&"&docid="&docid&"&schYM="&swYM&">X</a></font><br><button type='submit' class='btn btn-default' onclick=javascript:newContract_copy('"&empCd&"','"&docno&"','"&groupdocno&"','"&swYY&"','"&swMM&"');>신규</button>"
+				  End If
+If Trim(signCnt)="6" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+				  If CInt(a22) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a23) > 50 then
+					j=j&" O<br>"
+				  Else
+					j=j&" X<br>"
+				  End if
+				  If CInt(a24) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a25) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a26) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End If
+End if
+If Trim(signCnt)="5" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+				  If CInt(a22) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a23) > 50 then
+					j=j&" O<br>"
+				  Else
+					j=j&" X<br>"
+				  End if
+				  If CInt(a24) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a25) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+End if
+If Trim(signCnt)="4" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+				  If CInt(a22) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a23) > 50 then
+					j=j&" O<br>"
+				  Else
+					j=j&" X<br>"
+				  End if
+				  If CInt(a24) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+End If
+If Trim(signCnt)="3" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+				  If CInt(a22) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+				  If CInt(a23) > 50 then
+					j=j&" O<br>"
+				  Else
+					j=j&" X<br>"
+				  End if
+End if
+If Trim(signCnt)="2" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+				  If CInt(a22) > 50 then
+					j=j&" O"
+				  Else
+					j=j&" X"
+				  End if
+End if
+If Trim(signCnt)="1" then
+				  If CInt(a21) > 50 then
+					j="O"
+				  Else
+					j="X"
+				  End if
+End if
+					%>
+    [
+
+
+
+      "<%=a%>",
+      "<%=b%>",
+      "<%=c%>",
+      "<%=d%>",
+      "<%=e%>",
+	  "<%=f%>",
+	  "<%=g%>",
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

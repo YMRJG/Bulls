@@ -1,0 +1,73 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+empCd=request("empCd")
+		sDef = ""
+		'sDef = sDef & " SELECT A.*,ROW_NUMBER() OVER(ORDER BY a.idx asc) AS rownum ,count(*) over() as cnt"
+		sDef = sDef & " SELECT b.nmKrn,e.scmpNm,A.*,count(*) over() as cnt"
+		sDef = sDef & " FROM	tbl_t_zesplan A											"
+		sDef = sDef & " left outer join tbl_m_haad c ON ( A.cmpCd = c.cmpCd AND a.dprCd=c.dprCd )"
+		sDef = sDef & " left outer join tbl_m_haah e ON ( A.cmpCd = e.cmpCd AND a.scmpCd=e.scmpCd)"
+		sDef = sDef & " left outer join tbl_t_baab b ON ( A.cmpCd = b.cmpCd AND a.empCd=b.empCd)"
+
+		sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' "
+		If empCd<>"" then
+		sDef = sDef & " and isnull(A.empCd,'')='"&empCd&"' "
+		End if
+
+
+		'If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+		'response.write sDef
+		'response.end
+		'End If
+
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			nmKrn=Rs("nmKrn")
+			scmpNm=Rs("scmpNm")
+			samDate=Rs("samDate")
+			ingGu=Rs("ingGu")
+			gubunCd=Rs("gubunCd")
+			eventCd=Rs("eventCd")
+			dayCnt=Rs("dayCnt")
+			shapeCd=Rs("shapeCd")
+			albaCd=Rs("albaCd")
+			albaNm=Rs("albaNm")
+			dayPay=Rs("dayPay")
+			albaHp=Rs("albaHp")
+			albaIdnmb=Rs("albaIdnmb")
+%>
+		 [
+			"<%=nmKrn%>",
+			"<%=scmpNm%>",
+			"<%=samDate%>",
+			"<%=ingGu%>",
+			"<%=gubunCd%>",
+			"<%=eventCd%>",
+			"<%=dayCnt%>",
+			"<%=shapeCd%>",
+			"<%=albaNm%>",
+			"<%=dayPay%>",
+			"<%=albaHp%>",
+			"<%=albaIdnmb%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

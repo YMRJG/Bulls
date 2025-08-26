@@ -1,0 +1,205 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+
+<script language="javascript">
+
+	// 쿠키값 가져오기
+	function getCookies(key)
+	{
+	  var cook = document.cookie + ";";
+	  var idx =  cook.indexOf(key, 0);
+	  var val = "";
+
+	  if(idx != -1)
+	  {
+			cook = cook.substring(idx, cook.length);
+			begin = cook.indexOf("=", 0) + 1;
+			end = cook.indexOf(";", begin);
+			val = unescape( cook.substring(begin, end) );
+	  }
+	  return val;
+	}
+
+	// 쿠키값 설정
+	function setCookie(name, value, expiredays)
+	{
+	  var today = new Date();
+	  today.setDate( today.getDate() + expiredays );
+	  document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + today.toGMTString() + ";"
+	}
+
+	function NextFocus(arg,len,nextname) {
+	  if (arg.value.length == len) {
+			EnterComCheck();
+			nextname.focus() ;
+			return;
+		}
+	}
+
+	function SendCheck(type) {
+	<%if pcity<>"ssg" then %>
+		if (document.form.email.value == "") {
+			alert("아이디를 입력하지 않았습니다. 휴대폰번호를 입력해 주십시오.");
+			document.form.email.focus();
+			return false;
+		}
+	<% else %>
+		if (document.form.email.value == "") {
+			alert("이메일을 입력하지 않았습니다. 이메일을 입력해 주십시요.");
+			document.form.email.focus();
+			return false;
+		}
+
+// 모바일에서 로그인시 아이디체크 ---------------------------------------------------
+	var filter = "win16|win32|win64|mac|macintel";
+	var vWebType = "";
+
+	if (navigator.platform ) {
+		if (filter.indexOf(navigator.platform.toLowerCase()) < 0) {
+			vWebType = "MOBILE";
+		} else {
+			vWebType = "PC";
+		}
+	}
+	else{
+		//혹시나 예외상황시 모바일로 설정
+		vWebType = "MOBILE";
+	}
+	document.form.platform.value=vWebType;
+	
+	var mob_email = '<%=mob_email%>';
+
+<% If Request.ServerVariables("REMOTE_ADDR") <> "121.131.232.161" Then %>
+//	if (mob_email != "")
+//	{
+//		if (vWebType == "MOBILE")
+//		{
+//			if (document.form.email.value != mob_email)
+//			{
+//				document.getElementById("alert-danger").style.display = "block";
+//				document.form.email.value = '';
+//				document.form.Pay_Pass.value = '';
+//				return false;
+//			}
+//		}
+//	}
+<% end if %>
+
+// 모바일에서 로그인시 아이디체크 ---------------------------------------------------
+<% end if %>
+	if (document.form.Pay_Pass.value == "" && type == 2 ) {
+		alert("비밀번호를 입력하지 않았습니다. 비밀번호를 입력해 주십시요");
+		document.form.Pay_Pass.focus();
+		return false;
+	}
+
+	if (document.form.saveid.checked)
+	{
+		saveLogin(document.form.email.value,document.form.Pay_Pass.value);
+	}
+	else saveLogin('','');
+
+	if (type == 1)	{
+		//if (confirm("임시비밀번호를 발송하시겠습니까?"))
+		if (confirm("비밀번호를 초기화하시겠습니까?"))
+		{
+			document.form.action = "PayPw_Proc.asp";
+			document.form.submit();
+		} 
+		else {
+			return false;
+		}
+	} 
+	else {
+		document.form.action = "PayLog_Proc.asp";
+		//document.form.action = "Login_Ok.exp";
+		document.form.submit();	
+	}
+}
+
+	function EnterComCheck() {
+		if (document.form.email.value == "") {
+			alert("회사코드를 입력하지 않았습니다. 회사코드를 입력해 주십시요.");
+			document.form.email.focus();
+			return false;
+		}
+		
+		document.form.Ok_Flag.value = "Y";
+		document.form.Ok_Flag1.value = "Y";
+		document.form.email_Old.value = document.form.email.value 
+
+		if (form.savecode.checked == true) {
+			document.form.Check.value = "Y";
+		} 
+		else {
+			document.form.Check.value = "N";
+		}
+		Com_Check(document.form.email.value);
+	}
+
+	// 쿠키에 로그인 정보 저장
+	function saveLogin(id,id1)
+	{
+		 if(id != "")
+		 {
+		  // userid 쿠키에 id 값을 7일간 저장
+		  setCookie("email", id, 30);
+		  setCookie("Pay_Pass", id1, 30);
+		 }else{
+		  // userid 쿠키 삭제
+		  setCookie("email", id, -1);
+		  setCookie("Pay_Pass", id1, -1);
+		 }
+	}
+
+	function confirmSave(checkbox)
+	{
+	  var isRemember;
+	  // 로그인 정보 저장한다고 선택할 경우
+	  if(!checkbox.checked)
+	  {
+		 isRemember = confirm("로그인상태를 유지 하시겠습니까? \n\nPC에서 이용시 개인정보가 유출될수 있으니 주의해주세요!");
+
+		 if(!isRemember)
+			checkbox.checked = false;
+	  }
+	}
+
+	// 쿠키에서 로그인 정보 가져오기
+	function getLogin()
+	{
+	//alert('aa');
+		 //var frm = document.form;
+
+		 // userid 쿠키에서 id 값을 가져온다.
+		 var id = getCookies("email");
+		 var Pay_Pass = getCookies("Pay_Pass");
+		
+	}
+
+	function setCookie( name, value, expiredays ) {
+		var todayDate = new Date();
+		todayDate.setDate( todayDate.getDate() + expiredays );
+		document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+	}
+	function closeWin() {
+		if ( document.notice.chkbox.checked ){
+		setCookie( "maindiv1", "done" , 1 );
+		}
+		document.all['divpop1'].style.visibility = "hidden";
+	}
+
+</script>
+
+<%
+Session.Abandon
+
+'Response.write pcity&  "<--"
+'Response.End 
+%>
+
+<script language="javascript">
+getLogin();
+alert("정상적으로 로그아웃 되었습니다.1");
+//document.location.href ="/?pcity=<%=session("pcity")%>"
+parent.document.location.href = window.location.origin;
+</script>

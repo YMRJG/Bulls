@@ -1,0 +1,47 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<!--include virtual="/Function/sysPubFunction.html" -->
+<%
+' Clear out the existing HTTP header information
+Response.Expires = 0
+Response.Buffer = TRUE
+Response.Clear
+cmpCd=request("cmpCd")
+empCd=request("empCd")
+'docno=request("docno")
+docid=request("docid")
+' Change the HTTP header to reflect that an image is being passed.
+Response.ContentType = "image/gif"
+
+sDef = "SELECT isnull(signimg,0) as signimg  FROM tbl_t_contract WHERE cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and docid='"&docid&"'"
+
+Set rs = Dbcon.Execute(sDef)
+
+If Not(rs.eof And Rs.bof) Then
+	If Len(rs("signimg")) > 100 then
+	Response.BinaryWrite rs("signimg")
+	else
+		sDef = "SELECT jik_in_pic  FROM tbl_m_haab WHERE cmpCd='A999'"
+		Set ors = Dbcon.Execute(sDef)
+
+		If Not(ors.eof And oRs.bof) Then
+			Response.BinaryWrite ors("jik_in_pic")
+		End if
+		ors.close
+		Set ors = Nothing
+	End if
+Else
+		sDef = "SELECT jik_in_pic  FROM tbl_m_haab WHERE cmpCd='A999'"
+		Set ors = Dbcon.Execute(sDef)
+
+		If Not(ors.eof And oRs.bof) Then
+			Response.BinaryWrite ors("jik_in_pic")
+		End if
+		ors.close
+		Set ors = Nothing
+
+End If
+rs.close
+Set rs = Nothing
+
+Response.End
+%>

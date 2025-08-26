@@ -1,0 +1,115 @@
+<%
+	Process = chkRequest(Request("Process"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+
+	'변수를 받아온다. 
+	Education_Seq = chkRequest(Request("Education_Seq"),"x")
+	Education_InOutGubun = chkRequest(Request("Education_InOutGubun"),"x")
+	Education_FromDate = chkRequest(Request("Education_FromDate"),"x")
+	Education_ToDate = chkRequest(Request("Education_ToDate"),"x")
+	Education_Time = chkRequest(Request("Education_Time"),"x")
+	Education_GoyDunggub = chkRequest(Request("Education_GoyDunggub"),"x")
+	Education_gigwan = chkRequest(Request("Education_gigwan"),"x")
+	Education_Naeyong = chkRequest(Request("Education_Naeyong"),"x")
+	Education_GoyDunggub = chkRequest(Request("Education_GoyDunggub"),"x")
+	Education_gigwan = chkRequest(Request("Education_gigwan"),"x")
+	Education_Biyong1 = chkRequest(Request("Education_Biyong1"),"x")
+	Education_Biyong2 = chkRequest(Request("Education_Biyong2"),"x")
+	Education_Biyong3 = chkRequest(Request("Education_Biyong3"),"x")
+	Education_Biyong4 = chkRequest(Request("Education_Biyong4"),"x")
+
+	If Education_Biyong1 = "" Then
+		Education_Biyong1 = 0
+	End If
+
+	If Education_Biyong2 = "" Then
+		Education_Biyong2 = 0
+	End If
+
+	If Education_Biyong3 = "" Then
+		Education_Biyong3 = 0
+	End If
+
+	If Education_Biyong4 = "" Then
+		Education_Biyong4 = 0
+	End if
+
+	Education_Bigo = chkRequest(Request("Education_Bigo"),"x")
+	Education_Type = chkRequest(Request("Education_Type"),"x")
+	Education_Etype = chkRequest(Request("Education_Etype"),"x")
+
+	if	Education_Seq = "" Then
+		Education_Seq = 0
+	End if
+	
+	If Process = "" Then
+
+	Else
+		'삭제시는
+		If Process = "Delete" Then
+			sDef = " " 
+			sDef = sDef & " Update tbl_d_Education Set "
+			sDef = sDef & " UseYn = 'N' "
+			sDef = sDef & " Where cmpCd = '"& cmpCd &"' AND Education_Seq = "& Education_Seq &" "
+
+			Dbcon.Execute (sDef)
+		Else
+
+			sDef = ""
+			sDef = sDef & " Select Education_Sabun "
+			sDef = sDef & " From tbl_d_Education "
+			sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+			sDef = sDef & "	and Education_Sabun = '" & empCd & "'"
+			sDef = sDef & "	and Education_FromDate = '" & Education_FromDate & "'"
+
+			Set Rs = Dbcon.Execute (sDef)
+			
+			If Not (Rs.Eof Or Rs.Bof) Then
+				Process = "Update"
+			Else
+				Process = "Insert"
+			End If
+
+			'입력일때
+			If Process = "Insert" Then
+				sDef = ""
+				sDef = sDef & " Insert into tbl_d_Education (cmpCd, Education_Sabun, Education_Naeyong, Education_InOutGubun,"
+				sDef = sDef & " Education_gigwan, Education_FromDate, Education_ToDate, Education_Time, Education_Biyong1,"
+				sDef = sDef & " Education_Biyong2, Education_Biyong3, Education_Biyong4, Education_GoyDunggub, Education_Bigo,"
+				sDef = sDef & " Education_InsertDate, Education_InsertSabun, UseYn, Education_Type, Education_Etype) "
+				sDef = sDef & " values ('" & cmpCd & "', '" & empCd & "', '" & Education_Naeyong & "','" & Education_InOutGubun & "',"
+				sDef = sDef & " '" & Education_gigwan & "', '" & Education_FromDate & "', '" & Education_ToDate & "','" & Education_Time & "'," & Education_Biyong1 & ","
+				sDef = sDef & " " & Education_Biyong2 & "," & Education_Biyong3 & "," & Education_Biyong4 & ",'" & Education_GoyDunggub & "','" & Education_Bigo & "',"
+				sDef = sDef & " getdate(),'" & Session("userId") & "', 'Y', '"& Education_Type &"', '"& Education_Etype &"')"
+			'수정일때
+			Else
+				sDef = " " 
+				sDef = sDef & " Update tbl_d_Education Set "
+				sDef = sDef & " Education_Naeyong = '"& Education_Naeyong &"',Education_InOutGubun = '"& Education_InOutGubun &"',Education_gigwan = '"& Education_gigwan &"',"
+				sDef = sDef & " Education_FromDate = '"& Education_FromDate &"',Education_ToDate = '"& Education_ToDate &"',Education_Time = '"& Education_Time &"',"
+				sDef = sDef & " Education_Biyong1 = "& Education_Biyong1 &",Education_Biyong2 = "& Education_Biyong2 &",Education_Biyong3 = "& Education_Biyong3 &", " 
+				sDef = sDef & " Education_Biyong4 = "& Education_Biyong4 &",Education_GoyDunggub = '"& Education_GoyDunggub &"',Education_Bigo = '"& Education_Bigo &"',"
+				sDef = sDef & " Education_UpdateDate = getdate(), Education_UPdateSabun = '"& Session("userId") &"', Education_Type = '"& Education_Type &"', " 
+				sDef = sDef & " Education_Etype = '"& Education_Etype &"' "
+				sDef = sDef & " Where cmpCd = '"& cmpCd &"'  AND Education_Seq = "& Education_Seq &" "
+			End if
+			
+		'response.write sDef
+		'response.end 
+			Dbcon.Execute (sDef)
+		End If	
+	End if
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa90.kmf" method="post">
+	<input type="hidden" name="cmpCd" value="<%=cmpCd%>">	
+	<input type="hidden" name="empCd" value="<%=empCd%>">	
+</form>
+<script langauge="javascript">
+	alert('저장이 완료 되었습니다');
+	document.sform.submit();
+	form.submit();
+</script>
+<body>
+</body>

@@ -1,0 +1,775 @@
+<%
+
+bsYymm = chkRequest(Request("bsYymm"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+idTaxType = chkRequest(Request("idTaxType"),"x")
+printDt = chkRequest(Request("printDt"),"Date")
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF And Rs.BOF) Then
+	taxYn = Rs(0)
+Else
+	taxYn = "A001"
+End If
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(Count(*),0) "
+sDef = sDef & "	From "
+sDef = sDef & "			tbl_t_cbed "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		And idTaxType = '"& idTaxType &"'"
+If (bsYymm <> "" and prvYymm <> "") Then 
+	sDef = sDef & "		And bsYymm = '"& bsYymm &"'"
+	sDef = sDef & "		And prvYymm = '"& prvYymm &"'"
+Else
+	sDef = sDef & "		And printDt = '"& printDt &"'"	
+End IF
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then
+	TCnt = Rs(0)
+Else 
+	TCnt = 0
+End If
+
+Set Rs = Nothing
+
+
+If TCnt > 0 Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			'choise' as Process "
+	sDef = sDef & "			,* "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_cbed "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		And idTaxType = '"& idTaxType  &"'"	
+	If (bsYymm <> "" and prvYymm <> "") Then 
+		sDef = sDef & "		And bsYymm = '"& bsYymm &"'"
+		sDef = sDef & "		And prvYymm = '"& prvYymm &"'"
+	Else
+		sDef = sDef & "		And printDt = '"& printDt &"'"	
+	End IF
+Else
+	If taxYn = "A001" Then
+		sDef = ""
+		sDef = sDef & " Exec sp_gacb "
+		sDef = sDef &"				 '"& Process	 &"'"
+		sDef = sDef &"				,'"& cmpCd	 &"'"
+		sDef = sDef &"				,'"& bsYymm	 &"'"
+		sDef = sDef &"				,'"& prvYymm	 &"'"
+		sDef = sDef &"				,'"& idTaxType &"'"
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 "	
+		sDef = sDef &"				,'"& printDt	&"'"
+		sDef = sDef &"				,'"& wrker		&"'"
+	ElseIf taxYn = "A002" Then
+		sDef = ""
+		sDef = sDef & " Exec sp_gacc "
+		sDef = sDef &"				 '"& Process	 &"'"
+		sDef = sDef &"				,'"& cmpCd	 &"'"
+		sDef = sDef &"				,'"& bsYymm	 &"'"
+		sDef = sDef &"				,'"& prvYymm	 &"'"
+		sDef = sDef &"				,'"& idTaxType &"'"
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 ,''"	
+		sDef = sDef &"				, 0 , 0 , 0 "	
+		sDef = sDef &"				,'"& printDt	&"'"
+		sDef = sDef &"				,'"& wrker		&"'"
+	End If
+End If
+
+
+on error resume next
+Set Rs = Dbcon.Execute(sDef)
+if err.number<>0 then
+	response.write err.description & "<br>"
+	response.write sDef
+end If
+
+IF Not (Rs.EOF and Rs.BOF) Then
+	Process 	= Rs("Process")
+	bsYymm	= Rs("bsYymm")		
+	prvYymm	= Rs("prvYymm")	    
+	idTaxType = Rs("idTaxType")
+	printDt  = Rs("printDt")
+
+	A01_Mem		= Convert_FormatNumber(Rs("A01_Mem"))	        
+	A01_Dedu1 	= Convert_FormatNumber(Rs("A01_Dedu1"))
+	A01_Dedu2 	= Convert_FormatNumber(Rs("A01_Dedu2"))
+	A01_Note 	= Rs("A01_Note")
+			
+	A02_Mem 	= Convert_FormatNumber(Rs("A02_Mem"))	        
+	A02_Dedu1 	= Convert_FormatNumber(Rs("A02_Dedu1"))       
+	A02_Dedu2 	= Convert_FormatNumber(Rs("A02_Dedu2"))       
+	A02_Note 	= Rs("A02_Note")	
+			
+	A03_Mem 	= Convert_FormatNumber(Rs("A03_Mem"))	        
+	A03_Dedu1 	= Convert_FormatNumber(Rs("A03_Dedu1"))       
+	A03_Dedu2 	= Convert_FormatNumber(Rs("A03_Dedu2"))       
+	A03_Note 	= Rs("A03_Note")	
+			
+	A04_Mem 	= Convert_FormatNumber(Rs("A04_Mem"))	        
+	A04_Dedu1 	= Convert_FormatNumber(Rs("A04_Dedu1"))       
+	A04_Dedu2 	= Convert_FormatNumber(Rs("A04_Dedu2"))       
+	A04_Note 	= Rs("A04_Note")	
+			
+	A05_Mem 	= Convert_FormatNumber(Rs("A05_Mem"))	        
+	A05_Dedu1 	= Convert_FormatNumber(Rs("A05_Dedu1"))       
+	A05_Dedu2 	= Convert_FormatNumber(Rs("A05_Dedu2"))       
+	A05_Note 	= Rs("A05_Note")	
+			
+	A06_Mem 	= Convert_FormatNumber(Rs("A06_Mem"))	        
+	A06_Dedu1 	= Convert_FormatNumber(Rs("A06_Dedu1"))       
+	A06_Dedu2 	= Convert_FormatNumber(Rs("A06_Dedu2"))       
+	A06_Note 	= Rs("A06_Note")		
+		
+	A07_Mem 	= Convert_FormatNumber(Rs("A07_Mem"))	        
+	A07_Dedu1 	= Convert_FormatNumber(Rs("A07_Dedu1"))       
+	A07_Dedu2 	= Convert_FormatNumber(Rs("A07_Dedu2"))       
+	A07_Note 	= Rs("A07_Note")		
+		
+	A08_Mem 	= Convert_FormatNumber(Rs("A08_Mem"))	        
+	A08_Dedu1 	= Convert_FormatNumber(Rs("A08_Dedu1"))       
+	A08_Dedu2 	= Convert_FormatNumber(Rs("A08_Dedu2"))       
+	A08_Note 	= Rs("A08_Note")	
+			
+	A09_Mem 	= Convert_FormatNumber(Rs("A09_Mem"))	        
+	A09_Dedu1 	= Convert_FormatNumber(Rs("A09_Dedu1"))       
+	A09_Dedu2 	= Convert_FormatNumber(Rs("A09_Dedu2"))       
+	A09_Note 	= Rs("A09_Note")	
+			
+	A10_Mem 	= Convert_FormatNumber(Rs("A10_Mem"))	        
+	A10_Dedu1 	= Convert_FormatNumber(Rs("A10_Dedu1"))       
+	A10_Dedu2 	= Convert_FormatNumber(Rs("A10_Dedu2"))       
+	A10_Note 	= Rs("A10_Note")	
+			
+	A11_Mem 	= Convert_FormatNumber(Rs("A11_Mem"))	        
+	A11_Dedu1 	= Convert_FormatNumber(Rs("A11_Dedu1"))       
+	A11_Dedu2 	= Convert_FormatNumber(Rs("A11_Dedu2"))       
+	A11_Note 	= Rs("A11_Note")		
+
+	A12_Mem 	= Convert_FormatNumber(Rs("A12_Mem"))	        
+	A12_Dedu1 	= Convert_FormatNumber(Rs("A12_Dedu1"))       
+	A12_Dedu2 	= Convert_FormatNumber(Rs("A12_Dedu2"))       
+	A12_Note 	= Rs("A12_Note")	
+			
+	A13_Mem 	= Convert_FormatNumber(Rs("A13_Mem"))	        
+	A13_Dedu1 	= Convert_FormatNumber(Rs("A13_Dedu1"))       
+	A13_Dedu2 	= Convert_FormatNumber(Rs("A13_Dedu2"))       
+	A13_Note 	= Rs("A13_Note")	
+			
+	A14_Mem 	= Convert_FormatNumber(Rs("A14_Mem"))	        
+	A14_Dedu1 	= Convert_FormatNumber(Rs("A14_Dedu1"))       
+	A14_Dedu2 	= Convert_FormatNumber(Rs("A14_Dedu2"))       
+	A14_Note 	= Rs("A14_Note")		
+		
+	Tot_Mem 	= Convert_FormatNumber(Rs("Tot_Mem"))	        
+	Tot_Dedu1 	= Convert_FormatNumber(Rs("Tot_Dedu1"))	    
+	Tot_Dedu2 	= Convert_FormatNumber(Rs("Tot_Dedu2"))
+Else
+	Process		= ""    
+	bsYymm	= ""	
+	prvYymm	= ""	    
+	idTaxType = ""
+	A01_Mem		= ""
+	A01_Dedu1 	= ""
+	A01_Dedu2 	= ""
+	A01_Note 	= ""
+	A02_Mem 	= ""
+	A02_Dedu1 	= ""
+	A02_Dedu2 	= ""
+	A02_Note 	= ""
+	A03_Mem 	= ""
+	A03_Dedu1 	= ""
+	A03_Dedu2 	= ""
+	A03_Note 	= ""
+	A04_Mem 	= ""
+	A04_Dedu1 	= ""
+	A04_Dedu2 	= ""
+	A04_Note 	= ""
+	A05_Mem 	= ""
+	A05_Dedu1 	= ""
+	A05_Dedu2 	= ""
+	A05_Note 	= ""
+	A06_Mem 	= ""
+	A06_Dedu1 	= ""
+	A06_Dedu2 	= ""
+	A06_Note 	= ""
+	A07_Mem 	= ""
+	A07_Dedu1 	= ""
+	A07_Dedu2 	= ""
+	A07_Note 	= ""
+	A08_Mem 	= ""
+	A08_Dedu1 	= ""
+	A08_Dedu2 	= ""
+	A08_Note 	= ""
+	A09_Mem 	= ""
+	A09_Dedu1 	= ""
+	A09_Dedu2 	= ""
+	A09_Note 	= ""
+	A10_Mem 	= ""
+	A10_Dedu1 	= ""
+	A10_Dedu2 	= ""
+	A10_Note 	= ""
+	A11_Mem 	= ""
+	A11_Dedu1 	= ""
+	A11_Dedu2 	= ""
+	A11_Note 	= ""
+	A12_Mem 	= ""
+	A12_Dedu1 	= ""
+	A12_Dedu2 	= ""
+	A12_Note 	= ""
+	A13_Mem 	= ""
+	A13_Dedu1 	= ""
+	A13_Dedu2 	= ""
+	A13_Note 	= ""
+	A14_Mem 	= ""
+	A14_Dedu1 	= ""
+	A14_Dedu2 	= ""
+	A14_Note 	= ""	
+	Tot_Mem 	= ""
+	Tot_Dedu1 	= ""
+	Tot_Dedu2 	= ""
+	printDt 	= ""
+
+End If
+
+%>
+<script language="javascript">
+function SendIt() {
+
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (confirm("지방소득세를 저장하시겠습니까?")) {
+		document.sform.process.value = "Insert";
+		document.sform.action = "aa22_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function UpdateIt() {
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (confirm("지방소득세를 수정하시겠습니까?")) {
+		document.sform.process.value = "Update";
+		document.sform.action = "aa22_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function ReFreshIt() {
+
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}
+	
+	if (confirm("초기화하시겠습니까?")) {
+		document.sform.process.value = "init";
+		document.sform.action = "aa22_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#printDt" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지방소득세 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">지방소득세</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form Name="sform" action="aa22.kmf" method="post">
+					<input Type="hidden" name="process">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 신고구분</span> 								
+							<% If taxYn = "A001" Then %>
+								<Select name="idTaxType" class=select_s_40>
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+									<%
+									  sDef = ""
+									  sDef = sDef & " Select "
+									  sDef = sDef & "			fctCd ,fctNm"
+									 sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_haac"
+									  sDef = sDef & " Where "
+									  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+									  
+									Set Rs = Dbcon.Execute(sDef)
+											
+									While Not Rs.EOF
+									%>
+										<Option value="<%=Rs("fctCd")%>" <% If idTaxType = Rs("fctCd") Then Response.Write "Selected" %>><%=Rs("fctNm")%></option>
+									<%
+										Rs.MoveNext
+									wEnd
+											
+									Set Rs = Nothing
+									%>
+								</select>
+							<% Else %>
+								<Select name="idTaxType" class=select_s_40>
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+									<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			smlCd,smlNm "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_hada"
+									sDef = sDef & " Where "
+									sDef = SDef & "			cmpCd = '"& cmpCd &"' "
+									sDef = sDef & "		And lrgCd = 'idTaxType'"
+									Set Rs = Dbcon.Execute(sDef)
+											
+									While Not Rs.EOF
+									%>
+									<option value="<%=Rs("smlCd")%>" <% If Rs("smlCd") = idTaxType Then Response.Write "selected" End If %>><%=Rs("smlNm")%></option>
+									<%
+										Rs.MoveNext
+									wEnd
+											
+									Set Rs = Nothing
+									%>
+								</select>
+							<% End If %>&nbsp;
+						</li> 
+						<li><span>■ 귀속년월</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Yymm(this);" name="bsYymm" id="bsYymm" value="<%=bsYymm%>" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa22.kmf');" TabIndex="2">&nbsp;<input type="button" id="btn_bsYymm" value="" /></li> 
+						<li><span>■ 지급년월</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Yymm(this);" name="prvYymm" id="prvYymm" value="<%=prvYymm%>" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa22.kmf');" TabIndex="3">&nbsp;<input type="button" id="btn_prvYymm" value="" /></li> 
+						<li><span>■ 제출일자</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Date(this);" name="printDt" id="printDt" value="<%=printDt%>" maxlength="10" onkeypress="javascript:Check_Enter(sform,'aa22.kmf');" TabIndex="4">&nbsp;
+						<button type="submit" class="btn btn-info" onclick="javascript:Check_Search(sform,'aa22.kmf');">조회</button></li> 
+					</ul>
+
+					</div>
+					<h2 class="page-header">*주민세</h2>
+
+
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:22%;">
+									<col style="width:8%;">
+									<col style="width:20%;">
+									<col style="width:20%;">
+									<col style="width:30%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th HEIGHT="22">소득구분</td>
+									<th HEIGHT="22">인원</td>
+									<th HEIGHT="22">과세표준액</td>
+									<th HEIGHT="22">지방소득세액</td>
+									<th HEIGHT="22">비고</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">이자소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A01_Mem" value="<%=A01_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+									<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A01_Dedu1" value="<%=A01_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A01_Dedu2" value="<%=A01_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A01_Note" value="<%=A01_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">배당소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A02_Mem" value="<%=A02_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A02_Dedu1" value="<%=A02_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A02_Dedu2" value="<%=A02_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A02_Note" value="<%=A02_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">
+									사업소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A03_Mem" value="<%=A03_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A03_Dedu1" value="<%=A03_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A03_Dedu2" value="<%=A03_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A03_Note" value="<%=A03_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">갑종근로소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A04_Mem" value="<%=A04_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A04_Dedu1" value="<%=A04_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A04_Dedu2" value="<%=A04_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A04_Note" value="<%=A04_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">연금소득</td>
+									<td HEIGHT="22" class="text-center"><input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A12_Mem" value="<%=A12_Mem%>" SIZE="6"></td>
+									<td HEIGHT="22" class="text-center"><input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A12_Dedu1" value="<%=A12_Dedu1%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center"><input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A12_Dedu2" value="<%=A12_Dedu2%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center"><input class="input_s" name="A12_Note" value="<%=A12_Note%>" Size="32"></td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">기타소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A05_Mem" value="<%=A05_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A05_Dedu1" value="<%=A05_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A05_Dedu2" value="<%=A05_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A05_Note" value="<%=A05_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">외국인으로부터 받은 소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A06_Mem" value="<%=A06_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A06_Dedu1" value="<%=A06_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A06_Dedu2" value="<%=A06_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A06_Note" value="<%=A06_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">갑종퇴직소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A07_Mem" value="<%=A07_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A07_Dedu1" value="<%=A07_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A07_Dedu2" value="<%=A07_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A07_Note" value="<%=A07_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">법인세법에 의한 특별징수</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A09_Mem" value="<%=A09_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A09_Dedu1" value="<%=A09_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A09_Dedu2" value="<%=A09_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A09_Note" value="<%=A09_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">
+									농업소득</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A08_Mem" value="<%=A08_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A08_Dedu1" value="<%=A08_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A08_Dedu2" value="<%=A08_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A08_Note" value="<%=A08_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">중도퇴사</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A10_Mem" value="<%=A10_Mem%>" SIZE="6">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A10_Dedu1" value="<%=A10_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A10_Dedu2" value="<%=A10_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A10_Note" value="<%=A10_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">연말정산</td>
+									<td HEIGHT="22" class="text-center">
+										
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A11_Mem" value="<%=A11_Mem%>" SIZE="6"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A11_Dedu1" value="<%=A11_Dedu1%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A11_Dedu2" value="<%=A11_Dedu2%>" Size="19">
+									</td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A11_Note" value="<%=A11_Note%>" Size="32">
+									</td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">소득세법 제119호(양도소득)에 <br>
+									의한 특별징수</td>
+									<td HEIGHT="22" class="text-center">
+										
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A13_Mem" value="<%=A13_Mem%>" SIZE="6"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A13_Dedu1" value="<%=A13_Dedu1%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A13_Dedu2" value="<%=A13_Dedu2%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A13_Note" value="<%=A13_Note%>" Size="32"></td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">가감세액(조정액)</td>
+									<td HEIGHT="22" class="text-center">
+										
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A14_Mem" value="<%=A14_Mem%>" SIZE="6"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A14_Dedu1" value="<%=A14_Dedu1%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="A14_Dedu2" value="<%=A14_Dedu2%>" Size="19"></td>
+									<td HEIGHT="22" class="text-center">
+										<input class="input_s" name="A14_Note" value="<%=A14_Note%>" Size="32"></td>
+								</tr>
+								<tr>
+									<th HEIGHT="22">계</td>
+									<td HEIGHT="22" ALIGN="Right" bgcolor="#FFFFFF"><%=Tot_Mem%>　</td>
+									<td HEIGHT="22" ALIGN="Right" bgcolor="#FFFFFF"><%=Tot_Dedu1%>　</td>
+									<td HEIGHT="22" ALIGN="Right" bgcolor="#FFFFFF"><%=Tot_Dedu2%>　</td>
+									<td HEIGHT="22" bgcolor="#FFFFFF"></td>
+								</tr>
+							</table>
+						</div>
+					<div class="box-footer" align="right">	   
+
+							<% If Display_Yn = "Y" Then %>
+						<span class="pull-right">
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:ReFreshIt();<% Else %>#<% End If %>;"> 초기화</button>
+									<% If Process = "init" Then %>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>;"> 저장</button>
+									<% ElseIf  Process = "choise" Then  %>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:UpdateIt();<% Else %>#<% End If %>;"> 수정</button>
+									<% End If %>
+						</span>
+							<% End If %>
+					</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+

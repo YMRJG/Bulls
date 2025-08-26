@@ -1,0 +1,164 @@
+<script language="javascript">
+function SendIt(){
+
+	if ((document.sform.Calcu_Gubun[0].checked ==false) && (document.sform.Calcu_Gubun[1].checked ==false)){
+		alert("대상인원을 선택하십시오");
+		return;
+	}
+
+	if (document.sform.bsYymm.value == "") {
+		alert("기준년월을 입력하십시오");
+		document.sform.bsYymm.focus();
+		return;
+	}
+	
+	if (document.sform.bsDt.value == "") {
+		alert("산정 기준일자를 입력하십시오");
+		document.sform.bsDt.focus();
+		return;
+	}
+
+	
+	if (confirm("처리하시겠습니까?")) {
+		sform.action = "aa31_ok.kmf"
+		sform.submit();
+	} else {
+		return;
+	}
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+
+    $( "#bsYymm" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true
+    });
+});
+
+$( function() {
+
+    $( "#bsDt" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,
+	  changeYear: true
+    });
+    
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>추계액계산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">추계액계산</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa31.kmf">추계액계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa32.kmf">추계액현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa33.kmf">예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa34.kmf">개인별퇴직추계</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+										
+					<input type = "hidden" name="Empdd" value="only">
+					  <form name="sform" method="post" action = "aa31_ok.kmf">
+					<h2 class="page-header">*추계액계산</h2>
+
+										<div class="tb_list">
+										<table>
+											<caption>인사정보</caption>
+											<colgroup>
+												<col style="width:24%;">
+												<col style="width:76%;">
+											</colgroup>
+											<tbody>
+											<tr>
+												<th>기 준 년 월</td>
+												<td> 
+														 <input size="8" id="bsYymm" class=input_s_30 name="bsYymm" maxlength="7" onkeyup="return Convert_Yymm(this);"></td>
+												</tr>
+												<tr> 
+												<th>산정 기준일자</td>
+												<td> <input size="12" id="bsDt" maxlength="10" class=input_s_30 name="bsDt" onkeyup="return Convert_Date(this);"></td>
+											</tr>
+											<tr> 
+												<th>기준월 퇴사자</td>
+												<td> 
+													<input type="radio" name="RetireYn" value="Y" > 
+															  포함 
+													<input type="radio" name="RetireYn" value="N" checked> 
+															  미포함</td>
+											</tr>
+											<tr> 
+												<th>대 상 인 원</td>
+												<td> 
+													<input type="radio" name="Calcu_Gubun" value="A001"> 전체 
+													<input type="radio" name="Calcu_Gubun" value="A002"> 1년이상 
+												</td>
+											</tr>
+											</table>
+										</div>
+										<br>
+
+					</form>
+
+					<div class="text-right">
+									<% If Display_Yn = "Y" Then %>
+					<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>"><i class="icon-calculate2" style="vertical-align:-2px; color:#fff"></i> 계산하기</button>
+									  <% End If %>
+					</div>
+					</div>
+
+					</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

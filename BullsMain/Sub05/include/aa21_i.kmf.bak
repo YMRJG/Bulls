@@ -1,0 +1,1494 @@
+<%
+Dim A02_Dedu1	,A02_Spe		,A02_adtTax		,A04_Dedu1		,A04_Spe
+Dim A04_adtTax	,A10_Dedu1		,A10_Spe		,A10_adtTax		,A20_Dedu1	
+Dim A20_Spe		,A20_adtTax		,A25_Dedu1		,A25_Spe		,A25_adtTax
+Dim A26_Dedu1	,A26_Spe		,A26_adtTax		,A30_Dedu1		,A30_Spe		
+Dim A30_adtTax	,A40_Dedu1		,A40_Spe		,A40_adtTax		,A50_Dedu1	
+Dim A50_Spe		,A50_adtTax		,A60_Dedu1		,A60_Spe		,A60_adtTax
+Dim A69_Dedu1	,A69_Spe		,A69_adtTax		,A80_Dedu1		,A80_Spe		
+Dim A80_adtTax	,A90_Dedu1		,A90_Spe		,A90_adtTax
+
+
+Dim Merge_Repay		,Apply_Repay		,Prev_Apply_Repay		,Prev_Merge_Repay
+
+		
+bsYymm = chkRequest(Request("bsYymm"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+fctCd = chkRequest(Request("fctCd"),"x")
+Auto_Calcu = chkRequest(Request("Auto_Calcu"),"x")
+printDt = chkRequest(Request("printDt"),"Date")
+
+
+If Auto_Calcu = "" Then
+	Auto_Calcu = "Y"
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	
+Set Rs = Dbcon.Execute(sDef)
+
+If Rs(0) = "A002" Then
+	GubunStr = "ReadOnly"
+Else
+	GubunStr = ""
+End If
+
+Set Rs = Nothing
+
+
+sDef = ""
+sDef = sDef & " Exec SP_gabb " 
+sDef = sDef &"			 '"& Process		 &"'"		
+sDef = sDef &"			,'"& cmpCd		 &"'"		
+sDef = sDef &"			,'"& bsYymm		 &"'"	  
+sDef = sDef &"			,'"& prvYymm &"'"	
+sDef = sDef &"			,'"& fctCd		 &"'"	
+
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)                                                                                            
+
+If Not (Rs.EOF and Rs.BOF) Then
+
+	Process  	= Rs("Process")
+	bsYymm   = Rs("bsYymm")
+	prvYymm  = Rs("prvYymm")
+	printDt  = Rs("printDt")
+	Check_Ex 	= Rs("Check_Ex")	
+	taxNm	= Rs("taxNm")
+	taxTel	= Rs("taxTel")
+	taxNo	 	= Rs("taxNo")
+
+	A01_Mem     = Convert_FormatNumber(Rs("A01_Mem"))
+	A01_Tot 	= Convert_FormatNumber(Rs("A01_Tot"))
+	A01_Dedu1   = Convert_FormatNumber(Rs("A01_Dedu1"))
+	A01_Dedu2   = Convert_FormatNumber(Rs("A01_Dedu2"))
+	A01_Spe     = Convert_FormatNumber(Rs("A01_Spe"))
+	A01_adtTax   = Convert_FormatNumber(Rs("A01_adtTax"))
+
+	A02_Mem     = Convert_FormatNumber(Rs("A02_Mem"))
+	A02_Tot     = Convert_FormatNumber(Rs("A02_Tot"))
+	A02_Dedu1   = Convert_FormatNumber(Rs("A02_Dedu1"))
+	A02_Dedu2   = Convert_FormatNumber(Rs("A02_Dedu2"))
+	A02_Spe     = Convert_FormatNumber(Rs("A02_Spe"))
+	A02_adtTax   = Convert_FormatNumber(Rs("A02_adtTax"))
+	
+	A03_Mem     = Convert_FormatNumber(Rs("A03_Mem"))
+	A03_Tot     = Convert_FormatNumber(Rs("A03_Tot"))
+	A03_Dedu1   = Convert_FormatNumber(Rs("A03_Dedu1"))
+	A03_Dedu2   = Convert_FormatNumber(Rs("A03_Dedu2"))
+	A03_adtTax   = Convert_FormatNumber(Rs("A03_adtTax"))
+
+	A04_Mem     = Convert_FormatNumber(Rs("A04_Mem"))
+	A04_Tot     = Convert_FormatNumber(Rs("A04_Tot"))
+	A04_Dedu1   = Convert_FormatNumber(Rs("A04_Dedu1"))
+	A04_Dedu2   = Convert_FormatNumber(Rs("A04_Dedu2"))
+	A04_Spe     = Convert_FormatNumber(Rs("A04_Spe"))
+	A04_adtTax   = Convert_FormatNumber(Rs("A04_adtTax"))
+	
+	A10_Mem     = Convert_FormatNumber(Rs("A10_Mem"))
+	A10_Tot     = Convert_FormatNumber(Rs("A10_Tot"))
+	A10_Dedu1   = Convert_FormatNumber(Rs("A10_Dedu1"))
+	A10_Spe     = Convert_FormatNumber(Rs("A10_Spe"))
+	A10_adtTax   = Convert_FormatNumber(Rs("A10_adtTax"))
+	A10_RePay   = Convert_FormatNumber(Rs("A10_RePay"))
+	A10_AddadtTax= Convert_FormatNumber(Rs("A10_AddadtTax"))
+	A10_Spe_1   = Convert_FormatNumber(Rs("A10_Spe_1"))
+	
+	A20_Mem     = Convert_FormatNumber(Rs("A20_Mem"))
+	A20_Tot     = Convert_FormatNumber(Rs("A20_Tot"))
+	A20_Dedu1   = Convert_FormatNumber(Rs("A20_Dedu1"))
+	A20_Dedu2   = Convert_FormatNumber(Rs("A20_Dedu2"))
+	A20_adtTax   = Convert_FormatNumber(Rs("A20_adtTax"))
+	A20_RePay   = Convert_FormatNumber(Rs("A20_RePay"))
+	A20_AddadtTax= Convert_FormatNumber(Rs("A20_AddadtTax"))
+
+	A25_Mem     = Convert_FormatNumber(Rs("A25_Mem"))
+	A25_Tot     = Convert_FormatNumber(Rs("A25_Tot"))
+	A25_Dedu1   = Convert_FormatNumber(Rs("A25_Dedu1"))
+	A25_Dedu2   = Convert_FormatNumber(Rs("A25_Dedu2"))
+	A25_adtTax   = Convert_FormatNumber(Rs("A25_adtTax"))
+	
+	A26_Mem     = Convert_FormatNumber(Rs("A26_Mem"))
+	A26_Tot     = Convert_FormatNumber(Rs("A26_Tot"))
+	A26_Dedu1   = Convert_FormatNumber(Rs("A26_Dedu1"))
+	A26_Dedu2   = Convert_FormatNumber(Rs("A26_Dedu2"))
+	A26_Spe     = Convert_FormatNumber(Rs("A26_Spe"))
+	A26_adtTax   = Convert_FormatNumber(Rs("A26_adtTax"))
+	
+	A30_Mem     = Convert_FormatNumber(Rs("A30_Mem"))
+	A30_Tot     = Convert_FormatNumber(Rs("A30_Tot"))
+	A30_Dedu1   = Convert_FormatNumber(Rs("A30_Dedu1"))
+	A30_Dedu2   = Convert_FormatNumber(Rs("A30_Dedu2"))
+	A30_Spe     = Convert_FormatNumber(Rs("A30_Spe"))
+	A30_adtTax   = Convert_FormatNumber(Rs("A30_adtTax"))
+	A30_RePay   = Convert_FormatNumber(Rs("A30_RePay"))
+	A30_AddadtTax= Convert_FormatNumber(Rs("A30_AddadtTax"))
+	A30_Spe_1   = Convert_FormatNumber(Rs("A30_Spe_1"))
+	
+	A40_Mem     = Convert_FormatNumber(Rs("A40_Mem"))
+	A40_Tot     = Convert_FormatNumber(Rs("A40_Tot"))
+	A40_Dedu1   = Convert_FormatNumber(Rs("A40_Dedu1"))
+	A40_Dedu2   = Convert_FormatNumber(Rs("A40_Dedu2"))
+	A40_adtTax   = Convert_FormatNumber(Rs("A40_adtTax"))
+	A40_RePay   = Convert_FormatNumber(Rs("A40_RePay"))
+	A40_AddadtTax= Convert_FormatNumber(Rs("A40_AddadtTax"))
+
+	A45_Mem     = Convert_FormatNumber(Rs("A45_Mem"))
+	A45_Tot     = Convert_FormatNumber(Rs("A45_Tot"))
+	A45_Dedu1   = Convert_FormatNumber(Rs("A45_Dedu1"))
+	A45_Dedu2   = Convert_FormatNumber(Rs("A45_Dedu2"))
+	A45_adtTax   = Convert_FormatNumber(Rs("A45_adtTax"))
+	A45_RePay   = Convert_FormatNumber(Rs("A45_RePay"))
+	A45_AddadtTax= Convert_FormatNumber(Rs("A45_AddadtTax"))
+	
+	A46_Mem     = Convert_FormatNumber(Rs("A46_Mem"))
+	A46_Tot     = Convert_FormatNumber(Rs("A46_Tot"))
+	A46_Dedu1   = Convert_FormatNumber(Rs("A46_Dedu1"))
+	A46_Dedu2   = Convert_FormatNumber(Rs("A46_Dedu2"))
+	A46_adtTax   = Convert_FormatNumber(Rs("A46_adtTax"))
+	A46_RePay   = Convert_FormatNumber(Rs("A46_RePay"))
+	A46_AddadtTax= Convert_FormatNumber(Rs("A46_AddadtTax"))
+	
+	A47_Mem     = Convert_FormatNumber(Rs("A47_Mem"))
+	A47_Tot     = Convert_FormatNumber(Rs("A47_Tot"))
+	A47_Dedu1   = Convert_FormatNumber(Rs("A47_Dedu1"))
+	A47_Dedu2   = Convert_FormatNumber(Rs("A47_Dedu2"))
+	A47_adtTax   = Convert_FormatNumber(Rs("A47_adtTax"))
+	A47_RePay   = Convert_FormatNumber(Rs("A47_RePay"))
+	A47_AddadtTax= Convert_FormatNumber(Rs("A47_AddadtTax"))	
+	
+	A50_Mem     = Convert_FormatNumber(Rs("A50_Mem"))
+	A50_Tot     = Convert_FormatNumber(Rs("A50_Tot"))
+	A50_Dedu1   = Convert_FormatNumber(Rs("A50_Dedu1"))
+	A50_Dedu2   = Convert_FormatNumber(Rs("A50_Dedu2"))
+	A50_Spe     = Convert_FormatNumber(Rs("A50_Spe"))
+	A50_adtTax   = Convert_FormatNumber(Rs("A50_adtTax"))
+	A50_RePay   = Convert_FormatNumber(Rs("A50_RePay"))
+	A50_AddadtTax= Convert_FormatNumber(Rs("A50_AddadtTax"))
+	A50_Spe_1   = Convert_FormatNumber(Rs("A50_Spe_1"))
+	
+	A60_Mem     = Convert_FormatNumber(Rs("A60_Mem"))
+	A60_Tot     = Convert_FormatNumber(Rs("A60_Tot"))
+	A60_Dedu1   = Convert_FormatNumber(Rs("A60_Dedu1"))
+	A60_Dedu2   = Convert_FormatNumber(Rs("A60_Dedu2"))
+	A60_Spe     = Convert_FormatNumber(Rs("A60_Spe"))
+	A60_adtTax   = Convert_FormatNumber(Rs("A60_adtTax"))
+	A60_RePay   = Convert_FormatNumber(Rs("A60_RePay"))
+	A60_AddadtTax= Convert_FormatNumber(Rs("A60_AddadtTax"))
+	A60_Spe_1   = Convert_FormatNumber(Rs("A60_Spe_1"))
+
+	A69_Mem     = Convert_FormatNumber(Rs("A69_Mem"))
+	A69_Dedu1   = Convert_FormatNumber(Rs("A69_Dedu1"))
+	A69_Dedu2   = Convert_FormatNumber(Rs("A69_Dedu2"))
+	A69_Spe     = Convert_FormatNumber(Rs("A69_Spe"))
+	A69_adtTax   = Convert_FormatNumber(Rs("A69_adtTax"))
+	A69_RePay   = Convert_FormatNumber(Rs("A69_RePay"))
+	A69_AddadtTax= Convert_FormatNumber(Rs("A69_AddadtTax"))
+	A69_Spe_1   = Convert_FormatNumber(Rs("A69_Spe_1"))
+
+	A70_Mem     = Convert_FormatNumber(Rs("A70_Mem"))
+	A70_Tot     = Convert_FormatNumber(Rs("A70_Tot"))
+	A70_Dedu1   = Convert_FormatNumber(Rs("A70_Dedu1"))
+	A70_Dedu2   = Convert_FormatNumber(Rs("A70_Dedu2"))
+	A70_adtTax   = Convert_FormatNumber(Rs("A70_adtTax"))
+	A70_RePay   = Convert_FormatNumber(Rs("A70_RePay"))
+	A70_AddadtTax= Convert_FormatNumber(Rs("A70_AddadtTax"))
+	
+	A80_Mem     = Convert_FormatNumber(Rs("A80_Mem"))
+	A80_Tot     = Convert_FormatNumber(Rs("A80_Tot"))
+	A80_Dedu1   = Convert_FormatNumber(Rs("A80_Dedu1"))
+	A80_Dedu2   = Convert_FormatNumber(Rs("A80_Dedu2"))
+	A80_adtTax   = Convert_FormatNumber(Rs("A80_adtTax"))
+	A80_RePay   = Convert_FormatNumber(Rs("A80_RePay"))
+	A80_AddadtTax= Convert_FormatNumber(Rs("A80_AddadtTax"))
+
+	A90_Dedu1   = Convert_FormatNumber(Rs("A90_Dedu1"))
+	A90_Dedu2   = Convert_FormatNumber(Rs("A90_Dedu2"))
+	A90_Spe     = Convert_FormatNumber(Rs("A90_Spe"))
+	A90_adtTax   = Convert_FormatNumber(Rs("A90_adtTax"))
+	A90_RePay   = Convert_FormatNumber(Rs("A90_RePay"))
+	A90_AddadtTax= Convert_FormatNumber(Rs("A90_AddadtTax"))
+	A90_Spe_1   = Convert_FormatNumber(Rs("A90_Spe_1"))
+	
+	A99_Mem     = Convert_FormatNumber(Rs("A99_Mem"))
+	A99_Tot     = Convert_FormatNumber(Rs("A99_Tot"))
+	A99_Dedu1   = Convert_FormatNumber(Rs("A99_Dedu1"))
+	A99_Spe     = Convert_FormatNumber(Rs("A99_Spe"))
+	A99_adtTax   = Convert_FormatNumber(Rs("A99_adtTax"))
+	A99_RePay   = Convert_FormatNumber(Rs("A99_RePay"))
+	A99_AddadtTax= Convert_FormatNumber(Rs("A99_AddadtTax"))
+	A99_Spe_1   = Convert_FormatNumber(Rs("A99_Spe_1"))
+
+	LMonth_Dedu = Convert_FormatNumber(Rs("LMonth_Dedu"))
+	Req_Dedu    = Convert_FormatNumber(Rs("Req_Dedu"))
+
+	Real_Dedu   = Convert_FormatNumber(Convert_FormatNumber(Rs("LMonth_Dedu")) - Convert_FormatNumber(Rs("Req_Dedu")))
+	Normal_RePay= Convert_FormatNumber(Rs("Normal_RePay"))
+	Invest_RePay= Convert_FormatNumber(Rs("Invest_RePay"))
+	Etc_RePay= Convert_FormatNumber(Rs("Etc_RePay"))
+	Real_RePay  = Convert_FormatNumber(Rs("Real_RePay"))
+	RePay_Tot   = Convert_FormatNumber(Rs("RePay_Tot"))
+	NMonth_RePay= Convert_FormatNumber(Rs("NMonth_RePay"))
+	
+	
+	Merge_Repay	= Convert_FormatNumber(Rs("Merge_Repay"))
+	Apply_Repay	= Convert_FormatNumber(Rs("Apply_Repay"))		
+	
+	
+Else
+
+	taxNm	= ""
+	taxTel	= ""
+	taxNo	 	= ""
+	printDt  = ""
+
+	A01_Mem      = ""
+	A01_Tot 	 = ""
+	A01_Dedu1    = ""
+	A01_Dedu2    = ""
+	A01_Spe      = ""
+	A01_adtTax    = ""
+	               
+	A02_Mem      = ""
+	A02_Tot      = ""
+	A02_Dedu1    = ""
+	A02_Dedu2    = ""
+	A02_Spe      = ""
+	A02_adtTax    = ""
+	               
+	A03_Mem      = ""
+	A03_Tot      = ""
+	A03_Dedu1    = ""
+	A03_Dedu2    = ""
+	A03_adtTax    = ""
+	               
+	A04_Mem      = ""
+	A04_Tot      = ""
+	A04_Dedu1    = ""
+	A04_Dedu2    = ""
+	A04_Spe      = ""
+	A04_adtTax    = ""
+	               
+	A10_Mem      = ""
+	A10_Tot      = ""
+	A10_Dedu1    = ""
+	A10_Spe      = ""
+	A10_adtTax    = ""
+	A10_RePay    = ""
+	A10_AddadtTax = ""
+	A10_Spe_1    = ""
+	               
+	A20_Mem      = ""
+	A20_Tot      = ""
+	A20_Dedu1    = ""
+	A20_Dedu2    = ""
+	A20_adtTax    = ""
+	A20_RePay    = ""
+	A20_AddadtTax = ""
+	               
+	A25_Mem      = ""
+	A25_Tot      = ""
+	A25_Dedu1    = ""
+	A25_Dedu2    = ""
+	A25_adtTax    = ""
+	               
+	A26_Mem      = ""
+	A26_Tot      = ""
+	A26_Dedu1    = ""
+	A26_Dedu2    = ""
+	A26_Spe      = ""
+	A26_adtTax    = ""
+	               
+	A30_Mem      = ""
+	A30_Tot      = ""
+	A30_Dedu1    = ""
+	A30_Dedu2    = ""
+	A30_Spe      = ""
+	A30_adtTax    = ""
+	A30_RePay    = ""
+	A30_AddadtTax = ""
+	A30_Spe_1    = ""
+	               
+	A45_Mem      = ""
+	A45_Tot      = ""
+	A45_Dedu1    = ""
+	A45_Dedu2    = ""
+	A45_adtTax    = ""
+	A45_RePay    = ""
+	A45_AddadtTax = ""
+	
+	A46_Mem      = ""
+	A46_Tot      = ""
+	A46_Dedu1    = ""
+	A46_Dedu2    = ""
+	A46_adtTax    = ""
+	A46_RePay    = ""
+	A46_AddadtTax = ""
+	
+	A47_Mem      = ""
+	A47_Tot      = ""
+	A47_Dedu1    = ""
+	A47_Dedu2    = ""
+	A47_adtTax    = ""
+	A47_RePay    = ""
+	A47_AddadtTax = ""	
+	               
+	A50_Mem      = ""
+	A50_Tot      = ""
+	A50_Dedu1    = ""
+	A50_Dedu2    = ""
+	A50_Spe      = ""
+	A50_adtTax    = ""
+	A50_RePay    = ""
+	A50_AddadtTax = ""
+	A50_Spe_1    = ""
+	               
+	A60_Mem      = ""
+	A60_Tot      = ""
+	A60_Dedu1    = ""
+	A60_Dedu2    = ""
+	A60_Spe      = ""
+	A60_adtTax    = ""
+	A60_RePay    = ""
+	A60_AddadtTax = ""
+	A60_Spe_1    = ""
+	               
+	A69_Mem      = ""
+	A69_Dedu1    = ""
+	A69_Dedu2    = ""
+	A69_Spe      = ""
+	A69_adtTax    = ""
+	A69_RePay    = ""
+	A69_AddadtTax = ""
+	A69_Spe_1    = ""
+
+	A70_Mem      = ""
+	A70_Tot      = ""
+	A70_Dedu1    = ""
+	A70_Dedu2    = ""
+	A70_adtTax    = ""
+	A70_RePay    = ""
+	A70_AddadtTax = ""
+	               
+	A80_Mem      = ""
+	A80_Tot      = ""
+	A80_Dedu1    = ""
+	A80_Dedu2    = ""
+	A80_adtTax    = ""
+	A80_RePay    = ""
+	A80_AddadtTax = ""
+	                
+	A90_Dedu1    = " "
+	A90_Dedu2    = " "
+	A90_Spe      = " "
+	A90_adtTax    = " "
+	A90_RePay    = " "
+	A90_AddadtTax = " "
+	A90_Spe_1    = " "
+	                
+	A99_Mem      = " "
+	A99_Tot      = " "
+	A99_Dedu1    = " "
+	A99_Spe      = " "
+	A99_adtTax    = " "
+	A99_RePay    = " "
+	A99_AddadtTax = " "
+	A99_Spe_1    = " "
+	               
+	LMonth_Dedu  = " "
+	Req_Dedu     = " "
+	Real_Dedu    = " "
+	Normal_RePay = " "
+	Invest_RePay = " "
+	Etc_RePay 	 = " "
+	Real_RePay   = " "
+	RePay_Tot    = " "
+	NMonth_RePay = " "
+	Check_Ex = ""
+		
+	Merge_Repay	= ""
+	Apply_Repay	= ""	
+
+		
+End If		
+
+Set Rs = Nothing  
+
+%>
+
+<script language="javascript">
+function RePay_Gubun(fr) {
+
+	if (fr.Auto_Calcu[0].checked == true) {
+	
+		fr.A10_RePay.disabled = true;
+		fr.A20_RePay.disabled = true;
+		fr.A30_RePay.disabled = true;
+		fr.A40_RePay.disabled = true;
+		fr.A47_RePay.disabled = true;
+		fr.A50_RePay.disabled = true;
+		fr.A60_RePay.disabled = true;
+		fr.A69_RePay.disabled = true;
+		fr.A70_RePay.disabled = true;
+		fr.A80_RePay.disabled = true;
+		fr.A90_RePay.disabled = true;
+
+		fr.A10_RePay.style.background = "EBEBEB";
+		fr.A20_RePay.style.background = "EBEBEB";
+		fr.A30_RePay.style.background = "EBEBEB";
+		fr.A40_RePay.style.background = "EBEBEB";
+		fr.A47_RePay.style.background = "EBEBEB";
+		fr.A50_RePay.style.background = "EBEBEB";
+		fr.A60_RePay.style.background = "EBEBEB";
+		fr.A69_RePay.style.background = "EBEBEB";
+		fr.A70_RePay.style.background = "EBEBEB";
+		fr.A80_RePay.style.background = "EBEBEB";
+		fr.A90_RePay.style.background = "EBEBEB";
+				
+	} else if (fr.Auto_Calcu[1].checked == true) {
+	
+		fr.A10_RePay.disabled = false;
+		fr.A20_RePay.disabled = false;
+		fr.A30_RePay.disabled = false;
+		fr.A40_RePay.disabled = false;
+		fr.A47_RePay.disabled = false;
+		fr.A50_RePay.disabled = false;
+		fr.A60_RePay.disabled = false;
+		fr.A69_RePay.disabled = false;
+		fr.A70_RePay.disabled = false;
+		fr.A80_RePay.disabled = false;
+		fr.A90_RePay.disabled = false;
+		
+		fr.A10_RePay.style.background = "FFFFFF";
+		fr.A20_RePay.style.background = "FFFFFF";
+		fr.A30_RePay.style.background = "FFFFFF";
+		fr.A40_RePay.style.background = "FFFFFF";
+		fr.A47_RePay.style.background = "FFFFFF";
+		fr.A50_RePay.style.background = "FFFFFF";
+		fr.A60_RePay.style.background = "FFFFFF";
+		fr.A69_RePay.style.background = "FFFFFF";
+		fr.A70_RePay.style.background = "FFFFFF";
+		fr.A80_RePay.style.background = "FFFFFF";
+		fr.A90_RePay.style.background = "FFFFFF";		
+	}			
+	
+	return;
+}
+
+function Limit_RePay(Args,Type) {
+	var	Args_A = 0;
+	var	Args_M = 0;
+
+	Args = Math.floor(StrToNum(Args));
+	
+	if (Args > 0) { 
+		Args_A = Args;
+	} else if (Args < 0) {
+		Args_M = Args;
+	}
+	
+	if (Type == "A"){
+		Args = Args_A;
+	} else {
+		Args = Args_M;
+	}
+	
+	return Args;
+}
+
+function Check_Limit(fr){
+	
+	msg = " 당월조정환급세액의 입력값이 한도금액을 초과하였습니다. 다시 확인해 주십시요";
+
+	if (StrToNum(fr.A10_RePay.value) > Limit_RePay(fr.A10_Dedu1.value,"A") + Limit_RePay(fr.A10_Spe.value,"A") + Limit_RePay(fr.A10_adtTax.value,"A")){
+		alert("근로소득 가감계" + msg);
+		fr.A10_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A20_RePay.value) > Limit_RePay(fr.A20_Dedu1.value,"A") + Limit_RePay(fr.A20_adtTax.value,"A")){
+		alert("퇴직소득" + msg);
+		fr.A20_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A30_RePay.value) > Limit_RePay(fr.A30_Dedu1.value,"A") + Limit_RePay(fr.A30_Spe.value,"A") + Limit_RePay(fr.A30_adtTax.value,"A")){
+		alert("사업소득 가감계" + msg);
+		fr.A30_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A40_RePay.value) > Limit_RePay(fr.A40_Dedu1.value,"A") + Limit_RePay(fr.A40_adtTax.value,"A")){
+		alert("기타소득" + msg);
+		fr.A40_RePay.focus();
+		return false;
+	}
+	
+	if (StrToNum(fr.A47_RePay.value) > Limit_RePay(fr.A47_Dedu1.value,"A") + Limit_RePay(fr.A47_adtTax.value,"A")){
+		alert("연금소득" + msg);
+		fr.A47_RePay.focus();
+		return false;
+	}	
+
+	if (StrToNum(fr.A50_RePay.value) > Limit_RePay(fr.A50_Dedu1.value,"A") + Limit_RePay(fr.A50_Spe.value,"A") + Limit_RePay(fr.A50_adtTax.value,"A")){
+		alert("이자소득" + msg);
+		fr.A50_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A60_RePay.value) > Limit_RePay(fr.A60_Dedu1.value,"A") + Limit_RePay(fr.A60_Spe.value,"A") + Limit_RePay(fr.A60_adtTax.value,"A")){
+		alert("배당소득" + msg);
+		fr.A60_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A69_RePay.value) > Limit_RePay(fr.A69_Dedu1.value,"A") + Limit_RePay(fr.A69_Spe.value,"A") + Limit_RePay(fr.A69_adtTax.value,"A")){
+		alert("저축해지추징세액" + msg);
+		fr.A69_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A70_RePay.value) > Limit_RePay(fr.A70_Dedu1.value,"A") + Limit_RePay(fr.A70_Spe.value,"A") + Limit_RePay(fr.A70_adtTax.value,"A")){
+		alert("비거주자양도소득" + msg);
+		fr.A70_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A80_RePay.value) > Limit_RePay(fr.A80_Dedu1.value,"A") + Limit_RePay(fr.A80_adtTax.value,"A")){
+		alert("법인원천" + msg);
+		fr.A80_RePay.focus();
+		return false;
+	}
+
+	if (StrToNum(fr.A90_RePay.value) > Limit_RePay(fr.A90_Dedu1.value,"A") + Limit_RePay(fr.A90_Spe.value,"A") + Limit_RePay(fr.A90_adtTax.value,"A")){
+		alert("수정신고-세액 " + msg);
+		fr.A90_RePay.focus();
+		return false;
+	}
+
+}
+
+function SendIt() {
+
+	if (Check_Limit(document.sform)==false){
+		return;
+	}
+	
+	if (document.sform.fctCd.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return;
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (Check_RegiNo(document.sform.taxNo.value) == false && document.sform.taxNo.value != ""){
+		alert("올바른 사업자등록번호를 입력해주세요");
+		document.sform.taxNo.focus();
+		return; 
+	}	
+	
+	if (confirm("원천세를 저장하시겠습니까?")) {
+		document.sform.process.value = "Insert";
+		document.sform.action = "aa21_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function UpdateIt() {
+
+	if (Check_Limit(document.sform)==false){
+		return;
+	}
+	
+	if (document.sform.fctCd.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (Check_RegiNo(document.sform.taxNo.value) == false && document.sform.taxNo.value != ""){
+		alert("올바른 사업자등록번호를 입력해주세요");
+		document.sform.taxNo.focus();
+		return; 
+	}
+	
+	if (confirm("원천세를 수정하시겠습니까?")) {
+		document.sform.process.value = "Update";
+		document.sform.action = "aa21_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function ReFreshIt() {
+
+	
+	if (document.sform.fctCd.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}
+	
+	if (confirm("초기화하시겠습니까?")) {
+		document.sform.process.value = "init";
+		document.sform.action = "aa21_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function clickerror() {
+	alert("저장시 자동계산됩니다.");
+}
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#printDt" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,    
+	  changeYear: true    
+    });
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>원천세 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">원천세</li>
+      </ol>
+   </section>
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form Name="sform" action="aa21.kmf" method="post">
+					<input Type="hidden" name="process">
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사업장</span> 
+							<Select	name='fctCd' class=select_s_40  TabIndex="1">
+							<%
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & "			fctCd	,fctNm"
+							 sDef = sDef & " From "
+							sDef = sDef & "			tbl_m_haac"
+							  sDef = sDef & " Where "
+							  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+					
+							Set Rs = Dbcon.Execute(sDef)
+							%>
+								<Option Selected Value = "ALL">전체</option>
+							<%
+							While Not Rs.EOF
+							%>
+								<Option value="<%=Rs("fctCd")%>" <% If fctCd = Rs("fctCd") Then Response.Write "Selected" %>><%=Rs("fctNm")%></option>
+							<%
+							Rs.MoveNext
+							Wend
+					
+							Set Rs= Nothing
+							%>
+							  </Select>&nbsp;
+						</li> 
+						<li><span>■ 귀속년월</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Yymm(this);" name="bsYymm" id="bsYymm" value="<%=bsYymm%>" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa21.kmf');" TabIndex="2">&nbsp;<input type="button" id="btn_bsYymm" value="" /></li> 
+						<li><span>■ 지급년월</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Yymm(this);" name="prvYymm" id="prvYymm" value="<%=prvYymm%>" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa21.kmf');" TabIndex="3">&nbsp;<input type="button" id="btn_prvYymm" value="" /></li> 
+						<li><span>■ 제출일자</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Date(this);" name="printDt" id="printDt" value="<%=printDt%>" maxlength="10" onkeypress="javascript:Check_Enter(sform,'aa21.kmf');" TabIndex="4">&nbsp;
+						<button type="submit" class="btn btn-info" onclick="javascript:Check_Search(sform,'aa21.kmf');">조회</button></li> 
+					</ul>
+					</div>
+
+					<h2 class="page-header">*원천세</h2>
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+									<col style="width:8.3%;">
+								</colgroup>
+								<tbody>
+								<tr> 
+									<th colspan="2" rowspan="3" align="center">구분</td>
+									<th rowspan="3" align="center">코드</td>
+									<th colspan="6" align="center" width="0">원천징수내역</td>
+									<th rowspan="2" align="center" style="line-height:14px">6.<br>당월조정<br>환급세액</td>
+									<th colspan="2" align="center" width="0">납부세액</td>
+								</tr>
+								<tr> 
+									<th colspan="2" align="center">소득지급<br>
+											 (과세미달비과세포함)</td>
+									<th colspan="4" align="center">징수세액</td>
+									<th rowspan="2" align="center" style="line-height:13px">7. 소득세 등<br>(가산세포함)</span></td>
+									<th rowspan="2" align="center" style="line-height:13px">8.농어촌<br>특별세</td>
+								</tr>
+								<tr> 
+									<th style="line-height:13px;">1.<br>인원</td>
+									<th>2.총지급액</td>
+									<th>3.소득세 등</td>
+									<th>지방소득세</td>
+									<th style="line-height:13px">4.농어촌 <br>특별세</td>
+									<th>5. 가산세</td>
+									<th bgcolor="#E7D7EC" style="font-size:11px;letter-spacing:-2px;line-height:12px;">
+											 자동<input type="radio" name="Auto_Calcu" value="Y" <% If Auto_Calcu = "Y" Then Response.write "Checked" End If %> onclick="javascript:RePay_Gubun(sform);">조정<input type="radio" name="Auto_Calcu" value="N" <% If Auto_Calcu = "N" Then Response.write "Checked" End If %> onclick="javascript:RePay_Gubun(sform);"></td>
+								</tr>
+								<tr> 
+									<td rowspan="5" align="center" style="line-height:130%">근<br>로<br>소<br>득</td>
+									<th>간이세액</td>
+									<th>A01</td>
+									<th>
+										<input class="input_s" onkeyup="this.select;return Convert_Num(this);" name="A01_Mem" value="<%=A01_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="return Convert_Num(this);this.select;" name="A01_Tot" id="A01_Tot" value="<%=A01_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A01_Dedu1" id="A01_Dedu1" value="<%=A01_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A01_Dedu2" id="A01_Dedu2" value="<%=A01_Dedu2%>" <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A01_Spe" id="A01_Spe" value="<%=A01_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A01_adtTax" id="A01_adtTax" value="<%=A01_adtTax%>">
+									</td>
+									<td align="center"> </td>
+									<td align="center"> </td>
+									<td align="center"> </td>
+								</tr>
+									  <tr> 
+									<th>중도퇴사</td>
+									<th>A02</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_Mem" value="<%=A02_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_Tot" id="A02_Tot" value="<%=A02_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_Dedu1" id="A02_Dedu1" value="<%=A02_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_Dedu2" id="A02_Dedu2" value="<%=A02_Dedu2%>"  <%=GubunStr%> >
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_Spe" id="A02_Spe" value="<%=A02_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A02_adtTax" id="A02_adtTax" value="<%=A02_adtTax%>">
+									</td>
+									<td align="center"></td>
+									<td align="center"></td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<th>일용근로</td>
+									<th>A03</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A03_Mem" value="<%=A03_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A03_Tot" id="A03_Tot" value="<%=A03_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A03_Dedu1"  id="A03_Dedu1"size="10" value="<%=A03_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A03_Dedu2"  id="A03_Dedu2"size="9" value="<%=A03_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A03_adtTax"  id="A03_adtTax" value="<%=A03_adtTax%>">
+									</td>
+									<td align="center"></td>
+									<td align="center"></td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<th>연말정산</td>
+									<th>A04</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_Mem" value="<%=A04_Mem%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_Tot" id="A04_Tot" value="<%=A04_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_Dedu1" id="A04_Dedu1" value="<%=A04_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_Dedu2" id="A04_Dedu2" value="<%=A04_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_Spe" id="A04_Spe" value="<%=A04_Spe%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A04_adtTax" id="A04_adtTax" value="<%=A04_adtTax%>">
+									</td>
+									<td align="center"></td>
+									<td align="center"></td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<th>가감계</td>
+									<th>A10</td>
+									<th>
+										<input type="text" class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_Mem" readonly value="<%=A10_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_Tot" readonly id="A10_Tot" value="<%=A10_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_Dedu1" readonly id="A10_Dedu1" value="<%=A10_Dedu1%>">
+									</td>
+									<th></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_Spe"  readonly id="A10_Spe" value="<%=A10_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_adtTax" readonly id="A10_adtTax" value="<%=A10_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_RePay" id="A10_RePay" value="<%=A10_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_AddadtTax" readonly id="A10_AddadtTax" value="<%=A10_AddadtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A10_Spe_1" readonly id="A10_Spe_1" value="<%=A10_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center">퇴직소득</td>
+									<th>A20</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_Mem" value="<%=A20_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_Tot" id="A20_Tot" value="<%=A20_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_Dedu1" id="A20_Dedu1" value="<%=A20_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A20_Dedu2" id="A20_Dedu2" value="<%=A20_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_adtTax" id="A20_adtTax" value="<%=A20_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_RePay" id="A20_RePay" value="<%=A20_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A20_AddadtTax" readonly id="A20_AddadtTax" value="<%=A20_AddadtTax%>">
+									</td>
+									<td align="center">
+									</td>
+								</tr>
+								<tr> 
+									<td rowspan="3" align="center" style="line-height:130%">사<br>업<br>소<br>득</td>
+									<th>매월징수</td>
+									<th>A25</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A25_Mem" value="<%=A25_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A25_Tot" id="A25_Tot" value="<%=A25_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A25_Dedu1" id="A25_Dedu1" value="<%=A25_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A25_Dedu2" id="A25_Dedu2" value="<%=A25_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A25_adtTax" id="A25_adtTax" value="<%=A25_adtTax%>">
+									</td>
+									<td align="center"></td>
+									<td align="center"></td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<th>연말정산</td>
+									<th>A26</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A26_Mem" value="<%=A26_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A26_Tot" id="A26_Tot" value="<%=A26_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A26_Dedu1" id="A26_Dedu1" value="<%=A26_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A26_Dedu2" id="A26_Dedu2" value="<%=A26_Dedu2%>" <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A26_Spe" id="A26_Spe" value="<%=A26_Spe%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A26_adtTax" id="A26_adtTax" value="<%=A26_adtTax%>">
+									</td>
+									<td align="center"></td>
+									<td align="center"> </td>
+									<td align="center"> </td>
+								</tr>
+								<tr> 
+									<th>가감계</td>
+									<th>A30</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_Mem" readonly value="<%=A30_Mem%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_Tot" readonly id="A30_Tot" value="<%=A30_Tot%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_Dedu1" readonly id="A30_Dedu1" value="<%=A30_Dedu1%>">
+									</td>
+									<th></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_Spe" readonly id="A30_Spe" value="<%=A30_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_adtTax" readonly id="A30_adtTax" value="<%=A30_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_RePay" id="A30_RePay" value="<%=A30_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_AddadtTax" readonly id="A30_AddadtTax" value="<%=A30_AddadtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A30_Spe_1" readonly id="A30_Spe_1" value="<%=A30_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center">기타소득</td>
+									<th>A40</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_Mem" value="<%=A40_Mem%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_Tot" id="A40_Tot" value="<%=A40_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_Dedu1" id="A40_Dedu1" value="<%=A40_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_Dedu2" id="A40_Dedu2" value="<%=A40_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_adtTax" id="A40_adtTax" value="<%=A40_adtTax%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_RePay" id="A40_RePay" value="<%=A40_RePay%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A40_AddadtTax" readonly id="A40_AddadtTax" value="<%=A40_AddadtTax%>">
+									</td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<td rowspan="3" style="line-height:130%">연<br>금<br>소<br>득</td>
+									<th>매월징수</td>
+									<th>A45</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A45_Mem" value="<%=A45_Mem%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A45_Tot" id="A45_Tot" value="<%=A45_Tot%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A45_Dedu1" id="A45_Dedu1" value="<%=A45_Dedu1%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A45_Dedu2" id="A45_Dedu2" value="<%=A45_Dedu2%>"  <%=GubunStr%>></td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A45_adtTax" id="A45_adtTax" value="<%=A45_adtTax%>"></td>
+					
+									<td align="center"></td>	
+									
+									<td align="center"></td>	
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<th>연말정산</td>
+									<th>A46</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A46_Mem" value="<%=A46_Mem%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A46_Tot" id="A46_Tot" value="<%=A46_Tot%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A46_Dedu1" id="A46_Dedu1" value="<%=A46_Dedu1%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A46_Dedu2" id="A46_Dedu2" value="<%=A46_Dedu2%>"  <%=GubunStr%>></td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A46_adtTax" id="A46_adtTax" value="<%=A46_adtTax%>"></td>
+								
+									<td align="center"></td>	
+
+									<td align="center"></td>	
+									<td align="center"></td>
+								</tr>						
+								<tr> 
+									<th>가감계</td>
+									<th>A47</td>
+									<th>
+										<input class="input_s" readonly  onkeyup="javascirpt:Convert_Num(this);" name="A47_Mem" value="<%=A47_Mem%>"></td>
+									<th>
+										<input class="input_s" readonly  onkeyup="javascirpt:Convert_Num(this);" name="A47_Tot" id="A47_Tot" value="<%=A47_Tot%>"></td>
+									<th>
+										<input class="input_s" readonly  onkeyup="javascirpt:Convert_Num(this);" name="A47_Dedu1" id="A47_Dedu1" value="<%=A47_Dedu1%>"></td>
+							
+									<th></td>								
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  readonly onkeyup="javascirpt:Convert_Num(this);" name="A47_adtTax" id="A47_adtTax" value="<%=A47_adtTax%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A47_RePay" id="A47_RePay" value="<%=A47_RePay%>"></td>
+									<th>
+										<input class="input_s"  readonly onkeyup="javascirpt:Convert_Num(this);" name="A47_AddadtTax" readonly id="A47_AddadtTax" value="<%=A47_AddadtTax%>"></td>          
+									<td align="center"></td>
+								</tr>												
+								<tr> 
+									<td colspan="2" align="center">이자소득</td>
+									<th>A50</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_Mem" value="<%=A50_Mem%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_Tot" id="A50_Tot" value="<%=A50_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_Dedu1" id="A50_Dedu1" value="<%=A50_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_Dedu2" id="A50_Dedu2" value="<%=A50_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_Spe" id="A50_Spe" value="<%=A50_Spe%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_adtTax" id="A50_adtTax" value="<%=A50_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A50_RePay" id="A50_RePay" value="<%=A50_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A50_AddadtTax" readonly id="A50_AddadtTax" value="<%=A50_AddadtTax%>">
+									</td>          
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A50_Spe_1" readonly id="A50_Spe_1" value="<%=A50_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center">배당소득</td>
+									<th>A60</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_Mem" value="<%=A60_Mem%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_Tot" id="A60_Tot" value="<%=A60_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_Dedu1" id="A60_Dedu1" value="<%=A60_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_Dedu2" id="A60_Dedu2" value="<%=A60_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_Spe" id="A60_Spe" value="<%=A60_Spe%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_adtTax" id="A60_adtTax" value="<%=A60_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A60_RePay" id="A60_RePay" value="<%=A60_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A60_AddadtTax" readonly id="A60_AddadtTax" value="<%=A60_AddadtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A60_Spe_1" readonly id="A60_Spe_1" value="<%=A60_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center" style="font-size:11px;line-height:130%; letter-spacing:-1">
+											 저축해지추징세액</td>
+									<th>A69</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_Mem" value="<%=A69_Mem%>">
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_Dedu1" id="A69_Dedu1" value="<%=A69_Dedu1%>">
+									</td>
+									<th><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A69_Dedu2" id="A69_Dedu2" value="<%=A69_Dedu2%>" <%=GubunStr%>></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_Spe" id="A69_Spe" value="<%=A69_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_adtTax" id="A69_adtTax" value="<%=A69_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_RePay" id="A69_RePay" value="<%=A69_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_AddadtTax" readonly id="A69_AddadtTax" value="<%=A69_AddadtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A69_Spe_1" readonly id="A69_Spe_1" value="<%=A69_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center" style="font-size:11px;line-height:130%; letter-spacing:-1">
+											 비거주자양도소득</td>
+									<th>A70</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_Mem" value="<%=A70_Mem%>"></td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_Dedu1" id="A70_Dedu1" value="<%=A70_Dedu1%>"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A70_Dedu2" id="A70_Dedu2" value="<%=A70_Dedu2%>" <%=GubunStr%>></td>
+									<td align="center">
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_Spe" id="A70_Spe" value="<%=A70_Spe%>"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_adtTax" id="A70_adtTax" value="<%=A70_adtTax%>"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_RePay" id="A70_RePay" value="<%=A70_RePay%>"></td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A70_AddadtTax" readonly id="A70_AddadtTax" value="<%=A70_AddadtTax%>"></td>
+									<td align="center">　</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center">법인원천</td>
+									<th>A80</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_Mem" value="<%=A80_Mem%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_Tot" id="A80_Tot" value="<%=A80_Tot%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_Dedu1" id="A80_Dedu1" value="<%=A80_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_Dedu2" id="A80_Dedu2" value="<%=A80_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<td align="center"></td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_adtTax" id="A80_adtTax" value="<%=A80_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_RePay" id="A80_RePay" value="<%=A80_RePay%>">
+									</td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A80_AddadtTax" readonly id="A80_AddadtTax" value="<%=A80_AddadtTax%>">
+									</td>
+									<td align="center"></td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center" width="0" class=font11>세액수정신고</td>
+									<th>A90</td>
+									<td align="center"> </td>
+									<td align="center"> </td>
+									<th>
+										<input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="A90_Dedu1" id="A90_Dedu1" value="<%=A90_Dedu1%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_Dedu2" id="A90_Dedu2" value="<%=A90_Dedu2%>"  <%=GubunStr%>>
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_Spe" id="A90_Spe" value="<%=A90_Spe%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_adtTax" id="A90_adtTax" value="<%=A90_adtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_RePay" id="A90_RePay" value="<%=A90_RePay%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_AddadtTax"  readonly id="A90_AddadtTax" value="<%=A90_AddadtTax%>">
+									</td>
+									<th>
+										<input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="A90_Spe_1" readonly id="A90_Spe_1" value="<%=A90_Spe_1%>">
+									</td>
+								</tr>
+								<tr> 
+									<td colspan="2" align="center"> 총합계</td>
+									<th>A99</td>
+									<th><%=A99_Mem%></td>
+									<td class="text-right"><%=A99_Tot%></td>
+									<td class="text-right"><%=A99_Dedu1%></td>
+									<td class="text-right"><%=A99_Dedu2%></td>
+									<td class="text-right"><%=A99_Spe%></td>
+									<td class="text-right"><%=A99_adtTax%></td>
+									<td class="text-right"><%=A99_RePay%></td>
+									<td class="text-right"><%=A99_AddadtTax%></td>
+									<td class="text-right"><%=A99_Spe_1%></td>
+								</tr>
+							</table>
+							</div><br>
+							<div>
+							<table width="100%" border="0" cellspacing="1" cellpadding="2">
+								<tr>
+									<td height=29><font color="#0000FF"><center>B.기환급 신청한 세액과 D.②신탁재산(금융기관), D.③그 밖의 환급세액,&nbsp;H.환급 신청액 항목은 입력이 가능합니다.</td>
+								</tr>
+							</table>
+							</div><br>
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+									<col style="width:9%;">
+								</colgroup>
+								<tbody>
+								<tr> 
+									<th height="29" colspan="3" align="center">전월 미환급 세액의 계산</td>
+									<th height="29" colspan="4" align="center">D.당월발생환급세액</td>
+									<th height="69" rowspan="3" align="center">E.<br>조정대상<br>환급세액<br>(C+D)</td>
+									<th height="69" rowspan="3" align="center">F.<br>당월조정<br>환급세액계</td>
+									<th height="69" rowspan="3" align="center">G.<br>차월이월<br>환급세액<br>(E-F) </td>
+									<th height="69" rowspan="3" align="center">H.<br>환급<br>신청액</td>							
+								</tr>
+								<tr> 
+									<th height="39" align="center" rowspan="2">A. 전월<br>미환급세액</td>
+									<th height="39" align="center" rowspan="2">B. 기환급<br>신청한세액</td>
+									<th height="39" align="center" rowspan="2">C. 차감잔액<br>(A-B)</td>
+									<th height="20" align="center">①일반환급</td>
+									<th height="39" align="center" rowspan="2">②신탁재산<br>(금융기관)</td>
+									<th height="39" align="center" colspan="2">③그밖의 환급세액</td>
+
+								</tr>
+								<tr> 
+									<th height="21" align="center" bgcolor="#E7D7EC"><input type="CheckBox" name="Check_Ex" value="Y" <% If Check_Ex = "Y" Then Response.Write "Checked" End If %> size="20" ><br>수정신고</td>
+									<th height="39" align="center">금융회사 등</td>
+									<th height="39" align="center">합병 등</td>							
+								</tr>
+								<tr> 
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="LMonth_Dedu" value="<%=LMonth_Dedu%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="Req_Dedu" id="Req_Dedu" value="<%=Req_Dedu%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" readonly name="Real_Dedu" value="<%=Real_Dedu%>" onclick = "javascript:clickerror();" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="Normal_RePay" value="<%=Normal_RePay%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="Invest_RePay" id="Invest_RePay" value="<%=Invest_RePay%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="Etc_RePay" id="Invest_RePay0" value="<%=Etc_RePay%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" name="Merge_Repay" id="Merge_Repay" value="<%=Merge_Repay%>" TabIndex="22"></td>							
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" readonly name="Real_RePay" value="<%=Real_RePay%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s"  onkeyup="javascirpt:Convert_Num(this);" readonly name="RePay_Tot" value="<%=RePay_Tot%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s" onkeyup="javascirpt:Convert_Num(this);" readonly name="NMonth_RePay" value="<%=NMonth_RePay%>" TabIndex="22"></td>
+									<td height="25" align="center"><input class="input_s" onkeyup="javascirpt:Convert_Num(this);" name="Apply_Repay" value="<%=Apply_Repay%>" TabIndex="22"></td>							
+								</tr>
+							 </table>
+							</div>
+							<br>
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:19%;">
+									<col style="width:13%;">
+									<col style="width:13%;">
+									<col style="width:14%;">
+									<col style="width:13%;">
+									<col style="width:14%;">
+									<col style="width:14%;">
+								</colgroup>
+								<tbody>
+								<tr>
+									<th height="30">
+											 세무대리인</td>
+									<th height="30" bgcolor=e4e4e4>성명</td>
+									<td height="30">
+										<input class="input_s" name="taxNm" size="13" value="<%=taxNm%>" TabIndex="23">
+									  </td>
+									<th height="30">사업자등록번호</td>
+									<td height="30"><input class="input_s" name="taxNo" size="12" value="<%=taxNo%>" maxlength="12"  onkeyup="return Check_Regi(this);" TabIndex="23">
+									  </td>
+									<th height="30">전화번호</td>
+									<td height="30">
+											<input class="input_s"  name="taxTel" size="13" value="<%=taxTel%>" TabIndex="23">
+									  </td>
+								</tr>
+							</table>
+						</div>
+						<div class="box-footer" align="right">	   
+							 <% If Display_Yn = "Y" Then %>
+								  <span class="pull-right"><button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:ReFreshIt();<% Else %>#<% End If %>;">초기화</button></span>   
+									<% If Process = "INIT" Then %>
+										<span class="pull-right"><button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>;"> 저장</button></span>
+									<% ElseIf  Process = "CHOISE" Then  %>
+										<span class="pull-right"><button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:UpdateIt();<% Else %>#<% End If %>;"> 수정</button></span>
+									<% End If %>
+							<% End If %>
+						</div>
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+

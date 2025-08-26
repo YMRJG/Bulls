@@ -1,0 +1,78 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+
+
+Process = Trim(request("process"))
+hosCd = Trim(request("hosCd"))
+exmCd = Trim(request("exmCd"))
+exmNm = Trim(request("exmNm"))
+exmFullNm = Trim(request("exmFullNm"))
+disease = Trim(request("disease"))
+lrgClass = Trim(request("lrgClass"))
+smlClass = Trim(request("smlClass"))
+rlrgClass = Trim(request("rlrgClass"))
+rsmlClass = Trim(request("rsmlClass"))
+exmAmt = Trim(request("exmAmt"))
+grpAmt = Trim(request("grpAmt"))
+range = Trim(request("range"))
+description = Trim(request("description"))
+purpose = Trim(request("purpose"))
+method = Trim(request("method"))
+meaning = Trim(request("meaning"))
+becareful = Trim(request("becareful"))
+regMethod = Trim(request("regMethod"))
+
+regId = session("userId")
+delGu = Trim(request("delGu"))
+
+
+	sDef = ""
+	sDef = sDef & " Exec sp_tbltexamtmp"
+	sDef = sDef & "	 			 '" & process & "'"
+	sDef = sDef & " 			,'" & hosCd & "'"
+	sDef = sDef & " 			,'" & exmCd & "'"
+	sDef = sDef & " 			,'" & exmNm & "'"
+	sDef = sDef & " 			,'" & exmFullNm & "'"
+	sDef = sDef & " 			,'" & disease & "'"
+	sDef = sDef & " 			,'" & lrgClass & "'"
+	sDef = sDef & " 			,'" & smlClass & "'"
+	sDef = sDef & " 			,'" & rlrgClass & "'"
+	sDef = sDef & " 			,'" & rsmlClass & "'"
+	sDef = sDef & " 			,'" & exmAmt & "'"
+	sDef = sDef & " 			,'" & grpAmt & "'"
+	sDef = sDef & " 			,'" & range & "'"
+	sDef = sDef & " 			,'" & description & "'"
+	sDef = sDef & " 			,'" & purpose & "'"
+	sDef = sDef & " 			,'" & method & "'"
+	sDef = sDef & " 			,'" & meaning & "'"
+	sDef = sDef & " 			,'" & becareful & "'"
+	sDef = sDef & " 			,'" & regMethod & "'"
+	sDef = sDef & " 			,'" & regId & "'"
+	sDef = sDef & " 			,'" & delGu & "'"
+'Exec sp_tblmexampital 'Save' ,'H004' ,'hhhhhhhh' ,'' ,'' ,',' ,',' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'000001' ,''
+
+'Response.write sDef
+'Response.End
+
+	Dbcon.Execute(sDef)
+
+%>
+<script language="javascript">
+alert("정상 처리되었습니다.")
+document.location = "/Sub09/sendKakao.kmf"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

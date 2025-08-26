@@ -1,0 +1,64 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	'###########################################################################
+	'// 기본설정 > 권한관리 저장
+	'// 2020-08-07 이활성
+	'// a80_ok_i.kmf
+	'// 권한관리저장처리 
+	'###########################################################################
+
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+	rowCnt = chkRequest(Request("rowCnt"),"x")
+
+	Dim IntCnt : IntCnt = rowCnt
+	ReDim arrAuth(IntCnt)
+
+	For i = 0 To IntCnt
+		arrAuth(i) = Request("Auth" & i)
+	Next
+
+	'empCd = "A001000001"
+
+	'전체를 삭제한다. 
+	sDef = " DELETE FROM tbl_t_empauth "
+	sDef = sDef & " WHERE cmpCd = '" & cmpCd & "' and empCd  = '" & empCd & "' "
+'Response.write sDef 
+'Response.End 
+	Set Rs = Dbcon.Execute (sDef)
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select upcode, name, code "
+	sDef = sDef & " from tbl_t_menu "
+	sDef = sDef & " where upcode <> '00' and cmpCd ='" & cmpCd & "'"
+	sDef = sDef & " order by upcode, code "
+
+	Set Rs = Dbcon.Execute (sDef)
+	i = 0
+
+	'전체를 다시 입력한다. 
+	While Not Rs.EOF
+
+		sDef = ""
+		sDef = sDef & " Insert into tbl_t_empauth (cmpCd, fctCd, dprCd, empCd,"
+		sDef = sDef & " upcode, code, auth, LevelAuth) "
+		sDef = sDef & " values ('" & cmpCd & "', '','', '" & empCd & "', "
+		sDef = sDef & " '"& Rs("upcode") &"','"& Rs("code") &"','"& arrAuth(i) &"','') "
+'Response.write sDef & "^  "& i &"<--<br>"
+		Dbcon.Execute (sDef)
+		i = i+ 1
+		Rs.MoveNext
+
+	Wend
+	Rs.Close
+	Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<script langauge="javascript">
+alert('저장되었습니다.');
+location.href = "aa80.kmf";
+</script>

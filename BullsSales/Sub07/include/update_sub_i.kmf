@@ -1,0 +1,279 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+
+				sDef = ""
+				sDef = sDef & " Select "
+				sDef = sDef & "				* "
+				sDef = sDef & " From "
+				sDef = sDef & " 			tbl_t_doc "
+				sDef = sDef & "	Where "
+				sDef = sDef & "				idx = '"& idx &"'"
+
+			
+				Set Rs = Dbcon.Execute(sDef)
+
+
+%>
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+<script language="JavaScript">
+
+var SelText;
+
+function ComBoList(strTxt){
+	var tmpStr;
+	if(strTxt.indexOf("|")==-1){
+		strTxt += "|";
+	}
+	tmpStr = strTxt.split("|");
+	this.length = tmpStr.length;
+	for(var i=0;i<this.length;i++){
+		this[i] = new OptList(tmpStr[i]);
+	}
+	return this;
+}
+function OptList(strTxt){
+	var tmpStr;
+	tmpStr = strTxt.split("^");
+	this.OptID = tmpStr[2];
+	this.Opt = new Option(tmpStr[1],tmpStr[0],false);
+	return this;
+}
+
+function SendIt() {
+
+//	if (document.form.EAuth_Yn.checked == true) {
+//		var EAuthYn = "Y";	
+//	} else {
+//		var EAuthYn = "N";
+//	}		
+
+	if (document.form.title.value == "") {
+		alert("문서명은 필수입력 사항입니다.");
+		document.form.title.focus();
+		return;
+	}
+	oEditors.getById["contents"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+
+	if (document.form.contents.value == "") {
+		alert("글내용은 필수입력 사항입니다.");
+		document.form.contents.focus();
+		return;
+	}
+	if (confirm("수정하시겠습니까?.")){
+		document.form.action = "update_ok.kmf";
+		document.form.submit();
+	}
+}
+
+function CancleIt() {
+	alert("글쓰기를 취소하셨습니다.");
+	history.back();
+}
+
+function ReIt() {
+	document.form.submit();
+}
+
+function SetComboValue(cbo,strGubun){
+	//delPrd(cbo);
+	if(strGubun=="A010"){
+		addPrd(cbo,"A002");
+	}else if(strGubun=="A020"){
+		addPrd(cbo,"A002");
+		addPrd(cbo,"A004");
+	}else if(strGubun=="A030"){
+		addPrd(cbo,"A002");
+		addPrd(cbo,"A003");
+		addPrd(cbo,"A004");
+	}
+	cbo.selectedIndex=0;
+}
+
+function addPrd(cbo,vGubun){
+	var opts = cbo.options
+	for(var i=0;i<SelText.length;i++){
+		//if(SelText[i].OptID == vGubun){
+			opts[opts.length] = SelText[i].Opt;
+		//}
+	}
+
+}
+function delPrd(frm)
+{
+	if (frm.selectedIndex > -1) {
+		for(j=0;j<frm.options.length;j++){
+			frm.options[j] = null;
+			j-=1;
+		}
+	}
+}
+
+SelText = new ComBoList("<%=SelText%>");
+
+</script>
+
+
+			<form enctype="multipart/form-data" action="write_ok.kmf" method="post" name="form"  accept-charset="utf-8">
+				<p class="notice">필수 입력사항</p>
+					<table class="board_type01">
+						<colgroup>
+							<col width="18%">
+							<col width="*">
+						</colgroup>
+						<!--<tr>
+							<th><label for="Data_Gubun"><i class="icon-arrow-right11 font15" style="vertical-align: -2px;"></i> 자료구분</label></th>
+							<td class="text-left">
+								<Select name="Data_Gubun"  class="select_s" style="width:342px;">
+										<option value="A010">급여자료</option>
+										<option value="A020">인사자료</option>
+										<option value="A030">기타자료</option>
+								</Select>
+							</td>
+						</tr>-->
+						<input type="hidden" name="Process" value="update">
+						<input type="hidden" name="idx" value="<%=idx%>">
+
+						<tr>
+							<th><label for="useYN"><div class="col-md-3 col-sm-4"><i class="fa fa-fw fa-play"></i></div>&nbsp;&nbsp;사용여부</label></th>
+							<td class="text-left" style="width:50%;">
+								<div align="left">
+									<input type="radio" class="input_s_30" class="text-left" id="useYN" name="useYN" value="Y" <%If Rs("useYN")="Y" then%>checked<%End if%>>사용 <input type="radio" class="input_s_30" class="text-left" id="useYN" name="useYN" value="N" <%If Rs("useYN")="N" then%>checked<%End if%>>미사용
+                        </div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="regNm"><div class="col-md-3 col-sm-4"><i class="fa fa-fw fa-play"></i></div>&nbsp;&nbsp;작성자</label></th>
+							<td class="text-left">
+								<div align="left">
+									<input type="hidden" id="regId" name="regId" value="<%=session("userid")%>">
+									<input type="text" class="input_s" id="regNm" name="regNm" maxlength="50" style="width:342px;" readonly value="<%=session("userNm")%>">
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="no"><div class="col-md-3 col-sm-4"><i class="fa fa-fw fa-play"></i></div>&nbsp;&nbsp;문서번호</label></th>
+							<td class="text-left">
+								<div align="left">	
+									<input type="text" class="input_s" id="no" name="no" maxlength="4" value="<%=Rs("no")%>" style="width:342px;" placeholder="네자리 숫자 또는 문자를 입력하세요 예:<%=bNo%>">
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="title"><div class="col-md-3 col-sm-4"><i class="fa fa-fw fa-play"></i></div>&nbsp;&nbsp;문서명</label></th>
+							<td class="text-left">
+								<div align="left">
+									<input type="text" class="input_s" id="title" name="title" maxlength="50" style="width:342px;" value="<%=Rs("title")%>">
+								</div>		
+							</td>
+						</tr>
+						<tr>
+							<th><label for="signCnt"><div class="col-md-3 col-sm-4"><i class="fa fa-fw fa-play"></i></div>&nbsp;&nbsp;서명갯수</label></th>
+							<td class="text-left">
+								<div align="left">
+									<input type="text" class="input_s" id="signCnt" name="signCnt" style="width:30px;" value="<%=Rs("signCnt")%>">
+								</div>
+							</td>
+						</tr>
+						<tr height=22>
+							<td colspan="2">
+								<textarea name="contents" id="contents" rows="10" cols="100" style="width:1024px; height:312px; display:none;"><%=Rs("contents")%></textarea>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename"><span class="blank"></span>파일첨부</label></th>
+							<td class="text-left">
+								<div align="left">	
+									<input type="file" class="input_s" style="width:342px;" name="afile" id="afile"><br>
+									<p class="assist">(<em>3MB</em> 이내의 doc, docx, hwp, ppt, pptx, xls, xlsx, pdf, zip, jpg, gif 가능)</p>
+								</div>
+							</td>
+						</tr>
+					</table>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" OnClick="history.go(-1);">취소하기</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-success" onclick="SendIt();">수정하기</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					</div>	
+<!--// Footer Area -->
+
+</form>
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "contents",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["contents"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["contents"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["contents"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["contents"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("contents").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["contents"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.form;
+
+
+	if (form.Subject.value == "") {
+		alert("문서명을 반드시 입력해야 합니다.");
+		form.Subject.focus();
+		return;
+	}
+	oEditors.getById["contents"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+
+
+	form.submit();
+}	
+//-->
+</script>

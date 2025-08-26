@@ -1,0 +1,68 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	cmpCd = session("cmpCd")
+	empCd = request("empCd")
+	nmKrn = request("nmKrn")
+	empCd1 = request("empCd1")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	owrkToday2 = request("wrkToday2")
+	gngHour = request("gngHour")
+	qtngHour = request("qtngTime")
+	mdfer = Session("userId")
+	addsTime = request("addsTime")
+	addeTime = request("addeTime")
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+	bempCd = Split(empCd1,", ")
+	'wrkToday = Split(owrkToday,", ")
+	'wrkToday1 = Split(owrkToday1,", ")
+	bwrkToday = Split(owrkToday2,", ")
+
+	cnt = UBound(bempCd)
+	gngHour = Split(gngHour,", ")
+	qtngHour = Split(qtngHour,", ")
+
+	addsTime = Split(addsTime,", ")
+	addeTime = Split(addeTime,", ")
+
+	workPatten = request("workPatten")
+	workPattenbuf = request("workPattenbuf")
+	arworkPatten = Split(workPatten,", ")
+	arworkPattenbuf = Split(workPattenbuf,", ")
+
+
+	For i = 0 To cnt 
+		sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set gngHour = '" & gngHour(i) & "'"
+		sDef = sDef & " ,qtngTime = '" & qtngHour(i) & "'"
+		sDef = sDef & " ,addsTime = '" & addsTime(i) & "'"
+		sDef = sDef & " ,addeTime = '" & addeTime(i) & "'"
+		sDef = sDef & " ,workPatten = '" & arworkPatten(i) & "'"
+		sDef = sDef & " ,workPattenbuf = '" & arworkPattenbuf(i) & "'"
+		sDef = sDef & " ,mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & Date() & "'"
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+		sDef = sDef & " And empCd = '" & bempCd(i) & "'"
+		sDef = sDef & " And wrkToday = '" & bwrkToday(i) & "'"
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+</form>
+
+<%
+	Response.write "<script language = 'javascript'>"
+	Response.write "alert ('모든 내역을 수정 하였습니다.');"
+	Response.write "form.action='aaF60_list.kmf';"
+	Response.write "form.submit(); "
+	Response.write "</script>"
+%>

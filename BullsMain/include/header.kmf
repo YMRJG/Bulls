@@ -1,0 +1,82 @@
+ <%
+ 	sn=Request.ServerVariables("server_name")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_haac where cmpCd='C007' and fctCd='A001'"
+
+Set headRs=dbcon.execute(sDef)
+
+If Not(headRs.eof And headRs.bof) Then
+fctNm=headRs("fctNm")
+End If
+headRs.close
+Set headRs = Nothing
+
+If session("userId")="C107" Or session("userId")="ymrjg" Then
+Else
+fctNm=session("userNm")
+End if
+If session("idLev")<>"A002" Then
+ppage="/Sub00/aa10.kmf"
+Else
+ppage="/Sub00/blank.kmf"
+End if
+%>
+  <header class="main-header">
+    <!-- Logo -->
+      <!-- mini logo for sidebar mini 50x50 pixels -->
+      <!-- <span class="logo-mini">띵동</span> -->
+      <!-- logo for regular state and mobile devices -->
+
+    <a href="<%=ppage%>" class="logo">
+      <span class="logo-lg" style="margin-top:10px;"><img src="/img/bulls_logo.png"></span><%'=sn%>
+	</a>
+    <!-- Header Navbar: style can be found in header.less -->
+    <nav class="navbar navbar-static-top">
+      <!-- Sidebar toggle button-->
+      <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </a>
+ 
+      <div class="navbar-custom-menu">
+        <ul class="nav navbar-nav">
+			<li>
+            <a href="#" >
+             <span > <%=fctNm%>님 </span>
+            </a>
+          </li>
+          <!-- Messages: style can be found in dropdown.less-->
+          <li class="dropdown messages-menu">
+            <a href="<%=ppage%>">
+              <i class="fa fa-home"></i>
+            </a>
+          </li>
+          <!-- Notifications: style can be found in dropdown.less -->
+          <li class="dropdown notifications-menu">
+            <a href="#" class="dropdown-toggle"  data-toggle="modal" data-target="#modal-default">
+              <i class="fa fa-user"></i>
+              <span class="label label-warning"></span>
+            </a>
+          </li>
+          <!-- Tasks: style can be found in dropdown.less -->
+          <li class="dropdown tasks-menu">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+              <i class="fa fa-gear"></i>
+              <span class="label label-danger"></span>
+            </a>
+          </li>
+          <!-- User Account: style can be found in dropdown.less -->
+          <!-- Control Sidebar Toggle Button -->
+          <li>
+            <a href="/logout.html"><i class="fa fa-sign-out"></i></a>
+          </li>
+        </ul>
+      </div>
+
+	</nav>
+
+  </header>
+<!--include virtual="/include/emp_list.kmf"-->

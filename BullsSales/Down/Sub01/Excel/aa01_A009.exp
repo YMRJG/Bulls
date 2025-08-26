@@ -1,0 +1,227 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 %>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author></o:Author>
+  <o:LastAuthor></o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2001-10-29T04:27:28Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:VeRsion>10.2625</o:VeRsion>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>인사기록자료</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<%
+cmpCd = Session("cmpCd")
+
+sDef = ""
+sDef = sDef & " Select "
+sDEf = sDef & "			 A.empCd			,A.nmKrn			,A.idNmb1 + '-' + A.idNmb2 As idNmb "
+sDef = sDef & "			,C.fctNm			,A.ADDRESS		,D.SMALL_NAME AS WORK_STATE	"
+sDef = sDef & "			,CASE WHEN B.INOUT_GUBUN3 = 'A001' THEN '내국인' WHEN B.INOUT_GUBUN3 = 'A002' THEN '외국인' ELSE '' END AS INOUT_GUBUN3 "
+sDef = sDef & "			,A.ENTER_DATE		,A.RETIRE_DATE			,E.SMALL_NAME AS NATIONALITY "
+sDef = sDef & " From "
+sDef = sDef & " 		TB1001 A "
+sDef = sDef & " 		LEFT OUTER JOIN TB2001 B "
+sDef = sDef & " 			ON A.cmpCd = B.cmpCd "
+sDef = sDef & " 			AND A.empCd = B.empCd "
+sDef = sDef & " 		LEFT OUTER JOIN ASP_COMMON.DBO.TB7002 C "
+sDef = sDef & " 			ON A.cmpCd = C.cmpCd "
+sDef = sDef & " 			AND A.fctCd = C.fctCd "
+sDef = sDef & " 		LEFT OUTER JOIN ASP_COMMON.DBO.TB7030 D "
+sDef = sDef & " 			ON D.cmpCd = 'PUBC' "
+sDef = sDef & " 			AND D.LARGE_CODE = 'WORK_STATE' "
+sDef = sDef & " 			AND A.WORK_STATE = D.SMALL_CODE "
+sDef = sDef & " 		LEFT OUTER JOIN COMMON.DBO.TB7030 E "
+sDef = sDef & " 			ON E.cmpCd = 'AAAA' "
+sDef = sDef & " 			AND E.LARGE_CODE = '123' "
+sDef = sDef & " 			AND B.NATIONALITY = E.SMALL_CODE "
+sDef = sDef & " Where "
+sDef = sDef & "			A.cmpCd ='" & cmpCd & "'"
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<body link=blue vlink=purple class=xl24>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' >사원번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >성명 </td>
+		<td class=xl25 width=80 style='width:60pt' >주민번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >사업장 </td>
+		<td class=xl25 width=80 style='width:60pt' >주소 </td>
+		<td class=xl25 width=80 style='width:60pt' >근무상태  </td>
+		<td class=xl25 width=80 style='width:60pt' >내외국인  </td>
+		<td class=xl25 width=80 style='width:60pt' >입사일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >퇴직일자 </td>
+		<td class=xl25 width=80 style='width:60pt' >국적 </td>
+	</tr>
+	<%
+	While Not Rs.EOF
+	%>
+	<tr height=18 style='height:13.5pt;'>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(0)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(1)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(2)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(3)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(4)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(5)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(6)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(7)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(8)%></td>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(9)%></td>
+	</tr>
+	<%
+	Rs.MoveNext
+	Wend
+
+Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Insa.xls"
+
+Response.End
+%>
+</table>
+</body>

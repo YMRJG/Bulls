@@ -1,0 +1,66 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<%
+bubCd=request("bubCd")
+
+sDef=""
+sDef=sDef&" select * "
+sDef=sDef&" from tbl_d_haac "
+sDef=sDef&" where bubCd='"&bubCd&"'"
+sDef=sDef&" order by fctNm "
+'Response.write sDef
+Set Rs = dbcon.execute(sDef)
+%>
+<select name="fctCd" id="tfctCd" class="form-control select2">
+<option value=""></option>
+<%
+
+If Not(rs.eof And Rs.bof) Then
+vLoop=0
+Do Until Rs.eof
+fctNm=Rs("fctNm")
+fctCd=Rs("fctCd")
+
+%>
+<option value="<%=fctCd%>" <%If sfctCd=fctCd then%>selected<%End if%>><%=fctNm%></option>
+<%
+vLoop=vLoop+1
+Rs.moveNext
+Loop
+End If
+Rs.close
+Set Rs = Nothing
+%>
+</select>
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "<%=bubCd%>사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

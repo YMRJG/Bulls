@@ -1,0 +1,330 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--상단 인클루드 -->
+<script language="javascript">
+function SendIt(Jiguk,empCd) {
+
+	document.location="01payslip_detail.html?lmenu=1&Jiguk_Yymm="+Jiguk+"&empCd="+empCd
+	
+}
+</script>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim ForumID 
+
+
+%>
+<Script Language = "Javascript">
+function GoSend()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "OK1";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll()
+{
+	document.qnaform1.All.value = "OK";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+function GoSend1()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "NOOK1";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll1()
+{
+	document.qnaform1.All.value = "NOOK";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+function GoSend2()
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.qnaform1.All.value = "NOOK3";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+function GoSendAll2()
+{
+	document.qnaform1.All.value = "NOOK2";
+	document.qnaform1.action = "up.asp?ForumID=<%=ForumID%>";
+	document.qnaform1.submit();
+}
+
+function srefresh(cnt){
+	document.frm.action = "formmail.asp"
+	document.frm.submit();
+}
+//모두체크하기... 체크하지 않기...
+function SetChecked(val)
+{
+	dml=document.qnaform1 ;
+    len = dml.elements.length;
+    var i=0;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			dml.elements[i].checked=val;
+          }
+	}document.qnaform1.elements
+}
+</script>
+<script LANGUAGE="javascript">
+<!--
+function check_val() {
+	var form = document.form2;
+
+	if (form.SearchKey.value == "") {
+		alert("검색어를 반드시 입력해야 합니다.");
+		form.SearchKey.focus();
+		return;
+	}
+   form.submit();
+}
+//-->
+</script>
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>공지사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">커뮤니티</a></li>
+        <li class="active">공지사항</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+
+
+ <% 
+SearchType = request("SearchType")
+SearchKey = request("SearchKey")
+
+SDEF = ""
+SDEF = SDEF & " SELECT "
+'SDEF = SDEF & " 			ASP_COMMON.DBO.F_COMNAME(A.cmpCd) AS COM_NAME	"
+SDEF = SDEF & " 			ROW_NUMBER() OVER(ORDER BY A.ref asc,A.step desc) AS ROWNUM,B.SUBMIT_DATE										"
+SDEF = SDEF & " 			,A.*													"
+SDEF = SDEF & " FROM															"
+SDEF = SDEF & " 			tbl_t_notice A											"
+SDEF = SDEF & "				LEFT OUTER JOIN tbl_t_notice B ON ( A.cmpCd = B.cmpCd AND B.IDX = A.REF )"
+SDEF = SDEF & " where isnull(A.delGu,'')='N' and  A.cmpCd='"&session("cmpCd")&"' "
+If session("fctCd")<>"" then
+SDEF = SDEF & " and (A.fctCd='"&session("fctCd")&"' or isnull(A.fctCd,'')='')"
+End If
+
+if SearchKey <>"" then
+	sDef = sDef & " and (Subject like '%" & SearchKey & "%'"
+	sDef = sDef & " or nmKrn like '%" & SearchKey & "%'"
+	sDef = sDef & " or Content like '%" & SearchKey & "%'"
+	sDef = sDef & " or Subject like '%" & SearchKey & "%')"
+end if
+
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by A.ref desc,A.step asc"
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+'response.write sDef
+'response.end
+End If
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 20
+   oRs.cursorlocation = 3
+   oRs.Open sDef, dbcon, 1
+
+
+%> 
+
+			<form class="form-horizontal" action="list.asp" Method="POST" id="qnaform1" name="qnaform1">
+			<input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+			<input type="hidden" name="ForumID" value="<%=ForumID%>">
+			<input type="hidden" name="All">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+            <table id="example1111" class="table table-bordered table-striped">
+			   <thead>
+					<tr>
+						<th>번호</th> 
+						<th>제목</th>
+						<th>첨부</th>
+						<th>글쓴이</th>
+						<th>날짜</th>
+					</tr>
+					</thead>
+					<tbody>
+					<!--<tr>
+					  <td>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=PAYSHOW 사용요령.pptx">페이쇼 매뉴얼 입니다.</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=PAYSHOW 사용요령.pptx">[다운로드]</a></td>
+					  <td>운영자</td>  
+					</tr>
+					<tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=2018년 연말정산에 개정세법(20171227).hwp">2018년 귀속 연말정산 개정세법</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=2018년 연말정산에 개정세법(20171227).hwp">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>        <tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=2018년 연말정산 안내문(20171222).pptx">2018년 연말정산 안내문</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=2018년 연말정산 안내문(20171222).pptx">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>
+					<tr>
+					  <th>[자료]</td>
+					  <td>
+						<a href="/down/down.asp?file=NTS_CAUTION.pptx">국세청간소화자료 다운로드시 주의사항 안내(20180115)</a></a>
+					  </td>
+					  <td><a href="/down/down.asp?file=NTS_CAUTION.pptx">[다운로드]</a></td>
+					  <th>운영자</td>  
+					</tr>-->
+					<%         
+				  if Not oRs.BOF and Not oRs.EOF then
+				  oRs.absolutepage = intGoToPage
+				  session("pagecount") = oRs.pagecount
+
+					   vLoop = 1
+			   
+					   Do until (oRs.EOF Or (vLoop > oRs.PageSize))
+						  vName = (oRs("nmKrn"))
+						  regDate = (oRs("submit_date"))
+						  vDate = Left(oRs("Submit_Date"), 10)
+						  vSubj = Replace(oRs("Subject"), "&quot;", "'")
+						   num=oRs("rownum")
+						  If Len(vSubj) > 30 Then
+							 vSubj = Mid(vSubj, 1, 30) & "..."
+						  End If
+						  qFilename = (oRs("qFilename"))
+					%> 
+					<tr>
+					  <td><% if oRs("step") > 0 then %><%else%><%=num%><%End if%></td>
+					  <td>
+					  <% if oRs("step") > 0 then %>
+						<% vWid = 4 * oRs("step") %>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/img/reply.png">[답변]
+						<a href="aa10_view.kmf?mode=1&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>"><%=vSubj%></a>
+					  <% else %> 
+						<a href="aa10_view.kmf?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>"><%=vSubj%></a>
+					  <% end if %> 
+					  </td>
+					  <td><%if qFilename <> "" then%><a href="/down/down.asp?file=<%=qfilename%>"><%=qFilename%></a><%end if%></td>
+					  <td><%=vName%></td>  
+					  <td><%=regDate%></td>  
+					</tr>
+					<%
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End if
+					%>
+				</tbody>
+				</table>
+<!--- 처음,이전,다음,끝,글쓰기 --->
+				<table class="table table-bordered">
+				  <tr>
+					<td align="right">  
+					  <button type="button"  class="btn btn-block bg-navy btn-sm" style="width:100px" onclick="javascript:window.location.href='aa10_write.kmf'">글쓰기</button>
+					</td>
+				  </tr>
+				</table>
+				</div><!--box-body-->
+				</form>
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->

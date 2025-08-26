@@ -1,0 +1,342 @@
+
+<%
+sfctCd=request("sfctCd")
+%>
+<script language="javascript">
+function goPage(val){
+	//sform.fctCd.value=val1;
+	sform.action=val;
+	sform.submit();
+}
+function goClear(val){
+	sform.fctCd.value="";
+	sform.action=val;
+	sform.submit();
+}
+function Row_New() {
+	if (sform.sfctCd.value=="")
+	{
+		alert("사업장을 확인 하세요!!");
+		sform.sfctCd.focus();
+		return false;
+	}
+	if(confirm("계획인원을 등록하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = f;
+		//sform.divCd.value = f;
+		sform.action = "aa01_ok.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//sform.tbubCd.value = bubCd;
+	sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.kmf";
+	sform.submit();
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>계획인원관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사기초</a></li>
+        <li class="active">계획인원관리</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+	<input type="hidden" name="Process" value="Save">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--#include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:80%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사업장명</th>
+							  <td>	<%If sfctCd="" then%>
+									<select class="form-control select2" name="sfctCd" id="sfctCd"style='width:100%;' onchange="goPage('aa01.kmf');">
+										
+									</select>
+								<%else%>
+									<select class="form-control select2" name="sfctCd" id="sfctCd" style='width:100%;' onchange="goPage('aa01.kmf');">
+
+								<%
+									sDef="select * from tbl_d_haac where cmpCd='C200' "
+									Set Rs = Dbcon.execute(sDef)
+									If Not(Rs.eof And Rs.bof) Then
+									Do Until Rs.eof
+								%>
+										<option value="<%=Rs("fctCd")%>"<%If sfctCd= Rs("fctCd") then%>selected<%End if%>><%=Rs("fctNm")%></option>
+								<%
+									Rs.movenext
+									Loop
+									End If
+									Rs.close
+									Set Rs = nothing
+								%>		  
+									</select>
+								<%End if%>	</td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa01.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa01.kmf');">초기화</a>
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:25%;">
+								<col style="width:25%;">
+								<col style="width:25%;">
+								<col style="width:25%;">
+								</colgroup>
+
+								<tr align="center">
+									<th>직종</th>
+									<th>직책</th>
+									<th>인원수</th>
+									<th rowspan="2">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									</th>
+								</tr>
+								<tr>
+									<td>
+									<div class="form-group">
+									<select name="psf" multiple class="form-control select2">
+										<option value=""></option>
+				<%
+											sDef = ""
+											sDef = sDef & " Select "
+											sDef = sDef & "			smlCd,smlNm "
+											sDef = sDef & " From "
+											sDef = sDef & "			tbl_m_hada "
+											sDef = sDef & " Where "
+											sDef = sDef & "			lrgCd='psf' "
+											sDef = sDef & "		and cmpCd = '"&cmpCd&"' and isnull(use_Yn,'')='Y'"
+											
+											Set Rs1 = Dbcon.Execute (sDef)
+											
+											If Not (Rs1.EOF or Rs1.BOF) Then
+											
+												While Not Rs1.EOF
+				%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If psf = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+				<%
+												Rs1.MoveNext
+												Wend
+											
+											End If
+											
+											Set Rs1 = Nothing
+				%>
+									</select>
+									</div>
+									</td>
+									<td>
+									<div class="form-group">
+									
+										<select name="pst" multiple class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where  lrgCd='pst' "
+												sdef = sDef & "		and cmpCd = '" & cmpCd & "'  and isnull(use_Yn,'')='Y'"
+												sDef = sDef & " order by  medium_code asc " 
+											
+												Set Rs1 = Dbcon.Execute (sDef)
+											
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If pst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+
+												Set Rs1 = Nothing
+					%>
+										</select>
+									</div>
+									</td>
+									<td><input type="text" class="form-control" id="totCnt" name="totCnt" onkeypress="onlyNum();"/></td>
+								</tr>
+
+							</table>
+						</div>
+
+         </div>
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           <div class="box-body">
+
+						<div class="tb_list">
+							<table>
+									<colgroup>
+									<col style="width:16.66666%;">
+									<col style="width:16.66666%;">
+									<col style="width:16.66666%;">
+									<col style="width:16.66666%;">
+									<col style="width:16.66666%;">
+									<col style="width:16.66666%;">
+									</colgroup>
+
+									<tr align="center">
+										<th>직종</th>
+										<th>직책</th>
+										<th>총인원</th>
+										<th>매칭인원</th>
+										<th>미처리</th>
+										<th></th>
+									</tr>
+
+								<%
+
+									sDef = ""
+									sDef = sDef&" select a.cmpCd,a.psf,a.pst,max(b.smlNm) as psfNm,max(c.smlNm) as pstNm,max(totCnt) as totCnt "
+									sDef = sDef&" from tbl_t_limit a "
+									sDef = sDef&" left outer join tbl_m_hada b on a.cmpCd=b.cmpCd and b.lrgCd='psf' and a.psf=b.smlCd"
+									sDef = sDef&" left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and c.lrgCd='pst' and a.pst=c.smlCd"
+									sDef = sDef&" where a.cmpCd='"&cmpCd&"' and a.fctCd='"&sfctCd&"'"
+									sDef = sDef&" group by a.cmpCd,a.psf,a.pst"
+								
+
+									'Response.write sDef
+									'Response.end
+									
+									Set Rs = dbcon.execute(sDef)
+
+									i = 1
+								If Not(Rs.eof and Rs.bof) then
+									While Not Rs.EOF
+									sDef=""
+									sDef=sDef&" select count(*) as cnt from tbl_t_baab where cmpCd='"&cmpCd&"' and fctCd='"&sfctCd&"' and psf='"&Rs("psf")&"' and pst='"&Rs("pst")&"'"
+									Set cRs=dbcon.execute(sDef)
+									If Not(cRs.eof And cRs.bof) Then
+									ccnt=cRs("cnt")
+									End If
+									cRs.close
+
+									ccc=CInt(Rs("totCnt"))-CInt(ccnt)
+								%>
+								<tr>
+									<td class="text-center"><%=Rs("psfNm")%></td>
+									<td class="text-center"><%=Rs("pstNm")%></td>
+									<td class="text-center"><a href="javascript:go_edit('<%'=Rs("idx")%>');"><%=Rs("totCnt")%></a></td>
+									<td class="text-center"><a href="javascript:go_edit('<%'=Rs("idx")%>');"><%=ccnt%></a></td>
+									<td class="text-center"><a href="javascript:go_edit('<%'=Rs("idx")%>');"><%=ccc%></a></td>
+									<td class="text-center"><a href="javascript:go_del('<%'=Rs("idx")%>');"><u>삭제</u></a></td>
+								</tr>
+								<%
+										Rs.MoveNext
+										i = i + 1
+									Wend
+								Else
+								%>
+								<tr>
+									<td colspan="9" class="text-center">해당자료가 없습니다</td>
+								</tr>
+								<%
+								End If
+								%>
+							</table>
+
+						</div>
+				</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<!--<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>
+				</div>-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+ 
+	$("#sfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

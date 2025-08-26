@@ -1,0 +1,206 @@
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+Dim UniqueDBTYPE, ServerID, UID ,PWD
+Dim SERV_TYPE, bsYr, sqnNmb
+
+Response.CharSet="utf-8" 
+Session.codepage="65001" 
+Response.codepage="65001" 
+Response.ContentType="text/html;charset=utf-8" 
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+
+Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 100
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+cmpCd = session("cmpCd")
+empCd = session("empCd")
+userId = Session("User_Id")
+pcity = UploadForm("pcity")(1)
+
+%>
+<!--#include virtual="/include/file1.exp"-->
+<!--#include virtual="/include/file2.exp"-->
+<!--#include virtual="/include/file3.exp"-->
+<!--#include virtual="/include/file4.exp"-->
+<!--#include virtual="/include/file5.exp"-->
+<!--#include virtual="/include/file6.exp"-->
+<%
+result=0
+If filename1<>"" Then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename1 & "'"
+	vSql = vSql & ",'통장사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename2<>"" Then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename2 & "'"
+	vSql = vSql & ",'신분증사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename3<>"" then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename3 & "'"
+	vSql = vSql & ",'본인사진')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename4<>"" then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename4 & "'"
+
+	If cmpCd ="C143" then
+		vSql = vSql & ",'주민등록등본')"
+	Else
+		vSql = vSql & ",'부모동의서')"	
+	End if
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename5<>"" then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename5 & "'"
+	vSql = vSql & ",'보건증')"
+
+	Dbcon.Execute vSql
+result=1
+End If
+If filename6<>"" then
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Or cmpCd ="C141" Or cmpCd ="C142" Then
+		vSql = "INSERT INTO Payroll.dbo.tbl_t_contract_file "
+	Else
+		vSql = "INSERT INTO tbl_t_contract_file "
+	End if
+
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realname"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename6 & "'"
+	vSql = vSql & ",'등본')"
+
+	Dbcon.Execute vSql
+result=1
+End If
+
+
+Set Fso = Nothing
+Set Rs = Nothing
+Set Up_Load = Nothing
+%>
+
+<!--#include virtual="/include/dbClose.html" -->
+
+<%If result=1 then%>
+<form name="sform" action="contract_list.exp?" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="pcity" value="<%=pcity%>">
+<input type="hidden" name="gubun" value="New">
+</form>
+	<script language='javascript'>
+		alert("정상적으로 처리되었습니다");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%Else %>
+	<script language='javascript'>
+		alert("자료가 업로드 되지 않았습니다.");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%End If%>
+<body>
+</body>

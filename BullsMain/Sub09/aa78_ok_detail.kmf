@@ -1,0 +1,59 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	Process = chkRequest(Request("Process"),"x")
+	contract_No = chkRequest(Request("contract_No"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	Handicap_div = chkRequest(Request("Handicap_div"),"x")
+	pst = chkRequest(Request("pst"),"x")
+	idx = chkRequest(Request("idx"),"x")
+	cleanType = chkRequest(Request("cleanType"),"x")
+	amt1 = chkRequest(Request("amt1"),"x")
+	content = chkRequest(Request("content"),"x")
+	memo = chkRequest(Request("memo"),"x")
+	Gubun = chkRequest(Request("Gubun"),"x")  
+
+	If idx = "" then
+		idx = 0
+	End If
+
+	If amt1 = "" Then
+		amt1 = 0
+	End If 
+
+	If Process = "Save" Then
+
+		sDef = ""
+		sDef = sDef & " update tbl_d_cleanchk SET cleanType= '"& cleanType &"', amt1 = "& amt1 &",content = '"& content &"', memo = '"& memo &"' "
+		sDef = sDef & "	where cmpcd = '"& cmpCd &"' "
+		sDef = sDef & "	and Gubun = '"& Gubun &"' "	
+		sDef = sDef & "	and idx = "& idx &" "	
+	Else
+		sDef = ""
+		sDef = sDef & " delete from tbl_d_cleanchk "
+		sDef = sDef & "	where cmpcd = '"& cmpCd &"' "
+		sDef = sDef & "	and Gubun = '"& Gubun &"' "	
+		sDef = sDef & "	and idx = "& idx &" "	
+	End If
+
+	Dbcon.Execute(sDef)
+
+%>
+<form name="form" action="aa78.kmf" method="post">
+<input type="hidden" name="contract_No" value="<%=contract_No%>">
+<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+<input type="hidden" name="fctCd" value="<%=fctCd%>">
+<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+<input type="hidden" name="pst" value="<%=pst%>">
+<input type="hidden" name="idx" value="<%=idx%>">
+</form>
+<script langauge="javascript">
+	alert("처리되었습니다.");
+	form.submit();
+</script>
+%>
+<!--#include virtual="/include/dbClose.html" -->

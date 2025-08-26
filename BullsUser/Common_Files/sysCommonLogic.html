@@ -1,0 +1,160 @@
+<!--#include file="../PayrollInc/PayrollGlobal.asp"-->
+<%
+'사원번호 Control
+If MyRequest(Request("Emp_No"),"x") <> "" Then
+	Emp_No = MyRequest(Request("Emp_No"),"x")
+ElseIf Session("Emp_No") <> "" Then
+	Emp_No = Session("Emp_No")
+End If
+
+Session("Emp_No") = Emp_No
+
+If Session("Com_Code") = "" Then
+  	Session("Com_Code") = Request("Com_Code")
+End If 
+
+If Session("Com_Code") = "" Then
+%>
+	<script language="javascript">
+	alert(" 자동으로 로그아웃 되었습니다.\n다시 로그인 해주십시오.");
+	parent.location	= "http://<%=Request.ServerVariables("HTTP_HOST")%>/index.html" ;
+	</script>
+<%
+	Response.End
+Else
+	Com_Code = Session("Com_Code")
+	User_ID = Session("User_Id")
+End If
+
+Ref = MyIf(Request.ServerVariables("HTTP_REFERER"),"",Request("Ref"),Request.ServerVariables("HTTP_REFERER"))
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+If Instr(Ref,Host) < 8 and Left(Ref,20) <> HelloURLInsaD1 And 1=2 Then '막아둠
+%>
+	<script language="javascript">
+	alert("<%=Ref%>정상적인 경로로 접근하지 않으셨습니다.\n클라이언트 주소 :<%=Client%>\n클라이언트 IP Address : <%=Client_Ip%>\n접속시도 시간 : <%=Now()%>");
+	alert("정상적인 경로로 접근하지 않으셨습니다.");
+	self.close();
+	</script>
+<%
+	sDef = ""
+	sDef = sDef & " Insert Into ASP_Common.dbo.TB9300 ("
+	sDef = sDef & "						Host_Name,"
+	sDef = sDef & "						Client_Ip,"
+	sDef = sDef & "						Connect_Time,"
+	sDef = sDef & "						Connect_Page"
+	sDef = sDef & "						)"
+	sDef = sDef & "					Values"
+	sDef = sDef & "						("
+	sDef = sDef & "					'" & Host & "',"
+	sDef = sDef & "					'" & Client_Ip & "',"
+	sDef = sDef & "					Convert(Varchar(20),GetDate(),120),"
+	sDef = sDef & "					'" & Host & Url & "'"
+	sDef = sDef & "						)"
+
+	Dbcon.Execute (sDef)
+	Response.End
+End If
+
+'Dim Author_File_Name
+'
+'Author_Page_Name = Request.ServerVariables("Url")
+'
+'If UBOUND(Author_Page_Name) > 1 Then
+'	If Author_Page_Name(1) <> "Common_Files" and  Author_Page_Name(1) <> "Mnu07" Then
+'		Author_Page_Name = Split(Replace(Author_Page_Name(2),".html",""),"_")
+'		
+'		Response.Write "Author_Page_Name >>> "& Author_Page_Name &"<br>"
+'		
+'	End If
+'End If
+
+
+'sAuthor_L_Ch = Split(Request.ServerVariables("Url"),"/")
+
+'If UBOUND(sAuthor_L_Ch) > 1 Then
+'	If sAuthor_L_Ch(1) <> "Common_Files" and  sAuthor_L_Ch(1) <> "Mnu07" Then
+
+'		sAuthor_S_Ch = Split(Replace(sAuthor_L_Ch(2),".html",""),"_")
+
+'		sAuthor_Ch_Pri = sAuthor_S_Ch(0) & "_" & Left(sAuthor_S_Ch(1),Len(sAuthor_S_Ch(1))-1)
+			
+'		sAuthor = ""
+'		sAuthor = sAuthor & " Select "
+'		sAuthor = sAuthor & 			sAuthor_Ch_Pri
+'		sAuthor = sAuthor & " From "
+'		sAuthor = sAuthor & " 			ASP_Common.dbo.TB9001 "
+'		sAuthor = sAuthor & " Where "
+'		sAuthor = sAuthor & " 			Com_Code = '"& Com_Code &"'"
+'		sAuthor = sAuthor & " 		And User_ID = '"& User_ID &"'"
+'
+'		Set RsAuthor = Dbcon.Execute(sAuthor)
+
+'		If Not (RsAuthor.EOF or RsAuthor.BOF) Then
+'			If Left(RsAuthor(0),1) = "N" Then
+				'오류로직 삽입부분(여기에 코딩)
+'			End If
+'		End If
+'	End If
+'End If
+
+
+
+'사용자별 수정/조회 권한 체크
+'데모회사의 경우  Only 조회
+'연말정산대행업체의 경우 Only 조회
+
+If LEFT(Ucase(User_ID),7) = "PAYCALL" OR LEFT(Ucase(User_ID),7) = "PAYTEMP" Then	'Call 센터용 아이디
+	Rw_Type = "N"	
+
+ElseIf Session("Serv_Type") = "A008"  Then	' 연말정산프로그램 임대
+	Rw_Type = "Y"		
+
+ElseIf (Ucase(Com_Code) = "DEMO" Or Session("Serv_Type") = "A004" Or Session("Serv_Type") = "A006") and Ucase(User_ID) <> "PAY2006" and UCase(Session("USER_GUBUN")) <> "A001" Then
+	Rw_Type = "N"
+Else
+	Rw_Type = "Y"
+End If
+
+'사용자별 연말정산화면 수정/조회 권한 체크
+'연말정산대행업체의 경우 Only 조회
+'급여 + 연말정산대행업체의 경우 Only 조회
+
+If LEFT(Ucase(User_ID),7) = "PAYCALL" OR LEFT(Ucase(User_ID),7) = "PAYTEMP" OR LEFT(Ucase(User_ID),6) = "PAYBIZ" Then	'Call 센터용 아이디
+	Rw_Type_M08 = "N"	
+
+ElseIf Session("Serv_Type") = "A008"  Then	' 연말정산프로그램 임대
+	Rw_Type_M08 = "Y"		
+
+'급여+연말정산(Serv_Type=A005) 도 중도퇴직자 중도정산,퇴직소득신고자,기타소득,사업소득 엑셀받기 할수있도록 풀어줌 이웅-2011.02.22-
+'연말정산대행_근로소득(Serv_Type=A004) 도 전산매체신고할수있도록 풀어줌 이웅/류진희-2011.02.25-
+'ElseIf LEFT(Ucase(User_ID),3) <> "PAY" and Ucase(User_ID) <> "PAY2006" and (Session("Serv_Type") = "A004" or Session("Serv_Type") = "A005" or Session("Serv_Type") = "A006") Then
+ElseIf UCase(Session("USER_GUBUN")) <> "A001" and Ucase(User_ID) <> "PAY2006" and (Session("Serv_Type") = "A006") Then
+	Rw_Type_M08 = "N"
+Else
+	Rw_Type_M08= "Y"
+End If
+
+
+'연말정산대행회사 신규/수정/저장 버튼 Non Display 변수
+'ASP 서비스 업체  : Display 
+'데모회사의 경우  : Display 
+'연말정산대행업체의 경우 : Non Display 
+
+If LEFT(Ucase(User_ID),7) = "PAYCALL" OR LEFT(Ucase(User_ID),7) = "PAYTEMP" OR LEFT(Ucase(User_ID),6) = "PAYBIZ" Then	'Call 센터용 아이디
+	Display_Yn = "N"
+ElseIf Session("Serv_Type") = "A008"  Then
+	Display_Yn = "Y"		
+ElseIf (Session("Serv_Type") = "A004" Or Session("Serv_Type") = "A006") and Ucase(User_ID) <> "PAY2006" and UCase(Session("USER_GUBUN")) <> "A001" Then
+	Display_Yn = "N"
+Else
+	Display_Yn = "Y"
+End If
+
+
+%>
+
+

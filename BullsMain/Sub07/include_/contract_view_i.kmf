@@ -1,0 +1,122 @@
+<%
+idx = Request("idx")
+Page = Request("Page")
+
+'********************************** 메인 쿼리 **********************************
+
+sDef = ""
+sDef = sDef & "	Select * "
+sDef = sDef & "	From "
+sDef = sDef & " 			tbl_t_doc A "
+sDef = sDef & " Where "
+sDef = sDef & " 			cmpCd = '"& cmpCd &"'"
+sDef = sDef & " 		And idx = '" & idx & "'"
+
+'**********************************     끝     *********************************
+
+Set Rs = Dbcon.Execute(sDef)
+
+regDate = Rs("regDate")
+Title = Rs("Title")
+regId = Rs("regId")
+no = Rs("no")
+useYN = Rs("useYN")
+Select Case useYN
+Case "Y"
+useYNNM="사용"
+Case "N"
+useYNNM="미사용"
+Case else
+useYNNM="미사용"
+End Select
+
+FileName = Rs("FileName")
+Contents = Replace(Rs("Contents"), Chr(13)&Chr(10), "<br>")
+
+
+Set Rs = Nothing
+%>
+<script language="Javascript">
+function DelQuest(){
+	if (confirm("삭제 하시겠습니까?")){	
+		location.href = "BBs_Proc.asp?idx=<%=idx%>&Process=Delete&<%=MainParam%>";
+	}	
+}
+
+function Download(FileName) {
+	var lcnt = FileName.length
+	for(var i=1;i<=lcnt;i++){
+		var special = FileName.substring(i,i+1);
+		
+		if (special == "&") {
+			FileName = FileName.replace("&","▦")
+		} else if (special == "%") {
+			FileName = FileName.replace("%","▩")
+		} else if (special == "+") {
+			FileName = FileName.replace("+","♨")
+		}
+	}
+	document.location.href = "../include/Download.asp?cmpCd=<%=cmpCd%>&File_Name=" + FileName;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>자체계약서등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">자체계약서등록</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<div class="right_content"> 
+					<%
+							sDef = ""
+							sDef = sDef & " Select"
+							sDef = sDef & " 		cmpNm"
+							sDef = sDef & " From"
+							sDef = sDef & " 		tbl_m_haab"
+							sDef = sDef & " Where"
+							sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+							
+							Set Rs1 = Dbcon.execute(sdef)
+							
+							If Not (Rs1.Eof or Rs1.Bof) Then
+								cmpNm = Rs1("cmpNm")
+							Else
+								cmpNm="aaa"
+							End If
+							
+							Set Rs1 = Nothing
+					%>
+					<h2 class="page-header">*계약서문서함(동우씨엠(주))</h2>
+					<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+					<!--table first begin -->
+					<div class="left_list mt20">
+					<!--#include virtual="/sub07/include/contract_view_sub_i.kmf"-->
+					</div>
+					</div>
+					<!--contents end -->
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

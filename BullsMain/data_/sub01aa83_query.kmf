@@ -1,0 +1,60 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select l.idx as idx,  l.cmpCd as cmpCd,  l.empCd as empCd,  l.fctCd as fctCd,  l.dprCd as dprCd, l.place as place "
+	sDef = sDef & "			,  l.license as license "
+	sDef = sDef & "			, ( select smlNm from tbl_m_hada where cmpCd = '" & session("cmpCd") & "' and lrgCd='license' and smlCd = l.license ) as  licenseNm "
+	sDef = sDef & "		,  l.licensenum as licensenum,  l.pred as pred,  l.place as place,  l.gaindate as gaindate "                    	        
+	sDef = sDef & "		,  l.validdate as validdate,  l.duedate as duedate,  l.UseYn as UseYn,  l.regDate as regDate, "
+	sDef = sDef & "      (Select fctNm from tbl_d_haac where cmpcd = '" & session("cmpCd") & "' and fctCd = b.fctcd and dprcd = b.dprcd ) as fctNm," 
+	sDef = sDef & "      (Select dprNm from tbl_m_haad where cmpcd = '" & session("cmpCd") & "' and dprCd = b.dprcd) as dprNm, b.nmkrn, "
+	sDef = sDef & "      count(*) over() as cnt "
+	sDef = sDef & "	 From tbl_d_license as l join tbl_t_baab b on l.cmpcd = b.cmpcd and l.empcd = b.empcd "
+	sDef = sDef & " Where l.cmpCd = '"& session("cmpCd") &"'  "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			dprNm=Rs("dprNm")
+			fctNm=Rs("fctNm")
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			temp = nmKrn & "<br>" & empCd
+
+			licenseNm=Rs("licenseNm")
+			licensenum=Rs("licensenum")
+
+			place=Rs("place")
+			gaindate=Rs("gaindate")
+			validdate=Rs("validdate")
+			duedate = Rs("duedate")
+%>
+		 [
+			"<%=dprNm%>",
+			"<%=fctNm%>",
+			"<%=temp%>",
+			"<%=licenseNm%>",
+			"<%=licensenum%>",
+			"<%=place%>",
+			"<%=gaindate%>",
+			"<%=validdate%>",
+			"<%=duedate%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

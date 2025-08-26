@@ -1,0 +1,631 @@
+<% 
+
+PrintType = chkRequest(Request("PrintType"),"x")
+Rcpt_Gubun = chkRequest(Request("Rcpt_Gubun"),"x")
+idTaxType = chkRequest(Request("idTaxType"),"x")
+fctCd = chkRequest(Request("fctCd"),"x")
+
+If PrintType = "" Then PrintType = "1" End If
+If Rcpt_Gubun = "" Then Rcpt_Gubun = "A001" End If
+If (PrintType = "1" and fctCd = "") Then
+	fctCd = "ALL" 
+ElseIf PrintType <> "" and fctCd = "" Then
+	fctCd = ""
+End If 
+If idTaxType = "" Then idTaxType = "ALL" End If
+
+
+'/*** 회사별 지방세 신고구분 (사업장/주민세코드별 가져오기) ***/
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(TAXYN,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF And Rs.BOF) Then
+	TAXYN = Rs(0)
+Else
+	TAXYN = "A001"
+End If
+
+
+'/********************** 출력구분별 메인쿼리 시작**********************/
+
+Select Case PrintType
+
+	'/--------- 퇴직금 내역서 기준년월 ----------/
+	Case "1"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		fctCd	,printDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbeb "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	fctCd = '"& fctCd &"'"
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		printDt "	
+		
+		
+		
+	'/--------- 주민세 특별징수계산서 ----------/
+	Case "2"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		idTaxType	,printDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbed "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	idTaxType = '"& idTaxType &"'"
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		printDt "		
+
+	'/--------- 근로소득 원천징수 영수증 기준년월 ----------/
+	Case "3"
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		idTaxType	,printDt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_cbef "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		sDef = sDef & " 	And	idTaxType = '"& idTaxType &"'"
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		printDt "
+	
+
+	'/--------- 거주자 기타소득 원천징수부 기준년월 ----------/
+	Case "4"
+		sDef = ""
+		sDef = sDef & " Select 											"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " From 											"
+		sDef = sDef & " 		tbl_t_ccbb 									"
+		sDef = sDef & " Where 	1=1										"
+		sDef = sDef & " And		cmpCd = '"& cmpCd &"'				"
+
+		'사업장구분 전체 아닐시만 사업장 조건 넣어준다.-2011.03.03-이웅-
+		If fctCd <> "ALL" And fctCd <> "" Then 
+			sDef = sDef & " And		fctCd = '"& fctCd &"'			"
+		End If		
+
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A001'		"		
+		sDef = sDef & " Group by 										"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " Order by 										"
+		sDef = sDef & " 		bsYymm 								"
+		
+	'/--------- 거주자 사업소득 원천징수부 기준년월 ----------/
+	Case "5"
+		sDef = ""
+		sDef = sDef & " Select 											"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " From 											"
+		sDef = sDef & " 		tbl_t_ccbc 									"
+		sDef = sDef & " Where 	1=1										"
+		sDef = sDef & " And		cmpCd = '"& cmpCd &"'				"
+
+		'사업장구분 전체 아닐시만 사업장 조건 넣어준다.-2011.03.03-이웅-
+		If fctCd <> "ALL" And fctCd <> "" Then 
+			sDef = sDef & " And		fctCd = '"& fctCd &"'			"
+		End If	
+		
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A001'		"				
+		sDef = sDef & " Group by 										"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " Order by 										"
+		sDef = sDef & " 		bsYymm 								"
+
+	'/--------- 이자 배당 소득  제출일자 ----------/
+	Case "6"
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 Distinct bsYymm as printDt "
+		sDef = sDef & " 		,bsYymm as printDt_Label "
+		sDef = sDef & " 		,0 as Report_Lev	"
+		sDef = sDef & " 		,bsYymm "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_ccbd "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+		'사업장구분 전체 아닐시만 사업장 조건 넣어준다.-2011.03.03-이웅-
+		If fctCd <> "ALL" And fctCd <> "" Then 
+			sDef = sDef & " And		fctCd = '"& fctCd &"'			"
+		End If	
+		
+		sDef = sDef & " Group by "
+		sDef = sDef & " 		fctCd 	,bsYymm "		
+		sDef = sDef & " Order by "
+		sDef = sDef & " 		bsYymm desc"		
+				
+	'/--------- 비거주자 사업,기타 소득 원천징수부 기준년월 ----------/
+	Case "7"
+		sDef = ""
+		sDef = sDef & " Select 											"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " From 											"
+		sDef = sDef & " 		tbl_t_ccbb 									"
+		sDef = sDef & " Where 	1=1										"
+		sDef = sDef & " And		cmpCd = '"& cmpCd &"'				"
+
+		'사업장구분 전체 아닐시만 사업장 조건 넣어준다.-2011.03.03-이웅-
+		If fctCd <> "ALL" And fctCd <> "" Then 
+			sDef = sDef & " And		fctCd = '"& fctCd &"'			"
+		End If	
+		
+		sDef = sDef & " And		IsNull(inoutYn1,'') = 'A002'		"
+		sDef = sDef & " Group by 										"
+		sDef = sDef & " 		fctCd 	,bsYymm 					"
+		sDef = sDef & " Order by 										"
+		sDef = sDef & " 		bsYymm 								"
+
+
+End Select
+
+Set Rs = Dbcon.Execute(sDef)
+
+
+'/********************** 출력구분별 메인쿼리 끝**********************/
+
+Set Rs = Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	var _url = "http://1.255.226.38:8080/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+function CalcuPrint() {
+
+	var sOPT;
+	var conMsg  = "";
+	if (document.sform.PrintType[3].checked || document.sform.PrintType[4].checked || document.sform.PrintType[5].checked || document.sform.PrintType[6].checked) {
+	
+		if (document.sform.Rcpt_Gubun[0].checked == true){
+		  	Rcpt_Gubun= "A001"		//발행자보고용
+		} else if (document.sform.Rcpt_Gubun[1].checked == true){
+		 	Rcpt_Gubun= "A002"		//소득자보관용
+		} else if (document.sform.Rcpt_Gubun[2].checked == true){
+		 	Rcpt_Gubun= "A003"		//발행자보관용
+		}
+	}
+
+	if (document.sform.PrintType[0].checked) {
+
+		sOPT ="원천징수이행상황신고서"
+			var _params_enc = {projectName:"NewMain",formName:"TAX_PRT_001",cmpCd:"<%=cmpCd%>",idTaxType:document.sform.fctCd.value,printDt:document.sform.printDt.value}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+		
+	} else if (document.sform.PrintType[1].checked) {
+	
+		sOPT ="지방소득세 특별징수계산서"
+			var _params_enc = {projectName:"NewMain",formName:"TAX_PRT_002",cmpCd:"<%=cmpCd%>",idTaxType:document.sform.idTaxType.value,printDt:document.sform.printDt.value}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+
+	}  else if (document.sform.PrintType[2].checked) {
+		
+		sOPT ="사업소세 신고서"
+		strRpx = "Tax_0013.rpx"
+		strUrl = ""
+		strUrl = "Tax_0013.asp?printDt=" + document.sform.printDt.value + "&idTaxType=" + document.sform.idTaxType.value + "&Ref=" + window.location; 
+
+	} else if (document.sform.PrintType[3].checked) {
+	
+		if (Rcpt_Gubun != "A001") {
+
+			sOPT ="거주자 기타소득 원천징수영수증 "
+			
+			strRpx = "Tax_0014.rpx"
+			strUrl = ""
+			strUrl = "Tax_0014.asp?bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+
+		} else {
+	
+			sOPT ="거주자 기타소득 지급명세서 "
+			
+			strRpx = "Tax_0014_A002.rpx,Tax_0014_A002_Sub1.rpx,Tax_0014_A002_Sub2.rpx"
+			strUrl = ""
+			strUrl = "Tax_0014_A002.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		}
+			
+
+	} else if (document.sform.PrintType[4].checked) {
+	
+		if (Rcpt_Gubun != "A001") {	
+	
+			sOPT ="거주자 사업소득 원천징수영수증 "
+			
+			strRpx = "Tax_0015.rpx"
+			strUrl = ""
+			strUrl = "Tax_0015.asp?bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		
+		} else {
+		
+			sOPT ="거주자 사업소득 지급명세서 "
+			
+			strRpx = "Tax_0015_A002.rpx,Tax_0015_A002_Sub1.rpx,Tax_0015_A002_Sub2.rpx"
+			strUrl = ""
+			strUrl = "Tax_0015_A002.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		}		
+
+	} else if (document.sform.PrintType[5].checked) {
+	
+			sOPT ="이자배당 원천징수영수증 "
+
+	        strRpx = "Tax_0018.rpx"
+			strUrl = ""
+	        strUrl = "Tax_0018.asp?bsYymm=" + document.sform.bsYymm.value  +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+
+	} else if (document.sform.PrintType[6].checked) {
+	
+		if (Rcpt_Gubun != "A001") {	
+	
+			sOPT ="비거주자 사업,기타소득 원천징수영수증 "
+			
+				strRpx = "Tax_0016.rpx"
+				strUrl = ""
+				strUrl = "Tax_0016.asp?bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		
+		} else {
+		
+			sOPT ="비거주자 사업,기타소득 지급명세서 "
+			
+			strRpx = "Tax_0016_A002.rpx,Tax_0016_A002_Sub1.rpx,Tax_0016_A002_Sub2.rpx"
+			strUrl = ""
+			strUrl = "Tax_0016_A002.asp?cmpCd=<%=cmpCd%>&bsYymm=" + document.sform.bsYymm.value +"&Print_Front_Date=" + document.sform.Print_Front_Date.value + "&Rcpt_Gubun=" + Rcpt_Gubun + "&fctCd=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		}		
+
+	}
+
+	conMsg = "" + sOPT + "을(를) 미리보기 하시겠습니까?"
+
+	if (confirm(conMsg)) {
+		ViewerReport(strRpx,strUrl);
+	
+	}
+}
+
+function CalcuDel(){
+	var sOPT;
+	var conMsg  = "";
+
+	if (document.sform.PrintType[0].checked) {
+
+		sOPT ="원천징수이행상황신고서"
+		strUrl = ""
+		strUrl = "aa51_ok.kmf?Del_Gubun=A001&printDt=" + document.sform.printDt.value + "&idTaxType=" + document.sform.fctCd.value + "&Ref=" + window.location;
+		
+	} else if (document.sform.PrintType[1].checked) {
+	
+		sOPT ="지방소득세 특별징수계산서"
+		strUrl = ""
+		strUrl = "aa51_ok.kmf?Del_Gubun=A002&printDt=" + document.sform.printDt.value + "&idTaxType=" + document.sform.idTaxType.value + "&Ref=" + window.location;
+
+	}  else if (document.sform.PrintType[2].checked) {
+		
+		sOPT ="사업소세 신고서"
+		strUrl = ""
+		strUrl = "aa51_ok.kmf?Del_Gubun=A003&printDt=" + document.sform.printDt.value + "&idTaxType=" + document.sform.idTaxType.value + "&Ref=" + window.location;
+
+	} else if (document.sform.PrintType[3].checked || document.sform.PrintType[4].checked || document.sform.PrintType[5].checked || document.sform.PrintType[6].checked) {
+		alert("사업소득 / 기타소득 / 이자배당 신고서는 신고서 작성에서 삭제 바랍니다.");
+		return;
+	}
+
+	conMsg = "" + sOPT + " 내역을 삭제하시겠습니까?"
+
+	if (confirm(conMsg)) {
+		sform.action = strUrl 
+		sform.submit();
+	
+	}	
+	
+}
+
+function TypeCheck() {
+
+	sform.submit();
+
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>신고서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">신고서</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa51.kmf">신고서</a></span></li>
+					<li class=""><span><a class="tab" href="aa52.kmf">납부고지서</a></span></li>
+					<li class=""><span><a class="tab" href="aa53.kmf">기타/사업/이자배당집계표</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<!--tab menu end-->
+				<form Name="sform" method="post" action="aa51.kmf">
+				<h2 class="page-header">*신고서</h2>
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:20%;">
+						<col style="width:30%;">
+						<col style="width:20%;">
+						<col style="width:30%;">
+					</colgroup>
+					<tbody>
+						<tr> 
+							<%
+								'/***************** 원천세 신고서 출력물의 사업장구분 ********************/
+								If PrintType = "1" Then %>
+									<th>사업장구분</td>
+									<td colspan="3"> 
+									&nbsp;<Select	name="fctCd" style="width:80px;" OnChange= "sform.submit();" class=select_s_30>
+										<%
+										  sDef = ""
+										  sDef = sDef & " Select "
+										  sDef = sDef & "			fctCd	,fctNm"
+										 sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_haac"
+										  sDef = sDef & " Where "
+										  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+								
+										Set Rs1 = Dbcon.Execute(sDef)
+										%>
+											<Option Selected Value = "ALL">전체</option>
+										<%
+										While Not Rs1.EOF
+										%>
+											<Option value="<%=Rs1("fctCd")%>" <% If fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+										<%
+										Rs1.MoveNext
+										Wend
+								
+										Set Rs1= Nothing	%>
+										</Select>
+									</td>
+								</tr>
+								<%
+								'/***************** 기타/사업소득 신고서의 사업장 구분 ********************/
+								ElseIf PrintType="4" or PrintType="5" or PrintType="6" or PrintType="7"  Then %>
+									<th>사업장구분</td>
+									<td colspan="3"> 
+										 &nbsp;<Select	name="fctCd" style="width:80px;" OnChange= "sform.submit();" class=select_s_30><%
+										  sDef = ""
+										  sDef = sDef & " Select "
+										  sDef = sDef & "			fctCd	,fctNm"
+											sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_haac"
+										  sDef = sDef & " Where "
+										  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+								
+										Set Rs1 = Dbcon.Execute(sDef)
+										%>
+											<Option Selected Value = "">전체</option>
+										<%
+										While Not Rs1.EOF
+										%>
+											<Option value="<%=Rs1("fctCd")%>" <% If fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+										<%
+										Rs1.MoveNext
+										Wend
+								
+										Set Rs1= Nothing%>
+										</Select>
+									</td>
+								</tr>
+								<%
+								'/***************** 주민세/사업소세의 지방세구분 ********************/
+								Else
+										If TAXYN = "A001" Then
+							 %>
+									<th>지방세구분</td>
+									<td colspan="3"> 
+										 &nbsp;<Select name="idTaxType"  OnChange= "sform.submit();" class=select_s_30>
+										<option value=""></option>
+										<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+										<%
+										  sDef = ""
+										  sDef = sDef & " Select "
+										  sDef = sDef & "			fctCd ,fctNm"
+										 sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_haac"
+										  sDef = sDef & " Where "
+										  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+										  
+										Set Rs1 = Dbcon.Execute(sDef)
+												
+										While Not Rs1.EOF
+										%>
+											<Option value="<%=Rs1("fctCd")%>" <% If idTaxType = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+										<%
+											Rs1.MoveNext
+										wEnd
+												
+										Set Rs1 = Nothing%>
+									</select>
+									</td>
+								</tr>
+								<%	Else	%>
+									<th>지방세구분</td>
+									<td colspan="3"> 
+									 &nbsp;<Select name="idTaxType" OnChange= "sform.submit();" class=select_s_30>
+										<option value=""></option>
+										<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			smlCd,smlNm "
+										sDef = sDef & " From "
+										sDef = sDef & "			tbl_m_hada"
+										sDef = sDef & " Where "
+										sDef = SDef & "			cmpCd = '"& cmpCd &"' "
+										sDef = sDef & "		And lrgCd = 'idTaxType'"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										<option value="<%=Rs1("smlCd")%>" <% If Rs1("smlCd") = idTaxType Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+										<%
+											Rs1.MoveNext
+										wEnd
+												
+										Set Rs1 = Nothing
+										%>
+									</select>
+									</td>
+								</tr>
+								<% 	End If
+								End If %>
+
+						<% If PrintType = "4" or PrintType = "5" or PrintType = "6" or PrintType = "7" Then	%>
+						<tr> 
+							<th>귀속년월</td>
+							<td> 
+								&nbsp;<Select name="bsYymm" class=select_s_40>
+								<%
+								If Rs.EOF and Rs.BOF Then
+								%>
+										<Option value="">해당 귀속년월에 저장된 데이타가없습니다.</option>
+								<%
+								Else 
+									While Not Rs.EOF	%>
+										<Option value="<%=Rs("bsYymm")%>"><%=Rs("bsYymm")%></option>
+								<%	Rs.MoveNext
+									wEnd
+								End If			
+								Set Rs = Nothing
+								%>
+								</select>
+							</td>
+							<th width="87">영수일자</td>
+							<td bgcolor=ffffff width="232">&nbsp;<input size="10" class=input_s_30 name="Print_Front_Date" ></td>
+						</tr>	
+						<% Else %>
+						<tr> 
+							<th>제출일자</td>
+							<td> 												
+								&nbsp;<Select name="printDt" class=select_s_40>
+								<%
+								If Rs.EOF and Rs.BOF Then
+								%>
+										<Option value="">해당 제출일자에 저장된 데이타가없습니다.</option>
+								<%
+								Else 
+									While Not Rs.EOF	%>
+										<Option value="<%=Rs("printDt")%>"><%=Rs("printDt")%></option>
+								<%	Rs.MoveNext
+									wEnd
+								End If			
+								Set Rs = Nothing
+								%>
+								</select>
+								</td>
+								<th width="87">　</td>
+								<td bgcolor=ffffff width="232">　</td>
+						</tr>	
+						<% End If %>
+						<tr> 
+							<th>출력구분</td>
+							<td colspan="3"> 
+							<input type="radio" name="PrintType" value="1" OnClick="TypeCheck(1)" <%If PrintType = "1" Then Response.Write "Checked" End If%>> 
+								 원천세 
+							<input type="radio" name="PrintType" value="2" OnClick="TypeCheck(2)" <%If PrintType = "2" Then Response.Write "Checked" End If%>> 
+								 지방소득세 
+							<input type="radio" name="PrintType" value="3" OnClick="TypeCheck(3)" <%If PrintType = "3" Then Response.Write "Checked" End If%>> 
+								 사업소세 
+							<input type="radio" name="PrintType" value="4" OnClick="TypeCheck(4)" <%If PrintType = "4" Then Response.Write "Checked" End If%>> 
+								 거주자 기타소득 
+							<input type="radio" name="PrintType" value="5" OnClick="TypeCheck(5)" <%If PrintType = "5" Then Response.Write "Checked" End If%>> 
+								 거주자 사업소득
+							<input type="radio" name="PrintType" value="6" OnClick="TypeCheck(6)" <%If PrintType = "6" Then Response.Write "Checked" End If%>> 
+								 이자, 배당소득&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+							<input type="radio" name="PrintType" value="7" OnClick="TypeCheck(7)" <%If PrintType = "7" Then Response.Write "Checked" End If%>> 
+								 비거주자 사업, 기타소득
+								 </td>
+						</tr>
+						<% If PrintType = "4" or PrintType="5" or PrintType="6" or PrintType="7" Then %>
+						<tr> 
+							<th>영수구분</td>
+							<td colspan="3"> 
+								<input type="radio" name="Rcpt_Gubun" value="A001" checked>발행자 보고용 
+								<input type="radio" name="Rcpt_Gubun" value="A002">소득자 보관용 
+								<input type="radio" name="Rcpt_Gubun" value="A003">발행자 보관용<br> 
+								&nbsp; (* 발행자 보고용은 거주자 기타, 거주자 사업소득, 비거주자 기타, 사업소득의 경우 지급명세서 출력시 해당)
+							</td>
+						</tr>
+						<% End If %>
+					</table>
+					</div>
+					<br>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:CalcuPrint();<% Else %>#<% End If %>;">출력</button>
+					</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

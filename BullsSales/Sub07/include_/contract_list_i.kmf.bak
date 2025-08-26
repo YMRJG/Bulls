@@ -1,0 +1,469 @@
+<%
+	BBs_Check = Request("BBs_Check")
+
+	If Request("Page") = "" Then 
+		Page = 1  '넘어온 페이지 값이 없으면 현재 페이지에 1을 넣어준다
+	Else
+		Page = CInt(Request("Page")) '넘어온 페이지 값이 있으면 현재 페이지에 그 값을 사용
+	End if
+
+'**********************************메인쿼리************************************
+
+	sDef=""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		* " 
+	sDef = sDef & " From tbl_t_doc A "
+	sDef = sDef & " Where A.cmpCd = '"& cmpCd &"' "
+				
+	If Not (SearchKind = "" or SearchString = "") Then
+		sDef = sDef & " 	And " & SearchKind & " like '%" & SearchString & "%'"
+	End If	
+
+	sDef = sDef & " Order by left(A.regDate,10) desc, A.idx desc "
+
+	Set Rs = Server.CreateObject("Adodb.Recordset")
+
+	Rs.Open sDef, Dbcon,1
+	Rs.PageSize = 10
+	Last = Rs.PageCount
+
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & " 		cmpNm "
+	sDef = sDef & " From tbl_m_haab "
+	sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+	
+	Set Rs1 = Dbcon.execute(sdef)
+	
+	If Not (Rs1.Eof or Rs1.Bof) Then
+		cmpNm = Rs1("cmpNm")
+	Else
+		cmpNm="aaa"
+	End If
+	
+	Set Rs1 = Nothing
+'**********************************   끝   ************************************
+%>
+<script language="JavaScript">
+	if (!document.layers&&!document.all)
+	event="test"
+
+	function showtip(current,e,text){
+		if (document.all){
+			current.title=text
+		} else if (document.layers) {
+		document.tooltip.document.write('<layer bgColor="white" style="border:1px solid black;font-size:12px;">'+text+'</layer>')
+		document.tooltip.document.close()
+		document.tooltip.left=e.pageX+5
+		document.tooltip.top=e.pageY+5
+		document.tooltip.visibility="show"
+		}
+	}
+
+	function SetChecked()
+	{
+		frm=document.form ;
+		len = frm.elements.length;
+
+		var i=0;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked==true)
+				{
+					frm.elements[i].checked=false;
+				} else {
+					frm.elements[i].checked=true;
+				}
+			}
+		}
+		document.form.elements
+	}
+
+	function hidetip(){
+		if (document.layers)
+		document.tooltip.visibility="hidden"
+	}
+
+	function contract() {	
+		if (document.form.SearchString.value==""){
+			alert("\n키워드를 입력해 주세요.");
+
+			document.form.SearchString.focus();
+			return;
+		}
+		document.form.submit();
+	}
+
+
+	function contract_write() {
+		//alert(form.SearchString.value);
+		//document.form.action="contract_write_New.html";
+		document.form.action="contract_write.kmf";
+		document.form.submit();
+	}
+
+	function contract_copy() {
+		var frm = document.form;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한개 이상은 체크 해야 됩니다.");
+			return false;
+		}
+
+		frm.all.value="";
+		 if (confirm("선택한  계약서를 복사하시겠습니까?")){
+			frm.action="contract_copy.kmf";
+			frm.submit();
+		}
+	}
+
+	function contract1() {
+		form.submit();
+	}
+
+	function ReIt() {
+		document.form.submit();
+	}
+
+	function Download(FileName) {
+	//alert(FileName);
+		document.location.href = "../include/Download.kmf?cmpCd=<%=cmpCd%>&File_Name=" + FileName;
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>자체계약서등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">자체계약서등록</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="contract_list.kmf" method="post" >
+					 <div class="searchbox">
+						<ul>	
+							<li>
+								<select style="width:100px" name="SearchKind">
+									<option value="Title" <%=sel6%>>문서명</option>
+									<option value="Contents" <%=sel7%>>내용</option>
+									<option value="No" <%=sel8%>>문서번호</option>
+								</select>
+								<input type="text" class="input_text" style="width:100px" name="SearchString" value="<%=SearchString%>">
+								<button type="submit" class="btn btn-default" onclick="javascript:contract">조회</button>
+							</li>			
+						</ul>
+					</div>
+					<h2 class="page-header">*계약서함(동우씨엠)</h2>
+					<div class="left_list mt20">
+						<table>
+							<caption>문서자료실</caption>
+							<colgroup>
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:30%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:15%">
+							</colgroup>
+							<thead>
+							<tr>
+								<th>번호</th>
+								<th>사용여부</th>
+								<th>문서번호</th>
+								<th>문서명</th>
+								<th>작성일</th>
+								<th>작성자</th>
+								<th>첨부</th>
+							</tr>
+						</thead>
+						<tbody> 
+		<%
+							If Rs.EOF Then 
+		%>
+								<tr>
+									<td class="text-center" colspan="7">등록된 내용이 없습니다.</td>
+								</tr>
+		<% 
+							Else
+								i = 0
+								Rs.AbsolutePage = Page
+
+								If 	(Page = Last) and Not((Rs.RecordCount Mod Rs.PageSize) = 0) Then
+									Num = (Rs.RecordCount Mod Rs.PageSize)
+								Else
+									Num = (Rs.RecordCount - (Cint(Page)-1)*Rs.PageSize) 
+								End If		
+
+								While Not Rs.EOF and i < Rs.PageSize
+					
+									If i mod 2 = 1 Then
+										ColorStr = "#F3F3F3"
+									Else
+										ColorStr = ""
+									End If
+
+									useYN = Rs("useYN")
+
+									Select Case useYN
+										Case "Y"
+											useYNNM="사용"
+										Case "N"
+											useYNNM="<font color=red>미사용</font>"
+										Case else
+											useYNNM="<font color=red>미사용</font>"
+									End Select
+		%>
+									<tr>
+										<td class="text-center"><%=Num%></td>
+										<td class="text-center"><%=useYNNM%></td>
+										<td><A HREF="contract_view.kmf?idx=<%=Rs("idx")%>&Page=<%=Page%>&<%=MainParam%>&<%=SearchParam%>"><%=Rs("No")%></a></td>
+										<td><A HREF="contract_view.kmf?idx=<%=Rs("idx")%>&Page=<%=Page%>&<%=MainParam%>&<%=SearchParam%>"><%=Rs("Title")%></a></td>
+										<td class="text-center"><%=left(Rs("regDate"),10)%>　</td>
+										<td class="text-center"><%=Rs("regId")%>　</td>
+										<td class="text-center">
+		<%
+											If Rs("FileName") <> "" Then
+		%>
+												<a href="#" onclick="javascript:Download('<%=Rs("Filename")%>')"><i class="icon-file-download"></i></a>
+		<%
+											End if
+		%>
+										</td>
+									</tr>
+		<%
+									Num = Num - 1
+									i = i + 1
+									Rs.MoveNext
+								wEnd 
+							End If
+							Rs.Close
+							Set Rs=Nothing
+		%>	
+							</tbody>
+						</table>
+					</div>
+					<br>
+					<br>
+					<div style="text-align:right;">
+						<ul>	
+							<li>
+								<div class="box-footer" align="right">	   
+									<button type="button" class="btn btn-success" onclick="javascript:contract_write();">신규계약서작성</button>
+								</div>
+							</li>			
+						</ul>
+					</div>
+
+					<!--paging begin --> 
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<span class="m prev" title="이전 페이지">
+							<% If page > 1 Then %>
+								<a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=page-1%>&amp;totpage=<%=totpage%>&amp;<%=SearchParam%>"><i class="ic">‹</i></a>
+							<%Else %>
+								<a href="#"><i class="ic">‹</i></a>
+							<%End if%>
+							</span>
+						</span>
+						<span class="pages">
+		<%
+							If page/10 = Int(page/10) Then
+								BlockStart = page - 10 + 1
+							Else
+								BlockStart = Int(page/10) * 10 + 1
+							End If
+
+							BlockEnd = BlockStart + 9
+
+							If BlockEnd > Cint(TotPage) Then
+								BlockEnd = Cint(TotPage)
+							End If
+
+							For j = BlockStart to BlockEnd
+
+								If j = CInt(page) Then
+		%>
+									<span class="m on"><a href="#"><%=j%></a></span>
+		<%
+								else
+		%>
+									<span class="m"><a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=j%>&totpage=<%=totpage%>&<%=SearchParam%>" title="<%=j%>2 페이지"><%=j%></a></span>
+		<%
+								End if
+		%>
+		<%
+							Next
+		%>
+						</span>
+						<span class="control">
+							<span class="m next" title="다음 페이지">
+							<% If page < CInt(TotPage) Then %>
+								<a href="<%=Request.ServerVariables("PATH_INFO")%>?page=<%=page+1%>&amp;totpage=<%=totpage%>&amp;<%=SearchParam%>"><i class="ic">›</i></a>
+							<% Else %>
+								<a href="#"><i class="ic">›</i></a>
+							<% End If %>
+							</span>
+						</span>
+					</div>
+
+		<!--paging end --> 
+		<%
+			sDef=""
+			sDef = sDef & " Select "
+			sDef = sDef & " 		* " 
+			sDef = sDef & " From tbl_t_doc A "
+			sDef = sDef & " Where A.cmpCd = 'U001' or A.cmpCd = 'C200'"					
+			sDef = sDef & " Order by no"
+
+			Set Rs = Server.CreateObject("Adodb.Recordset")
+
+			Rs.Open sDef, Dbcon,1
+			Rs.PageSize = 10
+			Last = Rs.PageCount
+
+			sDef = ""
+			sDef = sDef & " Select"
+			sDef = sDef & " 		cmpNm "
+			sDef = sDef & " From tbl_m_haab "
+			sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+			Set Rs1 = Dbcon.execute(sdef)
+
+			If Not (Rs1.Eof or Rs1.Bof) Then
+				cmpNm = Rs1("cmpNm")
+			Else
+				cmpNm="aaa"
+			End If
+
+			Set Rs1 = Nothing
+		%>
+		<input type="hidden" name="blank" value="N">
+		<input type="hidden" name="all" value="">
+		<input type="hidden" name="empCd" value="">
+		<h2 class="page-header">*기본계약서함</h2>
+		<div class="left_list mt20">
+			<table>
+				<caption>문서자료실</caption>
+				<colgroup>
+					<col style="width:6%">
+					<col style="width:10%">
+					<col style="width:13%">
+					<col style="width:33%">
+					<col style="width:10%">
+					<col style="width:10%">
+					<col style="width:15%">
+				</colgroup>
+				<thead>
+					<tr>
+						<th><input type="checkbox" name="All" onClick="javascript:SetChecked();"></th>
+						<th>번호</th>
+						<th>문서번호</th>
+						<th>문서명</th>
+						<th>작성일</th>
+						<th>작성자</th>
+						<th>첨부</th>
+					</tr>
+				</thead>
+				<tbody> 
+		<%
+					If Rs.EOF Then 
+		%>
+						<tr>
+							<td class="text-center" colspan="7">등록된 내용이 없습니다.</td>
+						</tr>
+		<% 
+					Else
+						i = 0
+						Rs.AbsolutePage = Page
+
+						If 	(Page = Last) and Not((Rs.RecordCount Mod Rs.PageSize) = 0) Then
+							Num = (Rs.RecordCount Mod Rs.PageSize)
+						Else
+							Num = (Rs.RecordCount - (Cint(Page)-1)*Rs.PageSize) 
+						End If
+
+						While Not Rs.EOF and i < Rs.PageSize			
+							If i mod 2 = 1 Then
+								ColorStr = "#F3F3F3"
+							Else
+								ColorStr = ""
+							End If
+		%>
+
+							<tr>
+								<td class="text-center"><input type="checkbox" name="chk" value="<%=Rs("idx")%>"></td>
+								<td class="text-center"><%=Num%></td>
+								<td class="text-center"><%=Rs("No")%></td>
+								<td class="text-center"><%=Rs("Title")%></td>
+								<td class="text-center"><%=left(Rs("regDate"),10)%>　</td>
+								<td class="text-center"><%=Rs("regId")%>　</td>
+								<td class="text-center">
+		<%
+									If Rs("FileName") <> "" Then
+		%>
+										<a href="#" onclick="javascript:Download('<%=Rs("Filename")%>')"><i class="icon-file-download"></i></a>
+		<%
+									End if
+		%>
+								</td>
+							</tr>
+		<%
+							Num = Num - 1
+							i = i + 1
+							Rs.MoveNext
+						wEnd 
+					End If
+
+					Rs.Close
+					Set Rs=Nothing
+		%>	
+				</tbody>
+			</table>
+		</div>
+		<br>
+		<br>
+		<div style="text-align:right;">
+			<ul>	
+				<li>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="javascript:contract_copy();">복사하기</button>
+					</div>
+				</li>			
+			</ul>
+		</div>
+		</form>
+
+			
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

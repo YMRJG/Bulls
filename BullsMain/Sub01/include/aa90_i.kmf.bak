@@ -1,0 +1,614 @@
+<%
+	'###########################################################################
+	'// 인사 > 교육관리
+	'// 2020-08-13 이활성
+	'// aa90_i.kmf
+	'// 인사정보 교육관리
+	'###########################################################################
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write "Display_Yn = " & Display_Yn & "<br>"
+	End if  
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	'cmpCd = Request("cmpCd")
+	'empCd = Request("empCd")
+	Education_Seq = Request("Education_Seq")
+	Education_FromDate = Request("Education_FromDate")
+
+	If Education_Seq = "" Then
+		Education_Seq = 0
+	End if
+
+	sDef = ""
+	sDef = sDef & " Select a.empCd, b.dprNm, a.nmKrn,  "
+   sDef = sDef & "   (Select smlNm from tbl_m_hada c where c.cmpCd = '" & cmpCd & "' and c.lrgCd='ofcRsp' and  c.smlCd = a.ofcRsp  ) as smlNm "
+ 	sDef = sDef & "	 From tbl_t_baab a Join tbl_m_haad b on a.cmpcd = b.cmpcd and a.dprCd = b.dprCd  "
+	sDef = sDef & " Where a.cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and a.empCd = '" & empCd &"' "	
+ 
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+		dprNm = Rs("dprNm")
+		smlNm = Rs("smlNm")
+	Else
+		nmKrn = ""
+		dprNm = ""
+		smlNm = ""
+	End if
+
+	sDef = ""
+	sDef = sDef & " Select Top 1 Education_Sabun, Education_Naeyong, Education_Seq, Education_InOutGubun,"
+	sDef = sDef & "        Education_gigwan, Education_FromDate, Education_ToDate, Education_Time, Education_Biyong1,"
+	sDef = sDef & "        Education_Biyong2, Education_Biyong3, Education_Biyong4, Education_GoyDunggub, Education_Bigo,"
+	sDef = sDef & "        Education_InsertDate, Education_InsertSabun, Education_UpdateDate, Education_UPdateSabun,"
+	sDef = sDef & "        Education_Type, Education_Etype "
+	'sDef = sDef & "        (Select dprNm from tbl_t_baab a join tbl_m_haad b on a.cmpcd = b.cmpcd and a.dprCd = b.dprCd and a.empcd = '"& empCd &"' ) as dprNm "
+	sDef = sDef & "	 From tbl_d_Education "
+	sDef = sDef & " Where cmpCd = '"& cmpCd & "' and Education_Seq = " & Education_Seq & " "
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+		Education_Sabun = Rs("Education_Sabun")	
+		Education_Naeyong = Rs("Education_Naeyong")
+		Education_Seq = Rs("Education_Seq")
+		Education_InOutGubun = Rs("Education_InOutGubun")
+		Education_gigwan = Rs("Education_gigwan")
+		Education_FromDate = Rs("Education_FromDate")
+		Education_ToDate = Rs("Education_ToDate")
+		Education_Time = Rs("Education_Time")
+		Education_Biyong1 = Rs("Education_Biyong1")
+		Education_Biyong2 = Rs("Education_Biyong2")
+		Education_Biyong3 = Rs("Education_Biyong3")
+		Education_Biyong4 = Rs("Education_Biyong4")
+		Education_GoyDunggub = Rs("Education_GoyDunggub")
+		Education_Bigo = Rs("Education_Bigo")
+		Education_InsertDate = Rs("Education_InsertDate")
+		Education_InsertSabun = Rs("Education_InsertSabun")
+		Education_UpdateDate = Rs("Education_UpdateDate")
+		Education_UPdateSabun = Rs("Education_UPdateSabun")
+		Education_Type = Rs("Education_Type")		
+		Education_Etype = Rs("Education_Etype")		
+	Else
+		Education_Sabun = ""
+		Education_Naeyong = ""
+		Education_Seq = ""
+		Education_InOutGubun = ""
+		Education_gigwan = ""
+		Education_FromDate = ""
+		Education_ToDate = ""
+		Education_Time = ""
+		Education_Biyong1 = ""
+		Education_Biyong2 = ""
+		Education_Biyong3 = ""
+		Education_Biyong4 = ""
+		Education_GoyDunggub = ""
+		Education_Bigo = ""
+		Education_InsertDate = ""
+		Education_InsertSabun = ""
+		Education_UpdateDate = ""
+		Education_UPdateSabun = ""
+		Education_Type = ""
+		Education_Etype = ""
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+	TmpDate = Now()
+
+	%>
+<script language="javascript">
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.empCd.value = "";
+			form.Process.value = "New";
+			form.action = "aaF90.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save() {
+/*
+		if(form.empCd.value == "") {
+			alert("사원번호 입력은 필수입니다");
+			form.empCd.focus();
+			return;
+		}
+
+		if(form.nmKrn.value == "") {
+			alert("성명 입력은 필수입니다");
+			form.nmKrn.focus();
+			return;
+		}
+*/
+		if((form.Education_InOutGubun1.checked == false) && (form.Education_InOutGubun2.checked == false)){
+			alert("사내외구분 입력은 필수입니다");
+			form.Education_InOutGubun.focus();
+			return;
+		}
+
+		if(form.Education_FromDate.value == "") {
+			alert("교육기간 입력은 필수입니다");
+			form.Education_FromDate.focus();
+			return;
+		}
+
+		if(form.Education_gigwan.value == "") {
+			alert("교육기관 입력은 필수입니다");
+			form.Education_gigwan.focus();
+			return;
+		}
+
+		if(form.Education_Naeyong.value == "") {
+			alert("교육내용 입력은 필수입니다");
+			form.Education_Naeyong.focus();
+			return;
+		}
+
+		if(form.Education_Biyong1.value == "") {
+			alert("전체비용 입력은 필수입니다");
+			form.Education_Biyong1.focus();
+			return;
+		}
+
+		if(form.Education_Biyong2.value == "") {
+			alert("환급비용 입력은 필수입니다");
+			form.Education_Biyong2.focus();
+			return;
+		}
+
+		if(form.Education_Biyong3.value == "") {
+			alert("실비용 입력은 필수입니다");
+			form.Education_Biyong3.focus();
+			return;
+		}
+
+		if(form.Education_Biyong4.value == "") {
+			alert("부대비용 입력은 필수입니다");
+			form.Education_Biyong4.focus();
+			return;
+		}
+		
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "aa90_ok.kmf";
+			form.Process.value = "Insert";
+			form.submit();
+			return;
+		}
+	}
+
+	function Row_Delete() {
+		if(confirm("교육정보를 삭제 하시겠습니까?")) {
+			form.Process.value = "Delete";
+			form.action = "aa90_ok.kmf";
+			form.submit();
+			return;
+  		}
+	}
+
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+
+	function CheckOUT() {
+		if (document.form.Work_State.value != "A005") {
+			document.form.Retire_Date.value = "";
+			document.form.Retire_Date.disabled = true;
+		}else if (document.form.Work_State.value == "A005") {
+			document.form.Retire_Date.disabled = false;
+		}
+	}
+
+	function Cng_FacCode() {
+		if(form.dprCd.value!="") {
+			var arr_DFcode = form.dprCd.value.split("/");
+			var FClen = form.fctCd.length;
+				for(i=0;i<FClen;i++) {
+					if(arr_DFcode[1]==form.fctCd.options[i].value) {
+						form.fctCd.options[i].selected = true;
+						return;
+					}
+			}
+		}
+	}
+
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa90_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+
+	$(function () {
+
+	 //Date picker
+    $('#Education_FromDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+	
+		 //Date picker
+    $('#Education_ToDate').datepicker({
+      autoclose: true,
+	  format : "yyyy-mm-dd"
+    })
+
+  })
+
+  })
+</script>
+<!-- bootstrap datepicker -->
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>교육관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">교육관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="aaF90.kmf" method="post">
+				<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+				<input type="hidden" name="empCd" value="<%=empCd%>">
+				<input type="hidden" name="Process" value="<%=Process%>">
+				<input type="hidden" name="Education_Seq" value="<%=Education_Seq%>">
+				<input type="hidden" name="blank" value="N">	
+	<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+				<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+				<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+			
+				<ul class="btn_area">
+					<li class="right" style="width:100%">
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody>
+							<tr>
+								<th class="text_blue1 text_bold">사번*</th>
+								<td>
+									<%=empCd%>
+									<!--
+									<button type="button" class="btn_blue_s" onclick="form.submit();"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 조회</button>
+									-->
+								</td>
+								<th class="text_blue1 text_bold">부서명</th>
+								<td>
+									<%=dprNm%>
+								</td>
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">성명</th>
+								<td><%=nmKrn%></td>
+								<th class="text_blue1 text_bold">직책</th>
+								<td>
+									<%=smlNm%>
+								</td>
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">사내/외구분*</th>
+								<td>
+									 <div class="form-group">
+										<div class="radio">
+										  <label>
+											 <input type="radio" name="Education_InOutGubun" id="Education_InOutGubun1" value="1" class="minimal" <%If Education_InOutGubun = "1" then%>checked<%End if%>>
+											 사내 &nbsp;&nbsp;&nbsp;&nbsp;
+										  </label>
+										  <label>
+											 <input type="radio" name="Education_InOutGubun" id="Education_InOutGubun2" value="2" class="minimal" <%If Education_InOutGubun = "2" then%>checked<%End if%>>
+											 사외
+											</label>
+										</div>
+									 </div>	
+								</td>
+								<th class="text_blue1 text_bold">교육기간</th>
+								<td>
+									<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="Education_FromDate" id="Education_FromDate" maxlength="10" value="<%=Education_FromDate%>" onblur="focusout()">
+											 </div>
+											  - 
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="Education_ToDate" id="Education_ToDate" maxlength="10" value="<%=Education_ToDate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+								</td>
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">교육시간*</th>
+								<td>
+									<input type="text" id="Education_Time" class="form-control" name="Education_Time" maxlength="10" value="<%=Education_Time%>" >   
+								</td>
+								<th class="text_blue1 text_bold">평가등급</th>
+								<td>						
+									<input type="text" id="Education_GoyDunggub" class="form-control" name="Education_GoyDunggub" maxlength="10" value="<%=Education_GoyDunggub%>" >
+								</td>    
+							</tr>   
+							<tr>
+								<th class="text_blue1 text_bold">교육기관</th>
+								<td>
+									<input type="text" id="Education_gigwan" class="form-control" name="Education_gigwan" maxlength="25" value="<%=Education_gigwan%>" >   
+								</td>
+								<th class="text_blue1 text_bold">교육내용</th>
+								<td>
+									<input type="text" id="Education_Naeyong" class="form-control" name="Education_Naeyong" maxlength="50" value="<%=Education_Naeyong%>" >   
+								</td>     
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">전체비용</th>
+								<td>
+									<input type="text" id="Education_Biyong1" class="form-control" name="Education_Biyong1" maxlength="10" value="<%=Education_Biyong1%>" >
+								</td>
+								<th class="text_blue1 text_bold">환급비용</th>
+								<td>
+									<input type="text" id="Education_Biyong2" class="form-control" name="Education_Biyong2" maxlength="10" value="<%=Education_Biyong2%>" >
+								</td>     
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">실비용</th>
+								<td>
+									<input type="text" id="Education_Biyong3" class="form-control" name="Education_Biyong3" maxlength="10" value="<%=Education_Biyong3%>" >
+								</td>
+								<th class="text_blue1 text_bold">부대비용</th>
+								<td>
+									<input type="text" id="Education_Biyong4" class="form-control" name="Education_Biyong4" maxlength="10" value="<%=Education_Biyong4%>" >
+								</td>     
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">교육구분</th>
+								<td>
+									<select name="Education_Type" class="form-control">
+										<option value=""></option>
+									<%
+											sDef = ""
+											sDef = sDef & " Select smlCd,smlNm "
+											sDef = sDef & " From tbl_m_hada "
+											sDef = sDef & " Where lrgCd='EduType' "
+											sDef = sDef & "	and cmpCd = 'C200'"
+											
+											Set Rs1 = Dbcon.Execute (sDef)
+											
+											If Not (Rs1.EOF or Rs1.BOF) Then
+											
+												While Not Rs1.EOF
+				%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If Trim(Education_Type) = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+				<%
+												Rs1.MoveNext
+												Wend
+											
+											End If
+											
+											Set Rs1 = Nothing
+				%>
+									</select>   
+
+								</td>
+								<th class="text_blue1 text_bold">교육수료구분</th>
+								<td>
+									<select name="Education_Etype" class="form-control">
+										<option value=""></option>
+									<%
+											sDef = ""
+											sDef = sDef & " Select smlCd,smlNm "
+											sDef = sDef & " From tbl_m_hada "
+											sDef = sDef & " Where lrgCd='EduEndType' "
+											sDef = sDef & "	and cmpCd = 'C200'"
+											
+											Set Rs1 = Dbcon.Execute (sDef)
+											
+											If Not (Rs1.EOF or Rs1.BOF) Then
+											
+												While Not Rs1.EOF
+				%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If Trim(Education_Etype) = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+				<%
+												Rs1.MoveNext
+												Wend
+											
+											End If
+											
+											Set Rs1 = Nothing
+				%>
+									</select>   
+
+								</td>
+							</tr>
+							<tr>
+								<th class="text_blue1 text_bold">비고</th>
+								<td colspan="3"><input type="text" class="form-control"name="Education_Bigo" value="<%=Education_Bigo%>"></td>
+							</tr>  
+						
+						</tbody>
+						</table>
+					</li>
+				</ul>
+				
+				<h2 class="page-header">*교육정보</h2>
+				<div class="tb_list mt20">
+					<table>
+					<caption>사업장</caption>
+					<colgroup>
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:9%">
+						<col style="width:12%">
+						<col style="width:9%">
+						<col style="width:9%">
+					</colgroup>
+					<tbody>
+						<tr>
+							<th>사내외구분</th>
+							<th>교육기간</th>
+							<th>교육시간</th>
+							<th>등급</th>
+							<th>교육기관</th>
+							<th>교육내용</th>
+							<th>전체비용</th>
+							<th>환급비용</th>
+							<th>실비용</th>
+							<th>부대비용</th>
+						</tr>
+					<%
+						sDef = ""
+						sDef = sDef & " Select Education_Sabun, Education_Naeyong, Education_Seq, Education_InOutGubun,"
+						sDef = sDef & "        Education_gigwan, Education_FromDate, Education_ToDate, Education_Time, Education_Biyong1,"
+						sDef = sDef & "        Education_Biyong2, Education_Biyong3, Education_Biyong4, Education_GoyDunggub, Education_Bigo,"
+						sDef = sDef & "        Education_InsertDate, Education_InsertSabun, Education_UpdateDate, Education_UPdateSabun, UseYn "
+						sDef = sDef & "	 From tbl_d_Education "
+						sDef = sDef & " Where cmpCd = '"& cmpCd & "' "
+						sDef = sDef & " and Education_Sabun = '" & empCd &"' "	
+						Set Rs = Dbcon.Execute (sDef)
+						
+						If Rs.EOF and Rs.BOF  Then
+					%>
+						<tr>
+							<td class="text-center" colspan="10">자료가 없습니다.</td>
+						</tr>
+					<% 
+						Else
+							While Not Rs.EOF
+								'특정지정자에게만 삭제된건 보여주기
+								If Userid <> "bi" And Rs("UseYn") <> "Y" then
+								Else
+					%>
+									<tr>
+										<td><%If Rs("Education_InOutGubun") ="1"then%>사내<%Else%>사외<%End if%></td>
+										<td><a href="aaF90kmf?Education_Seq=<%=Rs("Education_Seq")%>"><%=Rs("Education_FromDate")%> ~ <%=Rs("Education_ToDate")%></a></td>
+										<td><%=Rs("Education_Time")%>시간</td>
+										<td><%=Rs("Education_GoyDunggub")%></td>
+										<td><%=Rs("Education_gigwan")%></td>
+										<td><%=Rs("Education_Naeyong")%></td>
+										<td align="center"><%=Convert_FormatNumber(Rs("Education_Biyong1"))%></td>
+										<td><%=Convert_FormatNumber(Rs("Education_Biyong2"))%></td>
+										<td><%=Convert_FormatNumber(Rs("Education_Biyong3"))%></td>
+										<td><%=Convert_FormatNumber(Rs("Education_Biyong4"))%></td>
+									</tr>
+					<%
+								End if
+								Rs.MoveNext
+							Wend
+						End If
+					
+						Rs.Close
+						Set Rs = Nothing
+					%>
+					</tbody>
+					</table>
+			
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	 
+					<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete();">삭제</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script src="../../bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

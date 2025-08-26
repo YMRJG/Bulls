@@ -1,0 +1,582 @@
+
+<%
+
+	fctCd = chkRequest(Request("fctCd"),"x")
+	process = chkRequest(Request("process"),"x")
+	idx = chkRequest(Request("idx"),"x")
+	contractNo = chkRequest(Request("contractNo"),"x")
+
+	sDef=""
+	sDef=sDef&"select * from tbl_d_haac where fctCd='"&fctCd&"'"
+'Response.write sDef
+'Response.end
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		fctNm=Rs("fctNm")
+		danjiNm=Rs("danjiNm")
+		houseZone=Rs("houseZone")
+		houseHold=Rs("houseHold")
+		houseBlock=Rs("houseBlock")
+		houseArea=Rs("houseArea")
+	Else
+		fctNm="오류"
+	End If
+	Rs.close
+	Set Rs = Nothing
+
+	sDef=""
+	sDef=sDef&"select a.* ,b.fctNm as fctNm"
+	sDef=sDef&"	from tbl_d_contract a "
+	sDef=sDef&" inner join tbl_d_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd "
+	If idx="" then
+	sDef=sDef&"	where a.contractNo='"&contractNo&"'"
+	Else
+	sDef=sDef&"	where a.idx='"&idx&"'"
+	End if
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		 cmpCd=Rs("cmpCd")
+		 fctCd=Rs("fctCd")
+		 fctNm=Rs("fctNm")
+		 bsYr=Rs("bsYr")
+		 contractNo=Rs("contractNo")
+		 contractNum=Rs("contractNum")
+		 contractkind=Rs("contractkind")
+		 contractDiv=Rs("contractDiv")
+		 contractGubun=Rs("contractGubun")
+		 contractOrder=Rs("contractOrder")
+		 contractNm=Rs("contractNm")
+		 contractMoney=Rs("contractMoney")
+		 stake=Rs("stake")
+		 contractFrom=Rs("contractFrom")
+		 contractTo=Rs("contractTo")
+		 contractYear=Rs("contractYear")
+		 vacation=Rs("vacation")
+		 retirement_grants=Rs("retirement_grants")
+		 supervisior_type=Rs("supervisior_type")
+		 supervisior=Rs("supervisior")
+		 special_div1=Rs("special_div1")
+		 special_div_content1=Rs("special_div_content1")
+		 special_div2=Rs("special_div2")
+		 special_div_content2=Rs("special_div_content2")
+		 ip=Rs("ip")
+		 base_day=Rs("base_day")
+		 retire_base_money=Rs("retire_base_money")
+
+		If Rs("danjiNm")<>"" then
+		danjiNm=Rs("danjiNm")
+		End if
+		If Rs("houseZone")<>"" then
+		houseZone=Rs("houseZone")
+		End if
+		If Rs("houseHold")<>"" then
+		houseHold=Rs("houseHold")
+		End if
+		If Rs("houseBlock")<>"" then
+		houseBlock=Rs("houseBlock")
+		End if
+		If Rs("houseArea")<>"" then
+		houseArea=Rs("houseArea")
+		End if
+	Else
+		 bsYr=""
+		 contractNo=""
+		 contractNum=""
+		 contractkind=""
+		 contractDiv=""
+		 contractGubun=""
+		 contractOrder=""
+		 contractNm=""
+		 contractMoney=""
+		 stake=""
+		 contractFrom=""
+		 contractTo=""
+		 contractYear=""
+		 vacation=""
+		 retirement_grants=""
+		 supervisior_type=""
+		 supervisior=""
+		 special_div1=""
+		 special_div_content1=""
+		 special_div2=""
+		 special_div_content2=""
+		 ip=""
+		 base_day=""
+		 retire_base_money=""
+	
+	End If
+	Rs.close
+	Set Rs = Nothing
+	
+	If process="insert" Then '신규 일때
+		contractNo=fctCd & "-" & Replace(Left(Date(),4),"-","") & "-" & "001"
+	End If
+	
+%>
+
+<script language="javascript">
+function gofctCd(val) {
+//alert(val);
+	var _params={bubCd:val};
+	//alert(_params);
+
+	$.ajax({
+		url : "/data/sfctCd_append.kmf",
+		type:'post',
+		async: false,
+		data : _params,
+		success : function(data){
+			  $("#sfctCd").html(data);
+		},
+        error: function () {
+             alert("error");
+        }
+	});
+
+}
+function goList(val){
+//$("#contract_basic").show();
+	document.sform.action=val;
+	document.sform.submit();
+}
+function goPage(val){
+//$("#contract_basic").show();
+	sform.action=val;
+	sform.submit();
+}
+function goClear(val){
+//$("#contract_basic").show();
+	//sform.action=val;
+	//sform.submit();
+}
+
+function Row_Save(f) {
+	var frm = document.sform;
+
+	//frm.tmpType.value = f;
+	
+	if(frm.fctCd.value=="") {
+			alert("사업장을 입력해주십시오");
+			frm.fctCd.focus();
+			return;
+	}
+	if(frm.contractNo.value=="") {
+			alert("계약번호를 입력해주십시오");
+			frm.contractNo.focus();
+			return;
+	}
+	if(frm.contractNum.value=="") {
+			alert("회차를 입력해주십시오");
+			frm.contractNum.focus();
+			return;
+	}
+	if(frm.contractNm.value=="") {
+			alert("계약명을 입력해주십시오");
+			frm.contractNm.focus();
+			return;
+	}
+	if(frm.contractKind.value=="") {
+			alert("계약형태를 입력해주십시오");
+			frm.contractKind.focus();
+			return;
+	}
+	if(frm.contractDiv.value=="") {
+			alert("사업장형태를 입력해주십시오");
+			frm.contractDiv.focus();
+			return;
+	}
+	if(frm.contractGubun.value=="") {
+			alert("계약구분을 입력해주십시오");
+			frm.contractGubun.focus();
+			return;
+	}
+	if(frm.contractMoney.value=="") {
+			alert("계약금액을 입력해주십시오");
+			frm.contractMoney.focus();
+			return;
+	}
+	if(frm.stake.value=="") {
+			alert("당사지분을 입력해주십시오");
+			frm.stake.focus();
+			return;
+	}
+	if(frm.contractFrom.value=="") {
+			alert("계약시작일을 입력해주십시오");
+			frm.contractFrom.focus();
+			return;
+	}
+	if(frm.contractTo.value=="") {
+			alert("계약종료일을 입력해주십시오");
+			frm.contractTo.focus();
+			return;
+	}
+	if(frm.contractYear.value=="") {
+			alert("계약년수를 입력해주십시오");
+			frm.contractYear.focus();
+			return;
+	}
+	if(frm.vacation.value=="") {
+			alert("연차구분을 입력해주십시오");
+			frm.vacation.focus();
+			return;
+	}
+	if(frm.base_day.value=="") {
+			alert("연차적립을 입력해주십시오");
+			frm.base_day.focus();
+			return;
+	}
+	if(frm.retirement_grants.value=="") {
+			alert("퇴직구분을 입력해주십시오");
+			frm.retirement_grants.focus();
+			return;
+	}
+	if(frm.retire_base_money.value=="") {
+			alert("퇴직적립을 입력해주십시오");
+			frm.retire_base_money.focus();
+			return;
+	}
+	if(confirm("저장 하시겠습니까?")) {			
+		frm.action = "aa75_ok.kmf";
+		frm.submit();
+		return;
+	}
+	return;
+}
+
+function Personal_Open() {
+	document.all['layer'].style.display = "";
+
+	var oBody = document.body;
+	var oFrame = parent.document.all(name);
+	var min_height = 200;
+	var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+	if(i_height < min_height) i_height = min_height;
+
+	oFrame.style.height = i_height;	   
+	form.Military_Grade.focus();
+	form.Office_Tel.focus();
+	document.all.Personal.href = "javascript:Personal_Close();";
+	document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+}
+
+function Personal_Close() {
+	document.all['layer'].style.display = "none";
+
+	var oBody = document.body;
+	var oFrame = parent.document.all(name);
+	var min_height = 200; 
+	var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+	if(i_height < min_height) i_height = min_height;
+
+	oFrame.style.height = i_height;
+
+	document.all.Personal.href = "javascript:Personal_Open();";
+	document.all.Personal_btn.src = "/img/title_btnopen.gif";
+}
+
+function Emp_Search() {
+	if(event.keyCode==13) {
+		if(form.empCd.value=="") {
+			alert("검색할 사번을 입력해주십시오");
+			return;
+		}
+		var SearchStr = form.empCd.value;
+		self.location.href="aa10_search.kmf?empCd=" + SearchStr;
+	}
+}
+
+
+</script>
+<script language="javascript">
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+	function setDatepickerToday(datepicker) {
+		var d = new Date();
+		datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+	}
+
+
+
+
+</script>
+
+<script language="javascript">
+ 
+	function fctCd_OnClick(f){ 
+		var frm = document.form; 
+		frm.fctCd_div.value = f;			 
+	}
+
+	function cGubun_OnClick(f){ 
+		var frm = document.form;
+		frm.cGubun_div.value = f;			 
+	}
+
+	function stype_OnClick(f){ 
+		var frm = document.form;
+		frm.stype_div.value = f;			 
+	}
+
+	function cDiv_OnClick(f){ 
+		var frm = document.form;
+		frm.cDiv_div.value = f;			 
+	}
+
+	function Hdiv_OnClick(f){ 
+		var frm = document.form;
+		frm.Hdiv_div.value = f;			 
+	}
+
+	function vacation_OnClick(f){ 
+		var frm = document.form;
+		frm.vacation_div.value = f;			 
+	}
+
+	function rgrants_OnClick(f){ 
+		var frm = document.form;
+		frm.rgrants_div.value = f;			 
+	}
+
+	function sutype_OnClick(f){ 
+		var frm = document.form;
+		frm.sutype_div.value = f;			 
+	}
+
+	function sdiv1_OnClick(f){ 
+		var frm = document.form;
+		frm.sdiv1_div.value = f;			 
+	}
+
+	function sdiv2_OnClick(f){ 
+		var frm = document.form;
+		frm.sdiv2_div.value = f;			 
+	}
+
+	function fnchange() {
+		form.action = "aa75.kmf";
+		form.submit();
+		return;
+	}
+
+</script>
+ 
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+<%
+'Response.write "aa" & danjiNm
+%>
+	<section class="content-header">
+      <h1>계약예산등록<!--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<small class="label label-danger" style="cursor:hand;" onclick="goList('aa30.kmf?fctCd=<%=fctCd%>')">산출내역등록 바로가기</small>--></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">사업계약</a></li>
+        <li class="active">사업계약등록</li>
+      </ol>
+   </section>
+	
+	<form name = "sform" action = "aa75.kmf" method = "post">
+	<input type="hidden" name="process" value="Save">
+	<input type="hidden" name="fctCd" value="<%=fctCd%>">
+	<input type="hidden" name="idx" value="<%=idx%>">
+<%
+'Response.write "aa" & process & contractNo
+%>
+   
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+			<div class="box">
+			<!-- Main content -->
+          <div class="box box-info">
+            <!--<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa75.kmf?idx=<%=idx%>&fctCd=<%=fctCd%>">사업계약등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa30.kmf?idx=<%=idx%>&fctCd=<%=fctCd%>">직급별산출내역등록</a></span></li>
+				</ul>  
+			</div>	-->
+			<div class="box-body">
+              <div class="table-responsive">
+				<div class="tb_list">
+						<table class="table table-bordered">
+							<caption></caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:15%;">
+								<col style="width:10%;">
+								<col style="width:15%;">
+								<col style="width:10%;">
+								<col style="width:15%;">
+								<col style="width:10%;">
+								<col style="width:15%;">
+								<col style="*">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사업장명</th>
+							  <td><%=fctNm%></td>
+							  <th>기준년도</th>
+							  <td><input type="text" class="form-control" name="bsYr" value="<%=bsYr%>"> 	</td>
+							  <th>계약번호</th>
+							  <td>
+								  <input type="text" class="form-control" name="contractNo" value="<%=contractNo%>"> 					  
+							  </td>
+							  <th>회차</th>
+							  <td>
+												<select name="contractNum" class="form-control"  onchange="Hdiv_OnClick(this.value);"> 
+													<option value=""></option>
+			<%
+													sDef = ""
+													sDef = sDef & " Select "
+													sDef = sDef & "			smlCd,smlNm "
+													sDef = sDef & " From "
+													sDef = sDef & "			tbl_m_hada "
+													sDef = sDef & " Where "
+													sDef = sDef & "			lrgCd='Handicap_div' "
+													sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+													
+													Set Rs1 = Dbcon.Execute (sDef)
+													
+													If Not (Rs1.EOF or Rs1.BOF) Then
+													
+														While Not Rs1.EOF
+			%>
+															<option value="<%=Trim(Rs1("smlCd"))%>" <%If contractNum = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<%
+														Rs1.MoveNext
+														Wend
+										
+													End If
+										
+													Set Rs1 = Nothing
+			%>
+												</select>   
+								</td>
+
+							 <!--<th colspan="2" rowspan="2"> <a href="javascript:void(0)" class="btn btn-default btn-flat pull-right" onclick="goClear();">초기화</a><a href="javascript:void(0)" class="btn btn-info btn-flat pull-left" onclick="goPage('<%=request.servervariables("script_name")%>');">조회</a>
+							</th>-->
+
+							</tbody>
+						</table>
+					</div>
+				</div>
+<!--#include file="./aa75_entry_i.kmf"-->
+			</div>
+		  </div><!--상세 검색-->
+		 </div>
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+
+	</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+
+$( function() {
+		$.datepicker.setDefaults({
+			dateFormat: 'yy-mm-dd',
+			prevText: '이전 달',
+			nextText: '다음 달',
+			monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+			monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+			dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+			dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+			dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+			showMonthAfterYear: true,
+			yearSuffix: '년'
+		});
+		$( "#contractFrom" ).datepicker({
+		autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+		});
+		$( "#contractTo" ).datepicker({
+		autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+		});
+	$("#bubCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_bubCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "법인을 선택하세요",
+
+		allowClear: true
+
+	});
+
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+});
+
+</script>

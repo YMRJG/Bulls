@@ -1,0 +1,229 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<% 
+empCd = Request("empCd")
+BsYr = Request("BsYr")
+
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else
+	Page = Request("Page")
+End IF
+
+
+%>
+<script language = "javascript">
+function RowSave(){
+	if (form.bsYymm1 == null){
+		alert("정산데이타가 없습니다.");
+		return;
+	} else {
+		form.Process.value = "Update";
+		form.action="aa41_ok.exp";
+		form.submit();
+	}
+}
+
+function RowDel(){
+		form.Process.value = "Delete";
+		form.action="aa41_ok.exp";
+		form.submit();
+}
+function resultPay(){
+		form.action="aa41_pay_ok_i.exp";
+		form.submit();
+}
+</script>
+
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css_inno/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+<link href="/css/xls.css" type="text/css" rel="stylesheet" />
+
+<link rel="stylesheet" href="/css/jquery-ui.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<div class="right_content"> 
+<form name="form" method="post" action = "aa41_detail_i.exp">
+<input Type="hidden" value = "<%=empCd%>" name = "empCd">
+<input Type="hidden" value = "" name = "Process">
+<input Type="hidden" value = "<%=BsYr%>" name = "BsYr">
+<input type = "hidden" name="Empdd" value="only">
+		
+		<%		
+
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 A.cmpCd "
+		sDef = sDef & " 		,A.empCd "
+		sDef = sDef & " 		,A.bsYymm "
+		sDef = sDef & " 		,IsNull(A.Nhi_Month_Amt,0) as Nhi_Month_Amt "
+		sDef = sDef & " 		,IsNull(A.Nhi_Bef_Amt,0) as Nhi_Bef_Amt "
+		sDef = sDef & " 		,IsNull(A.Nhi_Deci_Amt,0) as Nhi_Deci_Amt "
+		sDef = sDef & " 		,Convert(Decimal,IsNull(A.Nhi_Deci_Amt,0)-IsNull(A.Nhi_Bef_Amt,0))  as Nhi_Diff_Amt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_dbdd A"
+		
+		sDef = sDef & " 		Left Outer Join tbl_t_baab B "
+		sDef = sDef & " 	On 	A.cmpCd = B.cmpCd "
+		sDef = sDef & " 	And A.empCd = B.empCd "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+		sDef = sDef & "		And A.bsYymm like '" & BsYr & "%'"
+		sDef = sDef & " 	And A.empCd = '" & empCd & "'"
+		
+		sDef = sDef & " Union "
+		
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 A.cmpCd "
+		sDef = sDef & " 		,A.empCd "
+		sDef = sDef & " 		,'총계' as bsYymm "
+		sDef = sDef & " 		,Sum(IsNull(A.Nhi_Month_Amt,0)) as Nhi_Month_Amt "
+		sDef = sDef & " 		,Sum(IsNull(A.Nhi_Bef_Amt,0)) as Nhi_Bef_Amt "
+		sDef = sDef & " 		,Sum(IsNull(A.Nhi_Deci_Amt,0)) as Nhi_Deci_Amt "
+		sDef = sDef & " 		,Sum(Convert(Decimal,IsNull(A.Nhi_Deci_Amt,0)-IsNull(A.Nhi_Bef_Amt,0)))  as Nhi_Diff_Amt "
+		sDef = sDef & " From "
+		sDef = sDef & " 		tbl_t_dbdd A"
+		
+		sDef = sDef & " 		Left Outer Join tbl_t_baab B "
+		sDef = sDef & " 	On 	A.cmpCd = B.cmpCd "
+		sDef = sDef & " 	And A.empCd = B.empCd "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+		sDef = sDef & "		And A.bsYymm like '" & BsYr & "%'"				
+		sDef = sDef & " 	And A.empCd = '"& empCd &"'"
+		sDef = sDef & "	Group by "
+		sDef = sDef & "			A.cmpCd		,A.empCd			,Substring(A.bsYymm,1,4) "
+	
+
+		Set Rs = Dbcon.Execute(sDef)
+
+		%>	
+	<div class="searchbox">
+		<ul>
+			<li><span>■ 반영월</span><input type='text' name='prvDt'id='prvDt' class=input_s_30  value='<%=prvDt%>'/>&nbsp;<input type="button" id="btn_prvDt" value="" /></li>    
+			<li><button type="submit" class="btn btn-default" onclick="javascript:resultPay();">급여반영</button></li>   
+		</ul>
+	</div>
+		<div class="tb_list">
+		<table>
+			<caption>인사정보</caption>
+			<colgroup>
+			<!--
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+				<col style="width:20%;">
+			-->
+				<col style="width:25%;">
+				<col style="width:25%;">
+				<col style="width:25%;">
+				<col style="width:25%;">
+			</colgroup>
+			<tbody>
+			<tr> 
+				<td colspan="5" height="27" bgcolor="#e4e4e4" align="center" class="bold">건강보험 정산 상세내역</td>
+			</tr>
+			<tr> 
+				<th>지급년월</td>
+				<!--<th>보수<br>월액</td>-->
+				<th>납부<br>보험료</td>
+				<th>확정<br>보험료</td>
+				<th>차액</td>
+			</tr>
+			<%
+			If (Rs.EOF and Rs.BOF) Then
+			%>
+				<tr align="center" height="27"> 
+					<td bgcolor=ffffff colspan="5">상단의 확정보험료를 선택하여 주십시오</td>
+				</tr>
+			</table>
+			<%
+			Else
+				i = 1
+				While Not Rs.EOF 
+					
+			%>			
+			<tr align="center" height="22"> 
+				
+				<td class="text-center">
+                <input name="bsYymm<%=i%>" value="<%=Rs("bsYymm")%>" class="input_s" style="text-align:center;border:0px;" readonly size="8"></td>
+				<!--<td class="text-center" class="input_s"><%=Convert_FormatNumber(Rs("Nhi_Month_Amt"))%></td>-->
+				<td class="text-center"><input name="Nhi_Bef_Amt<%=i%>" class="input_s" value = "<%=Convert_FormatNumber(Rs("Nhi_Bef_Amt"))%>" size="9"></td>
+				<td class="text-center"><input name="Nhi_Deci_Amt<%=i%>" class="input_s" value = "<%=Convert_FormatNumber(Rs("Nhi_Deci_Amt"))%>" size="9"></td>
+				<td class="text-center" class="input_s"><%=Convert_FormatNumber(Rs("Nhi_Diff_Amt"))%></td>
+			</tr>
+			<%
+					Rs.MoveNext 
+					i = i + 1
+				wEnd
+			%>
+			</table>
+
+			<%
+			End If
+
+			Set Rs = Nothing
+			%>
+
+</form>
+
+
+</div>
+
+</div>
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvDt').monthpicker(options);
+
+   $('#btn_prvDt').bind('click', function () {
+      $('#prvDt').monthpicker('show');
+   });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvDt {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

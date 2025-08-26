@@ -1,0 +1,80 @@
+<%
+
+Process = chkRequest(Request("Process"),"x")
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+Item_sqnNmb = chkRequest(Request("Item_sqnNmb"),"9")
+Item_Name = Request("Item_Name")
+prv_Type = chkRequest(Request("prv_Type"),"x")
+cmrInt_Check = chkRequest(Request("cmrInt_Check"),"x")
+payStp_Check = chkRequest(Request("payStp_Check"),"x")
+Avg_Check1 = chkRequest(Request("Avg_Check1"),"x")
+Avg_Check2 = chkRequest(Request("Avg_Check2"),"x")
+Avg_Check3 = chkRequest(Request("Avg_Check3"),"x")
+Fixamt_Check = chkRequest(Request("Fixamt_Check"),"x")
+Nopay_Check = chkRequest(Request("Nopay_Check"),"x")
+TF_Code = chkRequest(Request("TF_Code"),"x")
+Fraction_Type = chkRequest(Request("Fraction_Type"),"x")
+Fraction_Proc = chkRequest(Request("Fraction_Proc"),"x")
+Per_Check = chkRequest(Request("Per_Check"),"x")
+empins_Check = chkRequest(Request("empins_Check"),"x")
+Cal_Expr = Request("Cal_Expr")
+manager_check = chkRequest(Request("manager_check"),"x")
+
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			Count(*)"
+sDef = sDef & "	From"
+sDef = sDef & "			tbl_m_habb"
+sDef = sDef & "	Where"
+sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "		and	Item_sqnNmb = '" & Item_sqnNmb & "'"
+	
+Set Rs = Dbcon.Execute (sDef)
+
+Dupl = Rs(0)
+
+Set Rs = Nothing
+
+If Process = "Insert" and Dupl <> "0" Then
+%>	
+<script langauge="javascript">
+alert("값이 중복되어 저장 하실 수 없습니다.");
+location.href = "aa31.exp?sqnNmb=<%=sqnNmb%>";
+</script>
+<%
+Else
+	sDef = ""
+	sDef = sDef & " Exec sp_tblmhabb_C107"
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & sqnNmb & "'"
+	sDef = sDef & "					,'" & Item_sqnNmb & "'"
+	sDef = sDef & "					,'" & Item_Name & "'"
+	sDef = sDef & "					,'" & prv_Type & "'"
+	sDef = sDef & "					,'" & payStp_Check & "'"
+	sDef = sDef & "					,'" & cmrInt_Check & "'"
+	sDef = sDef & "					,'" & Avg_Check1 & "'"
+	sDef = sDef & "					,'" & Avg_Check2 & "'"
+	sDef = sDef & "					,'" & Avg_Check3 & "'"
+	sDef = sDef & "					,'" & Fixamt_Check & "'"
+	sDef = sDef & "					,'" & Nopay_Check & "'"
+	sDef = sDef & "					,'" & TF_Code & "'"
+	sDef = sDef & "					,'" & Fraction_Type & "'"
+	sDef = sDef & "					,'" & Fraction_Proc & "'"
+	sDef = sDef & "					,'" & Per_Check & "'"
+	sDef = sDef & "					,'" & empins_Check & "'"
+	sDef = sDef & "					,'" & Cal_Expr & "'"
+	sDef = sDef & "					,'" & manager_check & "'"
+	sDef = sDef & "					,''"								'복사원본
+	sDef = sDef & "					,''"								'복사대상
+	sDef = sDef & "					,'" & Session("User_ID") & "'"
+	sDef = sDef & "					,'" & Process & "'"
+
+	Dbcon.Execute (sDef)
+End If
+%>
+<!--#include virtual="/include/dbclose.html" -->
+<script langauge="javascript">
+location.href = "aa31.kmf?sqnNmb=<%=sqnNmb%>";
+</script>

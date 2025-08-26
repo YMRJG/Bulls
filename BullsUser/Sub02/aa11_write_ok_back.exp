@@ -1,0 +1,81 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	arDate = Request("scharDate")
+	empCd = Request("empCd")
+'Response.write "aa" & arDate & "bb" & request("scmpCd1")
+'Response.end
+	
+	km = Request("km")
+	spboss = Request("spboss")
+	
+	newidx = request("newidx")
+	fctCd = request("fctCd")
+	fctNm = request("fctNm")
+
+If request("scmpCd1")<>"" Then
+newidx=1
+End if
+If request("scmpCd2")<>"" Then
+newidx=2
+End if
+If request("scmpCd3")<>"" Then
+newidx=3
+End if
+If request("scmpCd4")<>"" Then
+newidx=4
+End if
+If request("scmpCd5")<>"" Then
+newidx=5
+End if
+'Response.write "aa" & arDate & "ㅠㅠ" & newidx
+'R'esponse.end
+%>
+<form name="sform" action="aa11_write.exp" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>"/>
+	<input type="hidden" name="arDate" value="<%=arDate%>"/>
+</form>
+<%
+
+	For i = 1 To newidx
+
+		scmpCd = Request("scmpCd"&i)
+		memo = Request("memo"&i)
+		If scmpCd <> "" Then
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltplanbulls "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& arDate &"'"
+			sDef = sDef & " 				   ,'"& scmpCd &"'"
+			sDef = sDef & " 				   ,'"& i &"'"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,'"& memo &"'"
+			sDef = sDef & " 				   ,'"& spboss &"'"
+			sDef = sDef & " 				   ,'"& fctCd &"'"
+			sDef = sDef & " 				   ,'"& fctNm &"'"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,''"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+
+		End If
+
+	Next
+			'Response.end
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+
+<script language="javascript">
+////parent.fixture.document.location.href = "/include/Emp_List.exp";
+	document.sform.submit();
+	sform.submit();
+</script>

@@ -1,0 +1,37 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+hogubun=request("hogubun")
+%>
+<%If hogubun="휴가" then%>
+							<option value="">휴가종류</option>
+<%End if%>
+<%If hogubun="휴직" then%>
+							<option value="">휴직종류</option>
+<%End if%>
+	<%
+sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & "			smlCd,"
+								sDef = sDef & "			smlNm "
+								sDef = sDef & " From tbl_m_hada "
+								sDef = sDef & " Where cmpCd = 'C107' "
+								sDef = sDef & "	and lrgCd = 'hokind' "
+								sDef = sDef & "	and Ref_key1 = '"& hogubun &"' and UseYn ='Y' "
+
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" <%If hogubun = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+	

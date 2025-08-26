@@ -1,0 +1,87 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+empCd = Request("empCd")
+nmKrn = Request("nmKrn")
+Retire_dateS = Request("Retire_dateS")
+Retire_dateE = Request("Retire_dateE")
+
+
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 A.empCd "
+sDef = sDef & "			,B.nmKrn "
+sDef = sDef & "			,B.idNmb "
+sDef = sDef & "			,d.dprNm "
+sDef = sDef & "			,A.enter_date "
+sDef = sDef & "			,A.Retire_date "
+sDef = sDef & "			,A.Type_date"
+sDef = sDef & "			,IsNull(A.Actual_Amt,0) as Actual_Amt  "
+sDef = sDef & "			,IsNull(A.RP_TAXDELAY_AMT,0) as RP_TAXDELAY_AMT  "
+sDef = sDef & "			,IsNull(A.RP_cmpNm,'') as RP_cmpNm  "
+sDef = sDef & "			,IsNull(A.RP_REGI_NO,'') as RP_REGI_NO  "
+
+sDef = sDef & "			,(IsNull(A.Cur_Gpay,0) - IsNull(A.Cur_Honr_Gpay,0) - IsNull(A.Ad_Notice_Allow,0))    as  Gpay "
+sDef = sDef & "			,IsNull(A.TAX2016,0) as TAX2016  "
+sDef = sDef & "			,Floor(IsNull(A.TAX2016,0) / 10) as TAX2016_JUMIN ,count(*) over() as tcnt "
+
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faab A"
+sDef = sDef & "			Left Outer Join tbl_t_baab B	On A.cmpCd = B.cmpCd And A.empCd   = B.empCd "
+sDef = sDef & "			Left Outer Join tbl_m_haad d	On	b.cmpCd = d.cmpCd  And b.dprCd   = d.dprCd "
+
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd In (B.empCd) "
+sDef = sDef & "		And B.cmpCd = '"& cmpCd &"' and isnull(finishYn,'')='Y'"
+
+If Not (Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & "	And A.empCd = '"& empCd &"'"	
+End IF
+
+If Not (Trim(Retire_dateS) = "" or Trim(Retire_dateE) = "") Then
+	sDef = sDef & "	And A.Retire_date Between '"& Retire_dateS &"' and '"& Retire_dateE &"'"	
+End IF
+
+
+					Set Rs = dbcon.execute(sDef)
+vLoop=1
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("tcnt")
+
+						Do until Rs.EOF
+						
+%>
+								
+
+    [
+						"퇴직정산",
+						"확정급여",
+						"<%=Rs("empCd")%>",
+						"<%=Rs("nmKrn")%>",
+						"<%=Rs("dprNm")%>",
+						"<%=Rs("idNmb")%>",
+						"<%=Rs("enter_date")%>",
+						"<%=Rs("Retire_date")%>",
+						"<%=FormatNumber(Rs("Gpay"))%>",
+						"<%=FormatNumber(Rs("TAX2016"))%>",
+						"<%=FormatNumber(Rs("TAX2016_JUMIN"))%>",
+						"<%=FormatNumber(Rs("Actual_Amt"))%>",
+						"<%=Rs("RP_TAXDELAY_AMT")%>",
+						"<%=Rs("RP_cmpNm")%>",
+						"<%=Rs("RP_REGI_NO")%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				 End If
+				   Rs.Close
+				   Set Rs = Nothing
+%>
+  ]
+
+}

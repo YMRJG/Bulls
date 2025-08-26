@@ -1,0 +1,289 @@
+<!--#include virtual="./Uniqueinc/Dbcon.asp" -->
+<%
+'Option Explicit
+%>
+
+<%
+Dim	prvYymm,		sqnNmb,		ChRs,			j,			d
+Dim	i,				Limit_J,	Limit_D,		k
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+<meta name=ProgId content=FrontPage.Editor.Document>
+<meta name=Generator content="Microsoft FrontPage 6.0">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author>full2000</o:Author>
+  <o:LastAuthor>cyber04</o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2002-04-07T06:58:23Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:Version>10.2625</o:Version>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:9.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-charset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>약식히스토리집계</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>225</x:DefaultRowHeight>
+     <x:Print>
+      <x:ValidPrinterInfo/>
+      <x:PaperSizeIndex>9</x:PaperSizeIndex>
+      <x:HorizontalResolution>600</x:HorizontalResolution>
+      <x:VerticalResolution>600</x:VerticalResolution>
+     </x:Print>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+
+<body link=blue vlink=purple class=xl24>
+<table border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+<%
+Base_Year = Request("Base_Year")
+sqnNmb = Request("sqnNmb")
+cmpCd = request("cmpCd")
+
+'Response.write Base_Year
+'Response.end
+%>
+<tr>
+	<TD style='width:33pt'> 회사코드 </TD>
+	<TD style='width:33pt'> 사번 </TD>
+	<TD style='width:33pt'> 성명 </TD>
+	<TD style='width:33pt'> 지급년도 </TD>
+	<TD style='width:33pt'> 급여구분 </TD>
+	<TD style='width:33pt'> 지급총액 </TD>
+	<TD style='width:33pt'> 소득세 </TD>
+	<TD style='width:33pt'> 지방소득세 </TD>
+	<TD style='width:33pt'> 국민연금 </TD>
+	<TD style='width:33pt'> 건강보험 </TD>
+	<TD style='width:33pt'> 고용보험 </TD>
+	<TD style='width:33pt'> 기타비과세 </TD>
+	<TD style='width:33pt'> 야간근로비과세 </TD>
+	<TD style='width:33pt'> 국외근로비과세 </TD>
+	<TD style='width:33pt'> 연구비과세 </TD>
+	<TD style='width:33pt'> 미신고비과세 </TD>
+	<TD style='width:33pt'> 출산보육수당비과세 </TD>
+	<TD style='width:33pt'> 학자금비과세 </TD>
+	<TD style='width:33pt'> 취재수당비과세 </TD>
+	<TD style='width:33pt'> 법정기부금 </TD>
+	<TD style='width:33pt'> 지정기부금 </TD>
+	<TD style='width:33pt'> 외국인비과세 </TD>
+
+</tr>
+
+
+	
+<%
+
+'메인
+
+sDef = ""
+sDef = sDef & " Select 																"
+sDef = sDef & " 	IsNull(cmpCd,'')						As cmpCd				"
+sDef = sDef & " 	,IsNull(empCd,'')						As empCd				"
+sDef = sDef & " 	,IsNull(nmKrn,'')						As nmKrn				"
+sDef = sDef & " 	,'"& Base_Year &"'						As Base_Year			"
+sDef = sDef & " 	,IsNull(sqnNmb,'')						As sqnNmb				"
+sDef = sDef & " 	,IsNull(Sum(prvTotal),0)				As prvTotal			"
+sDef = sDef & " 	,IsNull(Sum(deduAmt1),0) 				As deduAmt1			"
+sDef = sDef & " 	,IsNull(Sum(deduAmt2),0) 				As deduAmt2			"
+sDef = sDef & " 	,IsNull(Sum(deduAmt3),0)				As deduAmt3 			"
+sDef = sDef & " 	,IsNull(Sum(deduAmt4),0)				As deduAmt4			"
+sDef = sDef & " 	,IsNull(Sum(deduAmt5),0)				As deduAmt5			"
+sDef = sDef & " 	,IsNull(Sum(Etc_TF_Amt),0)				As Etc_TF_Amt			"
+sDef = sDef & " 	,IsNull(Sum(Ngt_Wrk_TF_Amt),0)			As Ngt_Wrk_TF_Amt		"
+sDef = sDef & " 	,IsNull(Sum(Frgn_TF_Amt),0)				As Frgn_TF_Amt			"
+sDef = sDef & " 	,IsNull(Sum(Rd_TF_Amt),0)				As Rd_TF_Amt			"
+sDef = sDef & " 	,IsNull(Sum(No_Return_TF_Amt),0)		As No_Return_TF_Amt		"
+sDef = sDef & " 	,IsNull(Sum(Upbring_TF_Amt),0)			As Upbring_TF_Amt		"
+sDef = sDef & " 	,IsNull(Sum(SCHOOL_TF_AMT),0)			As SCHOOL_TF_AMT		"
+sDef = sDef & " 	,IsNull(Sum(COVER_TF_AMT),0)			As COVER_TF_AMT		"
+sDef = sDef & " 	,IsNull(Sum(Donationb),0)				As Donationb			"
+sDef = sDef & " 	,IsNull(Sum(Donationj),0)				As Donationj			"
+sDef = sDef & " 	,IsNull(Sum(Frgn_Wrk_TF_Amt),0)			As Frgn_Wrk_TF_Amt		"
+sDef = sDef & " From 																"
+sDef = sDef & " 		tbl_t_cbad														"
+sDef = sDef & " Where 																"
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'									"
+sDef = sDef & " 	and sqnNmb = '"& sqnNmb &"'										"
+sDef = sDef & " 	and prvYymm like '"& Base_Year &"%'							"
+sDef = sDef & " Group By															"
+sDef = sDef & " 	cmpCd 														"
+sDef = sDef & " 	,empCd 														"
+sDef = sDef & " 	,nmKrn 														"
+sDef = sDef & " 	,sqnNmb 														"
+
+'RESPONSE.WRITE SDEF
+
+
+
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+While Not Rs.EOF
+%>
+<tr>
+      <TD x:str><%=Rs(0)%></TD>
+      <TD x:str><%=Rs(1)%></TD>
+      <TD x:str><%=Rs(2)%></TD>
+      <TD x:str><%=Rs(3)%></TD>
+      <TD x:str><%=Rs(4)%></TD>
+      <TD><%=Rs(5)%></TD>      
+      <TD><%=Rs(6)%></TD>
+      <TD><%=Rs(7)%></TD>
+      <TD><%=Rs(8)%></TD>
+      <TD><%=Rs(9)%></TD>
+      <TD><%=Rs(10)%></TD>
+      <TD><%=Rs(11)%></TD>
+      <TD><%=Rs(12)%></TD>
+      <TD><%=Rs(13)%></TD>
+      <TD><%=Rs(14)%></TD>
+      <TD><%=Rs(15)%></TD>
+      <TD><%=Rs(16)%></TD>                  
+      <TD><%=Rs(17)%></TD>
+      <TD><%=Rs(18)%></TD>     
+      <TD><%=Rs(19)%></TD>
+      <TD><%=Rs(20)%></TD>
+      <TD><%=Rs(21)%></TD>
+</tr>
+<%
+Rs.MoveNext
+Wend
+%>
+
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=Pay.xls"
+
+Response.End
+%>
+</table>
+</body>
+</html>

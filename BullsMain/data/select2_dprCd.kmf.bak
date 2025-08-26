@@ -1,0 +1,75 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "results": [
+<%
+q=request("q")
+
+dprCd=request("dprCd")
+fctCd=request("fctCd")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 dprCd"
+sDef = sDef & "			,dprNm,count(*) over() as cnt "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_m_haad "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = 'C107'"
+'sDef = sDef & "		and Expire_Date = ''"
+'sDef = sDef & "		and	dprCd Not Like '% %'"
+If q<>"" then
+sDef=sDef&" and dprNm like '%"&q&"%'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+If dprCd<>"" then
+sDef=sDef&" and dprCd = '"&dprCd&"'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+
+If fctCd<>"" then
+sDef=sDef&" and fctCd = '"&fctCd&"'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+
+			      tcnt=oRs("cnt")
+
+				  Do until (oRs.EOF)
+
+
+
+					   dprCd=oRs("dprCd")
+					   dprNm=oRs("dprNm")
+
+					%>
+
+	{
+
+      "id": "<%=dprCd%>",
+      "text":"<%=dprNm%><%If request.servervariables("REMOTE_ADDR")=session("ip") then%>(<%=dprCd%>)<%End if%>"
+    } <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+
+					   Loop
+		   
+					   oRs.Close
+					   Set oRs = Nothing
+
+
+					 End If
+%>
+ 
+  ],
+"pagination": {
+    "more": true
+  }
+}

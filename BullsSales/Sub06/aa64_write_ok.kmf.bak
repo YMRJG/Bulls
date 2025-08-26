@@ -1,0 +1,540 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+'************************************파일 업로드******************************************
+Function FileAdd(File,empcd)
+
+Dim upd_clone, FileNameTemp_clone, AddFileNameTemp_clone
+
+
+'upd="F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd_clone ="D:\My_App\Custom\FD08\NewFiles\"&cmpCd&"\"
+'Path1 = "F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd="F:\Dong_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+'Path1 = "F:\New_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+
+'Path1 = SERVER.MapPath("\upload\bogo\" & session("empCd") & "\")'사번폴더
+Path1 = "F:\Dong_App\bullsUser\upload\bogo\"& empcd &"\"
+Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+'Response.write Path1
+'Response.end
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+   Set theFields = File ' UploadForm("afile")(1)
+
+	qFileName = theFields.RawFileName
+
+   FileSize = theFields.Length / 1024
+
+	if InStrRev(qFileName, ".") <> 0 then
+		FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+		ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+	else
+		FileOnly = qFileName
+		ExtOnly  = ""
+	end If
+
+  Path2 = Path1 & "\" & qFileName
+
+'Response.write Path2&"^"&qFileName & "<br>"
+'Response.End 
+
+  if theFields.FileExists then
+    afile = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(afile, ".") <> 0 then
+      FileOnly = Left(afile, InStrRev(afile, ".") - 1)
+      ExtOnly  = Mid(afile, InStrRev(afile, "."))
+    else
+      FileOnly = afile
+      ExtOnly  = ""
+    end If
+
+	If Ucase(Process) <> "DELETE" Then
+		If afile <> "" Then
+			If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".ppt" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".csv" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".psd" or Lcase(ExtOnly) = ".zip" or Lcase(ExtOnly) = ".rar" or Lcase(ExtOnly) = ".alz" or Lcase(ExtOnly) = ".pst" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".txt" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".pptx" or Lcase(ExtOnly) = ".docx" or Lcase(ExtOnly) = ".xlsb" or Lcase(ExtOnly) = ".xlt") Then
+				response.write "<script language='javascript'>"
+				response.write "alert('등록할 수 없는 확장자명입니다.');"
+	'			response.write "history.back();"
+				response.write "</script>"
+				response.end
+			End If
+		End If  
+	End If
+
+    Path2 = Path1 & "\" & afile
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  afile = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+      'Response.Write Path2 & " 저장완료"
+	  'response.end
+    end if
+  end If
+
+	If UploadForm("mode") = "0" Then'문의 처음 쓸때
+		'idx=iMaxidx
+		email=session("Email")
+		empCd=session("empCd")
+	 else'답변달때
+		email=UploadForm("email")
+		empCd=UploadForm("empCd")
+	 End if
+	'파일끝
+
+	FileAdd = qFileName
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+	idx = Request("idx")
+
+	If Process = "" Then
+		Process = Request("Process")
+	End If
+
+
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+	Path1 = SERVER.MapPath("\upload")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			 Max(Num) as MaxNum"
+	sDef = sDef & "			,Max(Ref) as MaxRef"
+	sDef = sDef & "			,Max(idx) as Maxidx"
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_board"
+	sDef = sDef & " Where "
+	sDef = sDef & "			1=1 "
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If IsNull(Rs("Maxidx")) Then
+		iMaxidx = 1
+	Else
+		iMaxidx = Rs("Maxidx") + 1
+	End If
+	
+	Set Rs = Nothing		
+
+	 sDef = "Select MAX(idx) from tbl_t_board where cmpCd = '"&Session("cmpCd")&"'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	If IsNULL(Rs(0)) Then
+		number = 1
+	else 
+		number = Rs(0) + 1
+	End If
+
+	If idx = "" Then
+		idx = UploadForm("idx")
+	End If
+
+	If Process = "" Then
+		Process = UploadForm("Process")
+	End If
+
+	if UploadForm("mode") = "1" then '답변쓰기
+		myref = UploadForm("ref")
+		newstep = 1
+	else '새글쓰기
+		myref = number
+		newstep = 0
+	end if
+
+	idx = UploadForm("idx")(1)
+	Subject = UploadForm("Title")(1)
+	boardCd=UploadForm("boardCd")
+	groupdocno = UploadForm("groupdocno")
+	gubun= UploadForm("gubun")
+	If groupdocno="" Then
+	groupdocno=No
+	End If
+	jasa= UploadForm("jasa")(1)
+	jasa = Replace(jasa,"'","`")
+	tasa= UploadForm("tasa")(1)
+	tasa = Replace(tasa,"'","`")
+	sobija= UploadForm("sobija")(1)
+	sobija = Replace(sobija,"'","`")
+	jean= UploadForm("jean")(1)
+	jean = Replace(jean,"'","`")
+	claim= UploadForm("claim")(1)
+	claim = Replace(claim,"'","`")
+'Response.write "aa:" & boardCd
+'Response.end
+
+	cmpCd = UploadForm("cmpCd")(1)
+	empCd = UploadForm("empCd")(1)
+	nmKrn = UploadForm("nmKrn")(1)
+	scmpCd = UploadForm("scmpCd")(1)
+	scmpNm= UploadForm("scmpNm")(1)
+	fctCd = UploadForm("fctCd")(1)
+	bogoDate = UploadForm("bogoDate")(1)
+
+	Fileattach = UploadForm("jFilename")(1)
+	Fileattach1 = UploadForm("jFilename1")(1)
+	Fileattach2 = UploadForm("jFilename2")(1)
+	Fileattach3 = UploadForm("jFilename3")(1)
+	Fileattach4 = UploadForm("jFilename4")(1)
+	Fileattach5 = UploadForm("jFilename5")(1)
+	Fileattach6 = UploadForm("jFilename6")(1)
+	Fileattach7 = UploadForm("jFilename7")(1)
+	Fileattach8 = UploadForm("jFilename8")(1)
+	Fileattach9 = UploadForm("jFilename9")(1)
+	Fileattach = UploadForm("tFilename")(1)
+	Fileattach1 = UploadForm("tFilename1")(1)
+	Fileattach2 = UploadForm("tFilename2")(1)
+	Fileattach3 = UploadForm("tFilename3")(1)
+	Fileattach4 = UploadForm("tFilename4")(1)
+	Fileattach5 = UploadForm("tFilename5")(1)
+	Fileattach6 = UploadForm("tFilename6")(1)
+	Fileattach7 = UploadForm("tFilename7")(1)
+	Fileattach8 = UploadForm("tFilename8")(1)
+	Fileattach9 = UploadForm("tFilename9")(1)
+	Fileattach = UploadForm("sFilename")(1)
+	Fileattach1 = UploadForm("sFilename1")(1)
+	Fileattach2 = UploadForm("sFilename2")(1)
+	Fileattach3 = UploadForm("sFilename3")(1)
+	Fileattach4 = UploadForm("sFilename4")(1)
+	Fileattach5 = UploadForm("sFilename5")(1)
+	Fileattach6 = UploadForm("sFilename6")(1)
+	Fileattach7 = UploadForm("sFilename7")(1)
+	Fileattach8 = UploadForm("sFilename8")(1)
+	Fileattach9 = UploadForm("sFilename9")(1)
+	Fileattach = UploadForm("pFilename")(1)
+	Fileattach1 = UploadForm("pFilename1")(1)
+	Fileattach2 = UploadForm("pFilename2")(1)
+	Fileattach3 = UploadForm("pFilename3")(1)
+	Fileattach4 = UploadForm("pFilename4")(1)
+	Fileattach5 = UploadForm("pFilename5")(1)
+	Fileattach6 = UploadForm("pFilename6")(1)
+	Fileattach7 = UploadForm("pFilename7")(1)
+	Fileattach8 = UploadForm("pFilename8")(1)
+	Fileattach9 = UploadForm("pFilename9")(1)
+
+	Fileattach = UploadForm("cFilename")(1)
+	Fileattach1 = UploadForm("cFilename1")(1)
+	Fileattach2 = UploadForm("cFilename2")(1)
+	Fileattach3 = UploadForm("cFilename3")(1)
+	Fileattach4 = UploadForm("cFilename4")(1)
+	Fileattach5 = UploadForm("cFilename5")(1)
+	Fileattach6 = UploadForm("cFilename6")(1)
+	Fileattach7 = UploadForm("cFilename7")(1)
+	Fileattach8 = UploadForm("cFilename8")(1)
+	Fileattach9 = UploadForm("cFilename9")(1)
+
+'	nFile = FileAdd(Fileattach)
+'	nFile1 = FileAdd(Fileattach1)
+'	nFile2 = FileAdd(Fileattach2)
+'	nFile3 = FileAdd(Fileattach3)
+'	nFile4 = FileAdd(Fileattach4)
+'	nFile5 = FileAdd(Fileattach5)
+'	nFile6 = FileAdd(Fileattach6)
+'	nFile7 = FileAdd(Fileattach7)
+'	nFile8 = FileAdd(Fileattach8)
+'	nFile9 = FileAdd(Fileattach9)
+
+	jFile = FileAdd(UploadForm("jFilename")(1),UploadForm("empCd")(1))
+	jFile1 = FileAdd(UploadForm("jFilename1")(1),UploadForm("empCd")(1))
+	jFile2 = FileAdd(UploadForm("jFilename2")(1),UploadForm("empCd")(1))
+	jFile3 = FileAdd(UploadForm("jFilename3")(1),UploadForm("empCd")(1))
+	jFile4 = FileAdd(UploadForm("jFilename4")(1),UploadForm("empCd")(1))
+	jFile5 = FileAdd(UploadForm("jFilename5")(1),UploadForm("empCd")(1))
+	jFile6 = FileAdd(UploadForm("jFilename6")(1),UploadForm("empCd")(1))
+	jFile7 = FileAdd(UploadForm("jFilename7")(1),UploadForm("empCd")(1))
+	jFile8 = FileAdd(UploadForm("jFilename8")(1),UploadForm("empCd")(1))
+	jFile9 = FileAdd(UploadForm("jFilename9")(1),UploadForm("empCd")(1))
+	tFile = FileAdd(UploadForm("tFilename")(1),UploadForm("empCd")(1))
+	tFile1 = FileAdd(UploadForm("tFilename1")(1),UploadForm("empCd")(1))
+	tFile2 = FileAdd(UploadForm("tFilename2")(1),UploadForm("empCd")(1))
+	tFile3 = FileAdd(UploadForm("tFilename3")(1),UploadForm("empCd")(1))
+	tFile4 = FileAdd(UploadForm("tFilename4")(1),UploadForm("empCd")(1))
+	tFile5 = FileAdd(UploadForm("tFilename5")(1),UploadForm("empCd")(1))
+	tFile6 = FileAdd(UploadForm("tFilename6")(1),UploadForm("empCd")(1))
+	tFile7 = FileAdd(UploadForm("tFilename7")(1),UploadForm("empCd")(1))
+	tFile8 = FileAdd(UploadForm("tFilename8")(1),UploadForm("empCd")(1))
+	tFile9 = FileAdd(UploadForm("tFilename9")(1),UploadForm("empCd")(1))
+	sFile = FileAdd(UploadForm("sFilename")(1),UploadForm("empCd")(1))
+	sFile1 = FileAdd(UploadForm("sFilename1")(1),UploadForm("empCd")(1))
+	sFile2 = FileAdd(UploadForm("sFilename2")(1),UploadForm("empCd")(1))
+	sFile3 = FileAdd(UploadForm("sFilename3")(1),UploadForm("empCd")(1))
+	sFile4 = FileAdd(UploadForm("sFilename4")(1),UploadForm("empCd")(1))
+	sFile5 = FileAdd(UploadForm("sFilename5")(1),UploadForm("empCd")(1))
+	sFile6 = FileAdd(UploadForm("sFilename6")(1),UploadForm("empCd")(1))
+	sFile7 = FileAdd(UploadForm("sFilename7")(1),UploadForm("empCd")(1))
+	sFile8 = FileAdd(UploadForm("sFilename8")(1),UploadForm("empCd")(1))
+	sFile9 = FileAdd(UploadForm("sFilename9")(1),UploadForm("empCd")(1))
+	pFile = FileAdd(UploadForm("pFilename")(1),UploadForm("empCd")(1))
+	pFile1 = FileAdd(UploadForm("pFilename1")(1),UploadForm("empCd")(1))
+	pFile2 = FileAdd(UploadForm("pFilename2")(1),UploadForm("empCd")(1))
+	pFile3 = FileAdd(UploadForm("pFilename3")(1),UploadForm("empCd")(1))
+	pFile4 = FileAdd(UploadForm("pFilename4")(1),UploadForm("empCd")(1))
+	pFile5 = FileAdd(UploadForm("pFilename5")(1),UploadForm("empCd")(1))
+	pFile6 = FileAdd(UploadForm("pFilename6")(1),UploadForm("empCd")(1))
+	pFile7 = FileAdd(UploadForm("pFilename7")(1),UploadForm("empCd")(1))
+	pFile8 = FileAdd(UploadForm("pFilename8")(1),UploadForm("empCd")(1))
+	pFile9 = FileAdd(UploadForm("pFilename9")(1),UploadForm("empCd")(1))
+	cFile = FileAdd(UploadForm("cFilename")(1),UploadForm("empCd")(1))
+	cFile1 = FileAdd(UploadForm("cFilename1")(1),UploadForm("empCd")(1))
+	cFile2 = FileAdd(UploadForm("cFilename2")(1),UploadForm("empCd")(1))
+	cFile3 = FileAdd(UploadForm("cFilename3")(1),UploadForm("empCd")(1))
+	cFile4 = FileAdd(UploadForm("cFilename4")(1),UploadForm("empCd")(1))
+	cFile5 = FileAdd(UploadForm("cFilename5")(1),UploadForm("empCd")(1))
+	cFile6 = FileAdd(UploadForm("cFilename6")(1),UploadForm("empCd")(1))
+	cFile7 = FileAdd(UploadForm("cFilename7")(1),UploadForm("empCd")(1))
+	cFile8 = FileAdd(UploadForm("cFilename8")(1),UploadForm("empCd")(1))
+	cFile9 = FileAdd(UploadForm("cFilename9")(1),UploadForm("empCd")(1))
+'Response.write "aa" & nFile
+'Response.end
+
+	
+Select Case UCase(Process)
+
+	Case "INSERT"
+	
+		WriteDate = Now()
+		
+		sDef = "INSERT INTO tbl_t_board (idx,cmpCd,fctCd,empCd,nmKrn,qForumID,scmpCd,Subject,Ref,Step,ref_step,Num,Hit,jasa,tasa,sobija,jean,bogodate,boardCd"
+		sDef = sDef & " , jFileName,jFileName1,jFileName2,jFileName3,jFileName4,jFileName5,jFileName6,jFileName7,jFileName8,jFileName9"
+		sDef = sDef & " , tFileName,tFileName1,tFileName2,tFileName3,tFileName4,tFileName5,tFileName6,tFileName7,tFileName8,tFileName9"
+		sDef = sDef & " , sFileName,sFileName1,sFileName2,sFileName3,sFileName4,sFileName5,sFileName6,sFileName7,sFileName8,sFileName9"
+		sDef = sDef & " , pFileName,pFileName1,pFileName2,pFileName3,pFileName4,pFileName5,pFileName6,pFileName7,pFileName8,pFileName9"
+		sDef = sDef & " , cFileName,cFileName1,cFileName2,cFileName3,cFileName4,cFileName5,cFileName6,cFileName7,cFileName8,cFileName9,dprCd,claim"
+		sDef = sDef & " ) VALUES "
+		sDef = sDef & "(" & iMaxidx & " "
+		sDef = sDef & ",'" & cmpCd & "'"
+		sDef = sDef & ",'" & fctCd & "'"
+		sDef = sDef & ",'" & empCd & "'"
+		sDef = sDef & ",'" & nmKrn & "'"
+		sDef = sDef & ",'" & ForumID & "'"
+		sDef = sDef & ",'" & scmpCd & "'"
+		sDef = sDef & ",'" & Subject & "'"
+		sDef = sDef & ",'" & myref & "'"
+		sDef = sDef & ",'" & newstep & "'"
+		sDef = sDef & ",'" & newref_step & "'"
+		sDef = sDef & ",'" & number & "'" 
+		sDef = sDef & ",'" & 1 & "'"
+		sDef = sDef & ",'" & jasa & "'"
+		sDef = sDef & ",'" & tasa & "'"
+		sDef = sDef & ",'" & sobija & "'"
+		sDef = sDef & ",'" & jean & "'"
+		sDef = sDef & ",'" & Date() & "'"
+		sDef = sDef & ",'" & boardCd & "' "
+		sDef = sDef & ",'" & jFile & "'"
+		sDef = sDef & ",'" & jFile1 & "' " 
+		sDef = sDef & ",'" & jFile2 & "' " 
+		sDef = sDef & ",'" & jFile3 & "' " 
+		sDef = sDef & ",'" & jFile4 & "' "
+		sDef = sDef & ",'" & jFile5 & "' " 
+		sDef = sDef & ",'" & jFile6 & "' " 
+		sDef = sDef & ",'" & jFile7 & "' "
+		sDef = sDef & ",'" & jFile8 & "' "
+		sDef = sDef & ",'" & jFile9 & "' "
+		sDef = sDef & ",'" & tFile & "'"
+		sDef = sDef & ",'" & tFile1 & "' " 
+		sDef = sDef & ",'" & tFile2 & "' " 
+		sDef = sDef & ",'" & tFile3 & "' " 
+		sDef = sDef & ",'" & tFile4 & "' "
+		sDef = sDef & ",'" & tFile5 & "' " 
+		sDef = sDef & ",'" & tFile6 & "' " 
+		sDef = sDef & ",'" & tFile7 & "' "
+		sDef = sDef & ",'" & tFile8 & "' "
+		sDef = sDef & ",'" & tFile9 & "' "
+		sDef = sDef & ",'" & sFile & "'"
+		sDef = sDef & ",'" & sFile1 & "' " 
+		sDef = sDef & ",'" & sFile2 & "' " 
+		sDef = sDef & ",'" & sFile3 & "' " 
+		sDef = sDef & ",'" & sFile4 & "' "
+		sDef = sDef & ",'" & sFile5 & "' " 
+		sDef = sDef & ",'" & sFile6 & "' " 
+		sDef = sDef & ",'" & sFile7 & "' "
+		sDef = sDef & ",'" & sFile8 & "' "
+		sDef = sDef & ",'" & sFile9 & "' "
+		sDef = sDef & ",'" & pFile & "'"
+		sDef = sDef & ",'" & pFile1 & "' " 
+		sDef = sDef & ",'" & pFile2 & "' " 
+		sDef = sDef & ",'" & pFile3 & "' " 
+		sDef = sDef & ",'" & pFile4 & "' "
+		sDef = sDef & ",'" & pFile5 & "' " 
+		sDef = sDef & ",'" & pFile6 & "' " 
+		sDef = sDef & ",'" & pFile7 & "' "
+		sDef = sDef & ",'" & pFile8 & "' "
+		sDef = sDef & ",'" & pFile9 & "' "
+		sDef = sDef & ",'" & cFile & "'"
+		sDef = sDef & ",'" & cFile1 & "' " 
+		sDef = sDef & ",'" & cFile2 & "' " 
+		sDef = sDef & ",'" & cFile3 & "' " 
+		sDef = sDef & ",'" & cFile4 & "' "
+		sDef = sDef & ",'" & cFile5 & "' " 
+		sDef = sDef & ",'" & cFile6 & "' " 
+		sDef = sDef & ",'" & cFile7 & "' "
+		sDef = sDef & ",'" & cFile8 & "' "
+		sDef = sDef & ",'" & cFile9 & "' "
+		sDef = sDef & ",'" & session("dprCd") & "' "
+		sDef = sDef & ",'" & claim & "' "
+		sDef = sDef & ") "
+
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+%>
+		<script language="javascript">
+			alert("게시물을 등록하였습니다.");
+			document.location="/Sub06/aaF64.kmf?boardcd=<%=boardcd%>&<%=MainParam%>"
+		</script>
+<%
+	Case "UPDATE"
+		
+		sDef = ""
+		sDef = sDef & " Update tbl_t_board Set"
+	
+			sDef = sDef & " 		scmpCd='"&scmpCd&"',"
+			sDef = sDef & " 		scmpNm='"&scmpNm&"',"
+			sDef = sDef & " 		bogoDate='"&bogoDate&"',"
+		If jFile <> "" Then
+			sDef = sDef & " 		jFilename='"&jFile&"',"
+		End If
+		If jFile1 <> "" Then
+			sDef = sDef & " 		jFilename1='"&jFile1&"',"
+		End If
+		If jFile2 <> "" Then
+			sDef = sDef & " 		jFilename2='"&jFile2&"',"
+		End If
+		If jFile3 <> "" Then
+			sDef = sDef & " 		jFilename3='"&jFile3&"',"
+		End If
+		If jFile4 <> "" Then
+			sDef = sDef & " 		jFilename4='"&jFile4&"',"
+		End If
+		If tFile <> "" Then
+			sDef = sDef & " 		tFilename='"&tFile&"',"
+		End If
+		If tFile1 <> "" Then
+			sDef = sDef & " 		tFilename1='"&tFile1&"',"
+		End If
+		If tFile2 <> "" Then
+			sDef = sDef & " 		tFilename2='"&tFile2&"',"
+		End If
+		If tFile3 <> "" Then
+			sDef = sDef & " 		tFilename3='"&tFile3&"',"
+		End If
+		If tFile4 <> "" Then
+			sDef = sDef & " 		tFilename4='"&tFile4&"',"
+		End If
+		If sFile <> "" Then
+			sDef = sDef & " 		sFilename='"&sFile&"',"
+		End If
+		If sFile1 <> "" Then
+			sDef = sDef & " 		sFilename1='"&sFile1&"',"
+		End If
+		If sFile2 <> "" Then
+			sDef = sDef & " 		sFilename2='"&sFile2&"',"
+		End If
+		If sFile3 <> "" Then
+			sDef = sDef & " 		sFilename3='"&sFile3&"',"
+		End If
+		If sFile4 <> "" Then
+			sDef = sDef & " 		sFilename4='"&sFile4&"',"
+		End If
+		If pFile <> "" Then
+			sDef = sDef & " 		pFilename='"&pFile&"',"
+		End If
+		If pFile1 <> "" Then
+			sDef = sDef & " 		pFilename1='"&pFile1&"',"
+		End If
+		If pFile2 <> "" Then
+			sDef = sDef & " 		pFilename2='"&pFile2&"',"
+		End If
+		If pFile3 <> "" Then
+			sDef = sDef & " 		pFilename3='"&pFile3&"',"
+		End If
+		If pFile4 <> "" Then
+			sDef = sDef & " 		pFilename4='"&pFile4&"',"
+		End If
+		If cFile <> "" Then
+			sDef = sDef & " 		cFilename='"&cFile&"',"
+		End If
+		If cFile1 <> "" Then
+			sDef = sDef & " 		cFilename1='"&cFile1&"',"
+		End If
+		If cFile2 <> "" Then
+			sDef = sDef & " 		cFilename2='"&cFile2&"',"
+		End If
+		If cFile3 <> "" Then
+			sDef = sDef & " 		cFilename3='"&cFile3&"',"
+		End If
+		If cFile4 <> "" Then
+			sDef = sDef & " 		cFilename4='"&cFile4&"',"
+		End If
+		
+		sDef = sDef & " 			jasa = '" & jasa & "', "
+		sDef = sDef & " 			tasa = '" & tasa & "', "
+		sDef = sDef & " 			sobija = '" & sobija & "', "
+		sDef = sDef & " 			jean = '" & jean & "', "
+		sDef = sDef & " 			claim = '" & claim & "'"
+	
+		sDef = sDef & " Where"
+		sDef = sDef & " 			idx = '"& idx & "'"
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+%>
+		<script language="javascript">
+			alert("자료를 수정하였습니다.");
+			document.location="/Sub06/aaF64_view.kmf?idx=<%=idx%>"
+		</script>
+<%		
+	Case "DELETE"
+
+		sDef = ""
+		sDef = sDef & " Delete From tbl_t_board  "
+		sDef = sDef & " Where idx = '" & idx & "'"
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+%>
+	
+		<script language="javascript">
+			alert("자료를 삭제하였습니다.");
+			document.location="/Sub06/aaF64.kmf"
+		</script>
+<%
+End Select
+%>
+<html>
+<head>
+<title>::급여센터::</title>
+</head>
+<body oncontextmenu='return false' ondragstart='return false' onselectstart='return false' >
+</body>
+</html>

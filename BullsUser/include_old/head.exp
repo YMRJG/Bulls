@@ -1,0 +1,325 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+
+	page = request("page")
+	sn=Request.ServerVariables("script_name")
+	nmKrn = request("nmKrn")
+	prvYymm = request("prvYymm")
+	prvDt = request("prvDt")
+	sqnNmb = request("sqnNmb")
+	cmpCd = request("cmpCd")
+	empCd=request("empCd")
+	empCd1=request("empCd1")
+	empCd2=request("empCd2")
+	Print_No = Request("Print_No")
+	Submit_Place = Request("Submit_Place")
+	Use = Request("Use")
+	wrkstate = Request("wrkState")
+	userid = Session("userid")
+	If cmpCd="" Then
+	cmpCd=Session("cmpCd")
+	End if
+	If cmpCd = "" Then
+	
+
+%>
+		<script>
+		alert("자동 로그아웃 되었습니다.");
+		location.href="/";
+		</script>
+<%
+	Response.end
+	End if
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		isnull(group_code,'') as group_code,cmpNm"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_m_haab"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+		
+		Set Rs = Dbcon.execute(sdef)
+		
+		If Not (Rs.Eof or Rs.Bof) Then
+			Group_Code = Rs("Group_Code")
+			cmpNm = Rs("cmpNm")
+		End If
+		
+		Set Rs = Nothing
+%>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>유니크페이 실시간,온라인 전자근로계약</title>
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+  <!-- Bootstrap 3.3.7 -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap/dist/css/bootstrap.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="/AL/bower_components/font-awesome/css/font-awesome.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="/AL/bower_components/Ionicons/css/ionicons.min.css">
+  <!-- DataTables -->
+  <link rel="stylesheet" href="/AL/bower_components/datatables.net-bs/css/dataTables.bootstrap.min.css">
+  <!-- daterange picker -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap-daterangepicker/daterangepicker.css">
+  <!-- bootstrap datepicker -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css">
+  <!-- iCheck for checkboxes and radio inputs -->
+  <link rel="stylesheet" href="/AL/plugins/iCheck/all.css">
+  <!-- Bootstrap Color Picker -->
+  <link rel="stylesheet" href="/AL/bower_components/bootstrap-colorpicker/dist/css/bootstrap-colorpicker.min.css">
+  <!-- Bootstrap time Picker -->
+  <link rel="stylesheet" href="/AL/plugins/timepicker/bootstrap-timepicker.min.css">
+  <!-- Select2 -->
+  <link rel="stylesheet" href="/AL/bower_components/select2/dist/css/select2.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="/AL/dist/css/AdminLTE.min.css">
+  <!-- AdminLTE Skins. Choose a skin from the css/skins
+       folder instead of downloading all of them to reduce the load. -->
+  <link rel="stylesheet" href="/AL/dist/css/skins/_all-skins.min.css">
+  <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+  <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+  <!--[if lt IE 9]>
+  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+  <![endif]-->
+
+  <!-- Google Font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic">
+
+<!--하단 푸터 인클루드 -->
+
+
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+
+
+
+<!--[if lt IE 9]>
+<script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+<![endif]-->
+
+<script language="javascript">
+
+// 쿠키값 가져오기
+function getCookies(key)
+{
+  var cook = document.cookie + ";";
+  var idx =  cook.indexOf(key, 0);
+  var val = "";
+
+  if(idx != -1)
+  {
+	cook = cook.substring(idx, cook.length);
+	begin = cook.indexOf("=", 0) + 1;
+	end = cook.indexOf(";", begin);
+	val = unescape( cook.substring(begin, end) );
+}
+  return val;
+}
+
+// 쿠키값 설정
+function setCookie(name, value, expiredays)
+{
+  var today = new Date();
+  today.setDate( today.getDate() + expiredays );
+  document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + today.toGMTString() + ";"
+}
+
+</script>
+<script>
+/*인사관리화면 레이어로 띄우기*/
+ 
+    function updateTips( t ) {
+      tips
+        .text( t )
+        .addClass( "ui-state-highlight" );
+      setTimeout(function() {
+        tips.removeClass( "ui-state-highlight", 1500 );
+      }, 500 );
+    }
+ 
+    function checkLength( o, n, min, max ) {
+      if ( o.val().length > max || o.val().length < min ) {
+        o.addClass( "ui-state-error" );
+        updateTips( "Length of " + n + " must be between " +
+          min + " and " + max + "." );
+        return false;
+      } else {
+        return true;
+      }
+    }
+ 
+    function checkRegexp( o, regexp, n ) {
+      if ( !( regexp.test( o.val() ) ) ) {
+        o.addClass( "ui-state-error" );
+        updateTips( n );
+        return false;
+      } else {
+        return true;
+      }
+    }
+   function addUser() {
+      var valid = true;
+      allFields.removeClass( "ui-state-error" );
+
+      return valid;
+    }
+
+   function addTable() {
+      var valid = true;
+      allFields.removeClass( "ui-state-error1" );
+
+      return valid;
+    }
+
+
+  </script>
+<script language="javascript">
+	var beforeStep = 0;   
+	var b_upper = 0;
+	var b_lower = 0;
+	var b_number = 0;
+	var b_special = 0;
+
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+function fnAesEncrypt(){
+ 
+	var aesUtil = new AesUtil(128);
+    var _encodeEmpNO = aesUtil.encode("201604");
+
+	//alert("Encrypt String : " + _encodeEmpNO);
+}
+function aalert(val) {
+if (val=="A001")
+{
+alert("표준근로계약서가 준비가 안되어있습니다.");
+return;
+}
+if (val=="A002")
+{
+alert("연봉근로계약서가 준비가 안되어있습니다.");
+return;
+}
+if (val=="A003")
+{
+alert("5인이하근로계약서가 준비가 안되어있습니다.");
+return;
+}
+if (val=="A004")
+{
+alert("임금근로계약서가 준비가 안되어있습니다.");
+return;
+}
+if (val=="k")
+{
+alert("데모버젼에서는 사용할 수 없는 기능 입니다.");
+return;
+}
+
+}
+function Print(){
+
+	if(confirm("근로계약서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"TEST",formName:"contract001_DEMO_NOSAVE",COM_CODE:"<%=Com_Code%>",EMP_NO:"<%=Emp_No%>",DOCNO:'A001'}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+	}
+	return;
+}	
+function Print1(){
+
+	if(confirm("연봉근로계약서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"TEST",formName:"ai-work-contract_DEMO_NOSAVE",COM_CODE:"<%=Com_Code%>",EMP_NO:"<%=Emp_No%>",DOCNO:'A002'}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+	}
+	return;
+}	
+function Print2(){
+
+	if(confirm("5인이하근로계약서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"TEST",formName:"su-contract-jw_DEMO_NOSAVE",COM_CODE:"<%=Com_Code%>",EMP_NO:"<%=Emp_No%>",DOCNO:'A003'}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+	}
+	return;
+}
+function Print3(){
+
+	if(confirm("임금근로계약서를 미리보기 하시겠습니까?")){
+			var _params_enc = {projectName:"TEST",formName:"su-pay-jw_DEMO_NOSAVE",COM_CODE:"<%=Com_Code%>",EMP_NO:"<%=Emp_No%>",DOCNO:'A004'}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+	}
+	return;
+}	
+</script>
+<!-- 리포트2.0 로그분석코드 시작 -->
+<script type="text/javascript">
+var sTime = new Date().getTime();
+(function(i,s,o,g,r,a,m){i['webObject']=g;i['webUid']=r;a=s.createElement(o),m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)})
+(window,document,'script','//yyyyjs81.weblog.cafe24.com/weblog.js?v='+sTime,'yyyyjs81_3');
+</script>
+<!-- 리포트2.0  로그분석코드 완료 -->
+<script language="javascript" runat="server" src="/Sub01/JSON_JS.asp"></script>
+  <style>
+    .example-modal .modal {
+      position: relative;
+      top: auto;
+      bottom: auto;
+      right: auto;
+      left: auto;
+      display: block;
+      z-index: 1;
+    }
+
+    .example-modal .modal {
+      background: transparent !important;
+    }
+  </style>
+</head>

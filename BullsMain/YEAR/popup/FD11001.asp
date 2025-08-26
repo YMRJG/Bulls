@@ -1,0 +1,408 @@
+<!--#include virtual="/COMMON/DBConnect.asp"-->
+<!--#include virtual="/COMMON/BoraScript.asp"-->
+<html>
+<head>
+<title>의료비등록</title>
+<link href="/common/basic.css" rel="stylesheet" type="text/css">
+<meta http-equiv="Content-Type" content="text/html; charset=euc-kr">
+<script language="javascript">
+
+/******* 자료사전 *******/
+function dataViewerSet(fieldName)
+{
+
+		/**** 사원번호자료사전 *****/
+		if(fieldName == "S2_JUMIN_NO"){
+			var BoraData = new DataDictionary("D_TB6004_1_2006");
+			BoraData.addCondition(new Condition("A.BASE_YEAR", OPERATION_EQUALS,"'" + getValue("S1_BASE_YEAR") + "'"));
+			BoraData.addPara("PARA1", getValue("S1_BASE_YEAR"));
+			BoraData.addPara("EMP_NO",getValue("S1_EMP_NO"));
+			BoraData.addMapping("S2_JUMIN_NO", "JUMIN_NO");
+			BoraData.addMapping("S2_K_NAME", "K_NAME");
+			BoraData.addMapping("S2_HANDI", "HANDI");
+			/*
+			BoraData.addMapping("S2_RELATION", "RELATION");
+			BoraData.addMapping("S2_RELATION_NAME", "RELATION_NAME");
+			*/
+			BoraData.addMapping("S2_TAX_DEDU_NUM", "NUM");
+			
+			BoraData.addCurrentField("A.JUMIN_NO");
+			BoraData.addSecondField("A.K_NAME");
+
+			BoraData.addSheetWidth("400");
+			BoraData.addSheetHeight("500");
+			return BoraData;
+		}
+		
+
+}
+
+function beforeSearchData(){
+/*
+	if (getValue("S1_FAC_CODE") ==""){
+		alert("사업장은 필수입력사항입니다.");
+		document.getElementById("S1_FAC_CODE").focus();
+		return;
+	}
+	if(getValue("S1_WORK_YYMM") == ""){
+		alert("근무년월은 필수입력사항입니다.");
+		document.getElementById("S1_WORK_YYMM").focus();
+		return;
+	} 
+	
+	if(getValue("S1_EMP_NO") == ""){
+		alert("사원코드는 필수입력사항입니다.");
+		document.getElementById("S1_EMP_NO").focus();
+		return;
+	} 	
+*/
+	return true;
+}
+function CHECK_REGI(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 3){
+			el.value = el.value + "-";
+		}else if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+
+	}
+	return;
+}
+function ADDHYPEN(el){
+
+	var strNo = el.value;
+	while(strNo.indexOf("-")!=-1){
+		strNo = strNo.replace("-","");
+	}
+	if(strNo.length==0){
+		return;
+	}
+	strNo = strNo.substring(0,3) + "-" + strNo.substring(3,5) + "-" + strNo.substring(5,10);
+	el.value = strNo;
+}
+function AUTOHYPEN(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+function beforeSendData(){
+	var rcnt = BoraScreen.getScreenInfo(2, "record_counter");
+	var sumamt = 0;
+	var spectamt = 0;
+	for(var i=1;i<=rcnt;i++){
+		var conf = getFieldValue("S2_BORA_CONFIRM",i);
+		var mode = getFieldValue("S2_BORA_MODE",i);
+		var tamt = getFieldValue("S2_MEDI_COST",i);
+		var camt = getFieldValue("S2_MEDI_CARD_COST",i);		
+		var spect = getFieldValue("S2_MEDI_SPECT",i);
+		
+		while(tamt.indexOf(",")!=-1){
+			tamt = tamt.replace(",","");
+		}
+		while(camt.indexOf(",")!=-1){
+			camt = camt.replace(",","");
+		}
+/*		
+		sumamt = sumamt + eval(tamt);
+		if(spect=="Y"){
+			spectamt = spectamt + eval(tamt);
+		}
+*/
+
+		if(conf=="Y"){
+			var jno = getFieldValue("S2_JUMIN_NO",i);
+			var rno = getFieldValue("S2_MEDI_REGI_NO",i);
+			
+			//의료비금액 체크 현금또는 신용카드 둘중하나에는 금액이 존재해야 함.
+			//if( eval(tamt) + eval(camt) == 0 ) {
+			//	alert("현금사용액 또는 신용카드사용액 둘 중 한곳은 의료비금액을 입력하여야 합니다.");		
+			//	document.getElementById("S2_TROW" + i + "_MEDI_COST").focus();		
+			//	return false;			
+			//}
+
+			//사업자등록번호 체크
+			if(Regi_Check(rno)){
+				
+			}else{
+				alert("사업자번호가 잘못되었습니다");		
+				document.getElementById("S2_TROW" + i + "_MEDI_REGI_NO").focus();		
+				return false;
+			}
+
+		}
+	}	
+	return true;
+}
+function afterDeleteData(){
+	//UpdateMaster();  //트리거에 의한 업데이트 처리로 UPDATEMASTER 주석처리 2006-11-02 송철수
+	meUnload();
+	SearchData();
+	return true;
+}
+function afterSendData(){
+	//UpdateMaster();  //트리거에 의한 업데이트 처리로 UPDATEMASTER 주석처리 2006-11-02 송철수
+	meUnload();
+	SearchData();
+	return true;
+}
+function UpdateMaster(){
+	var BoraData = new DataDictionary("G_FD11001_1");
+	BoraData.sheet = "1";
+	BoraData.controltype = "F";
+	BoraData.addPara("PARA1",getValue("S1_BASE_YEAR"));
+	BoraData.addPara("EMP_NO",getValue("S1_EMP_NO"));
+	var DataValue = SelectData(BoraData);
+	
+	var mcost1 = SelectValue(DataValue,"MEDI_COST1");
+	var mcost2 = SelectValue(DataValue,"MEDI_COST2");
+	var mcost3 = SelectValue(DataValue,"MEDI_COST3");
+
+	if(opener!=null){
+		if (opener.form.Medi_Cost1 != null){
+			
+			opener.form.Medi_Cost1.value = addComma(mcost1);
+			if(mcost1==0 && mcost2==0 && mcost3==0){
+				opener.form.Medi_Cost1.readOnly = false;
+				opener.form.Medi_Cost1.style.borderStyle = "solid";
+			}else{
+				opener.form.Medi_Cost1.readOnly = true;
+				opener.form.Medi_Cost1.style.borderStyle = "none";
+			}
+		}	
+		if (opener.form.Medi_Cost2 != null){
+			opener.form.Medi_Cost2.value = addComma(mcost2);
+			if(mcost1==0 && mcost2==0 && mcost3==0){
+				opener.form.Medi_Cost2.readOnly = false;
+				opener.form.Medi_Cost2.style.borderStyle = "solid";
+			}else{
+				opener.form.Medi_Cost2.readOnly = true;
+				opener.form.Medi_Cost2.style.borderStyle = "none";
+			}			
+		}	
+		if (opener.form.Medi_Cost3 != null){
+			opener.form.Medi_Cost3.value = addComma(mcost3);
+			if(mcost1==0 && mcost2==0 && mcost3==0){
+				opener.form.Medi_Cost3.readOnly = false;
+				opener.form.Medi_Cost3.style.borderStyle = "solid";
+			}else{
+				opener.form.Medi_Cost3.readOnly = true;
+				opener.form.Medi_Cost3.style.borderStyle = "none";
+			}			
+		}		
+	}
+}
+function addComma(pay){ 
+	var minus;
+	var idx=0; 
+	pay = pay.replace(",","");
+	if(pay.indexOf("-")==0 ){
+		if(pay.length==1){
+			pay=0;
+			minus="";
+		}else{
+			pay=pay.replace("-","");
+			minus="-";
+		}
+	}else{
+		minus=""
+	}
+	arrRev = new Array(); 
+	var lpay = ''; 
+	pay = pay.toString(); 
+	arr = pay.split(''); 
+
+	for(i = arr.length; i > 0 ; i--){ 
+	   arrRev[idx] = arr[i-1]; 
+
+	   idx++; 
+	   if((idx%4 ==3) && (i != 1)){ 
+	       arrRev[idx] = ','; 
+	       idx++; 
+	   } 
+	} 
+	for(i=arrRev.length; i>0; i--){ 
+	   lpay += arrRev[i-1]; 
+	} 
+	lpay = minus + lpay;
+	return lpay; 
+}          
+//주민번호 체크
+function Jumin_Check(Jumin_No){
+
+	while(Jumin_No.indexOf("-")!=-1){
+		Jumin_No= Jumin_No.replace("-","");
+	}
+	if (Jumin_No.charAt(6) >= 5) {
+		return true;
+	}	
+	//주민번호 체크 알고리즘으로 체크하기 
+	var val = 0; 
+	var jno = Jumin_No;
+	for ( var i = 0; i <=11 ; i++){ 
+		val = val + ((i%8+2) * parseInt(jno.substring(i,i+1))) 
+	} 
+	val = 11 - (val % 11) 
+	val = val % 10 
+	
+	if (val != jno.substring(12,13)) { 
+		return false; 
+	} 
+	return true; 
+}
+
+// 사업자등록번호 체크
+function Regi_Check(Regi_Num) {
+
+	var cdV = Regi_Num.replace("-","");
+	var cdV = cdV.replace("-","");
+	var calStr1 = "13713713", biVal = 0, tmpCal;
+	var calLast = cdV.substring(9,10);
+
+	for (i=0; i < 8; i++) {
+		biVal = biVal + (parseFloat(cdV.substring(i,i+1)) * parseFloat(calStr1.substring(i,i+1))) % 10;
+	}
+
+	tmpCal = parseFloat(cdV.substring(8,9)) * 5 + "0";
+	chkVal = parseFloat(tmpCal.substring(0,1)) + parseFloat(tmpCal.substring(1,2));
+
+	chkDigit = (10 - (biVal + chkVal) % 10) % 10;
+
+	if (calLast != chkDigit) {
+		return false;
+	} else {
+		return true;
+	}
+	
+	return;
+}
+
+function meUnload(){
+		var openerPage = opener.location;
+		var openerPageStr = openerPage.toString();
+		var openerPageDim = openerPageStr.split("/");
+		var openerPageName = openerPageDim[openerPageDim.length-1].split("?");
+
+		var ActionUrl = openerPageName[0].toUpperCase();	
+		var ActionUrl = ActionUrl.replace(".ASP","_PROC.ASP");	
+		var ActionUrl = ActionUrl.replace(".HTML","_PROC.HTML");	
+		
+		
+		ActionUrl = ActionUrl + "?Open_Ref=human"
+
+		opener.form.action=ActionUrl;
+		opener.form.submit();
+}
+
+
+</script>
+
+<%	
+	DIM COM_CODE	,BASE_YEAR	,EMP_NO
+
+	COM_CODE = BORACOMCODE
+
+	IF COM_CODE = "" THEN 
+		COM_CODE = BoraGetValue(BoraInit, "COM_CODE")
+	END IF
+
+	EMP_NO =BoraGetValue(BoraInit, "EMP_NO") 	
+
+	If Emp_No = "" Then 
+		EMP_NO =REQUEST("EMP_NO") 	
+	End If 
+
+	BASE_YEAR =BoraGetValue(BoraInit, "BASE_YEAR") 	
+	IF BASE_YEAR = "" THEN
+		BASE_YEAR = REQUEST("BASE_YEAR")
+	END IF
+	IF BASE_YEAR = "" THEN
+		BASE_YEAR = "2006"
+	END IF	
+	
+	sDef = ""                              
+	sDef = sDef & " SELECT	 	''			AS BORA_CONFIRM"
+	sDef = sDef & "			,''			AS BORA_MODE"
+	sDef = sDef & "			,1			AS BORA_SER"
+	sDef = sDef & "			,'"& COM_CODE &"'	AS COM_CODE"
+	sDef = sDef & "			,'"& BASE_YEAR &"'	AS BASE_YEAR"
+	sDef = sDef & "			,'"& EMP_NO &"'		AS EMP_NO"
+
+	Rs.Open sDef, DBCon, adOpenForwardOnly , adLockReadOnly
+
+%>
+<BODY BGCOLOR="#FFFFFF" onLoad="initializeScreen();">
+<div style="display:none">
+<%=BoraGetTag(Rs,"BORA_CONFIRM",1)%>
+<%=BoraGetTag(Rs,"BORA_MODE",1)%>
+<%=BoraGetTag(Rs,"BORA_SER",1)%>
+회사<%=BoraGetTag(Rs,"COM_CODE",1)%>
+기준년<%=BoraGetTag(Rs,"BASE_YEAR",1)%>
+사번<%=BoraGetTag(Rs,"EMP_NO",1)%>
+</div>
+<div CLASS="BUTTON_DIV">
+<table width=100%>
+	<TR>
+		<TD align="right">
+			<Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="조회" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:SearchData();">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="행추가" id=ADDROW_BTN class="ADDROW_BTN" name=ADDROW_BTN ACCESSKEY="A" Onclick="BoraTable.RowInsert(2);">
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick='javascript:SendData();'>
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick='javascript:DeleteData();'>
+			<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+		</TD>
+	</TR>
+	<TR>
+		<TD align="left">
+				<font color="blue">※주민번호 입력란을 더블클릭하시면 등록된 부양가족을 선택하실 수 있습니다.</font><br>
+				<font color="blue">※삭제시에는 삭제할 항목을 체크후 삭제버튼을 클릭하세요.</font><br>
+		</td>
+	</TR>	
+</TABLE>
+</div>
+
+<div align="center" ID="S2">
+	<%	
+		sDef = ""
+		sDef = sDef & " SELECT"
+		sDef = sDef & "			 A.Com_Code 		AS COM_CODE"
+		sDef = sDef & "			,A.Emp_No 		AS EMP_NO"
+		sDef = sDef & "			,A.Base_Year 		AS BASE_YEAR"
+		sDef = sDef & "			,A.Num 			AS NUM"		
+		sDef = sDef & "			,B.RELATION		AS RELATION"
+		sDef = sDef & "			,COMMON.DBO.F_FINDCODE('AAAA','135',B.RELATION) 	AS RELATION_NAME"
+		sDef = sDef & "			,B.JUMIN_NO  		AS JUMIN_NO"
+		sDef = sDef & "			,A.Medi_Regi_No 	AS MEDI_REGI_NO"
+		sDef = sDef & "			,B.K_NAME  		AS K_NAME"
+		sDef = sDef & "			,B.Handi 		AS HANDI"
+		sDef = sDef & "			,A.Medi_Name 		AS MEDI_NAME"
+		sDef = sDef & "			,A.Medi_Detail 		AS MEDI_DETAIL"
+		sDef = sDef & "			,A.MEDI_CARD_CNT 	AS MEDI_CARD_CNT"			
+		sDef = sDef & "			,A.MEDI_CARD_COST 	AS MEDI_CARD_COST"	
+		sDef = sDef & "			,A.Medi_Cnt 		AS MEDI_CNT"
+		sDef = sDef & "			,A.Medi_Cost 		AS MEDI_COST"
+		sDef = sDef & "			,A.Medi_Spect 		AS MEDI_SPECT"
+		sDef = sDef & "			,A.Worker 		AS WORKER"
+		sDef = sDef & "			,A.work_time 		AS WORK_TIME"
+		sDef = sDef & "			,A.TAX_DEDU_NUM		AS TAX_DEDU_NUM"				
+		sDef = sDef & "			,A.NTS_DATA_GUBUN "	
+		sDef = sDef & " FROM	TB6003 A	"
+		SDEF = SDEF & " 	INNER JOIN TB6004 B ON ( A.COM_CODE = B.COM_CODE AND A.EMP_NO = B.EMP_NO AND A.BASE_YEAR = B.BASE_YEAR AND A.TAX_DEDU_NUM = B.NUM )"
+		sDef = sDef & " WHERE	1=1			"
+		sDef = sDef & "		AND A.COM_CODE = '"& COM_CODE &"'"
+		sDef = sDef & "		AND A.BASE_YEAR = '"& BASE_YEAR &"'"
+		sDef = sDef & "		AND A.EMP_NO = '"& EMP_NO &"'"
+
+		call BoraDetailSheetGen	(sDef, BoraInit, 31, 2)    
+
+	%>
+</div>
+<!--#include virtual="/COMMON/BoraBottom.asp"-->
+</BODY>
+</html>
+
+

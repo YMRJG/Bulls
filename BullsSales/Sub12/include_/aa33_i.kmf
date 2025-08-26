@@ -1,0 +1,279 @@
+<script language="javascript">
+function Row_Save() {
+	if(confirm("저장 하시겠습니까?")) {
+		sform.Process.value = "Save";
+		sform.action = "aa33_ok.kmf";
+		sform.submit();
+		return;
+	}
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지급항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">지급항목설정</li>
+      </ol>
+    </section>
+
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa34.kmf">월별지급항목</a></span></li>
+					<li class=""><span><a class="tab" href="aa32.kmf">과업수당</a></span></li>
+					<li class="current"><span><a class="tab" href="aa33.kmf">수습율설정</a></span></li>
+				</ul>  
+				</div>
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+				<form name="sform" action="aa33.kmf" method="post">
+				<%
+
+					sDef = ""
+					sDef = sDef & " Select"
+					sDef = sDef & "			Count(Item_Name)"
+					sDef = sDef & " From"
+					sDef = sDef & "			tbl_m_habb"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+					sDef = sDef & "		and	sqnNmb = 'A001'"
+
+					Set Rs = Dbcon.Execute (sDef)
+
+					Item_Count = Rs(0)
+
+					Set Rs = Nothing
+
+
+					sDef = ""
+					sDef = sDef & " Select"
+					sDef = sDef & "			Item_Name"
+					sDef = sDef & "	From"
+					sDef = sDef & "			tbl_m_habb"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+					sDef = sDef & "		and	sqnNmb = 'A001'"
+
+					Set Rs = Dbcon.Execute (sDef)
+
+					Redim Item_Name(30)
+					i = 1
+
+					While i <= 30
+						If Not(Rs.EOF or Rs.BOF) Then
+							Item_Name(i) = Rs("Item_Name")
+							Rs.MoveNext
+						Else
+							Item_Name(i) = ""
+						End If
+
+						i = i + 1
+					Wend
+
+					Set Rs = Nothing
+
+					sDef = ""
+					sDef = sDef & " Select"
+					sDef = sDef & "			*"
+					sDef = sDef & " From"
+					sDef = sDef & "			tbl_m_hafa"
+					sDef = sDef & "	Where"
+					sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+
+					Set Rs = Dbcon.Execute (sDef)
+
+					Redim prv_Rate(30)
+					i = 1
+
+					While i <= Item_Count
+						If Not(Rs.EOF or Rs.BOF) Then
+							prv_Rate(i) = Rs(i)
+						Else
+							prv_Rate(i) = "100"
+						End If
+
+						i = i + 1
+					Wend
+
+					Set Rs = Nothing
+
+
+					Set Rs = Nothing
+					%>
+
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:13%">
+								<col style="width:7%">
+								<col style="width:13%">
+								<col style="width:7%">
+								<col style="width:13%">
+								<col style="width:7%">
+								<col style="width:13%">
+								<col style="width:7%">
+								<col style="width:13%">
+								<col style="width:7%">
+							</colgroup>
+							<thead>
+						<%
+						If Item_Count > 0 Then
+						%>
+						 <tr align="left"> 
+							<th><%=Item_Name(1)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate1" value="<%=prv_Rate(1)%>" maxlength="3">%</td>
+							<th><%=Item_Name(2)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate2" value="<%=prv_Rate(2)%>" maxlength="3">%</td>
+							<th><%=Item_Name(3)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate3" value="<%=prv_Rate(3)%>" maxlength="3">%</td>
+							<th><%=Item_Name(4)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate4" value="<%=prv_Rate(4)%>" maxlength="3">%</td>
+							<th><%=Item_Name(5)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate5" value="<%=prv_Rate(5)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 
+						 If Item_Count > 5 Then
+						 %>
+						 <tr align="left"> 
+							<th><%=Item_Name(6)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate6" value="<%=prv_Rate(6)%>" maxlength="3">%</td>
+							<th><%=Item_Name(7)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate7" value="<%=prv_Rate(7)%>" maxlength="3">%</td>
+							<th><%=Item_Name(8)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate8" value="<%=prv_Rate(8)%>" maxlength="3">%</td>
+							<th><%=Item_Name(9)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate9" value="<%=prv_Rate(9)%>" maxlength="3">%</td>
+							<th><%=Item_Name(10)%></td>
+							<td class="text-center"><input size="3" class=input_s_40 name="prv_Rate10" value="<%=prv_Rate(10)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 
+						 If Item_Count > 10 Then
+						 %>    
+						 <tr align="left"> 
+							<th><%=Item_Name(11)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate11" value="<%=prv_Rate(11)%>" maxlength="3">%</td>
+							<th><%=Item_Name(12)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate12" value="<%=prv_Rate(12)%>" maxlength="3">%</td>
+							<th><%=Item_Name(13)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate13" value="<%=prv_Rate(13)%>" maxlength="3">%</td>
+							<th><%=Item_Name(14)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate14" value="<%=prv_Rate(14)%>" maxlength="3">%</td>
+							<th><%=Item_Name(15)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate15" value="<%=prv_Rate(15)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 
+						 If Item_Count > 15 Then
+						 %>    
+						 <tr align="left"> 
+							<th><%=Item_Name(16)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate16" value="<%=prv_Rate(16)%>" maxlength="3">%</td>
+							<th><%=Item_Name(17)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate17" value="<%=prv_Rate(17)%>" maxlength="3">%</td>
+							<th><%=Item_Name(18)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate18" value="<%=prv_Rate(18)%>" maxlength="3">%</td>
+							<th><%=Item_Name(19)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate19" value="<%=prv_Rate(19)%>" maxlength="3">%</td>
+							<th><%=Item_Name(20)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate20" value="<%=prv_Rate(20)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 
+						 If Item_Count > 20 Then
+						 %>    
+						 <tr align="left"> 
+							<th><%=Item_Name(21)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate21" value="<%=prv_Rate(21)%>" maxlength="3">%</td>
+							<th><%=Item_Name(22)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate22" value="<%=prv_Rate(22)%>" maxlength="3">%</td>
+							<th><%=Item_Name(23)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate23" value="<%=prv_Rate(23)%>" maxlength="3">%</td>
+							<th><%=Item_Name(24)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate24" value="<%=prv_Rate(24)%>" maxlength="3">%</td>
+							<th><%=Item_Name(25)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate25" value="<%=prv_Rate(25)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 
+						 If Item_Count > 25 Then
+						 %>
+						 <tr align="left"> 
+							<th><%=Item_Name(26)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate26" value="<%=prv_Rate(26)%>" maxlength="3">%</td>
+							<th><%=Item_Name(27)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate27" value="<%=prv_Rate(27)%>" maxlength="3">%</td>
+							<th><%=Item_Name(28)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate28" value="<%=prv_Rate(28)%>" maxlength="3">%</td>
+							<th><%=Item_Name(29)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate29" value="<%=prv_Rate(29)%>" maxlength="3">%</td>
+							<th><%=Item_Name(30)%></td>
+							<td class="text-center"><input size="3" class=input_s_70 name="prv_Rate30" value="<%=prv_Rate(30)%>" maxlength="3">%</td>
+						 </tr>
+						 <%
+						 End If
+						 %>
+					  </table>
+					 </div>
+					<input type="hidden" name="Process" value="Save">
+					<% 
+							If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+								Display_Yn = "Y"
+							End if
+					%>
+
+					<div class="box-footer" align="right">	
+					<li class="right">
+						<input type="hidden" name="Item_sqnNmb" value="">
+						<% If Display_Yn = "Y" Then %>
+							<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>
+						<% End If %>
+					</li>
+					</div>
+					
+				</div>
+				</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

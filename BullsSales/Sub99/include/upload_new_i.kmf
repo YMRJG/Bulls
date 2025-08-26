@@ -1,0 +1,253 @@
+<%
+	tableName = Request("Table_Name")
+	prvYymm = Request("prvYymm")
+	JigukDateType = Request("prvDateType")
+
+'	sDef = ""
+'	sDef = sDef & " SELECT 												"
+'	sDef = sDef & " 			ISNULL(SERV_TYPE,'') 	AS	SERV_TYPE	"
+'	sDef = sDef & " FROM 		tbl_m_haab 					"
+'	sDef = sDef & " WHERE		1=1										"
+'	sDef = sDef & " AND			cmpCd = '"& cmpCd & "'			"
+'
+'	Set Rs = Dbcon.Execute(sDef)
+
+'	If Not Rs.BOF or Not Rs.EOF Then
+'
+'		SERV_TYPE = Rs("SERV_TYPE")
+'
+'	Else
+'
+'		SERV_TYPE = ""
+'
+'	End If
+SERV_TYPE = "A0044"
+
+	If tableName = "tbltcbaf" And prvYymm <> "" Then
+
+			sDef = ""
+			sDef = sDef & " SELECT 												"
+			sDef = sDef & " 			CASE WHEN COUNT(*) > 0 THEN '해당월 데이타가 존재합니다. 확인 후 처리하시기 바랍니다.'"
+			sDef = sDef & " 			     ELSE '데이타가 존재하지 않습니다.' END AS DATECHECK	"			
+			sDef = sDef & " FROM 		tbl_t_cbac					"
+			sDef = sDef & " WHERE		1=1										"	
+			sDef = sDef & " AND			cmpCd = '"& session("cmpCd") & "'"
+			sDef = sDef & " AND			prvYymm = '"& prvYymm & "'			"	
+			If JigukDateType <> "" Then
+				sDef = sDef & " AND			prvDateType = '"& JigukDateType & "'			"
+			End If
+
+			Set Rs = Dbcon.Execute(sDef)
+		
+			DataCheck = Rs("DATECHECK") 
+			
+	End If
+'상품타입 연말정산대행
+IF Session("Serv_Type") = "A004" or Session("Serv_Type") = "A008" THEN
+	Display_Yn = "Y"
+END IF
+
+%>
+<script language="javascript">
+function down_1(val) {
+//alert(val);
+//document.sform.Table_Name.value=val;
+document.sform.action="/Sub99/file/download.asp";
+document.sform.encoding="";
+document.sform.submit();
+}
+function Row_Save(form) {
+	if (form.Table_Name.value == "") {
+		alert("자료구분은 필수선택 사항입니다.");
+		form.Table_Name.focus();
+		return;
+	}
+	if (form.Table_Name.value == "tbltcbaf") {
+		if (form.DataCheck.value == "해당월 데이타가 존재합니다. 확인 후 처리하시기 바랍니다.") {
+			alert("마감된 급여가 존재하여 업로드 할 수 없습니다.");
+			return;
+		}
+	}
+
+	var up_file = form.file.value;
+
+	if (up_file == "") {
+		alert("업로드 하실 데이터 파일를 선택하십시오.");
+		form.file.focus();
+		return;
+	}
+
+	var ext = up_file.slice(up_file.indexOf(".")).toLowerCase();
+
+	if (ext != ".xlsx") {
+		alert("확장자는 txt파일[탭분리 텍스트 파일]만 지원합니다.\n다시 한번 확인 후 진행하십시오");
+		return;
+	}
+
+	if (confirm("저장 하시겠습니까?")) {
+		form.submit();
+		return;
+	}
+}
+
+function Row_Save_NEW(form) {
+
+	if (form.Table_Name.value == "") {
+		alert("자료구분은 필수선택 사항입니다.");
+		form.Table_Name.focus();
+		return;
+	}
+//	if (form.Table_Name.value == "tbltcbaf") {
+//		if (form.DataCheck.value == "해당월 데이타가 존재합니다. 확인 후 처리하시기 바랍니다.") {
+//			alert("마감된 급여가 존재하여 업로드 할 수 없습니다.");
+//			return;
+//		}
+//	}
+	var up_file = form.file.value;
+
+	if (up_file == "") {
+		alert("업로드 하실 데이터 파일를 선택하십시오.");
+		form.file.focus();
+		return;
+	}
+
+	var ext = up_file.slice(up_file.indexOf(".")).toLowerCase();
+
+	if (ext != ".xlsx") {
+		alert("확장자는 xlxs파일만 지원합니다.\n다시 한번 확인 후 진행하십시오");
+		return;
+	}
+
+	if (confirm("저장 하시겠습니까?")) {
+		//form.action="http://up.kmfay.co.kr/up_New_Proc.html";
+		form.action="up_excel_new_ok.kmf";
+		form.submit();
+		return;
+	}
+}
+
+function setChange(){
+
+		location.href="Upload_new.kmf?Table_Name="+sform.Table_Name.value;
+
+}
+
+function dataCheck(form) {
+
+		if (form.prvYymm.value == "") {
+			alert("지급년월은 입력하신 후 조회해주시기 바랍니다.");
+			form.prvYymm.focus();
+			return;
+		}
+
+
+		location.href="Upload_new.kmf?Table_Name="+sform.Table_Name.value+"&prvYymm="+sform.prvYymm.value+"&prvDateType="+sform.prvDateType.value;
+	
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1><%=qnaName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active"><%=qnaName%></li>
+      </ol>
+    </section>
+    <section class="content">
+  <form name="sform" action="up_excel_new_ok.kmf" method="post" enctype="MULTIPART/FORM-DATA">
+      <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+      <input type="hidden" name="User_Id" value="<%=User_Id%>">
+      <input type="hidden" name="SERV_TYPE" value="<%=SERV_TYPE%>">
+  <!--<form name="sform" action="http://up.kmfay.co.kr/up_New_Proc.html" method="post" enctype="MULTIPART/FORM-DATA">-->
+<div class="tb_list">
+<table>
+	<caption>인사정보</caption>
+	<colgroup>
+		<col style="width:20%;">
+		<col style="width:30%;">
+		<col style="width:20%;">
+		<col style="width:30%;">
+	</colgroup>
+	<tbody>
+	<tr>
+      <th>자료구분</td>
+      <td>&nbsp;
+      <select size="1" name="Table_Name" onchange="javascript:setChange();">
+	  <option value=""></option>
+      <option value="tblmhaab" <% if tableName = "tblmhaab" then response.write "Selected" End If %>>회사등록</option>
+      <option value="tblmhaac" <% if tableName = "tblmhaac" then response.write "Selected" End If %>>사업장등록</option>
+      <option value="tblmhaad" <% if tableName = "tblmhaad" then response.write "Selected" End If %>>부서등록</option>
+      <option value="tbltbaab" <% if tableName = "tbltbaab" then response.write "Selected" End If %>>인사기본</option>
+      <option value="tblteaba" <% if tableName = "tblteaba" then response.write "Selected" End If %>>월근태자료</option>
+      <option value="tbltcbaf" <% if tableName = "tbltcbaf" then response.write "Selected" End If %>>급여예외처리</option>
+
+      </select>
+      </td>
+    </tr>
+    <% if tableName = "tblmhaab" Then %>
+	<tr>
+      <th>엑셀레이아웃 다운로드</td>
+      <td>
+      <img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a target="_blank" href="../Sub99/File/up_cmp.xls">회사등록 데이터 레이아웃 Excel 받기</a></td>
+	</tr>
+	<% End If %> 
+
+    <% if tableName = "tblmhaac" Then %>
+	<tr>
+      <th>엑셀레이아웃 다운로드</td>
+       <td>
+      <img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a target="_blank" href="../Sub99/File/up_fct.xls">사업장등록 데이터 레이아웃 Excel 받기</a></td>
+	</tr>
+	<% End If %> 
+
+    <% if tableName = "tblmhaad" Then %>
+	<tr>
+      <th>엑셀레이아웃 다운로드</td>
+       <td>
+      <img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a target="_blank" href="../Sub99/File/up_dpr.xls">부서등록 데이터 레이아웃 Excel 받기</a></td>
+	</tr>
+	<% End If %> 
+
+    <% if tableName = "tbltbaab" Then %>
+	<tr>
+      <th>엑셀레이아웃 다운로드</td>
+       <td>
+	<img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a target="_blank" href="../Sub99/File/up_emp.xls">인사기본 데이터 레이아웃 Excel 받기</a></td>
+	</tr>
+	<% End If %> 
+    <% if tableName = "tblteaba" Then %>
+	<tr>
+      <th>엑셀레이아웃 다운로드</td>
+       <td>
+      <img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a href="../Sub99/File/sample_eaba.xlsx" target="_blank">월근태 데이터 레이아웃 Excel 받기</a></td>
+	</tr>
+	<% End If %>
+<% if tableName = "tbltcbaf" Then %>
+
+      <th>엑셀레이아웃 다운로드</td>
+       <td colspan=3>
+      <img border="0" src="../../Image/xls.gif" width="16" height="16">&nbsp;<a href="#" onclick="javascript:down_1('<%=tableName%>');"><!--<a href="../Sub99/File/sample_cbaf.xlsx" target="_blank">-->급여예외 데이터 레이아웃 Excel 받기</a>
+	  </td>
+	</tr>
+<% End If %>
+
+    <tr>
+      <th>업로드 파일첨부</td>
+      <td colspan=3>&nbsp;
+        <input class=input_s type="file" name="file" size="30"></td>
+    </tr>
+  </form>
+    <tr>
+      <td colspan=4 class="text-center">
+
+	  <% If Display_Yn = "Y" Then %>
+		  <button type="button" class="btn_blue ml5" onclick="javascript:Row_Save_NEW(document.sform);"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 업로드</button>
+	  <% End If %>
+	  </td>
+    </tr>
+    </table>
+	</div>
+<!--wrap end -->
+</section>
+</div>

@@ -1,0 +1,30 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+channel=request("channel")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 a.scmpCd,b.scmpNm "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_t_damdang a "
+sDef = sDef & " 		left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+sDef = sDef & "	Where "
+sDef = sDef & "			a.cmpCd = 'C107' and	b.channel = '"&channel&"' and a.empCd='"&session("empCd")&"'"
+'Response.write sDef
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("scmpCd"))%>" <%If scmpCd = Trim(Rs1("scmpCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("scmpNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+	

@@ -1,0 +1,238 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+AnlYymm = Request("AnlYymm")
+If AnlYymm = "" Then
+AnlYymm = Left(Date(),7)
+End If
+cmpCd = Session("cmpCD")
+empCd = Session("empCD")
+	nmKrn = Request("nmKrn")
+	bsDt = Request("bsDt")
+	startDt = Request("startDt")
+	endDt = Request("endDt")
+	holyType = Request("holyType")
+	acpt = Request("acpt")
+	implYn = Request("implYn")
+	subject = Request("subject")
+	contents = Request("contents")
+	noVct = Request("noVct")
+	useDt = Request("useDt")
+	acptDt = Request("acptDt")
+	idx = Request("idx")
+%>
+
+<script language="javascript">
+
+function acptChg() {
+	document.form.submit();
+}
+
+
+	function vctAcpt(cmpCd,empCd,nmKrn,bsDt){
+		location.href="aa22.exp?cmpCd="+cmpCd+"&empCd="+empCd+"&nmKrn="+nmKrn+"&bsDt="+bsDt
+		return;
+	}
+
+	function goback(){
+		form.action = "aa22.exp"
+		form.submit();
+		return;
+	}
+
+	function gosave(){
+		form.action = "aa22_ok.exp"
+		form.submit();
+		return;
+	}
+
+</script>
+<%
+If acpt="" Then
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " A.cmpCd																as	cmpCd "
+sDef = sDef & " ,A.idx																		as	idx "
+sDef = sDef & " ,A.empCd																as	empCd "
+sDef = sDef & " ,B.nmKrn																	as	nmKrn "
+sDef = sDef & " ,A.bsDt																	as	bsDt "
+sDef = sDef & " ,A.startDt																as	startDt "
+sDef = sDef & " ,A.endDt																	as	endDt "
+sDef = sDef & " ,A.holyType															as	holyType "
+sDef = sDef & " ,C.smlNm																	as	acpt "
+sDef = sDef & " ,A.implYn																as	implYn "
+sDef = sDef & " ,A.subject																as	subject "
+sDef = sDef & " ,A.contents																as	contents "
+sDef = sDef & " ,isnull(A.noVct,'')														as	noVct "
+sDef = sDef & " ,Datediff(day,startDt,endDt)+1								as	useDt "
+sDef = sDef & " ,isnull(A.acptDt,'')													as	acptDt "
+sDef = sDef & " From vctList A "
+sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd = B.empCd "
+sDef = sDef & " Left Outer Join tbl_m_hada C On C.cmpCd = 'Pubc' and A.acpt = c.smlCd and c.lrgCd = 'vctAcpt' "
+sDef = sDef & " Left Outer Join tbl_m_hada D On D.cmpCd = 'Pubc' And A.implYn = D.smlCd and D.lrgCd = 'vctImplYn' "
+sDef = sDef & " Where 1=1 "
+sDef = sDef & " And A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And A.empCd = '" & empCd & "'"
+sDef = sDef & " and idx = '" & idx & "'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+	If Not(Rs.EoF And Rs.BoF) Then 
+		cmpCd = Rs("cmpCd")
+		idx = Rs("idx")
+		empCd = Rs("empCd")
+		nmKrn = Rs("nmKrn")
+		bsDt = Rs("bsDt")
+		startDt = Rs("startDt")
+		endDt = Rs("endDt")
+		holyType = Rs("holyType")
+		acpt = Rs("acpt")
+		implYn = Rs("implYn")
+		subject = Rs("subject")
+		contents = Rs("contents")
+		noVct = Rs("noVct")
+		useDt = Rs("useDt")
+		acptDt = Rs("acptDt")
+	End If
+End if
+%>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>휴가신청서</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">휴가관리</a></li>
+        <li class="active">휴가신청서</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<form name='form' action = "aa22.exp" method = 'post'>
+<input type='hidden' name='cmpCd' value="<%=cmpCd%>"/>
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type ='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+<input type='hidden' name='bsDt' value="<%=bsDt%>"/>
+<input type='hidden' name='startDt' value="<%=startDt%>"/>
+<input type='hidden' name='endDt' value="<%=endDt%>"/>
+<input type='hidden' name='subject' value="<%=subject%>"/>
+<input type='hidden' name='contents' value="<%=contents%>"/>
+<input type='hidden' name='noVct' value="<%=noVct%>"/>
+<input type='hidden' name='useDt' value="<%=useDt%>"/>
+<input type='hidden' name='acptDt' value="<%=acptDt%>"/>
+<input type='hidden' name='idx' value="<%=idx%>"/>
+<table class="table table-border">
+	<caption>휴가신청확인</caption>
+	<colgroup>
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+	</colgroup>
+	<tbody>
+		<tr>
+		<th>사번</th>
+		<td><%=empCd%></td>
+		<th>이름</th>
+		<td><%=nmKrn%></td>
+		</tr>
+		<tr>
+		<th>시작일</th>
+		<td><%=startDt%></td>
+		<th>종료일</th>
+		<td><%=endDt%></td>
+		</tr>
+		<tr>
+		<th>승인여부</th>
+		<td>
+			<%=acpt%>
+		</td>
+		<th>시행여부</th>
+		<td>
+		<%If implYn <> "A002" Then%>
+			<select class="select_s_1" name = "implYn">
+			<option value=""></option>
+		<%
+			sDef = " Select "
+			sDef = sDef & " smlCd "
+			sDef = sDef & " ,smlNm "
+			sDef = sDef & " From tbl_m_hada "
+			sDef = sDef & " Where cmpCd = 'pubc' "
+			sDef = sDef & " And lrgCd = 'vctImplYn' "
+			Set Rs1 = dbcon.Execute(sDef)
+			
+			If Not(Rs1.Eof And Rs1.Bof) Then
+				While Not Rs1.Eof
+		%>
+			<option value ="<%=Rs1("smlCD")%>" <% If Rs1("smlCd") = implYn Then Response.write "selected" End if%>><%=Rs1("smlNm")%></option>
+		<%
+						Rs1.MoveNext
+					Wend
+		End If
+		Rs1.close
+		Set Rs1 = nothing
+		%>
+		<% Else
+		Response.write "시행"
+		End if%>
+		</td>
+		</tr>
+		<tr>
+		<th>제목</th>
+		<td colspan='3'><%=subject%></td>
+		</tr>
+		<tr>
+		<th colspan='4'>내용</th>
+		</tr>
+		<tr>
+		<td colspan='4'><%=contents%></td>
+		</tr>
+<tr>
+<th colspan='4'>반려사유</th>
+</tr>
+<tr>
+<td  colspan='4'><textarea name='noVct' style='width:100%;heigh:100%;' disabled><%=noVct%></textarea></td>
+</tr>
+	</tbody>
+</table>
+
+</form>
+<div class='box-footer'>
+	<button type="button" class="btn btn-flat bg-default btn-sm pull-right" onclick="javascript:goback();"> 이전</button></a>
+	<button type="button" class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:gosave();"> 저장</button></a>
+</div>
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

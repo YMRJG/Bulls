@@ -1,0 +1,251 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+Function Ceil(ByVal intParam)
+ Ceil = -(Int(-(intParam)))
+End Function
+
+cmpCd = Session("cmpCd")
+bsDate=Date()
+bsDate=request("bsDate")
+If bsDate="" Then
+bsDate=Date()
+End if
+
+bsYr=request("bsYr")
+If bsYr="" Then
+bsYr=Left(bsDate,4)
+End If
+
+befYr=bsYr-1
+bef0101=befYr & "-01-01"
+bs0101=bsYr & "-01-01"
+
+
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.* "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " left outer join tbl_t_annual b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and bsYr='"&bsYr&"' and gubun='start' "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And (a.Work_State = 'A001' or isnull(retire_date,'') >= '"& bs0101 &"')"'and enter_date <= '2022-01-01'"'and (isnull(b.cmpCd,'')='' or isnull(b.cnt,0)=0)"' and isnull(enter_date,'') < '2023-01-01'"
+	'sDef = sDef & " and a.empCd='600057' "'김보옥 2024-01-01 입사
+	'sDef = sDef & " and a.empCd='108872' "'김보옥 2024-01-01 입사
+	'sDef = sDef & " and a.empCd='109576' "'신문주 2023-06-01 입사
+	'sDef = sDef & " and a.empCd='109571' "'박지현 2023-04-01 입사
+	'sDef = sDef & " and a.empCd='500008' "'임채민 2024-01-01 입사
+	'sDef = sDef & " and a.empCd='109582' "'박지현 2023-04-01 입사
+	'sDef = sDef & " and a.empCd='400057' "'임윤미 2023-04-01 입사
+	'sDef = sDef & " and a.empCd='109575' "'강민정 2023-06 입사
+	'sDef = sDef & " and a.empCd='109577' "'최운정  2023-10-10 입사 2024-01-06 퇴사
+	'sDef = sDef & " and a.empCd='800329' "'안훈  2023-07-26 입사
+	
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+vLoop=0
+cnt_1=0
+
+	Do until Rs.EOF
+			
+		cmpCd=Rs("cmpCd")
+		empCd=Rs("empCd")
+		dprCd=Rs("dprCd")
+		enter_date=Rs("enter_date")
+		retire_date=Rs("retire_date")
+		work_state=Rs("work_state")
+		yearMethod=Rs("yearMethod")
+
+iponeyearYnCnt = CInt(datediff("d",enter_date,Date()))'입사일자 기준 1년 여부
+
+If iponeyearYnCnt < 365 Then
+iponeyearYn="N"
+else
+iponeyearYn="Y"
+End if
+
+'Response.write enter_date & "aa" & iponeyearYn & "cc" & iponeyearYnCnt
+'Response.end
+
+'aa2023-04-012023-07-272022-01-012023-01-012023-11-14
+'aa2023-12-21//2023-01-01/2024-01-01/2024-05-20/A001/Y
+'Response.write "aa" & enter_date & "/" & retire_date & "/" & bef0101 & "/" & bs0101 & "/" & bsDate  & "/" & work_state & "/" & iponeyearYn
+'Response.end
+		'작년 중도입사자
+		
+		calcnt=0
+		calcnt1=0
+		If enter_date > bef0101 And enter_date < bs0101 And work_state="A001" And iponeyearYn="Y" Then'1년이상 재직 현재 2024-04-04 이므로 입사일이 2023-01-01 ~ 2023-04-03 인사람들
+
+			calcnt=15'datediff("m",enter_date,Date())-1
+			calcnt1=0
+
+			Response.write "2023입사재직1년이상" & enter_date & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/calcnt/" & calcnt & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+
+		elseIf enter_date > bef0101 And enter_date < bs0101 And work_state="A001" And iponeyearYn="N" Then'1년이상 재직 현재 2024-04-04 이므로 입사일이 2023-01-01 ~ 2023-04-03 인사람들
+
+			calcnt=15'datediff("m",enter_date,Date())-1
+			'calcnt1=datediff("m",bs0101,Date())
+			'calcnt1=datediff("m",enter_date,Date())
+			aa = Right(enter_date,2)
+			bb = Right(bsDate,2)
+
+			If bb < aa then
+			calcnt1=datediff("m",enter_date,bsDate)-1
+			Else
+			calcnt1=datediff("m",enter_date,bsDate)
+			End If
+			Response.write "2023입사재직1년미만" & enter_date & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/calcnt/" & calcnt & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+
+		elseIf enter_date > bef0101 And enter_date < bs0101 And retire_date > bs0101 And work_state="A005"  And iponeyearYn="Y" Then'1년이상 퇴사 2023-04-01입사 / 2023-12-23퇴사 해당자없음
+
+
+			calcnt = 15'Ceil(dMonth1)+Ceil(dMonth2)
+
+			If CInt(Left(retire_date,4)-1) = CInt(Left(enter_date,4)) Then ' And bsDate <= bbday Then
+			'1년 미만 년초생성 연차
+			calcnt1=0
+			End If
+			'If cnt > 11 Then
+			'cnt=11
+			'End if
+			Response.write "2023입사퇴사자1년이상" & enter_date & "/" & retire_date & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/calcnt/" & calcnt  & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+
+		elseIf enter_date > bef0101 And enter_date < bs0101 And retire_date > bs0101 And work_state="A005"  And iponeyearYn="N" Then'1년이상 퇴사 2023-04-01입사 / 2023-12-23퇴사 해당자없음
+
+
+			calcnt = 15'Ceil(dMonth1)+Ceil(dMonth2)
+			aa = Right(enter_date,2)
+			bb = Right(retire_date,2)
+
+			If bb < aa then
+			dYear=datediff("m",enter_date,retire_date)-1
+			Else
+			dYear=datediff("m",enter_date,retire_date)
+			End If
+			
+			calcnt1 = Cint(dYear)
+
+
+			Response.write "2023입사퇴사자1년미만" & enter_date & "/" & retire_date & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/calcnt/" & calcnt  & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+
+		ElseIf enter_date >= bs0101  And work_state="A001"   And iponeyearYn="N" Then'올해 입사
+
+			aa = Right(enter_date,2)
+			bb = Right(bsDate,2)
+			If bb < aa then
+			dYear=datediff("m",enter_date,bsDate)-1
+			Else
+			dYear=datediff("m",enter_date,bsDate)
+			End If
+			
+			dd = Cint(dYear)
+
+			'Response.write "aa" & enter_date & "aa" & dYear & "bb" & dd
+			'Response.end
+			'If dd=0 Then
+			calcnt=0
+			calcnt1=dd
+			'Response.write "2024입사1년미만" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & enter_date  & "/calcnt/" & calcnt  & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+		ElseIf enter_date >= bs0101  And work_state="A005"   And iponeyearYn="N" Then'올해 입사후 퇴사
+
+			aa = Right(enter_date,2)
+			bb = Right(bsDate,2)
+			If bb < aa then
+			dYear=datediff("m",enter_date,bsDate)-1
+			Else
+			dYear=datediff("m",enter_date,bsDate)
+			End If
+			
+			dd = Cint(dYear)
+
+			'Response.write "aa" & enter_date & "aa" & dYear & "bb" & dd
+			'Response.end
+			'If dd=0 Then
+			calcnt=0
+			calcnt1=dd
+			'Response.write "2024입퇴사1년미만" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & enter_date  & retire_date & "/calcnt/" & calcnt  & "/calcnt1/" & calcnt1 & "<br>"
+			'Response.end
+		ElseIf enter_date <= bef0101 Then'2년차 이상
+			nDay=Left(bsDate,4) & "-01-01"
+			dYear=datediff("yyyy",enter_date,nDay)-2'3년차 부터
+			dd = Fix(dYear / 2)
+			'Response.write "aa" & enter_date & "aa" & dYear & "bb" & dd
+			'Response.end
+			'If dd=0 Then
+			calcnt1=0
+			calcnt=15+dd
+			'Else
+			'cnt=15+dd
+			'End if
+			'Response.write "1999" & "/" & Rs("empCd") & "/" & Rs("nmKrn") & "/" & enter_date & "/" & calcnt & "<br>"
+		else
+			Response.write Rs("empCd") & "/" & Rs("nmKrn") & "메롱" & "<br>"
+		End If
+			'Response.end
+		If calcnt > 25 Then
+		calcnt=25
+		End If
+		If calcnt1 < 0 Then
+		calcnt1=0
+		End If
+		If yearMethod="입사" Then
+		calcnt=0
+		calcnt1=0
+		End if
+		calcuDate=bsDate
+		gubun="start"
+		'Response.write "aa" & enter_date & "bb" & dMonth
+		'Response.end
+		'calcnt=15
+		yearMethod=Rs("yearMethod")
+		boostYn=Rs("boostYn")
+		bcalcnt=0
+		bcalcnt1=0
+
+If iponeyearYn="N" Then
+	bcalcnt1=calcnt1
+	bcalcnt=calcnt
+	calcnt=bcalcnt
+	calcnt1=bcalcnt1
+End If
+
+		sDef="if ( select count(*) from tbl_t_annual Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"') = 0"
+		sDef=sDef&" Begin "
+		sDef=sDef&" Insert Into tbl_t_annual (cmpCd, empCd, dprCd, bsYr, calcuDate, gubun, yearMethod, boostYn, memo, regId, regDate,calcnt,calcnt1) "
+		sDef=sDef&" values('"&cmpCd&"','"&empCd&"','"&dprCd&"','"&bsYr&"','"&calcuDate&"','"&gubun&"','"&yearMethod&"','"&boostYn&"','일괄생성','"&Session("userId")&"','"&bsDate&"','"&calcnt&"','"&calcnt1&"') "
+		sDef=sDef&" End "
+		sDef=sDef&" else "
+		sDef=sDef&" Begin "
+		'sDef=sDef&" update a set cnt='"&cnt&"',cnt1='"&cnt&"',cnt_1='"&cnt_1&"' from tbl_t_annual  a Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"' "
+		sDef=sDef&" update a set calcnt='"&calcnt&"',calcnt1='"&calcnt1&"' from tbl_t_annual  a Where cmpCd = '" & cmpCd & "' And empCd = '" & empCd & "' And gubun = 'start' and bsYr='"&bsYr&"' "
+		sDef=sDef&" End "
+'If empCd="109575" then'109575
+'Response.write sDef & "<br>"
+'End if
+		Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+vLoop=vLoop+1
+	Loop
+'Response.end
+	Rs.close
+	Set Rs = Nothing
+%>
+<form name="form">
+<input type="hidden" name="empCd" value="<%=request("empCd")%>">
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('"&vLoop&"건 처리완료');"
+	'	Response.write "location.href='absnAndTrdn_List.html'"
+		Response.write "form.action='abF11.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

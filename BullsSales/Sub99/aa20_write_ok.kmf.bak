@@ -1,0 +1,185 @@
+<!--#include virtual="/Payrollinc/dbcon.asp"-->
+<!--#include virtual="/Payrollinc/clsCheckWord.inc"-->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+
+   dim vSql, sDef, SQLString
+   dim number, myref, mystep, myref_step, newstep, newref_step
+   dim name, email, Subject, content, pwd, ForumID, qnaCatID
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+   
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+	Path1 = SERVER.MapPath("\upload")
+
+		'순번
+		'순번
+	idx=UploadForm("idx")
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+	mode=UploadForm("mode")
+	ForumID=UploadForm("ForumID")
+	sfctcd =UploadForm("sfctcd")
+	notice_cmpCd = UploadForm("notice_cmpCd")
+	fctCd = UploadForm("fctCd")
+	dprCd = UploadForm("sdprCd")
+		Select Case ForumID
+		Case "A010"
+			fctCd="HHHHHH"
+		Case "A020"
+			fctCd=sfctcd
+		Case "A030"
+			fctCd=notice_cmpCd
+	End Select
+		'순번
+		'순번
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			 Max(Num) as MaxNum"
+		sDef = sDef & "			,Max(Ref) as MaxRef"
+		sDef = sDef & "			,Max(idx) as Maxidx"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_notice"
+		sDef = sDef & " Where "
+		sDef = sDef & "			1=1 "
+
+		Set Rs = Dbcon.Execute(sDef)
+
+		If IsNull(Rs("Maxidx")) Then
+			iMaxidx = 1
+		Else
+			iMaxidx = Rs("Maxidx") + 1
+		End If
+		
+		Set Rs = Nothing		
+
+       sDef = "Select MAX(idx) from tbl_t_notice where cmpCd = '"&Session("cmpCd")&"'"
+   
+		Set Rs = Dbcon.Execute (sDef)
+	   If IsNULL(Rs(0)) Then
+		   number = 1
+	   else 
+		   number = Rs(0) + 1
+	   End If
+
+   if UploadForm("mode") = "1" then '답변쓰기
+      myref = UploadForm("ref")
+      newstep = 1
+   else '새글쓰기
+      myref = number
+      newstep = 0
+   end if
+
+   nmKrn = LetCheckWord(Trim(UploadForm("nmKrn")(1)))
+   Subject = LetCheckWord(Trim(UploadForm("Subject")(1)))
+   Content = LetCheckWord(Trim(UploadForm("Content1")(1)))
+'Response.write "**" & Subject & "<br>"
+'Response.write "**" & Trim(UploadForm("Subject")(1)) & "<br>"
+'Response.end
+  
+  Set theFields = UploadForm("qFileName")(1)
+'Response.write "ss" & theFields.FileExists
+'Response.end
+  if theFields.FileExists then
+    qFileName = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(qFileName, ".") <> 0 then
+      FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+      ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+    else
+      FileOnly = qFileName
+      ExtOnly  = ""
+    end if
+  
+    Path2 = Path1 & "\" & qFileName
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  qFilename = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+     ' Response.Write Path2 & " 저장완료"
+	  'response.end
+    end if
+  end if
+ If UploadForm("mode") = "0" Then'문의 처음 쓸때
+	'idx=iMaxidx
+	email=session("Email")
+	empCd=session("empCd")
+ else'답변달때
+	email=UploadForm("email")
+	empCd=UploadForm("empCd")
+ End if
+'파일끝
+sDef=""
+sDef=sDef& " select * from tbl_t_notice where idx='"&idx&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+	vSql = ""
+	vSql = vSql & " update a set "
+	vSql = vSql & " empCd='"&empCd&"'"
+	vSql = vSql & " ,nmKrn='"&nmKrn&"'"
+	vSql = vSql & " ,subject='"&subject&"'"
+	vSql = vSql & " ,content='"&Content&"'"
+	vSql = vSql & " from tbl_t_notice a"
+	vSql = vSql & " where idx='"&idx&"'"
+
+	   Dbcon.Execute vSql
+else
+   vSql = "INSERT INTO tbl_t_notice (idx,cmpCd,empCd,nmKrn,qForumID,email,Subject,Ref,Step,ref_step,Num,Hit,Content,submit_date, qFileName,Notice_Yn,gidx,fctCd,dprCd) VALUES "
+   vSql = vSql & "(" & iMaxidx & " "
+   vSql = vSql & ",'C107'"
+   vSql = vSql & ",'" & empCd & "'"
+   vSql = vSql & ",'" & nmKrn & "'"
+   vSql = vSql & ",'" & ForumID & "'"
+   vSql = vSql & ",'" & email & "'"
+   vSql = vSql & ",'" & Subject & "'"
+   vSql = vSql & ",'" & myref & "'"
+   vSql = vSql & ",'" & newstep & "'"
+   vSql = vSql & ",'" & newref_step & "'"
+   vSql = vSql & ",'" & number & "'" 
+   vSql = vSql & ",'" & 1 & "'"
+   vSql = vSql & ",'" & Content & "'"
+   vSql = vSql & ",'" & Date() & "'"
+   vSql = vSql & ",'" & qFileName & "'"
+   vSql = vSql & ",'N'"
+   vSql = vSql & ",'" & idx & "'"
+   vSql = vSql & ",'" & fctCd & "'"
+   vSql = vSql & ",'" & dprCd & "')"
+   'Response.write vSql
+   'Response.end
+   Dbcon.Execute vSql
+End If
+Rs.close
+Set Rs = nothing
+%>
+<!--include virtual="/include/sendEmail_notice.kmf"-->
+<%
+   if UploadForm("mode") = "0" then 
+       Response.Redirect "aa20.kmf?ForumID=" &  Trim(UploadForm("ForumID"))
+   elseif UploadForm("mode") = "1" then
+       Response.Redirect "aa20.kmf?ForumID=" &  Trim(UploadForm("ForumID"))
+   end if    
+%>
+

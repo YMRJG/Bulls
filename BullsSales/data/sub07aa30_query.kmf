@@ -1,0 +1,57 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			A.dprCd,"
+		sDef = sDef & "			A.dprNm,"
+		sDef = sDef & "			A.dprPNm,"
+		sDef = sDef & "			A.Create_Date,"
+		sDef = sDef & "			A.Expire_Date,"
+		sDef = sDef & "			B.smlNm		as idTax_Type,count(*) over() as cnt"
+		sDef = sDef & "	From"
+		sDef = sDef & "			tbl_m_haad A"
+		sDef = sDef & "			Left Outer Join tbl_m_hada B"
+		sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+		sDef = sDef & "		and	A.idTax_Type = B.smlCd"
+		sDef = sDef & "		and	B.lrgCd = 'idTax_Type'"
+		sDef = sDef & " Where"
+		sDef = sDef & "			A.cmpCd = '" & session("cmpCd") & "'"
+
+		Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+			dprCd=Rs("dprCd")
+			dprNm=Rs("dprNm")
+			dprPNm=Rs("dprPNm")
+			Create_Date=Rs("Create_Date")
+			Expire_Date=Rs("Expire_Date")
+			idTax_Type=Rs("idTax_Type")
+%>
+    [
+      "<%=dprCd%>",
+      "<%=dprNm%>",
+      "<%=dprPNm%>",
+      "<%=Create_Date%>",
+      "<%=Expire_Date%>",
+      "<%=idTax_Type%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

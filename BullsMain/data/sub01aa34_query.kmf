@@ -1,0 +1,88 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 A.empCd			,A.nmKrn			,isnull(A.idNmb,'') as idNmb "
+	sDef = sDef & " 		,A.dprNm 		,A.pst_Name		,A.Enter_Date "
+	sDef = sDef & " 		,A.Retire_Date		,A.Address "
+	sDef = sDef & " 		,Case When Substring(A.idNmb,8,1) in ('1','3','5') Then '남'"
+	sDef = sDef & " 		 	  When Substring(A.idNmb,8,1) in ('2','4','6') Then '여'"
+	sDef = sDef & " 		 	  Else '' End as Gender "
+	sDef = sDef & " 		, c.fctNm  "
+	sDef = sDef & " 		, b.relation  "
+	sDef = sDef & " 		, b.idNmb  "
+	sDef = sDef & " 		, b.foreigner  "
+	sDef = sDef & " 		, b.nmkrn  "
+	sDef = sDef & " 		, b.job "
+	sDef = sDef & " 		, b.idNmb as fidNmb  "
+	sDef = sDef & " 		, b.basic  "
+	sDef = sDef & " 		, b.dsbprsCd as dsbPrsCd " 
+	sDef = sDef & " 		, d.smlNm, count(*) over() as cnt  " 
+	sDef = sDef & " From tbl_t_babd b "
+	sDef = sDef & " 		left outer join viewbaab A on a.cmpCd = b.cmpCd and a.empCd = b.empCd "
+	sDef = sDef & " 		left outer join tbl_d_haac c on a.cmpCd = c.cmpCd and a.dprCd = c.dprCd and a.fctCd = c.fctCd "
+	sDef = sDef & " 		left outer join tbl_m_hada d on d.cmpCd = 'pubc' and d.lrgCd='Rela_Gubun_YearAcc' and d.smlCd <> 'A000'  and b.relation = d.smlCd "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		A.cmpCd = '"&  session("cmpCd") &"'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			dprNm=Rs("dprNm")
+			fctNm=Rs("fctNm")
+			empCd=Rs("empCd")
+			smlNm=Rs("smlNm")
+			nmKrn=Rs("nmKrn")
+			fidNmb=Rs("fidNmb")
+			job=Rs("job")
+			basic=Rs("basic")
+			foreigner=Rs("foreigner")
+
+			dsbPrsCd = Rs("dsbprsCd")
+
+			If dsbPrsCd = "" Then 
+				dsbPrsCd = ""
+			End If 
+
+			If dsbPrsCd = "A002" Then 
+				dsbPrsCd = "장애인복지법"
+			End If 
+
+			If dsbPrsCd = "A003" Then 
+				dsbPrsCd = "국가유공자등"
+			End If 
+
+			If dsbPrsCd = "A004" Then 
+				dsbPrsCd = "중증환자"
+			End If 
+%>
+		 [
+			"<%=dprNm%>",
+			"<%=fctNm%>",
+			"<%=empCd%>",
+			"<%=smlNm%>",
+			"<%=nmKrn%>",
+			"<%=fidNmb%>",
+			"<%=job%>",
+			"<%=basic%>",
+			"<%=dsbPrsCd%>",
+			"<%=foreigner%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

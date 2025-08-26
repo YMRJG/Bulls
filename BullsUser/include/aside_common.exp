@@ -1,0 +1,606 @@
+<script>
+function dona_view() {
+		var _url = "/yearend/NW06029.asp";
+		var _nm = "before_add";
+		var w="1000";
+		var h="600";
+		var _params = {empCd:"<%=empCd%>",BASE_YEAR:"2017"}; 
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", _nm); 
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		//var uview = window.open("",_nm,"width="+w+",height="+h+",scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+
+		//if( uview ){
+			form.submit();
+			document.body.removeChild(form);
+		//}
+		//else{
+		//	console.log("uview is null");
+		//}
+		
+}
+function goLink(val,val1) {
+//document.form1.yemail.value=val;
+//document.form1.yPay_Pass.value=val1;
+//alert(val);
+//document.form1.method="POST";
+document.form1.action="http://neo.payshow.co.kr/sso.exp?yemail="+val+"&yPay_Pass="+val1;
+document.form1.target="_blank";
+document.form1.submit();
+	//location.href="http://neo.payshow.co.kr/sso.exp?aa="+val+"&bb="+val1;
+}
+</script>
+<!--#include file="aesLibrary.asp"-->
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+      <!-- Sidebar user panel -->
+      <!--<div class="user-panel">
+        <div class="pull-left image">
+          <img src="/img/logo_unique.png" class="img-circle" alt="User Image">
+        </div>
+        <div class="pull-left info">
+          <p>싸인띵동</p>
+        </div>
+      </div>-->
+      <!-- search form -->
+        <div class="form-group">
+			<form name="form1" action="/company_Ok.exp?userLev=<%=Session("userLev")%>&userId=<%=Session("userId")%>&userYn=<%=Session("userYn")%>" Method="post">
+			<input type="hidden" name="TargetURL">
+			<input type="hidden" name="yemail">
+			<input type="hidden" name="yPay_Pass">
+			<select Name = "cmpCd"  class="form-control" onChange="javascript:form1.submit();">
+						<%
+sn=Request.ServerVariables("script_name")
+'Response.write "aaaaa" & sn
+
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & "			 A.cmpCd		"
+							sDef = sDef & "			,A.Type_DB		"
+							sDef = sDef & "			,A.cmpNm		"
+							sDef = sDef & " 		,ISNULL(B.fctCd,'')		AS fctCd	"
+							sDef = sDef & " 		,ISNULL(B.fctNm,'')		AS fctNm	"
+							'sDef = sDef & " 		,ISNULL(B.userEmail,'')	AS userEmail	"
+							sDef = sDef & " From "
+							sDef = sDef & "						tbl_m_haab A			"
+							sDef = sDef & " LEFT OUTER JOIN		tbl_m_haac B			"
+							sDef = sDef & "			ON	A.cmpCd = B.cmpCd"
+							sDef = sDef & " Where 1=1"
+							sDef = sDef & "	AND	B.fctCd = '" & Left(Session("empCd"),4) & "'	"
+							sDef = sDef & "	AND	A.cmpCd = '"&cmpCd&"'	"
+							
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							If Rs1.BOF or Rs1.EOF Then
+							%>
+							<option value="">해당사업장없음</option>
+							<%
+							Else
+
+							'Session("userNm") = Rs1("userNm")
+							'Session("userEmail") = Rs1("userEmail")
+
+								While Not Rs1.EOF
+							%>
+								<option value="<%=Rs1("fctCd")%>" <%If cmpCd=Rs1("fctCd") then%>selected<%End if%>><% Response.Write "[" & Rs1("fctCd") & "]" & Rs1("fctNm")%></option>
+							<%
+									Rs1.MoveNext
+								Wend
+							End If
+							Rs1.close
+							Set Rs1 = nothing
+						%>									
+						</select>
+			</form>
+        </div>
+      <!-- /.search form -->
+      <!-- sidebar menu: : style can be found in sidebar.less -->
+     <ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+<%If  InStr(UCase(sn),"/SUB01/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s1010=""
+s1020=""
+s1030=""
+s1040=""
+If  InStr(UCase(sn),"/SUB01/AA10") > 0 Then
+s1010="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA20") > 0 Then
+s1020="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA30") > 0 Then
+s1030="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA40") > 0 Then
+s1040="active"
+End if
+%>
+
+          
+            <a href="#"><i class="fa fa-bus fa-fx"></i> <span>출퇴근</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s1010%>"><a href="/Sub01/aa10.exp"><i class="fa fa-circle-o"></i> 출퇴근 등록</a></li>
+			<%'If session("managerGrade")<>"A001" then%>
+            <li class="<%=s1020%>"><a href="/Sub01/aa20.exp"><i class="fa fa-circle-o"></i> 출퇴근 이력</a></li>
+			<%'End if%>
+            <!--<li class="<%'=s1030%>"><a href="/Sub01/aa30.exp"><i class="fa fa-circle-o"></i> 자료실</a></li>-->
+          </ul>
+          
+        </li>
+        <!--<li class="header">전체메뉴</li>-->
+<%If  InStr(UCase(sn),"/SUB02/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s2010=""
+s2020=""
+s2030=""
+s2040=""
+s2050=""
+s2060=""
+s2070=""
+If  InStr(UCase(sn),"/SUB02/AA10") > 0 Then
+s2010="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA20") > 0 Then
+s2020="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA30") > 0 Then
+s2030="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA40") > 0 Then
+s2040="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA50") > 0 Then
+s2050="active"
+End if
+'If  InStr(UCase(sn),"NW06029") > 0 Then
+'s2050="active"
+'End if
+If  InStr(UCase(sn),"/SUB02/AA60") > 0 Then
+s2060="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA70") > 0 Then
+s2070="active"
+End if
+%>
+         
+            <a href="#"><i class="fa fa-user fa-fx"></i> <span>인사</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s2010%>"><a href="/Sub02/aa10.exp"><i class="fa fa-circle-o"></i> 인사기초</a></li>
+			<%If session("managerGrade")<>"A001" then%>
+            <li class="<%=s2020%>"><a href="/Sub02/aa20.exp"><i class="fa fa-circle-o"></i> 인원통계</a></li>
+			<%End if%>
+			<li class="<%=s2030%>"><a href="/Sub02/aa30.exp"><i class="fa fa-circle-o"></i> 증명서신청/발급</a></li>
+			<%If session("managerGrade")<>"A001" then%>
+            <li class="<%=s2040%>"><a href="/Sub02/aa40.exp"><i class="fa fa-circle-o"></i> 증명서출력</a></li>
+            <li class="<%=s2050%>"><a href="/Sub02/aa50.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+			<%End if%>
+          </ul>
+          
+        </li>
+<%If  InStr(UCase(sn),"/SUB03/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s3010=""
+s3020=""
+s3030=""
+s3040=""
+If  InStr(UCase(sn),"/SUB03/AA10") > 0 Then
+s3010="active"
+End if
+If  InStr(UCase(sn),"/SUB03/AA20") > 0 Then
+s3020="active"
+End if
+If  InStr(UCase(sn),"/SUB03/AA30") > 0 Then
+s3030="active"
+End if
+If  InStr(UCase(sn),"/SUB03/AA40") > 0 Then
+s3040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-money fa-fx"></i>   <span>급여관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+			<%If session("managerGrade")="A001" then%>
+            <li class="<%=s3020%>"><a href="/Sub03/aa21.exp"><i class="fa fa-circle-o"></i> 급/상여명세</a></li>
+            <li class="<%=s3020%>"><a href="/Sub03/aa22.exp"><i class="fa fa-circle-o"></i> 급여리스트</a></li>
+			<%else%>
+			<li class="<%=s3010%>"><a href="/Sub03/aa10.exp"><i class="fa fa-circle-o"></i> 급/상여환경설정</a></li>
+            <li class="<%=s3020%>"><a href="/Sub03/aa20.exp"><i class="fa fa-circle-o"></i> 급/상여계산&명세</a></li>
+            <li class="<%=s3030%>"><a href="/Sub03/aa30.exp"><i class="fa fa-circle-o"></i> 급/상여통계</a></li>
+            <li class="<%=s3040%>"><a href="/Sub03/aa40.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+            <li class="<%=s3050%>"><a href="/Sub03/aa50.exp"><i class="fa fa-circle-o"></i> 출력물</a></li>
+			<%End if%>
+          </ul>
+        </li>
+<%If session("managerGrade")<>"A001" then%>
+
+<%If  InStr(UCase(sn),"/SUB0444/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s4010=""
+s4020=""
+s4030=""
+s4040=""
+If  InStr(UCase(sn),"/SUB0444/AA10") > 0 Then
+s4010="active"
+End if
+If  InStr(UCase(sn),"/SUB0444/AA20") > 0 Then
+s4020="active"
+End if
+If  InStr(UCase(sn),"/SUB0444/AA30") > 0 Then
+s4030="active"
+End if
+If  InStr(UCase(sn),"/SUB0444/AA40") > 0 Then
+s4040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-heartbeat fa-fx"></i>   <span>4대보험</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s4010%>"><a href="/Sub04/aa10.exp"><i class="fa fa-circle-o"></i> 취득/상실신고및내역</a></li>
+            <li class="<%=s4020%>"><a href="/Sub04/aa20.exp"><i class="fa fa-circle-o"></i> 정산관리</a></li>
+            <li class="<%=s4030%>"><a href="/Sub04/aa30.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+          </ul>
+        </li>
+<%End if%>
+
+<%If  InStr(UCase(sn),"/SUB05/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s5010=""
+s5020=""
+s5030=""
+s5040=""
+If  InStr(UCase(sn),"/SUB05/AA10") > 0 Then
+s5010="active"
+End if
+If  InStr(UCase(sn),"/SUB05/AA20") > 0 Then
+s5020="active"
+End if
+If  InStr(UCase(sn),"/SUB05/AA30") > 0 Then
+s5030="active"
+End if
+If  InStr(UCase(sn),"/SUB05/AA40") > 0 Then
+s5040="active"
+End if
+%>
+<%If session("managerGrade")="A001" then%>
+          <a href="#">
+            <i class="fa fa-check-square fa-fx"></i>   <span>휴가관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s3020%>"><a href="/Sub05/aa21.exp"><i class="fa fa-circle-o"></i> 휴가신청서</a></li>
+            <li class="<%=s3020%>"><a href="/Sub05/aa22.exp"><i class="fa fa-circle-o"></i> 휴가내역</a></li>
+          </ul>
+<%else%>
+          <a href="#">
+            <i class="fa fa-check-square fa-fx"></i>   <span>근태관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s3010%>"><a href="/Sub05/aa10.exp"><i class="fa fa-circle-o"></i> 휴일/휴가관리</a></li>
+            <li class="<%=s3020%>"><a href="/Sub05/aa20.exp"><i class="fa fa-circle-o"></i> 근태생성</a></li>
+            <li class="<%=s3030%>"><a href="/Sub05/aa30.exp"><i class="fa fa-circle-o"></i> 근태집계</a></li>
+            <li class="<%=s3040%>"><a href="/Sub05/aa40.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+            <li class="<%=s3050%>"><a href="/Sub05/aa50.exp"><i class="fa fa-circle-o"></i> 출력물</a></li>
+          </ul>
+<%End if%>
+        </li>
+
+<%If session("managerGrade")<>"A001" then%>
+
+<%If  InStr(UCase(sn),"/SUB06/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s6010=""
+s6020=""
+s6030=""
+s6040=""
+If  InStr(UCase(sn),"/SUB06/AA10") > 0 Then
+s6010="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AA20") > 0 Then
+s6020="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AA30") > 0 Then
+s6030="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AA40") > 0 Then
+s6040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-share-alt fa-fx"></i>   <span>세무</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s6010%>"><a href="/Sub06/aa10.exp"><i class="fa fa-circle-o"></i> 세금납부처설정</a></li>
+            <li class="<%=s6020%>"><a href="/Sub06/aa20.exp"><i class="fa fa-circle-o"></i> 신고대상자관리</a></li>
+            <li class="<%=s6020%>"><a href="/Sub06/aa30.exp"><i class="fa fa-circle-o"></i> 신고서작성</a></li>
+            <li class="<%=s6020%>"><a href="/Sub06/aa40.exp"><i class="fa fa-circle-o"></i> 일용직</a></li>
+            <li class="<%=s6020%>"><a href="/Sub06/aa50.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+            <li class="<%=s6020%>"><a href="/Sub06/aa60.exp"><i class="fa fa-circle-o"></i> 출력물</a></li>
+          </ul>
+        </li>
+<%End if%>
+<%If session("managerGrade")<>"A001" then%>
+
+<%If  InStr(UCase(sn),"/SUB07/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s7010=""
+s7020=""
+s7030=""
+s7040=""
+If  InStr(UCase(sn),"/SUB07/AA10") > 0 Then
+s7010="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA20") > 0 Then
+s7020="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA30") > 0 Then
+s7030="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA40") > 0 Then
+s7040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-pause fa-fx"></i>   <span>퇴직</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s7010%>"><a href="/Sub07/aa10.exp"><i class="fa fa-circle-o"></i> 퇴직금계산</a></li>
+            <li class="<%=s7020%>"><a href="/Sub07/aa20.exp"><i class="fa fa-circle-o"></i> 퇴직추계</a></li>
+            <li class="<%=s7030%>"><a href="/Sub07/aa30.exp"><i class="fa fa-circle-o"></i> 퇴직금현황</a></li>
+            <li class="<%=s7040%>"><a href="/Sub07/aa40.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+            <li class="<%=s7050%>"><a href="/Sub07/aa50.exp"><i class="fa fa-circle-o"></i> 출력물</a></li>
+          </ul>
+        </li>
+<%End if%>
+
+<%If  InStr(UCase(sn),"/SUB08/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s8010=""
+s8020=""
+s8030=""
+s8040=""
+If  InStr(UCase(sn),"/SUB08/AA10") > 0 Then
+s8010="active"
+End if
+If  InStr(UCase(sn),"/SUB08/AA20") > 0 Then
+s8020="active"
+End if
+If  InStr(UCase(sn),"/SUB08/AA30") > 0 Then
+s8030="active"
+End if
+If  InStr(UCase(sn),"/SUB08/AA40") > 0 Then
+s8040="active"
+End If
+
+yemail = AESEncrypt(session("email"),"dkagh")
+yPay_pass = AESEncrypt(session("Pay_pass"),"dkagh")
+
+%>
+          <a href="#">
+            <i class="fa fa-file-text-o fa-fx"></i>   <span>연말정산</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+<%If session("managerGrade")="A001" then%>
+            <li class="<%=s8020%>"><a href="#" onClick="javascript:goLink('<%=yemail%>','<%=yPay_Pass%>');"><i class="fa fa-circle-o"></i> 연말정산</a></li>
+<%else%>
+            <li class="<%=s8010%>"><a href="/Sub08/aa10.exp"><i class="fa fa-circle-o"></i> 중도연말정산</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa20.exp"><i class="fa fa-circle-o"></i> 연말정산</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa30.exp"><i class="fa fa-circle-o"></i> 일괄처리</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa40.exp"><i class="fa fa-circle-o"></i> 이월기부금</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa50.exp"><i class="fa fa-circle-o"></i> 전산자료제출</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa60.exp"><i class="fa fa-circle-o"></i> 연말정산설정</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa70.exp"><i class="fa fa-circle-o"></i> 대상자관리</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa80.exp"><i class="fa fa-circle-o"></i> 엑셀받기</a></li>
+            <li class="<%=s8020%>"><a href="/Sub08/aa90.exp"><i class="fa fa-circle-o"></i> 출력물</a></li>
+<%End if%>
+          </ul>
+        </li>
+<%If session("managerGrade")<>"A001" then%>
+
+<%If  InStr(UCase(sn),"/SUB09/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s9010=""
+s9020=""
+s9030=""
+s9040=""
+If  InStr(UCase(sn),"/SUB09/AA10") > 0 Then
+s9010="active"
+End if
+If  InStr(UCase(sn),"/SUB09/AA20") > 0 Then
+s9020="active"
+End if
+If  InStr(UCase(sn),"/SUB09/AA30") > 0 Then
+s9030="active"
+End if
+If  InStr(UCase(sn),"/SUB09/AA40") > 0 Then
+s9040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-cog fa-fx"></i>   <span>기본설정</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9010%>"><a href="/Sub09/aa10.exp"><i class="fa fa-circle-o"></i> 회사정보</a></li>
+            <li class="<%=s9020%>"><a href="/Sub09/aa20.exp"><i class="fa fa-circle-o"></i> 사업장관리</a></li>
+            <li class="<%=s9020%>"><a href="/Sub09/aa30.exp"><i class="fa fa-circle-o"></i> 기초정보설정</a></li>
+            <li class="<%=s9020%>"><a href="/Sub09/aa40.exp"><i class="fa fa-circle-o"></i> 코드관리</a></li>
+          </ul>
+        </li>
+<%End if%>
+
+<%If  InStr(UCase(sn),"/SUB10/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s10010=""
+s10020=""
+s10030=""
+s10040=""
+If  InStr(UCase(sn),"/SUB10/CONTRACT_LIST.EXP?GUBUN=NEW") > 0 Then
+s10010="active"
+End if
+If  InStr(UCase(sn),"/SUB10/CONTRACT_LIST.EXP?GUBUN=OLD") > 0 Then
+s10020="active"
+End if
+If  InStr(UCase(sn),"/SUB10/ATTACH_LIST.EXP") > 0 Then
+s10030="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA40") > 0 Then
+s10040="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-pencil-square-o  fa-fx"></i>   <span>전자근로계약</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+<%If session("managerGrade")="A001" then%>
+            <li class="<%=s10010%>"><a href="/Sub10/contract_list.exp?gubun=New"><i class="fa fa-circle-o"></i> 신규계약서</a></li>
+            <li class="<%=s10020%>"><a href="/Sub10/contract_list.exp?gubun=Old"><i class="fa fa-circle-o"></i> 완료계약서</a></li>
+            <li class="<%=s10030%>"><a href="/Sub10/attach_list.exp"><i class="fa fa-circle-o"></i> 파일첨부</a></li>
+<%else%>
+            <li class="<%=s10010%>"><a href="/Sub10/aa10.exp"><i class="fa fa-circle-o"></i> 직원기초사항</a></li>
+            <li class="<%=s10020%>"><a href="/Sub10/aa20.exp"><i class="fa fa-circle-o"></i> 전자계약</a></li>
+            <li class="<%=s10030%>"><a href="/Sub10/aa30.exp"><i class="fa fa-circle-o"></i> 첨부파일보기</a></li>
+<%End if%>
+		  </ul>
+        </li>
+<%If  InStr(UCase(sn),"/SUB99/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s9010=""
+s9020=""
+s9030=""
+s9040=""
+s9050=""
+s9060=""
+If  InStr(UCase(sn),"/SUB99/AA10") > 0 Then
+s9010="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA20") > 0 Then
+s9020="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA30") > 0 Then
+s9030="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA40") > 0 Then
+s9040="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA50") > 0 Then
+s9050="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA60") > 0 Then
+s9060="active"
+End if
+%>
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>마이페이지</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9010%>"><a href="/Sub99/aa10.exp"><i class="fa fa-circle-o"></i> 1:1고객문의</a></li>
+            <li class="<%=s9030%>"><a href="/Sub99/aa30.exp"><i class="fa fa-circle-o"></i> 비밀번호변경</a></li>
+            <li><a href="/logout.exp"><i class="fa fa-circle-o"></i> 로그아웃</a></li>
+          </ul>
+        </li>
+
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

@@ -1,0 +1,149 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+empLossCode = Request("empLossCode")
+lrgCd = Request("Value")
+filed = Request("filed")
+filed1 = Request("filed1")
+Response.write "aa" & filed1
+
+%>
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="imagetoolbar" content="no" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/prefixfree.min.js"></script>
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+
+<title>고용 상실사유</title>
+
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<script language="JavaScript">
+<!--
+function test(a,b,c)
+{
+
+	var openerID
+	openerID="<%=lrgCd%>";
+	if (openerID == "lossOfPnsnCode" || openerID == "hltInsLossOfCode" )
+	{
+		if (a.length =="1")
+		{
+			a='0'+a;
+		}
+	}
+	opener.document.Nform.<%=filed%>.value=a;
+	opener.document.Nform.<%=filed1%>.value=c;
+	window.close();
+	
+}
+
+function goPage(){
+	//alert(form.lrgCd.value);
+	//alert(form.filed.value);
+	//alert(form.searchString.value);
+	form.action="popup_goyong_loss.html"
+	form.submit();
+}
+
+//-->
+</script>
+</head>
+<body>
+<center><h1>고용 상실사유</h1></center>
+<div class="left_list mt20">
+<form name='form' method='post'>
+<input type="hidden" name='lrgCd' value='<%=lrgCd%>'>
+<input type="hidden" name='filed' value='<%=filed%>'>
+<input type="hidden" name='filed1' value='<%=filed1%>'>
+
+	<table width="100%">
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:50%">
+			<col style="width:50%">
+		</colgroup>
+		<thead>
+		<tr>
+		<th colspan="2"> 상실사유선택 </th>
+
+		</tr>
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " smlCd								as	smlCd "
+sDef = sDef & " ,smlNm								as	smlNm "
+sDef = sDef & " From tbl_m_hada "
+sDef = sDef & " Where cmpCd = 'pubc' "
+sDef = sDef & " And lrgCd = 'emplInsrLossOfCode' "
+
+
+
+Set Rs = Dbcon.Execute (sDef)
+%>
+		<tr>
+		<td colspan="2">
+		<select name="empLossCode" onchange="goPage();">
+		<option value="">상실사유를 선택 하세요!</option>
+<%
+Do Until Rs.eof
+%>
+		<option <%If empLossCode=Rs("smlCd") then%>selected<%End if%> value="<%=Rs("smlCd")%>"><%=Rs("smlCd")%> / <%=Rs("smlNm")%></option>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>     </td>
+		</tr>
+
+	</table>
+
+	<table width="100%">
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:50%">
+			<col style="width:50%">
+		</colgroup>
+		<thead>
+		<tr>
+		<th colspan="2"> 세부사유 </th>
+		</tr>
+<%
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " smlCd								as	smlCd "
+sDef = sDef & " ,smlNm								as	smlNm "
+sDef = sDef & " From tbl_m_hada "
+sDef = sDef & " Where cmpCd = 'pubc' "
+sDef = sDef & " And lrgCd = 'empLossDetail' "
+sDef = sDef & " And Ref_Key1 = '"&empLossCode&"' "
+
+'Response.write sDef
+
+Set Rs = Dbcon.Execute (sDef)
+Do Until Rs.eof
+%>
+<tr>
+<th><a onclick="javascript:test('<%=empLossCode%>','<%=Right(Rs("smlcd"),2)%>','<%=Rs("smlNm")%>');"><%=Right(Rs("smlcd"),2)%></a></th>
+<td><%=Rs("smlNm")%></td>
+</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+</div>
+
+</form>
+</body>
+</html>

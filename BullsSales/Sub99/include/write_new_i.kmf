@@ -1,0 +1,220 @@
+ 
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 작성자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="운영자">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+						<%If ForumID ="A020" Then %>
+							<th><label for="dprCd"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 받는부서</label></th>
+							<td class="text-left">
+								<%If sdprCd="" then%>
+								<select class="form-control select2" name="sdprCd" id="tdprCd" style='width:100%;'>
+													
+								</select>
+								<%else%>
+								
+									<select class="form-control select2" name="sdprCd" <%If session("idLev")<>"A003" then%> id="tdprCd"<%End if%> style='width:100%;'>
+									<%
+										sDef="select * from tbl_m_haad where cmpCd='"&cmpCd&"'  and dprLevel<>'1'"
+										If session("idLev")="A003" then
+										sDef=sDef&" and dprCd='"&sdprCd&"'"
+										End If
+										'Response.write sDef
+										'Response.end
+										Set Rs = Dbcon.execute(sDef)
+										If Not(Rs.eof And Rs.bof) Then
+										Do Until Rs.eof
+									%>
+									<option value="<%=Rs("dprCd")%>"<%If sdprCd= Rs("dprCd") then%>selected<%End if%>><%=Rs("dprNm")%></option>
+									<%
+										Rs.movenext
+										Loop
+										End If
+										Rs.close
+										Set Rs = nothing
+									%>		  
+									</select>
+								<%End if%>
+								<!--<input type="text" id="dprCd" name="dprCd" maxlength="100"  class="form-control" value="<%=subject%>">-->
+							</td>
+							<%End If %> 
+
+						</tr>
+
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제목</label></th>
+							<td class="text-left">
+										
+									<input type="text" id="Subject" name="Subject" maxlength="100"  class="form-control" value="<%=subject%>">
+								
+							</td>
+						</tr>
+
+
+						<tr height=22>
+	
+							<th><label for="content1"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 내용</label></th>
+	
+							<td>
+							
+	<textarea name="content1" id="content1" rows="10" cols="100" style="width:100%; height:312px; display:none;"><%=content%></textarea>
+
+							</td>
+						  </tr>
+
+						<tr><th></th>
+							<th><p class="assist">(<em>3MB</em> 이내의 doc, docx, hwp, ppt, pptx, xls, xlsx, pdf, zip, jpg, gif 가능)</p>
+						</tr>
+						<tr>
+							<th><label for="qfilename"><span class="blank"></span>파일첨부1</label></th>
+							<td class="text-left">
+			<%If qfilename <> "" Then%>
+							<a href="#" onClick="imgDel('qfilename','<%=request("idx")%>');""><img src="http://sbulls.paybell.kr/upload/<%=qfilename%>" class="thumbnail" width="50" height="50"></a> <input type="file"  class="form-control" name="qfilename" id="qfilename"><!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+									<input type="file"  class="form-control" name="qfilename" id="qfilename">
+			<%End if%> 
+
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename1"><span class="blank"></span>파일첨부2</label></th>
+							<td class="text-left">
+			<%If qfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('qfilename1','<%=request("idx")%>');""><img src="http://sbulls.paybell.kr/upload/<%=qfilename1%>" class="thumbnail" width="50" height="50"></a> <input type="file"  class="form-control" name="qfilename1" id="qfilename1"><!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+									<input type="file"  class="form-control" name="qfilename1" id="qfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename2"><span class="blank"></span>파일첨부3</label></th>
+							<td class="text-left">
+			<%If qfilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('qfilename2','<%=request("idx")%>');""><img src="http://sbulls.paybell.kr/upload/<%=qfilename2%>" class="thumbnail" width="50" height="50"></a> <input type="file"  class="form-control" name="qfilename2" id="qfilename2"><!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+									<input type="file"  class="form-control" name="qfilename2" id="qfilename2">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename3"><span class="blank"></span>파일첨부4</label></th>
+							<td class="text-left">
+			<%If qfilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('qfilename3','<%=request("idx")%>');""><img src="http://sbulls.paybell.kr/upload/<%=qfilename3%>" class="thumbnail" width="50" height="50"></a> <input type="file"  class="form-control" name="qfilename3" id="qfilename3"><!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+									<input type="file"  class="form-control" name="qfilename3" id="qfilename3">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename4"><span class="blank"></span>파일첨부5</label></th>
+							<td class="text-left">
+			<%If qfilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('qfilename4','<%=request("idx")%>');""><img src="http://sbulls.paybell.kr/upload/<%=qfilename4%>" class="thumbnail" width="50" height="50"></a> <input type="file"  class="form-control" name="qfilename4" id="qfilename4"><!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+			<%else%>
+									<input type="file"  class="form-control" name="qfilename4" id="qfilename4">
+			<%End if%> 
+							</td>
+						</tr>
+						<!--<tr>
+							<th><label for="qfilename"><span class="blank"></span>댓글사용여부</label></th>
+							<td class="text-left">
+									<input type="radio" name="rchk" value="Y"> 사용함 &nbsp; <input type="radio" name="rchk" value="N" checked> 사용안함
+							</td>
+						</tr>
+						<tr>
+							<th><label for="qfilename"><span class="blank"></span>공개/비공개</label></th>
+							<td class="text-left">
+									<input type="radio" name="view_Yn" value="Y" checked> 공개 &nbsp; <input type="radio" name="view_Yn" value="N"> 비공개
+							</td>
+						</tr>-->
+				</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val();">등록하기</button>
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="goPage('<%=ForumID%>');">목록</button>
+				</p>
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.sform;
+
+
+	if (form.nmKrn.value == "") {
+		alert("작성자를 반드시 입력해야 합니다.");
+		form.nmKrn.focus();
+		return;
+	}
+	if (form.Subject.value == "") {
+		alert("제목을 반드시 입력해야 합니다.");
+		form.Subject.focus();
+		return;
+	}
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+
+
+	form.submit();
+}	
+//-->
+</script>

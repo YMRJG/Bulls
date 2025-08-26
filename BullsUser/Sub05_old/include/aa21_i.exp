@@ -1,0 +1,476 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+AnlYymm = Request("AnlYymm")
+If AnlYymm = "" Then
+AnlYymm = Left(Date(),7)
+End If
+cmpCd = Session("cmpCD")
+empCd = Session("empCD")
+'holyType = Request("holyType")
+
+schYMD = Request("schYMD")
+
+
+''''무조건 근태폼으로 만들어지게함 
+docno="F" +  Right(cmpCd,3)
+
+
+'If cmpCd = "C017" Then
+'	docno="F017"
+'	groupdocno="F017"
+
+'ElseIf cmpCd = "C029" Then
+'	docno="F029"
+'	groupdocno="F029"
+
+'ElseIf cmpCd = "C033" Then
+'	docno="F033"
+'	groupdocno="F033"
+
+'End If
+
+Process = ""
+
+docid = Request("docid")
+'Response.end
+If docid<>"" then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.memo1,a.memo2,a.etc2,a.etc1,a.workDay,a.sendYn,a.swYY+'-'+a.swMM+'-'+A.swDD as startDt,a.ewYY+'-'+a.ewMM+'-'+A.ewDD as endDt,b.* "
+	sDef = sDef & " From tbl_t_contract a inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And a.empCd = '" & empCd & "'"
+	sDef = sDef & " And a.docid = '" & docid & "'"
+'Response.write "aa:" & sDef
+'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not(Rs.EOF and Rs.BOF) Then
+    memo1=Rs("memo1")
+    memo2=Rs("memo2")
+    etc1=Rs("etc1")
+	etc2=Rs("etc2")
+    workDay=Rs("workDay")
+    sendYn=Rs("sendYn")
+    startDt=Rs("startDt")
+    endDt=Rs("endDt")
+	nmKrn = Rs("nmKrn")
+	idNmb1 = Rs("idNmb1")
+	scmpNm = Rs("scmpNm")
+	Hand_Phone = Rs("Hand_Phone")
+	address = Rs("Address")
+	End If
+	Rs.close
+	Set Rs = nothing
+Else
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " a.* "
+	sDef = sDef & " From tbl_t_baab a"
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And a.empCd = '" & empCd & "'"
+'Response.write sDef
+'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Rs.EOF and Rs.BOF Then
+
+	Else
+	nmKrn = Rs("nmKrn")
+	idNmb1 = Rs("idNmb1")
+	scmpNm = Rs("scmpNm")
+	Hand_Phone = Rs("Hand_Phone")
+	address = Rs("Address")
+	End If
+	Rs.close
+	Set Rs = nothing
+End if
+%>
+<script language="javascript">
+
+	var beforeStep = 0;   
+	var b_upper = 0;
+	var b_lower = 0;
+	var b_number = 0;
+	var b_special = 0;
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodedocid);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index_demo.jsp";
+    var d = new Date();
+    var n = d.getTime();
+    
+    var name = "UBF_" + n;
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", name); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			//alert(param.value);
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("",name,"width=1100,height=800");
+
+//	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+//	}
+//	else{
+//		console.log("uview is null");
+//	}
+}
+function fnAesEncrypt(){
+ 
+	var aesUtil = new AesUtil(128);
+    var _encodeempCd = aesUtil.encode("201604");
+
+	//alert("Encrypt String : " + _encodeempCd);
+}
+function aalert(val,title) {
+alert(title+"가 준비가 안되어 있습니다.");
+return;
+}
+
+function Print10(val,val1){
+$.ajaxSettings.traditional = true;
+$.ajax({
+	type:"POST",
+	url: "/include/logInsert.exp",
+	data: $('form').serialize(),
+	success:function() {
+		},
+	     error:function(request,status,error){
+        alert("error:"+error);
+       }
+});	
+//alert(val);
+	if(confirm("근태신청서 미리보기를 하시겠습니까?")){
+			var _params_enc = {projectName:"DEMO_V2_ALL",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+			//alert(_params_enc);
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+	}
+	return;
+}
+
+</script>
+
+<script language="JavaScript">
+
+	function ChgValue(){
+		form.submit();
+		return;
+	}
+	function cclear(){
+	//alert('aa');
+		location.href="aa21.exp";
+		//return;
+	}
+	function goList(){
+	//alert('aa');
+		location.href="aa22.exp";
+		//return;
+	}
+
+	function vctApl(){
+		var useAnl = "<%=useAnl%>"
+		if (document.form.etc1.value=="")
+		{
+			alert("제목을 입력하셔야 합니다.");
+			document.form.etc1.focus();
+			return;
+		}
+		
+		if (document.form.startDt.value=="")
+		{
+			alert("시작일을 입력하셔야 합니다.");
+			document.form.startDt.focus();
+			return;
+		}
+		
+		if (document.form.endDt.value=="")
+		{
+			alert("종료일을 입력하셔야 합니다.");
+			document.form.endDt.focus();
+			return;
+		}
+		
+				
+		if (document.form.workDay.value=="")
+		{
+			alert("휴가 종류를 선택해 주셔야 합니다.");
+			document.form.workDay.focus();
+			return;
+		}
+
+		if (document.form.memo1.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.memo1.focus();
+			return;
+		}
+
+		////if (useAnl <=1)
+		////{
+			////if(confirm("사용가능한 연차가 없습니다. 그래도 신청 하시겠습니까?"))
+			////{
+				form.Process.value = "Insert";
+				//name="memo1"
+				form.action = "aa21_Ok.exp"
+				document.form.encoding = "multipart/form-data"
+				form.submit();
+				return;
+			////}else{
+			////	alert("휴가신청이 취소되셨습니다.")
+			////	history.back();
+			////}
+		////}
+
+
+	}
+
+
+
+
+	function delvctApl(){
+		var useAnl = "<%=useAnl%>"
+		if (document.form.etc1.value=="")
+		{
+			alert("제목을 입력하셔야 합니다.");
+			document.form.etc1.focus();
+			return;
+		}
+		
+		if (document.form.startDt.value=="")
+		{
+			alert("시작일을 입력하셔야 합니다.");
+			document.form.startDt.focus();
+			return;
+		}
+		
+		if (document.form.endDt.value=="")
+		{
+			alert("종료일을 입력하셔야 합니다.");
+			document.form.endDt.focus();
+			return;
+		}
+		
+				
+		if (document.form.workDay.value=="")
+		{
+			alert("휴가 종류를 선택해 주셔야 합니다.");
+			document.form.workDay.focus();
+			return;
+		}
+
+		if (document.form.memo1.value=="")
+		{
+			alert("신청 내용을 입력해 주셔야 합니다.");
+			document.form.memo1.focus();
+			return;
+		}
+
+		////if (useAnl <=1)
+		////{
+			////if(confirm("사용가능한 연차가 없습니다. 그래도 신청 하시겠습니까?"))
+			////{
+				form.Process.value = "delete";
+				//name="memo1"
+				form.action = "aa21_Ok.exp"
+				document.form.encoding = "multipart/form-data"
+				form.submit();
+				return;
+			////}else{
+			////	alert("휴가신청이 취소되셨습니다.")
+			////	history.back();
+			////}
+		////}
+
+
+	}
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>근태신청서(작성-->저장하면 서명버튼이 생김-->서명하셔야 신청됩니다)</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">휴가관리</a></li>
+        <li class="active">근태신청서</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<form name='form' action = "aa21.exp" method = 'post'>
+<input type='hidden' name='cmpCd' value='<%=cmpCd%>'/>
+<input type='hidden' name='empCd' value='<%=empCd%>'/>
+<input type='hidden' name='docno' value='<%=docno%>'/>
+<input type='hidden' name='groupdocno' value='<%=docno%>'/>
+<input type='hidden' name='Process' value='<%=Process%>'/>
+<table class="table table-border">
+	<colgroup>
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+		<col style="width:25%">
+	</colgroup>
+	<tbody>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">신청번호</th>
+			<td colspan="3"><input type='text' class='form-control' name='docid' readonly value='<%=docid%>'></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">성 명</th>
+			<td><input type='text' class='form-control' name='nmKrn' readonly value='<%=nmKrn%>'>서명 :<img src="/Sub05/showSign.exp?cmpCd=<%=cmpCd%>&empCd=<%=empCd%>&docid=<%=docid%>" width="100" <%If docid<>"" then%>onclick="javascript:Print10('<%=docno%>','<%=docid%>');"<%else%>onclick="javascript:alert('먼저 신청서 저장후 서명 가능 합니다.');"<%End if%>></td>
+			<th class="well well-sm no-shadow text_bold">생년월일</th>
+			<td><input type='text' class='form-control' name='idNmb1' readonly value='<%=idNmb1%>'></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">매 장</th>
+			<td><input type='text' class='form-control' name='scmpNm' readonly value='<%=scmpNm%>'></td>
+			<th class="well well-sm no-shadow text_bold">연락처</th>
+			<td><input type='text' class='form-control' name='Hand_Phone' readonly value='<%=Hand_Phone%>'></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">주 소</th>
+			<td colspan="3"><input type='text' class='form-control' name='address' readonly value='<%=address%>'></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">제목</th>
+			<td colspan='3'><input type='text' class='form-control' name='etc1' placeholder="연차휴가를 신청합니다" value='<%=etc1%>'></td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">휴가종류</th>
+			<td colspan='3'>
+			<select name ='workDay' class="form-control"><!-- onchange='javascript:ChgValue()'>-->
+				<%
+					sDef = ""
+					sDef = " Select "
+					sDef = sDef & " smlCd "
+					sDef = sDef & " ,smlNm "
+					sDef = sDef & " From tbl_m_hada "
+					sDef = sDef & " Where cmpCd = '"&cmpCd&"' "
+					sDef = sDef & " And lrgCd = 'holyType' "
+					
+					Set Rs1 = dbcon.execute(sDef)
+
+			If Not(Rs1.Eof And Rs1.Bof) Then
+				While Not Rs1.Eof
+				%>
+						<option value = "<%=Rs1("smlCd")%>" <%If workDay = Rs1("smlCd") Then Response.write "selected" End If %>><%=Rs1("smlNm")%></option>
+				<%
+					Rs1.moveNext
+						Wend
+					End If
+
+					
+					Rs1.close
+					Set Rs1 = Nothing
+				%>
+			</select>
+			</td>
+		</tr>
+		<tr>
+			<th class="well well-sm no-shadow text_bold">시작일</th>
+			<td>								
+				<div class="input-group date">
+					<input type="text" class="form-control" Name="startDt"  id="startDt" placeholder="근태시작일을 선택하세요." readonly value="<%=startDt%>">
+				</div>
+			</td>
+			<th class="well well-sm no-shadow text_bold">종료일</th>
+			<td>
+				<div class="input-group date">
+					<input type="text" class="form-control" Name="endDt"  id="endDt" placeholder="근태종료일을 선택하세요." readonly value="<%=endDt%>"></td>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td colspan='4'><textarea  placeholder="상세사유기재" name="memo1" id="memo1" rows="3" class="form-control"><%=memo1%></textarea></td>
+		</tr>
+		<tr>
+			<td colspan='4'><textarea  placeholder="기타 사항" name="memo2" id="memo2" rows="5" cols="100" class="form-control"><%=memo2%></textarea></td>
+		</tr>
+		<tr>
+			<td colspan='4'><textarea readonly placeholder="반려시 사유" name="etc2" id="etc2" rows="5" cols="100" class="form-control"><%=etc2%></textarea></td>
+		</tr>
+
+	</tbody>
+</table>
+
+</form>
+<div class='box-footer'>
+	<%If docid<>"" then%><button type="button" class="btn btn-flat bg-sky btn-sm pull-right" onclick="javascript:Print10('<%=docno%>','<%=docid%>');"> 서명(필수2)하기</button><%End if%> 
+	<button type="button" class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:vctApl();"> 저장(필수1)하기</button>&nbsp;&nbsp;&nbsp;
+
+</div>
+
+<div class='box-footer'>
+	<button type="button" class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:delvctApl();"> 삭제하기</button>&nbsp;&nbsp;&nbsp;
+	<button type="button" class="btn btn-flat bg-sky btn-sm pull-right" onclick="javascript:cclear();"> 새로/추가신청</button>&nbsp;&nbsp;&nbsp; 
+	<button type="button" class="btn btn-flat bg-info btn-sm pull-right" onclick="javascript:goList();"> 근태목록</button>&nbsp;&nbsp;&nbsp; 
+
+</div>
+
+
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

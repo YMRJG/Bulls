@@ -1,0 +1,267 @@
+
+<%
+	nmKrn=request("nmKrn")
+	slevel=request("slevel")
+
+sDef=""
+sDef=sDef&" select * from tbl_t_baab where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+'Response.write sDef
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+slevel=Rs("slevel")
+End If
+Rs.close
+Set Rs = nothing
+%>
+<html>
+<head>
+<script src="//code.jquery.com/jquery-latest.js"></script>
+<script type="text/javascript">
+function propChagne(){
+    $("#gocoder").val("c").prop("selected", true);
+}
+ 
+</script>
+</head>
+<body>
+      
+</body>
+</html>
+
+<script type="text/javascript">
+
+
+function propChange(val,val1){
+	//$("#selA010").val(val).prop("selected", true);
+	$("select[name=sel"+val1+"]").val(val);
+}
+
+function propCheck(val){
+		//만약 전체 선택 체크박스가 체크된상태일경우 
+		//alert($("#allCheck"+val).is(":checked"));
+		if($("#allCheck"+val).is(":checked")) {//해당화면에 전체 checkbox들을 체크해준다 
+		$("input[name="+val+"useYn]").prop("checked",true);// 전체선택 체크박스가 해제된 경우 
+		} else {//해당화면에 모든 checkbox들의 체크를해제시킨다.
+		$("input[name="+val+"useYn]").prop("checked",false);
+		}
+}
+
+function addMenu() {
+	var frm = document.form;
+	frm.action="ab20_write_ok.kmf";
+	frm.submit();
+}
+</script>
+<style>
+input[type=checkbox] {
+	zoom:1.5;
+}
+</style>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>기본설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">메뉴관리</li>
+      </ol>
+   </section>
+
+   <form name="form" method="post" action = "">
+   <input type="hidden" name="Process" value="Save">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+           <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input type="text" class="form-control" id="empCd" name="empCd" value="<%=empCd%>"></td>
+							  <th>성명</th>
+							  <td><input type="text" class="form-control" id="nmKrn" name="nmKrn" value="<%=nmKrn%>"></td>
+							  <th>사용여부</th>
+							  <td>
+							  <input type="radio" id="useYn" name="useYn" value=""<%If useYn="" Then %> checked <%End If %>><label for="useYn">전체</label>
+							  <input type="radio" id="useYn" name="useYn" value="Y"<%If useYn="Y" Then %> checked <%End If %>><label for="useYn">사용</label>
+							  <input type="radio" id="useYn" name="useYn" value="N"<%If useYn="N" Then %> checked <%End If %>><label for="useYn">미사용</label>
+							  </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage();">조회</a>
+              <a href="javascript:void(0)" class="btn btn-warning btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+		  <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where lrgCd='menu' and cmpCd='"&cmpCd&"'"
+
+Set mRs = dbcon.execute(sDef)
+Do Until mRs.eof
+%>
+					<h4><%=mRs("REF_KEY5")%> <%=mRs("smlNm")%>(<%=mRs("smlCd")%>)
+						<input type="checkbox" name="allCheck" id="allCheck<%=mRs("smlCd")%>" onClick="propCheck('<%=mRs("smlCd")%>');" value="<%=mRs("smlCd")%>"> 
+						<select name="allSelect<%=mRs("smlCd")%>" onchange="propChange(this.value,'<%=mRs("smlCd")%>');">
+							<option value="" <%If allSelect="" then%>selected<%End if%>>없음</option>
+							<option value="조회" <%If allSelect="조회" then%>selected<%End if%>>조회</option>
+							<option value="수정" <%If allSelect="수정" then%>selected<%End if%>>수정</option>
+						</select>
+					</h4>
+					<%If Display_Yn="Y" then%>
+					<div class="box-footer">	   
+						<!--<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">이전화면</button>-->
+						<button type="button" class="btn btn-success pull-right" onclick="addMenu();">저장</button>
+					</div>
+					<%End if%>
+					<div class="tb_list">
+						<table id="sub07ab2011" class="table table-bordered">
+						<colgroup>
+								<col style="width:20%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:20%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:20%;">
+								<col style="width:6%;">
+								<col style="*">
+							</colgroup>							
+							<thead>
+								<tr>
+									<th>메뉴</th>
+									<th>사용</th>
+									<th>수정/조회</th>
+									<th>메뉴</th>
+									<th>사용</th>
+									<th>수정/조회</th>
+									<th>메뉴</th>
+									<th>사용</th>
+									<th>수정/조회</th>
+								</tr>
+							</thead>
+							<tbody>
+
+<%
+sDef=""
+sDef=sDef&" select a.*,b.mnuNm as midNm from tbl_m_menu a "
+sDef=sDef&" left outer join tbl_m_menu b on a.cmpCd=b.cmpCd and a.midCd=b.mnuCd "
+sDef=sDef&" where a.depth = '1' and a.cmpCd='"&cmpCd&"' and a.lrgCd='"&mRs("smlCd")&"' and a.useYn='Y'"
+'sDef=sDef&" order by convert(decimal(6,1),a.orderby) asc;"
+sDef=sDef&" order by a.orderby asc;"
+
+Set mmRs = dbcon.execute(sDef)
+vLoop=0
+Do Until mmRs.eof
+mm=vLoop Mod 3
+'Response.write mm & "<br>"
+If vLoop = 0 Or mm=0 then
+%>
+								<tr>
+<%
+End If
+sDef=""
+sDef=sDef&" select isnull(grade,'') as grade,isnull(useYn,'') as useYn "
+sDef=sDef&" from tbl_t_menu a "
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' and a.empCd='"&empCd&"' and lrgCd='"&mmRs("lrgCd")&"' and a.mnuIdx='"&mmRs("idx")&"'"
+'Response.write sDef & "<br>"
+Set tRs = dbcon.execute(sDef)
+
+If Not(tRs.eof And tRs.bof) Then
+grade=tRs("grade")
+useYn=tRs("useYn")
+Else
+grade=""
+useYn=""
+End If
+tRs.close
+%>
+									<th><%=mmRs("mnuNm")%></th>
+									<td><input type="checkbox" name="<%=mRs("smlCd")%>useYn" <%If useYn="Y" then%>checked<%End if%> value="<%=mmRs("idx")%>$<%=vLoop%>"></td>
+									<td>
+										<select name="sel<%=mRs("smlCd")%>">
+											<option value="" <%If grade="" then%>selected<%End if%>>없음</option>
+											<option value="조회" <%If grade="조회" then%>selected<%End if%>>조회</option>
+											<option value="수정" <%If grade="수정" then%>selected<%End if%>>수정</option>
+										</select>
+									</td>
+<%
+If vLoop > 1 And mm=2 then
+%>
+								</tr>
+<%
+End if
+%>
+<%
+mmRs.movenext
+vLoop=vLoop+1
+Loop
+mmRs.close
+Set mmRs = nothing
+%>
+							</tbody>
+
+						</table>
+					</div>
+<%
+mRs.moveNext
+Loop
+mRs.close
+Set mRs = nothing
+%>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-upload">이전화면</button>
+					<button type="button" class="btn btn-success pull-right" onclick="addMenu();">저장</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+</div>
+<script>
+  $(function () {
+    $('#sub07ab20').DataTable({
+       "ajax": "/data/sub07ab20_query.kmf?cmpCd=<%=cmpCd%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

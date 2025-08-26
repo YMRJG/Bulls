@@ -1,0 +1,2687 @@
+<!--#include virtual="/Common_Files/sysPubFunction.html" -->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/include/YearAcc_bsYr.exp" -->
+<!--#include virtual="/include/YearAcc_Type.exp" -->
+<!--#include virtual="/aesLibrary.asp" -->
+
+<%
+'YearAcc_bsYr="2016"
+If empCd="" Then
+empCd = MyRequest(Request("empCd"),"x")
+End If
+bsYr = MyRequest(Request("bsYr"),"x")
+bsYr = MyRequest(Request("bsYr"),"x")
+bsYr = MyIf(bsYr,"",YearAcc_bsYr,bsYr)
+Human_Ins = MyRequest(Request("Human_Ins"),"x")
+Blank = MyRequest(Request("Blank"),"x")
+indi = MyRequest(Request("indi"),"x")
+'If blank="" Then
+blank="N"
+'End if
+
+'response.write "**" & bsYr
+If Trim(nmKrn) = "" and Trim(empCd) <> "" Then
+
+	sDef = ""
+	sDef = sDef & " Select " 
+	sDef = sDef & "			 nmKrn 			"
+	sDef = sDef & "			,Email 				"
+	sDef = sDef & "			,IsNull(idNmb,'') "
+	sDef = sDef & "			,IsNull(idNmb1,'') "
+	sDef = sDef & "			,IsNull(idNmb2,'') "
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_t_baab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			empCd = '" & empCd & "' "
+	sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	IF Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs(0)
+		Email = Rs(1)
+		idNmb= Rs(2)
+		idNmb1= Rs(3)
+		idNmb2= Rs(4)
+		Session("empCd") = empCd
+'		If idNmb="" Then
+'			idNmb=idNmb1+"-"+idNmb2
+'		End if
+	End If
+
+	Set Rs = Nothing
+'==================================================================================
+'암호화
+				en_empCd = AESEncrypt(empCd,"dkagh")
+				'en_cmpCd = AESEncrypt(cmpCd,"dkagh")
+
+
+End If
+'==================================================================================
+' 기본정보 구하기 
+' 연말정산 진행타입 컨트롤 변경 
+' 기존 : 환경설정 > 연말정산 설정 > Type 지정에 따른 회사전체 관리 
+' 변경 : 급여관리 > 급여기초등록 > 연말정산 진행타입 개개인별로 관리 
+'==================================================================================
+
+sDef = ""
+sDef = sDef & " SELECT   B.dprNm													"
+sDef = sDef & "			,A.ENTER_DATE													"
+sDef = sDef & "			,A.REENTER_DATE													"
+sDef = sDef & "			,A.RETIRE_DATE													"
+sDef = sDef & "			,A.ADDRESS														"
+sDef = sDef & " FROM 	tbl_t_baab A														"
+sDef = sDef & "	LEFT OUTER JOIN tbl_m_haad B	ON 	A.cmpCd = B.cmpCd AND A.dprCd = B.dprCd	"
+sDef = sDef & "	LEFT OUTER JOIN tbl_m_haab C	ON A.cmpCd = C.cmpCd "
+sDef = sDef & "	LEFT OUTER JOIN tbl_t_caab D	ON A.cmpCd = D.cmpCd	AND A.empCd = D.empCd "
+sDef = sDef & "	WHERE 																	"
+sDef = sDef & "		1 = 1 																"
+sDef = sDef & "		AND A.cmpCd = '" & cmpCd & "'									"
+sDef = sDef & "		AND A.empCd = '" & empCd & "'										"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not Rs.BOF or Not Rs.EOF Then
+	Enter_Date = Rs("Enter_Date")
+	ReEnter_Date = Rs("ReEnter_Date")
+	Retire_Date = Rs("Retire_Date")
+	dprNm = Rs("dprNm")
+	Address = Rs("Address")
+End If
+
+Set Rs = Nothing
+
+If indi="1" Then
+nmKrn=""
+empCd=""
+Enter_Date=""
+Retire_Date=""
+End If
+
+
+
+	sDef = " select * from tb6004 where cmpCd = '"&cmpCd&"' and empCd = '"&empCd&"' and bsYr = '"&Left(bsYr,4)&"'"
+
+	Set Rs = DbCon.Execute(sDef)
+	If  Rs.EOF or Rs.BOF Then
+
+	'2020-10-22 이활성결과가 나오도록 프로시져 수정하여 강제로 나오게 함
+	sDef = " EXEC P_YEARCALCU_TB6004_INSERT '"& cmpCd &"','"& empCd &"','"& bsYr &"','"& empCd &"','"& Left(DateAdd("d",-1,NOW()),10) &"','"& HelloTypeDB &"'"
+'Response.write sDef
+'Response.end
+	Dbcon.Execute(sDef)
+	End If
+	Rs.close
+	Set Rs = nothing
+'########################################## 종전근무 데이터 등록여부 가져오기 ####################################
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			count(*) "
+	sDef = sDef & "	From "
+	sDef = sDef & "			TB6035 "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			empCd = '" & empCd & "' "
+	sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and bsYr = '" & bsYr & "'"	
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	IF Not (Rs.EOF and Rs.BOF) Then
+		Old_Cnt = Rs(0)
+	else
+		Old_Cnt = 0	
+	End If
+	Set Rs = Nothing
+
+'==================================================================================
+' 연말정산 기초등록 자료 가져오기 
+'==================================================================================
+sDef = ""
+sDef = sDef & " SELECT   A.cmpCd							AS cmpCd           "
+sDef = sDef & " 		,A.bsYr						AS bsYr          "
+sDef = sDef & " 		,A.empCd							AS empCd             "
+sDef = sDef & " 		,A.MID_CALCU_YN						AS MID_CALCU_YN       "
+sDef = sDef & " 		,ISNULL(A.LINKED_empCd,'')         AS LINKED_empCd      "
+sDef = sDef & " 		,ISNULL(A.Inout_Gubun1,'')          AS InoutYn1       "
+sDef = sDef & " 		,ISNULL(A.Inout_Gubun2,'')          AS InoutYn2       "
+sDef = sDef & " 		,ISNULL(A.Inout_Gubun3,'')          AS InoutYn3       "
+sDef = sDef & " 		,ISNULL(A.WIFE,'')                  AS WIFE               "
+sDef = sDef & " 		,ISNULL(A.FAMILY,0)                 AS FAMILY             "
+sDef = sDef & " 		,ISNULL(A.OLD,0)                    AS OLD                "
+sDef = sDef & " 		,ISNULL(A.HANDICAP,0)               AS HANDICAP           "
+sDef = sDef & " 		,ISNULL(A.WOMAN,'')                 AS WOMAN              "
+sDef = sDef & " 		,ISNULL(A.HANBUMO,'')                 AS HANBUMO              "
+sDef = sDef & " 		,ISNULL(A.BRINGUP_COST,0)           AS BRINGUP_COST       "
+sDef = sDef & " 		,ISNULL(A.ETC_INSU_AMT,0)           AS ETC_INSU_AMT       "
+sDef = sDef & " 		,ISNULL(A.HANDI_INSU_AMT,0)         AS HANDI_INSU_AMT     "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1,0)             AS MEDI_COST1         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST2,0)             AS MEDI_COST2         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST3,0)             AS MEDI_COST3         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST4,0)             AS MEDI_COST4         "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1_64,0)					AS MEDI_COST1_64"
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1_65,0)					AS MEDI_COST1_65"
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1,0) + ISNULL(A.MEDI_COST3,0) + ISNULL(A.MEDI_COST2,0)+ISNULL(MEDI_COST4,0)	AS MEDI_COST_ME"
+sDef = sDef & "		,ISNULL(A.MEDI_COST5,0)					AS MEDI_COST5 "
+sDef = sDef & " 		,ISNULL(A.MEDI_COST2,0) + ISNULL(A.MEDI_COST4,0)	AS MEDI_COST_HANDI"
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1_64,0) + ISNULL(A.MEDI_COST1_65,0)	AS MEDI_COST_ETC"
+sDef = sDef & " 		,ISNULL(A.EDUME_COST,0)             AS EDUME_COST         "
+sDef = sDef & " 		,ISNULL(A.EDU1_COST,0)              AS EDU1_COST          "
+sDef = sDef & " 		,ISNULL(B.CNT1,0)					AS EDU_CNT1			"
+sDef = sDef & " 		,ISNULL(B.CNT2,0)					AS EDU_CNT2			"
+sDef = sDef & " 		,ISNULL(B.CNT3,0)					AS EDU_CNT3			"
+sDef = sDef & " 		,ISNULL(B.CNT4,0)					AS EDU_CNT4			"
+sDef = sDef & " 		,ISNULL(B.CNT5,0)					AS EDU_CNT5			"
+sDef = sDef & " 		,ISNULL(B.CNT6,0)					AS EDU_CNT6			"
+sDef = sDef & " 		,ISNULL(B.AMT1,0)					AS EDU_AMT1			"
+sDef = sDef & " 		,ISNULL(B.AMT2,0)					AS EDU_AMT2			"
+sDef = sDef & " 		,ISNULL(B.AMT3,0)					AS EDU_AMT3			"
+sDef = sDef & " 		,ISNULL(B.AMT4,0)					AS EDU_AMT4			"
+sDef = sDef & " 		,ISNULL(B.AMT5,0)					AS EDU_AMT5			"
+sDef = sDef & " 		,ISNULL(B.AMT6,0)					AS EDU_AMT6			"
+sDef = sDef & " 		,ISNULL(A.HOUSEHOLDER,'')           AS HOUSEHOLDER        "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT,0)              AS HOUSE_AMT          "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL1,0)          AS HOUSE_DETAIL1      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL2,0)          AS HOUSE_DETAIL2      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL3,0)          AS HOUSE_DETAIL3      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL4,0)          AS HOUSE_DETAIL4      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL5,0)          AS HOUSE_DETAIL5      "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT1,0)             AS HOUSE_AMT1         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT2,0)				AS HOUSE_AMT2		  "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT3,0)             AS HOUSE_AMT3         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT3_1,0)           AS HOUSE_AMT3_1         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT4,0)				AS HOUSE_AMT4         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT5,0)				AS HOUSE_AMT5         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT6,0)				AS HOUSE_AMT6         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT7,0)				AS HOUSE_AMT7         "
+'2016
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT8,0)				AS HOUSE_AMT8         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT9,0)				AS HOUSE_AMT9         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT10,0)			AS HOUSE_AMT10         "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT11,0)			AS HOUSE_AMT11         "
+
+sDef = sDef & " 		,ISNULL(A.DONATION1,0)              AS DONATION1          "
+sDef = sDef & " 		,ISNULL(A.DONATION2,0)              AS DONATION2          "
+sDef = sDef & " 		,ISNULL(A.DONATION2_1,0)            AS DONATION2_1        "
+sDef = sDef & " 		,ISNULL(A.DONATION3,0)              AS DONATION3          "
+sDef = sDef & " 		,ISNULL(A.DONATION4,0)              AS DONATION4          "
+sDef = sDef & " 		,ISNULL(A.DONATION5,0)              AS DONATION5          "
+sDef = sDef & " 		,ISNULL(A.DONATION6,0)              AS DONATION6          "
+sDef = sDef & " 		,CASE WHEN ISNULL(A.DONATION5,0) > 100000 THEN ISNULL(A.DONATION1,0) + ISNULL(A.DONATION5,0)-100000 ELSE ISNULL(A.DONATION1,0) END    AS DONATION_ALL_AMT "
+sDef = sDef & " 		,CASE WHEN ISNULL(A.DONATION5,0) > 100000 THEN ISNULL(A.DONATION5,0)-100000 ELSE 0 END    	AS DONATION_PFETC_AMT "
+sDef = sDef & "			,CASE WHEN ISNULL(A.DONATION5,0) > 100000 THEN 100000 ELSE ISNULL(A.DONATION5,0) END        AS DONATION_PF_AMT  "
+sDef = sDef & " 		,ISNULL(A.DONATION4,0) + ISNULL(A.DONATION6,0)												AS DONATION_ETC	"
+sDef = sDef & " 		,ISNULL(A.MARRYCOST,0)              AS MARRYCOST          "
+sDef = sDef & " 		,ISNULL(A.MOVECOST,0)               AS MOVECOST           "
+sDef = sDef & " 		,ISNULL(A.FENERALCOST,0)            AS FENERALCOST        "
+sDef = sDef & " 		,ISNULL(A.LOCAL_K_ANNUITY,0)        AS LOCAL_K_ANNUITY    "
+sDef = sDef & " 		,ISNULL(A.P_ANNUITY,0)              AS P_ANNUITY          "
+sDef = sDef & " 		,ISNULL(A.ANNUITY,0)                AS ANNUITY            "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT,0)             AS INVEST_AMT         "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT1,0)            AS INVEST_AMT1        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT2,0)            AS INVEST_AMT2        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT3,0)            AS INVEST_AMT3        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT4,0)            AS INVEST_AMT4        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT5,0)            AS INVEST_AMT5        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT6,0)            AS INVEST_AMT6        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT7,0)            AS INVEST_AMT7        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT8,0)            AS INVEST_AMT8        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT9,0)            AS INVEST_AMT9        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT10,0)            AS INVEST_AMT10        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT11,0)            AS INVEST_AMT11        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT12,0)            AS INVEST_AMT12        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT13,0)            AS INVEST_AMT13        "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT14,0)            AS INVEST_AMT14        "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD1,0)           AS CREDIT_CARD1       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD2,0)           AS CREDIT_CARD2       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD3,0)           AS CREDIT_CARD3       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD4,0)           AS CREDIT_CARD4       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD5,0)           AS CREDIT_CARD5       "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD6,0)           AS CREDIT_CARD6			"
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD7,0)           AS CREDIT_CARD7			"
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD8,0)           AS CREDIT_CARD8			"
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD10,0)           AS CREDIT_CARD10			"
+'sDef = sDef & " 		,ISNULL(A.CREDIT_CARD18_1,0)           AS CREDIT_CARD18_1			"
+'sDef = sDef & " 		,ISNULL(A.CREDIT_CARD18_2,0)           AS CREDIT_CARD18_2			"
+'sDef = sDef & " 		,ISNULL(A.CREDIT_CARD18_5,0)           AS CREDIT_CARD18_5			"
+sDef = sDef & " 		,ISNULL(A.MYCOM_STOCK,0)            AS MYCOM_STOCK        "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_WORK,0)           AS FOREIGN_WORK       "
+sDef = sDef & " 		,ISNULL(A.LONG_STOCK_SAVE1,0)       AS LONG_STOCK_SAVE1   "
+sDef = sDef & " 		,ISNULL(A.LONG_STOCK_SAVE2,0)       AS LONG_STOCK_SAVE2   "
+sDef = sDef & " 		,ISNULL(A.HOUSE_INTEREST,0)         AS HOUSE_INTEREST     "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_PAID,0)           AS FOREIGN_PAID       "
+sDef = sDef & " 		,ISNULL(A.FOREIGN_PAID1,0)          AS FOREIGN_PAID1      "
+sDef = sDef & " 		,ISNULL(A.FRGN_STATE,'')            AS FRGN_STATE         "
+sDef = sDef & " 		,ISNULL(A.FRGN_PAID_DATE,'')        AS FRGN_PAID_DATE     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_OFFER_DATE,'')     AS FRGNER_OFFER_DATE  "
+sDef = sDef & " 		,ISNULL(A.FRGN_APPLY_DATE,'')       AS FRGN_APPLY_DATE    "
+sDef = sDef & " 		,ISNULL(A.FRGN_CORP,'')             AS FRGN_CORP          "
+sDef = sDef & " 		,ISNULL(A.FRGN_WORKTERM,'')         AS FRGN_WORKTERM      "
+sDef = sDef & " 		,ISNULL(A.FRGN_JIKCHK,'')           AS FRGN_JIKCHK        "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_1,'')        AS FRGNER_ENTRY_1     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_2,'')        AS FRGNER_ENTRY_2     "
+sDef = sDef & " 		,ISNULL(A.FRGNER_ENTRY_3,'')        AS FRGNER_ENTRY_3     "
+sDef = sDef & " 		,ISNULL(A.RD_ENDDATE,'')            AS RD_ENDDATE         "
+sDef = sDef & " 		,ISNULL(A.RD_APPLYDATE,'')          AS RD_APPLYDATE       "
+sDef = sDef & " 		,ISNULL(A.RD_OFFER_DATE,'')         AS RD_OFFER_DATE      "
+sDef = sDef & " 		,ISNULL(A.FRGN_SINGLERATE,'')       AS FRGN_SINGLERATE    "
+sDef = sDef & " 		,ISNULL(A.STOCK_SAVE,0)             AS STOCK_SAVE         "
+sDef = sDef & " 		,ISNULL(A.ETC_INCOME,0)             AS ETC_INCOME         "
+sDef = sDef & " 		,ISNULL(A.ALLOW_BONUS,0)            AS ALLOW_BONUS        "
+sDef = sDef & " 		,ISNULL(A.INCOME_LAW,0)             AS INCOME_LAW         "
+sDef = sDef & " 		,ISNULL(A.JO_SPEC_LAW,0)            AS JO_SPEC_LAW        "
+sDef = sDef & " 		,ISNULL(A.EDUME,'')                 AS EDUME              "
+sDef = sDef & " 		,ISNULL(A.EDU1,'')                  AS EDU1               "
+sDef = sDef & " 		,ISNULL(A.NOTE1,'')                 AS NOTE1              "
+sDef = sDef & " 		,ISNULL(A.NOTE2,'')                 AS NOTE2              "
+sDef = sDef & " 		,ISNULL(A.NOTE3,'')                 AS NOTE3              "
+sDef = sDef & " 		,ISNULL(A.NOTE4,'')                 AS NOTE4              "
+sDef = sDef & " 		,ISNULL(A.NOTE5,'')                 AS NOTE5              "
+sDef = sDef & " 		,ISNULL(A.NOTE6,'')                 AS NOTE6              "
+sDef = sDef & " 		,ISNULL(A.NOTE7,'')                 AS NOTE7              "
+sDef = sDef & " 		,ISNULL(A.NOTE8,'')                 AS NOTE8              "
+sDef = sDef & " 		,ISNULL(A.NOTE9,'')                 AS NOTE9              "
+sDef = sDef & " 		,ISNULL(A.NOTE10,'')                AS NOTE10             "
+sDef = sDef & " 		,ISNULL(A.NOTE11,'')                AS NOTE11				"
+sDef = sDef & " 		,ISNULL(A.PRINT_YN,'')              AS PRINT_YN				"
+sDef = sDef & " 		,ISNULL(A.RETIREMENT_ANNUITY,0)		AS RETIREMENT_ANNUITY	"
+sDef = sDef & " 		,ISNULL(A.RETIREMENT_ANNUITY1,0)	AS RETIREMENT_ANNUITY1	"
+sDef = sDef & " 		,ISNULL(A.RETIREMENT_ANNUITY,0) + ISNULL(A.RETIREMENT_ANNUITY1,0) + ISNULL(A.RETIREMENT_ANNUITY2,0) AS RETIREMENT_ANNUITY_VIEW	"
+sDef = sDef & "			,IsNull(A.E_Annuity,0)				AS E_ANNUITY			"
+sDef = sDef & "			,IsNull(A.E_Annuity1,0)				AS E_ANNUITY1			"
+sDef = sDef & "			,IsNull(A.E_Annuity2,0)				AS E_ANNUITY2			"
+sDef = sDef & "			,IsNull(A.E_Annuity3,0)				AS E_ANNUITY3			"
+sDef = sDef & " 		,IsNull(A.E_Annuity,0) + IsNull(A.E_Annuity1,0) + IsNull(A.E_Annuity2,0) + IsNull(A.E_Annuity3,0) AS E_ANNUITY_VIEW	"
+sDef = sDef & "			,IsNull(A.HOUSE_OFFICER,'')  		AS HOUSE_OFFICER		"												'순서대로 주택언금가입자, 개인연금가입자
+sDef = sDef & "			,IsNull(A.ANNUITY_OFFICER,'')   	AS ANNUITY_OFFICER		"
+sDef = sDef & "			,DBO.F_BEFORE_WORK_TB6001_2('"& cmpCd &"','"& bsYr &"','"& empCd &"','')	AS Before_Work_Contents"	'종전근무지내역
+sDef = sDef & "			,IsNull(A.MEDI_REENTER_YN,'')    	AS MEDI_REENTER_YN		"												'의료비 재입력 여부
+''sDef = sDef & "			,DBO.F_GET_YEAR_EST_PAY('"& cmpCd &"','"& bsYr &"','"& empCd &"')     		AS bsYr_Tot_Amt"	'연간추정소득
+sDef = sDef & "			,IsNull(A.SOHO_DEDU,0)				AS SOHO_DEDU			"												'소기업,소상공인 공제부금
+sDef = sDef & " 		,ISNULL(MOKDON_FEE,0) AS MOKDON_FEE"'																'목돈안드는전세 이자상환액
+
+'sDef = sDef & "			,ISNULL(A.LOCAL_K_ANNUITY,0) + IsNull(A.E_Annuity,0) + IsNull(A.E_Annuity1,0) + IsNull(A.E_Annuity2,0) + IsNull(A.E_Annuity3,0) + ISNULL(A.RETIREMENT_ANNUITY,0) + ISNULL(A.RETIREMENT_ANNUITY1,0) 	AS ANNUITY_SUM"
+sDef = sDef & "			,ISNULL(A.LOCAL_K_ANNUITY,0) + IsNull(A.E_Annuity,0) + IsNull(A.E_Annuity1,0) + IsNull(A.E_Annuity2,0) + IsNull(A.E_Annuity3,0)	AS ANNUITY_SUM"
+sDef = sDef & "			,ISNULL(A.ETC_INSU_AMT,0) + ISNULL(A.HANDI_INSU_AMT,0) + ISNULL(A.LOCAL_MEDI_INSUR,0) AS INSU_SUM"
+sDef = sDef & " 		,ISNULL(A.MEDI_COST1,0) + ISNULL(A.MEDI_COST3,0) + ISNULL(A.MEDI_COST2,0) + ISNULL(A.MEDI_COST4,0) + ISNULL(A.MEDI_COST5,0) + ISNULL(A.MEDI_COST1_64,0) + ISNULL(A.MEDI_COST1_65,0)	AS MEDI_SUM	"
+sDef = sDef & " 		,ISNULL(A.EDUME_COST,0) + ISNULL(B.AMT1,0) + ISNULL(B.AMT2,0) + ISNULL(B.AMT3,0) + ISNULL(B.AMT4,0) AS EDU_SUM "
+'sDef = sDef & " 		,ISNULL(A.HOUSE_AMT1,0) + ISNULL(A.HOUSE_AMT2,0) + ISNULL(A.HOUSE_AMT3,0) + ISNULL(A.HOUSE_AMT4,0) + ISNULL(A.HOUSE_AMT5,0) + ISNULL(A.HOUSE_AMT6,0) + ISNULL(A.HOUSE_AMT7,0) AS HOUSE_SUM "
+sDef = sDef & " 		,ISNULL(A.HOUSE_AMT1,0) + ISNULL(A.HOUSE_AMT2,0) + ISNULL(A.HOUSE_AMT3_1,0) + ISNULL(A.HOUSE_AMT3,0) + ISNULL(A.HOUSE_AMT4,0) + ISNULL(A.HOUSE_AMT6,0) + ISNULL(A.HOUSE_AMT7,0) + ISNULL(A.HOUSE_AMT8,0) + ISNULL(A.HOUSE_AMT9,0) + ISNULL(A.HOUSE_AMT10,0) + ISNULL(A.HOUSE_AMT11,0) AS HOUSE_SUM "
+'sDef = sDef & " 		,CASE WHEN ISNULL(A.DONATION5,0) > 100000 THEN ISNULL(A.DONATION1,0) + ISNULL(A.DONATION5,0)-100000 ELSE ISNULL(A.DONATION1,0) END + ISNULL(A.DONATION2,0) + ISNULL(A.DONATION2_1,0) + ISNULL(A.DONATION3,0) + ISNULL(A.DONATION4,0) + ISNULL(A.DONATION6,0) AS DONATION_SUM "
+sDef = sDef & " 		,CASE WHEN ISNULL(A.DONATION5,0) > 100000 THEN ISNULL(A.DONATION1,0) + ISNULL(A.DONATION5,0)-100000 ELSE ISNULL(A.DONATION1,0) END + ISNULL(A.DONATION2,0) + ISNULL(A.DONATION2_1,0) +  ISNULL(A.DONATION4,0) + ISNULL(A.DONATION6,0) AS DONATION_SUM "
+sDef = sDef & " 		,ISNULL(A.P_ANNUITY,0) + ISNULL(A.ANNUITY,0) AS ANNUITY01_SUM "
+sDef = sDef & " 		,ISNULL(A.HOUSE_DETAIL2,0) + ISNULL(A.HOUSE_DETAIL3,0) + ISNULL(A.HOUSE_DETAIL4,0) + ISNULL(A.HOUSE_DETAIL5,0) AS HOUSE_DETAIL_SUM "
+sDef = sDef & " 		,ISNULL(A.INVEST_AMT1,0) + ISNULL(A.INVEST_AMT2,0) + ISNULL(A.INVEST_AMT3,0) + ISNULL(A.INVEST_AMT4,0) + ISNULL(A.INVEST_AMT5,0) + ISNULL(A.INVEST_AMT6,0) + ISNULL(A.INVEST_AMT7,0) + ISNULL(A.INVEST_AMT8,0) + ISNULL(A.INVEST_AMT9,0) + ISNULL(A.INVEST_AMT10,0) + ISNULL(A.INVEST_AMT11,0) + ISNULL(A.INVEST_AMT12,0) + ISNULL(A.INVEST_AMT13,0) + ISNULL(A.INVEST_AMT14,0) AS INVEST_SUM "
+sDef = sDef & " 		,ISNULL(A.CREDIT_CARD1,0) + ISNULL(A.CREDIT_CARD2,0) + ISNULL(A.CREDIT_CARD3,0) + ISNULL(A.CREDIT_CARD5,0) + ISNULL(A.CREDIT_CARD8,0) + ISNULL(A.CREDIT_CARD10,0) - ISNULL(A.CREDIT_CARD6,0) AS CREDIT_SUM"
+'종전근무지 내역확인 여부를 위해 추가 2008-11-11 권철규 
+sDef = sDef & " 		,ISNULL(A.OLD_CHECK_YN,'')		AS	OLD_CHECK_YN	"
+sDef = sDef & " 		,ISNULL(A.CUST_NAME1,'')		AS	CUST_NAME1	"
+sDef = sDef & " 		,ISNULL(A.CUST_CODE1,'')		AS	CUST_CODE1	"
+sDef = sDef & " 		,ISNULL(A.LOCAL_MEDI_INSUR,0)	AS	LOCAL_MEDI_INSUR "
+sDef = sDef & " 		,ISNULL(Long_Stocks_Fund01,0) As Long_Stocks_Fund01"
+sDef = sDef & " 		,ISNULL(Long_Stocks_Fund02,0) As Long_Stocks_Fund02"
+sDef = sDef & " 		,ISNULL(Long_Stocks_Fund03,0) As Long_Stocks_Fund03"
+sDef = sDef & " 		,ISNULL(Long_Stocks_Fund01,0) + ISNULL(Long_Stocks_Fund02,0) + ISNULL(Long_Stocks_Fund03,0) As Long_Stocks_Fund_Sum"
+sDef = sDef & " 		,ISNULL(KEEP_EMPLOYMENT,0) As KEEP_EMPLOYMENT"
+sDef = sDef & " 		,ISNULL(TAX_REDUCE_AMT,0) As TAX_REDUCE_AMT"
+sDef = sDef & " 		,ISNULL(REDUCE_SDATE,'') As REDUCE_SDATE"
+sDef = sDef & " 		,ISNULL(REDUCE_EDATE,'') As REDUCE_EDATE"
+sDef = sDef & " 		,ISNULL(MEMO,'') As MEMO"
+'20141224 2014 개정서식으로 인한 추가
+sDef = sDef & "			,ISNULL(INVEST_AMT8,0)	AS	INVEST_AMT8	"
+sDef = sDef & "			,ISNULL(INVEST_AMT9,0)	AS	INVEST_AMT9	"
+sDef = sDef & "			,ISNULL(INVEST_AMT10,0)	AS	INVEST_AMT10 "
+sDef = sDef & "			,ISNULL(INVEST_AMT11,0)	AS	INVEST_AMT11 "
+sDef = sDef & "			,ISNULL(INVEST_AMT12,0)	AS	INVEST_AMT12 "
+sDef = sDef & "			,ISNULL(INVEST_AMT13,0)	AS	INVEST_AMT13 "
+sDef = sDef & "			,ISNULL(INVEST_AMT14,0)	AS	INVEST_AMT14 "
+sDef = sDef & "			,ISNULL(ZIPHAP,0)	AS	ZIPHAP	"
+
+sDef = sDef & " FROM 	TB6001 A"
+sDef = sDef & " 		LEFT OUTER JOIN ( "
+sDef = sDef & " 				SELECT "
+sDef = sDef & " 					cmpCd "
+sDef = sDef & " 					,bsYr "
+sDef = sDef & " 					,empCd "
+sDef = sDef & " 					,ISNULL(SUM(CNT1),0) AS CNT1 "
+sDef = sDef & " 					,ISNULL(SUM(CNT2),0) AS CNT2 "
+sDef = sDef & " 					,ISNULL(SUM(CNT3),0) AS CNT3 "
+sDef = sDef & " 					,ISNULL(SUM(CNT4),0) AS CNT4 "
+sDef = sDef & " 					,ISNULL(SUM(CNT5),0) AS CNT5 "
+sDef = sDef & " 					,ISNULL(SUM(CNT6),0) AS CNT6 "
+sDef = sDef & " 					,ISNULL(SUM(AMT1),0) AS AMT1 "
+sDef = sDef & " 					,ISNULL(SUM(AMT2),0) AS AMT2 "
+sDef = sDef & " 					,ISNULL(SUM(AMT3),0) AS AMT3 "
+sDef = sDef & " 					,ISNULL(SUM(AMT4),0) AS AMT4 "
+sDef = sDef & " 					,ISNULL(SUM(AMT5),0) AS AMT5 "
+sDef = sDef & " 					,ISNULL(SUM(AMT6),0) AS AMT6 "
+sDef = sDef & " 				FROM( "
+sDef = sDef & " 					SELECT "
+sDef = sDef & " 						cmpCd "
+sDef = sDef & " 						,bsYr "
+sDef = sDef & " 						,empCd "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A001' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT1 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A002' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT2 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A005' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT3 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A006' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT4 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A007' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT5 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A008' THEN COUNT(DISTINCT TAX_DEDU_NUM) END AS CNT6 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A001' or ISNULL(EDU_INSTITUTION,'') = 'A009' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT1 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A002' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT2 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A005' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT3 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A006' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT4 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A007' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT5 "
+sDef = sDef & " 						,CASE WHEN ISNULL(EDU_INSTITUTION,'') = 'A008' THEN ISNULL(SUM(ISNULL(EDU_AMT,0) + ISNULL(EDU_AMT1,0) + ISNULL(EDU_AMT2,0) + ISNULL(EDU_AMT3,0) + isnull(edu_amt4,0) - ISNULL(EDU_AMT_EXC_1,0) - ISNULL(EDU_AMT_EXC_2,0)),0) END AS AMT6 "
+sDef = sDef & " 					FROM  "
+sDef = sDef & " 						TB6016  "
+sDef = sDef & " 					WHERE  "
+sDef = sDef & " 						cmpCd = '" & cmpCd & "'  "
+sDef = sDef & " 						AND bsYr = '" & bsYr & "'  "
+sDef = sDef & " 						AND empCd = '" & empCd & "' "
+sDef = sDef & " 						AND TAX_DEDU_NUM <> 0 "
+sDef = sDef & " 					GROUP BY "
+sDef = sDef & " 						cmpCd "
+sDef = sDef & " 						,bsYr "
+sDef = sDef & " 						,empCd "
+sDef = sDef & " 						,EDU_INSTITUTION) A "
+sDef = sDef & " 				GROUP BY "
+sDef = sDef & " 						cmpCd "
+sDef = sDef & " 						,bsYr "
+sDef = sDef & " 						,empCd) B ON A.cmpCd = B.cmpCd AND A.bsYr = B.bsYr AND A.empCd = B.empCd "
+sDef = sDef & " WHERE 	A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		AND A.bsYr = '" & bsYr & "'"
+sDef = sDef & "		AND A.empCd = '" & empCd & "'"
+'If Blank="Y" Then
+'sDef = sDef & "		AND 1=2"
+'End if
+'response.write sDef
+'response.end
+Set Rs = Dbcon.Execute(sDef)
+
+
+If Not (Rs.BOF and Rs.EOF) Then
+
+	'/* 연계사번 */
+	Linked_empCd = Rs("Linked_empCd")
+
+	'/* 배우자 */
+	Wife = Rs("Wife")
+
+	'/* 부양가족 */
+	Family = Convert_FormatNumber_New(Rs("Family"))	
+
+	'/* 경로우대 */
+	Old= Convert_FormatNumber_New(Rs("Old"))		
+
+	'/* 장애인 */
+	Handicap= Convert_FormatNumber_New(Rs("Handicap"))			
+
+	'/* 부녀자 */
+	Woman = Rs("Woman")
+
+	'/* 한부모 */
+	Hanbumo = Rs("Hanbumo")
+
+	'/* 기타소득 */
+	Etc_Income = Convert_FormatNumber_New(Rs("Etc_Income"))				
+
+	'/* 인정상여 */
+	Allow_Bonus = Convert_FormatNumber_New(Rs("Allow_Bonus"))					
+
+	'/* 자녀양육비 */
+	Bringup_Cost = Convert_FormatNumber_New(Rs("Bringup_Cost"))					
+
+	'/* 일반보장성보험 */
+	Etc_Insu_Amt = Convert_FormatNumber_New(Rs("Etc_Insu_Amt"))						
+
+	'/* 장애인보험 */
+	Handi_Insu_Amt = Convert_FormatNumber_New(Rs("Handi_Insu_Amt"))						
+
+	'/* 일반의료비 */
+	Medi_Cost1 = Convert_FormatNumber_New(Rs("Medi_Cost1"))
+
+	'/* 경로/장애인/본인 의료비*/
+	Medi_Cost2 = Convert_FormatNumber_New(Rs("Medi_Cost2"))
+
+	'/* 의료보장구*/
+	Medi_Cost3 = Convert_FormatNumber_New(Rs("Medi_Cost3"))
+
+	'/* 의료보장구*/
+	Medi_Cost4 = Convert_FormatNumber_New(Rs("Medi_Cost4"))
+
+	Medi_Cost_Me = Convert_FormatNumber_New(Rs("Medi_Cost_Me"))
+	Medi_Cost_Handi = Convert_FormatNumber_New(Rs("Medi_Cost_Handi"))
+	Medi_Cost_Etc = Convert_FormatNumber_New(Rs("Medi_Cost_Etc"))
+	Medi_Cost5 = Convert_FormatNumber_New(Rs("Medi_Cost5"))
+
+	'/* 혼인/이사/장례 */
+	MarryCost = Convert_FormatNumber_New(Rs("MarryCost"))											
+	MoveCost = Convert_FormatNumber_New(Rs("MoveCost"))											
+	FeneralCost = Convert_FormatNumber_New(Rs("FeneralCost"))														
+
+
+	'/* 본인교육비 및 교육비*/
+	EduMe_Cost = Convert_FormatNumber_New(Rs("EduMe_Cost"))
+	Edu1_Cost = Convert_FormatNumber_New(Rs("Edu1_Cost"))		
+	EduMe = Rs("EduMe")
+	Edu1 = Rs("Edu1")
+	
+	Edu_Cnt1 = Rs("Edu_Cnt1")
+	Edu_Cnt2 = Rs("Edu_Cnt2")
+	Edu_Cnt3 = Rs("Edu_Cnt3")
+	Edu_Cnt4 = Rs("Edu_Cnt4")
+	Edu_Cnt5 = Rs("Edu_Cnt5")
+	Edu_Cnt6 = Rs("Edu_Cnt6")
+	
+	Edu_Amt1 = Convert_FormatNumber_New(Rs("Edu_Amt1"))			
+	Edu_Amt2 = Convert_FormatNumber_New(Rs("Edu_Amt2"))			
+	Edu_Amt3 = Convert_FormatNumber_New(Rs("Edu_Amt3"))			
+	Edu_Amt4 = Convert_FormatNumber_New(Rs("Edu_Amt4"))			
+	Edu_Amt5 = Convert_FormatNumber_New(Rs("Edu_Amt5"))					
+	Edu_Amt6 = Convert_FormatNumber_New(Rs("Edu_Amt6"))					
+	
+
+	'/* 주택마련저축 (청약부금/청약저축/장기주택마련저축/근로자주택마련저축) */
+	House_Detail1 = Convert_FormatNumber_New(Rs("House_Detail1"))				
+	House_Detail2 = Convert_FormatNumber_New(Rs("House_Detail2"))				
+	House_Detail3 = Convert_FormatNumber_New(Rs("House_Detail3"))				
+	House_Detail4 = Convert_FormatNumber_New(Rs("House_Detail4"))							
+	House_Detail5 = Convert_FormatNumber_New(Rs("House_Detail5"))							
+	
+	'/* 임차(취득)차입금원리금 상환(15년)*/
+	House_Amt1 = Convert_FormatNumber_New(Rs("House_Amt1"))								
+	
+	'/* 임차(취득)차입금원리금 상환(10년)*/
+	House_Amt2 = Convert_FormatNumber_New(Rs("House_Amt2"))	
+	
+	'/* 임차(취득)차입금원리금 상환(30년)*/
+	House_Amt4 = Convert_FormatNumber_New(Rs("House_Amt4"))								
+	
+	'/* 월세액*/
+	House_Amt5 = Convert_FormatNumber_New(Rs("House_Amt5"))	
+	
+	'/* 저당차입금 이자상환 */
+	House_Amt3 = Convert_FormatNumber_New(Rs("House_Amt3"))
+	House_Amt3_1 = Convert_FormatNumber_New(Rs("House_Amt3_1"))
+	
+	House_Amt6 = Convert_FormatNumber_New(Rs("House_Amt6"))
+	
+	House_Amt7 = Convert_FormatNumber_New(Rs("House_Amt7"))
+
+	House_Amt8 = Convert_FormatNumber_New(Rs("House_Amt8"))
+
+	House_Amt9 = Convert_FormatNumber_New(Rs("House_Amt9"))
+
+	House_Amt10 = Convert_FormatNumber_New(Rs("House_Amt10"))
+
+	House_Amt11 = Convert_FormatNumber_New(Rs("House_Amt11"))
+
+	'/* 전액기부금공제 */
+	Donation1 = Convert_FormatNumber_New(Rs("Donation1"))							
+
+	'/* 50% 기부금공제 */
+	Donation2 = Convert_FormatNumber_New(Rs("Donation2"))	
+		
+	'/* 공인법인신탁 특례기부금 */
+	Donation2_1 = Convert_FormatNumber_New(Rs("Donation2_1"))								
+
+	'/* 30% 기부금공제 */
+	Donation3 = Convert_FormatNumber_New(Rs("Donation3"))								
+
+	'/* 10% 기부금공제 */
+	Donation4 = Convert_FormatNumber_New(Rs("Donation4"))								
+
+	'/* 정치자금 */
+	Donation5 = Convert_FormatNumber_New(Rs("Donation5"))								
+	
+	'/* 15% 기부금공제 */
+	Donation6 = Convert_FormatNumber_New(Rs("Donation6"))
+
+	DONATION_ALL_AMT = Convert_FormatNumber_New(Rs("DONATION_ALL_AMT"))	
+	DONATION_PF_AMT = Convert_FormatNumber_New(Rs("DONATION_PF_AMT"))	
+	Donation_Etc = Convert_FormatNumber_New(Rs("Donation_Etc"))	
+	DONATION_PFETC_AMT = Convert_FormatNumber_New(Rs("DONATION_PFETC_AMT"))
+	
+	'/* 지역국민연금 */
+	Local_K_Annuity = Convert_FormatNumber_New(Rs("Local_K_Annuity"))		
+
+	'/* 연금저축공제 */
+	Annuity = Convert_FormatNumber_New(Rs("Annuity"))		
+	P_Annuity = Convert_FormatNumber_New(Rs("P_Annuity"))		
+	
+	'/* 투자조합공제 */
+	Invest_Amt = Convert_FormatNumber_New(Rs("Invest_Amt"))			
+	Invest_Amt1 = Convert_FormatNumber_New(Rs("Invest_Amt1"))			
+	Invest_Amt2 = Convert_FormatNumber_New(Rs("Invest_Amt2"))
+	Invest_Amt3 = Convert_FormatNumber_New(Rs("Invest_Amt3"))
+	Invest_Amt4 = Convert_FormatNumber_New(Rs("Invest_Amt4"))
+	Invest_Amt5 = Convert_FormatNumber_New(Rs("Invest_Amt5"))
+	Invest_Amt6 = Convert_FormatNumber_New(Rs("Invest_Amt6"))
+	Invest_Amt7 = Convert_FormatNumber_New(Rs("Invest_Amt7"))
+	'/*20141224 2014개정서식으로 인한 추가*/
+	Invest_Amt8 = Convert_FormatNumber_New(Rs("Invest_Amt8"))
+	Invest_Amt9 = Convert_FormatNumber_New(Rs("Invest_Amt9"))
+	Invest_Amt10 = Convert_FormatNumber_New(Rs("Invest_Amt10"))
+	Invest_Amt11 = Convert_FormatNumber_New(Rs("Invest_Amt11"))
+	Invest_Amt12 = Convert_FormatNumber_New(Rs("Invest_Amt12"))
+	Invest_Amt13 = Convert_FormatNumber_New(Rs("Invest_Amt13"))
+	Invest_Amt14 = Convert_FormatNumber_New(Rs("Invest_Amt14"))
+	
+	'/* 신용카드공제 */
+	Credit_Card1 = Convert_FormatNumber_New(Rs("Credit_Card1"))				
+	Credit_Card2 = Convert_FormatNumber_New(Rs("Credit_Card2"))				
+	Credit_Card3 = Convert_FormatNumber_New(Rs("Credit_Card3"))				
+	Credit_Card4 = Convert_FormatNumber_New(Rs("Credit_Card4"))				
+	Credit_Card5 = Convert_FormatNumber_New(Rs("Credit_Card5"))				
+	Credit_Card6 = Convert_FormatNumber_New(Rs("Credit_Card6"))				
+	Credit_Card7 = Convert_FormatNumber_New(Rs("Credit_Card7"))
+	Credit_Card8 = Convert_FormatNumber_New(Rs("Credit_Card8"))
+	Credit_Card10 = Convert_FormatNumber_New(Rs("Credit_Card10"))
+	'Credit_Card18_1 = Convert_FormatNumber_New(Rs("Credit_Card18_1"))
+	'Credit_Card18_2 = Convert_FormatNumber_New(Rs("Credit_Card18_2"))
+	'Credit_Card18_5 = Convert_FormatNumber_New(Rs("Credit_Card18_5"))
+	
+	'/* 우리사주 */
+	Mycom_Stock = Convert_FormatNumber_New(Rs("Mycom_Stock"))										
+
+	'/* 주택자금차입금이자세액공제 */
+	House_Interest = Convert_FormatNumber_New(Rs("House_Interest"))											
+
+	'/* 외국납부세액공제 */
+	Foreign_Paid = Convert_FormatNumber_New(Rs("Foreign_Paid"))											
+	Foreign_Paid1 = Convert_FormatNumber_New(Rs("Foreign_Paid1"))													
+	Frgn_State    = Rs("Frgn_State")
+	Frgn_Paid_Date = Rs("Frgn_Paid_Date")
+	Frgn_Apply_Date = Rs("Frgn_Apply_Date")
+	Frgn_Corp       = Rs("Frgn_Corp")
+	Frgn_WorkTerm   = Rs("Frgn_WorkTerm")
+	Frgn_Jikchk     = Rs("Frgn_Jikchk")
+
+	'/* 세액감면 */
+
+	'/* 정부간 협약/기술도입계약/조특법상감면 */
+	Frgner_Entry_1      = Rs("Frgner_Entry_1")
+	Frgner_Entry_2      = Rs("Frgner_Entry_2")
+	Frgner_Entry_3      = Rs("Frgner_Entry_3")
+	Frgner_Offer_Date   = Rs("Frgner_Offer_Date")
+
+	'/* 감면기간 만료일 */
+	RD_EndDate          = Rs("RD_EndDate")
+
+	'/* 감면신청접수일 */
+	RD_ApplyDate        = Rs("RD_ApplyDate")
+
+	'/* 감면신청제출일 */
+	RD_Offer_Date       = Rs("RD_Offer_Date")
+
+	'/* 단일세율 */
+	Frgn_SingleRate		= Rs("Frgn_SingleRate")
+
+	'/* 퇴직연금소득공제 */
+	Retirement_Annuity = Convert_FormatNumber_New(Rs("Retirement_Annuity"))
+
+	'/* 퇴직연금소득공제 */
+	Retirement_Annuity1 = Convert_FormatNumber_New(Rs("Retirement_Annuity1"))
+
+	'/* 퇴직연금소득공제 */
+	Retirement_Annuity_View = Convert_FormatNumber_New(Rs("Retirement_Annuity_View"))
+	
+	
+	'/* 국민연금외연금보험료공제 */	
+	E_ANNUITY = Convert_FormatNumber_New(Rs("E_ANNUITY"))
+	
+	'/* 국민연금외연금보험료공제 */	
+	E_ANNUITY1 = Convert_FormatNumber_New(Rs("E_ANNUITY1"))	
+	
+	'/* 국민연금외연금보험료공제 */	
+	E_ANNUITY2 = Convert_FormatNumber_New(Rs("E_ANNUITY2"))	
+	
+	'/* 국민연금외연금보험료공제 */	
+	E_ANNUITY3 = Convert_FormatNumber_New(Rs("E_ANNUITY3"))		
+	
+	'/* 국민연금외연금보험료공제 */	
+	E_ANNUITY_View = Convert_FormatNumber_New(Rs("E_ANNUITY_View"))		
+
+	
+	'/* 세대주여부 */
+	HouseHolder = Rs("HouseHolder")
+
+	'/* 소득세법 */
+	Income_Law = Convert_FormatNumber_New(Rs("Income_Law"))		
+	
+	'/* 조세특례제한법 */
+	Jo_Spec_Law = Convert_FormatNumber_New(Rs("Jo_Spec_Law"))			
+
+	'/* 주택연금가입자 */
+	House_Officer = RS("House_Officer")
+	
+	'/* 개인연금가입자 */
+	Annuity_Officer = RS("Annuity_Officer")
+	
+	'/* 종전근무지내역 */
+	Before_Work_Contents = Rs("Before_Work_Contents")
+
+	'/* 의료비 재입력 여부 */
+	MEDI_REENTER_YN	 = Rs("MEDI_REENTER_YN")
+	
+	'/* 연간 수정소득 */
+'	bsYr_Tot_Amt = Convert_FormatNumber_New(Rs("bsYr_Tot_Amt"))				
+	
+	'/* 소기업/소상공인 공제부금 소득공제 */	
+	SOHO_DEDU = Convert_FormatNumber_New(Rs("SOHO_DEDU"))				
+		'/* 목돈안드는전세 이자상환액 소득공제 */
+		MOKDON_FEE = Convert_FormatNumber_New(Rs("MOKDON_FEE"))
+
+	'/* 정정내역 */
+	Note1 = Rs("Note1")
+	Note2 = Rs("Note2")
+	Note3 = Rs("Note3")
+	Note4 = Rs("Note4")
+	Note5 = Rs("Note5")
+	Note7 = Rs("Note7")
+	Note8 = Rs("Note8")
+	Note9 = Rs("Note9")
+	Note10 = Rs("Note10")
+	Note11 = Rs("Note11")
+	DataAdd_Check = "Y"
+	
+	ANNUITY_SUM = Convert_FormatNumber_New(Rs("ANNUITY_SUM"))
+	INSU_SUM = Convert_FormatNumber_New(Rs("INSU_SUM"))
+	MEDI_SUM = Convert_FormatNumber_New(Rs("MEDI_SUM"))
+	EDU_SUM = Convert_FormatNumber_New(Rs("EDU_SUM"))
+	HOUSE_SUM = Convert_FormatNumber_New(Rs("HOUSE_SUM"))
+	DONATION_SUM = Convert_FormatNumber_New(Rs("DONATION_SUM"))	
+	ANNUITY01_SUM = Convert_FormatNumber_New(Rs("ANNUITY01_SUM"))	
+	HOUSE_DETAIL_SUM = Convert_FormatNumber_New(Rs("HOUSE_DETAIL_SUM"))		
+	INVEST_SUM = Convert_FormatNumber_New(Rs("INVEST_SUM"))		
+	CREDIT_SUM = Convert_FormatNumber_New(Rs("CREDIT_SUM"))					
+	
+	'종전근무지 내역확인 여부를 위해 추가
+	OLD_CHECK_YN = Rs("OLD_CHECK_YN")
+	CUST_NAME1 = Rs("CUST_NAME1")
+	CUST_CODE1 = Rs("CUST_CODE1")
+	
+	'지역건강보험
+	LOCAL_MEDI_INSUR = Convert_FormatNumber_New(Rs("LOCAL_MEDI_INSUR"))		
+	
+	'장기주식형저축
+	Long_Stocks_Fund01 = Convert_FormatNumber_New(Rs("Long_Stocks_Fund01"))
+	Long_Stocks_Fund02 = Convert_FormatNumber_New(Rs("Long_Stocks_Fund02"))
+	Long_Stocks_Fund03 = Convert_FormatNumber_New(Rs("Long_Stocks_Fund03"))
+	
+	KEEP_EMPLOYMENT = Convert_FormatNumber_New(Rs("KEEP_EMPLOYMENT"))
+	'20141215
+	TAX_REDUCE_AMT = Convert_FormatNumber_New(Rs("TAX_REDUCE_AMT"))
+	MEMO = Rs("MEMO")
+	REDUCE_SDATE = Rs("REDUCE_SDATE")
+	REDUCE_EDATE = Rs("REDUCE_EDATE")
+	'20141224 장기집합투자증권 추가
+	ZIPHAP = Convert_FormatNumber_New(Rs("ZIPHAP"))
+	
+
+	Process = "Update"
+Else
+	Wife = ""
+	Family  = ""
+	Old  = ""
+	Handicap  = ""
+	Woman = ""
+	Hanbumo = ""
+	Bringup_Cost  = ""
+	Etc_Insu_Amt  = ""
+	Handi_Insu_Amt  = ""
+	Medi_Cost1  = ""
+	Medi_Cost2  = ""
+	Medi_Cost3  = ""
+	Medi_Cost4  = ""
+	Medi_Cost_Me  = ""
+	Medi_Cost_Handi  = ""
+	Medi_Cost_Etc  = ""
+	EduMe_Cost  = ""
+	Edu1_Cost  = ""	
+	Edu_Cnt1 = ""
+	Edu_Cnt2 = ""
+	Edu_Cnt3 = ""
+	Edu_Cnt4 = ""
+	Edu_Cnt5 = ""
+	Edu_Cnt6 = ""	
+	Edu_Amt1 = ""
+	Edu_Amt2 = ""
+	Edu_Amt3 = ""
+	Edu_Amt4 = ""
+	Edu_Amt5 = ""
+	Edu_Amt6 = ""	
+	House_Amt  = ""
+	House_Amt1  = ""
+	House_Amt2  = ""
+	House_Amt3  = ""
+	House_Amt3_1  = ""
+	House_Amt4  = ""
+	House_Amt5  = ""
+	House_Amt6  = ""
+	House_Amt7  = ""
+	House_Amt8  = ""
+	House_Amt9  = ""
+	House_Amt10  = ""
+	House_Amt11  = ""
+	Donation1  = ""
+	Donation2  = ""
+	Donation2_1  = ""
+	Donation3  = ""
+	DONATION_ALL_AMT = ""
+	DONATION_PF_AMT = ""
+	Donation_Etc = ""
+	DONATION_PFETC_AMT = ""
+	Local_K_Annuity  = ""
+	P_Annuity  = ""
+	Annuity  = ""
+	Invest_Amt  = ""
+	Invest_Amt1  = ""
+	Invest_Amt2  = ""
+	Invest_Amt3  = ""
+	Invest_Amt4  = ""
+	Invest_Amt5  = ""
+	Invest_Amt6  = ""
+	Invest_Amt7  = ""
+	Invest_Amt8  = ""
+	Invest_Amt9  = ""
+	Invest_Amt10  = ""
+	Invest_Amt11  = ""
+	Invest_Amt12 = ""
+	Invest_Amt13  = ""
+	Invest_Amt14  = ""
+	Credit_Card1  = ""
+	Credit_Card2  = ""
+	Credit_Card3  = ""
+	Credit_Card4  = ""
+	Credit_Card5  = ""
+	Credit_Card8  = ""
+	Credit_Card10  = ""
+	Credit_Card18_1  = ""
+	Credit_Card18_2  = ""
+	Credit_Card18_5  = ""
+	Mycom_Stock = ""
+	Foreign_Work = ""
+	Long_Stock_Save1  = ""
+	Long_Stock_Save2  = ""
+	House_Interest  = ""
+	Foreign_Paid  = ""
+	Stock_Save  = ""
+	Etc_Income  = ""
+	Allow_Bonus  = ""
+	Income_Law  = ""
+	Jo_Spec_Law  = ""
+	EduMe = ""
+	Edu1 = ""
+	HouseHolder = ""
+	Note1 = ""
+	Note2 = ""
+	Note3 = ""
+	Note4 = ""
+	Note5 = ""
+	Note9 = ""
+	Note10 = ""
+	Note11 = ""	
+	House_Officer = ""			'주택연금가입자
+	Annuity_Officer = ""		'개인연금가입자
+	MEDI_REENTER_YN	 = ""		'의료비 재입력 여부
+	SOHO_DEDU = ""				'소기업/소상공인 공제부금 소득공제	
+	MOKDON_FEE = ""				'소기업/소상공인 공제부금 소득공제
+	DataAdd_Check = "N"
+	Process = "Insert"
+	Retirement_Annuity = ""
+	Retirement_Annuity1 = ""
+	Retirement_Annuity_View = ""
+	E_ANNUITY = ""
+	E_ANNUITY1 = ""
+	E_ANNUITY2 = ""
+	E_ANNUITY3 = ""
+	E_ANNUITY_View = ""
+	Medi_Cost_Me  = ""
+	Medi_Cost_Etc  = ""
+	'종전근무지 내역확인 여부를 위해 추가 2008-11-11 권철규 
+	OLD_CHECK_YN = ""
+	CUST_NAME1 = ""
+	CUST_CODE1 = ""
+	
+	LOCAL_MEDI_INSUR = ""		'지역건강보험
+	Long_Stocks_Fund01 = ""		'장기주식형저축(납입1년차)
+	Long_Stocks_Fund02 = ""		'장기주식형저축(납입2년차)
+	Long_Stocks_Fund03 = ""		'장기주식형저축(납입3년차)
+	
+	KEEP_EMPLOYMENT = ""
+	TAX_REDUCE_AMT = ""
+	MEMO = ""
+
+	INVEST_AMT8 = ""
+	INVEST_AMT9 = ""
+	INVEST_AMT10 = ""
+	INVEST_AMT11 = ""
+	INVEST_AMT12 = ""
+	INVEST_AMT13 = ""
+	INVEST_AMT14 = ""
+	ZIPHAP = ""
+End If
+
+Rs.Close
+Set Rs = Nothing
+
+sDef = ""
+sDef = sDef & " SELECT   															"
+sDef = sDef & " 		 CASE WHEN IsNull(Last_Final,'') <> '' AND IsNull(Last_Final,'') >= CONVERT(VARCHAR(10),GETDATE(),120) THEN 'YES' ELSE 'NO' END AS Last_Final_YN	"
+sDef = sDef & " FROM	 tbl_m_haab A				"
+sDef = sDef & " WHERE	 1=1								"
+sDef = sDef & " AND		 A.cmpCd = '"& cmpCd &"'		"
+
+Set Rs = Dbcon.Execute (sDef)
+
+IF Not (Rs.EOF and Rs.BOF) Then
+
+		Last_Final_YN = Rs("Last_Final_YN")
+	
+End If
+
+Rs.Close
+Set Rs = Nothing
+
+
+
+Dim Chk_InoutYn,Year_Calcu_Type,Year_Calcu_Type_Name
+year_calcu_type_name=""
+sDef = ""
+sDef = sDef & " Select 																"
+sDef = sDef & "				 IsNull(A.InoutYn3,'')		As	Chk_InoutYn		"
+sDef = sDef & "				, IsNull(b.Year_Calcu_Type,'')		As	Year_Calcu_Type		"
+sDef = sDef & " From 																"
+sDef = sDef & "				 tbl_t_caab A	inner join TB6033 b on a.cmpCd=b.cmpCd and a.empCd=b.empCd											"
+sDef = sDef & " Where 		 1=1													"
+sDef = sDef & "	And 		 A.cmpCd = '"& cmpCd &"'							"
+sDef = sDef & "	And 		 A.empCd = '"& empCd &"'								"
+
+Set Rs1 = Dbcon.Execute(sDef)
+
+If Not (Rs1.EOF and Rs1.BOF) Then
+	
+	Chk_InoutYn = Rs1("Chk_InoutYn")
+	Year_Calcu_Type = Rs1("Year_Calcu_Type")
+	Select Case Year_Calcu_Type
+	Case "A010"
+	'Year_Calcu_Type_Name="인터넷입력"
+	Case "A020"
+	'Year_Calcu_Type_Name="수기입력"
+	Case "A030"
+	'Year_Calcu_Type_Name="대상제외"
+	Case "A040"
+	'Year_Calcu_Type_Name="기본공제"
+	End select
+
+Else 
+
+	Chk_InoutYn = ""
+	Year_Calcu_Type = ""
+
+End If 
+
+Set Rs1 = Nothing  
+'Response.write "aa" & sdef
+Dim Year_HighPay_Yn,ipayview_ok
+
+If SERV_TYPE = "A004" or SERV_TYPE = "A005" or SERV_TYPE = "A006" Then
+	sDef = ""
+	sDef = sDef & " Select 														"
+	sDef = sDef & "		Case When A.TOT_AMT >= 100000000 Then 'Y' Else 'N' End 	As Year_HighPay_Yn"
+	sDef = sDef & " From 														"
+	sDef = sDef & "		TB6002 A												"
+	sDef = sDef & " Where														"
+	sDef = sDef & " 	1 = 1													"
+	sDef = sDef & "		And A.bsYr = '"& bsYr &"'						"
+	sDef = sDef & "		And A.cmpCd = '"& cmpCd &"'						"
+	sDef = sDef & "		And A.empCd = '"& empCd &"'							"
+	
+	Set Rs1 = Dbcon.Execute(sDef)
+	
+	If Not (Rs1.EOF and Rs1.BOF) Then
+		
+		Year_HighPay_Yn = Rs1("Year_HighPay_Yn")
+	
+	Else 
+	
+		Year_HighPay_Yn = "N"
+	
+	End If 
+Else
+		Year_HighPay_Yn = "N"
+End If
+Set Rs1 = Nothing  
+
+	sDef = ""
+	sDef = sDef & " Select 														"
+	sDef = sDef & "		*"
+	sDef = sDef & " From 														"
+	sDef = sDef & "		TB6004 A												"
+	sDef = sDef & " Where														"
+	sDef = sDef & " 	1 = 1													"
+	sDef = sDef & "		And A.bsYr = '"& bsYr &"'						"
+	sDef = sDef & "		And A.cmpCd = '"& cmpCd &"'						"
+	sDef = sDef & "		And A.empCd = '"& empCd &"'							"
+	
+	Set Rs1 = Dbcon.Execute(sDef)
+	
+	If Not (Rs1.EOF and Rs1.BOF) Then
+		If isnull(Rs1("hanbumo")) then'반드시 팝업을 띄워 수정 해야함
+		DataAdd_Check_1 = "N"
+		else
+		DataAdd_Check_1 = "Y"
+		End if
+		If Year_Calcu_Type="A010" Or Year_Calcu_Type="A020" then
+		ipayview_ok = "Y"
+		Else
+		ipayview_ok = "N"
+		End if
+	
+	Else 
+	
+		ipayview_ok = "N"
+		DataAdd_Check_1 = "N"
+	
+	End If 
+	If serv_type="A002" Then
+	ipayview_ok = "Y"
+	End if
+
+
+Set Rs1 = Nothing  
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+%>
+
+<!-- js -->
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<script language="javascript">
+function IsNumber() {
+if ((event.keyCode<48)||(event.keyCode>57)) {
+	alert("숫자로만 입력해 주십시요");
+	event.returnValue=false;
+}
+}
+
+// 년월일 형식으로 변경
+function Convert_Date(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		} else if (el.value.length == 7) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+
+function checkDate(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		}
+	}
+
+	return;
+}
+
+function Check_Regi(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 3){
+			el.value = el.value + "-";
+		}else if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+
+	}
+	return;
+}
+
+function FormatToNum(objtext) { 
+	if(event.keyCode==9) return;
+    str = objtext.value;
+
+    for(i=0; i<((str.length)/3); i++) { 
+   		 str = ""+ str.replace(",","") +""; 
+
+    }
+  
+    var Ret_Value = "";
+
+    for(i=0; i<str.length; i++) { 
+        if(i > 0 && (i%3)==0) { 
+	        Ret_Value = str.charAt(str.length - i -1) + "," + Ret_Value; 
+        } else { 
+    		Ret_Value = str.charAt(str.length - i -1) + Ret_Value; 
+        } 
+    }
+	 Ret_Value = ""+ Ret_Value.replace("-,","-") +""; 
+
+	objtext.value = Ret_Value;
+    return;
+}
+function Woorisaju_Add(){//20141121전진우 연말정산 소득공제신고서에서 가져옴
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%	Else %>
+			ur = "popup/FD14367.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"Donation_Add","width=1100,height=700,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+Else
+%>
+alert('본인 및 부양가족 등록후 우리사주조합기부금공제 저장 바랍니다.');
+	<%End If %>
+}
+function Ziphap_Add(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD14349.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop16","width=1210,height=480,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+Else
+%>
+alert('본인 및 부양가족 등록후  장기집합투자증권저축소득공제 저장 바랍니다.');
+	<%End If %>
+}
+function Data_Add(){
+	<%If DataAdd_Check_1 = "Y" Then %>
+//		ur = "Year_0010_Bef.html?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+//		winRef= window.open(ur,"pop01","width=720,height=740,top=10,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+//		winRef.window.focus();
+
+		ur = "popup/FD11308.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N"
+		winRef= window.open(ur,"d","width=810,height=500,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	<% Else %>
+		alert("본인 및 부양가족 등록후 종전근무지내역 등록 가능합니다.");
+	<% End If %>
+}
+
+function Insu_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11504.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop02","width=1050,height=550,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 보험료명세서 등록 가능합니다.');
+<%	End If %>
+	
+}
+
+function Medi_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11501.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";	
+//			ur = "popup/FD11141.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";				
+			winRef=window.open(ur,"pop03","width=900,height=750,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 의료비지급명세서 등록 가능합니다.');
+<%	End If %>
+	
+}
+
+function Human_Add(){
+<% 
+	' If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11502.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";	
+//			ur = "popup/FD11142.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";				
+			winRef=window.open(ur,"pop04","width=850,height=500,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	'Else %>
+	//	alert('본인 및 부양가족 등록후 기본인적대상자 등록 가능합니다.');
+<%	'End If %>
+}
+/*
+function Sp_Human_Add(){
+<% 
+	 If DataAdd_Check = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+		ur = "popup/FD11079.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+//		ur = "popup/FD11049.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";		
+			winRef=window.open(ur,"pop05","width=760,height=450,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 특별공제대상자 등록 가능합니다.');
+<%	End If %>
+}
+*/
+function Donation_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11503.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+//			ur = "popup/FD11143.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop06","width=1200,height=850,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 기부금명세서 등록 가능합니다.');
+<%	End If %>
+}
+
+function Edu_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11505.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+//			ur = "popup/FD11146.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop07","width=950,height=650,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 교육비명세서 등록 가능합니다.');
+<%	End If %>
+}
+
+function Credit_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD14306.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+//			ur = "popup/FD11147.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";						
+			winRef=window.open(ur,"pop08","width=1470,height=600,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 신용카드 소득공제명세서 등록 가능합니다.');
+<%	End If %>
+}
+
+function EAnnuity_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD11511.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop09","width=750,height=650,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 퇴직연금공제 등록 가능합니다.');
+<%	End If %>
+}
+
+
+function RAnnuity_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD11510.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop10","width=1250,height=650,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 연금저축공제 등록 가능합니다.');
+<%	End If %>
+}
+
+
+function HouseDetail_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			//ur = "popup/FD11512.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			ur = "popup/FD14024.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop11","width=1250,height=450,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 주택마련저축공제 등록 가능합니다.');
+<%	End If %>
+}
+
+function LongStocksFund_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD11462.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";			
+			winRef=window.open(ur,"pop12","width=950,height=650,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 장기주식형저축공제 등록 가능합니다.');
+<%	End If %>
+}
+
+function HomeDetail_Add(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD14314.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop11","width=1150,height=600,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If
+	Else %>
+		alert('본인 및 부양가족 등록후 주택자금공제 등록 가능합니다.');
+<%	End If %>
+}
+
+//개인연금,연금저축공제 detail화면 추가 -2010.12.20-이웅-
+function PAnnuity_Add(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD11515.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop11","width=1000,height=650,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If
+	Else %>
+		alert('본인 및 부양가족 등록후 개인연금저축 등록 가능합니다.');
+<%	End If %>
+}
+//소기업/소상공인 공제부금 공제 detail화면 추가 -2010.12.20-이웅-
+function Soho_Add(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+
+			ur = "popup/FD11516.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop11","width=700,height=450,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+
+<%		End If
+	Else %>
+		alert('본인 및 부양가족 등록후 소기업소상공인 등록 가능합니다.');
+<%	End If %>
+}
+
+//목돈안드는전세 공제부금 공제 detail화면 추가 -2013.12.20-유준상-
+function Mokdon_Add(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD14029.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=N";
+			winRef=window.open(ur,"pop16","width=1210,height=480,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('본인 및 부양가족 등록후 목돈안드는전세 공제 등록 가능합니다.');
+<%	End If %>
+}
+
+//이월기부금 등록 추가 - 이웅-2011.02.23-
+function T_Donation_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD11545.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=Y";
+			winRef=window.open(ur,"pop06","width=700,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 이월기부금명세서 등록 가능합니다.');
+<%	End If %>
+}
+
+//종전근무지 이월기부금 등록 추가 - 이웅-2011.03.10-
+function T_Donation_Old_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+		
+	<%		If Old_Cnt <> 0 Then %>
+				ur = "popup/FD11344.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=Y";
+				winRef=window.open(ur,"pop06","width=1000,height=700,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+				winRef.window.focus();
+	<%		Else %>
+			alert('종전 근무지 내역이 없습니다..');
+	<% 		End If %>
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 종전근무지 이월기부금명세서 등록 가능합니다.');
+<%	End If %>
+}
+function Chk_Replace(str,s,d){
+ var i=0;
+
+ while(i > -1){
+  i = str.indexOf(s);
+  str = str.substr(0,i) + d + str.substr(i+1,str.length);
+ }
+ return str;
+}
+
+function SendIt(){
+	if (form.empCd.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+
+	//종전근무지 내역이 있는자는 종전근무지 확인여부를 체크 하여야 한다.
+	//2008-11-11 권철규 / 안철민  
+	var  Old_Check_Yn  = "<%=Old_Check_Yn%>";
+	var  Cust_Name1  = "<%=Cust_Name1%>";
+	var  Cust_Code1  = "<%=Cust_Code1%>";
+/*	
+	alert(Old_Check_Yn);
+	alert(Cust_Name1);
+	alert(Cust_Code1);		
+*/	
+//	if ((Old_Check_Yn != "Y") && (Cust_Code1 != "" || Cust_Name1 != "")){
+//		alert("종전근무지 내역이 있습니다. 확인하시기 바랍니다.");
+//		return;
+//	}
+
+
+
+	if (confirm("연말정산 기초사항을 저장하시겠습니까?")==true){
+		form.Process.value = "<%=Process%>";
+		form.action="Mid_0112_New_Proc.html";
+		form.submit();
+	}	
+
+}
+
+function DelIt(){
+	if (form.empCd.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+	if (confirm("연말정산 기초사항을 저장하시겠습니까?")==true){
+		form.Process.value = "Delete";
+		form.action="Year_0112_New_Proc.html";
+		form.submit();
+	}	
+}
+
+function Delelte_It(){
+	if (form.empCd.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+	if (confirm("연말정산 기초사항을 삭제하시겠습니까?")==true){
+		form.Process.value = "Delete";
+		form.Page_Gubun.value = "A020";		
+		form.action="YearAcc_Proc.asp";
+		form.submit();
+	}	
+}
+
+
+//공백제거 해주는 함수
+function Space_Del(str){ 
+	var index, len
+
+	while(true){
+		index = str.indexOf(" ")
+		if (index == -1) break
+
+		len = str.length
+		str = str.substring(0, index) + str.substring((index+1),len)
+	}
+	return str;
+}
+
+function EmpSearch(){
+	var host_loname = String(window.location);
+//	window.open("Linked_SearchEmp.asp?Keyword=" + document.form.Linked_empCd.value ,"Search","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=385,height=340");
+	window.open("Year_0010_SearchEmp.html?Keyword=" + document.form.Linked_empCd.value +"&Ref=" + host_loname.substring(0,<%=Len(Host) + 8%>) ,"Search","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=350");
+}
+
+
+function Insu_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06010.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop09","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 보험료공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Medi_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06011.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop10","width=815,height=330,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 의료비공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Edu_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06012.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop11","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 교육비공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function House_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06013.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop12","width=815,height=300,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 주택자금공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function House_Edit01(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06021.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop13","width=815,height=320,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 주택자금공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function Donation_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06014.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop14","width=815,height=430,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 기부금공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function ETC_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06015.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop15","width=815,height=250,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 혼인/이사/장례공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function L_Annuity_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06016.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop16","width=815,height=350,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 지역국민연금공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function P_Annuity_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06017.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop17","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 (개인)연금저축공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Credit_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06018.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop18","width=815,height=330,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 신용카드공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Remark_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06019.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop19","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 기타공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Basic_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06020.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop20","width=815,height=380,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 인적공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function Soho_Dedu_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06022.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop21","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 소기업ㆍ소상공인 공제부금 소득공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function Mokdon_Dedu_Edit(){
+<%
+	 If DataAdd_Check_1 = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			//ur = "popup/FD06022_.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			//winRef=window.open(ur,"pop21","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			//winRef.window.focus();
+<%		End If
+	Else %>
+		alert('본인 및 부양가족 등록후 목돈안드는전세 이자상환액 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function invest_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06023.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop22","width=815,height=300,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 투자조합출자공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function Mycom_Stock_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06024.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop23","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 우리사주 출연금 소득공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function Income_Law_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06025.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop24","width=815,height=300,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 세액감면 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+function Long_Stocks_Fund_Edit(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "popup/FD06026.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";					
+			winRef=window.open(ur,"pop23","width=815,height=320,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+			winRef.window.focus();
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 장기주식형저축소득공제 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+
+// 지정기부단체 검색 
+// 2007-12-27 양진원 
+function Donation_List(){
+
+		ur = "Donation_List.asp";
+		winRef=window.open(ur,"pop25","width=760,height=820,top=50,left=150,scrollbars=No,center=yes,border=thin,help=no,status=yes,toolbar=no");
+		winRef.window.focus();
+}
+
+function onfocus(){
+	document.form.bsYr.focus();
+}
+
+//종전근무지 이월기부금 등록 추가 - 이웅-2011.03.10-
+function T_Donation_Old_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+		
+	<%		If Old_Cnt <> 0 Then %>
+				ur = "popup/FD11344.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Mid_Calcu_YN=Y";
+				winRef=window.open(ur,"pop06","width=700,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+				winRef.window.focus();
+	<%		Else %>
+			alert('종전 근무지 내역이 없습니다..');
+	<% 		End If %>
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 종전근무지 이월기부금명세서 등록 가능합니다.');
+<%	End If %>
+}
+function Monthdedu_Add(){
+<% 
+	 If DataAdd_Check_1 = "Y" Then 
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+		
+	<%'		If Old_Cnt <> 0 Then %>
+				ur = "popup/FD14368.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+				winRef=window.open(ur,"pop26","width=900,height=700,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+				winRef.window.focus();
+	<%'		Else %>
+		//	alert('종전 근무지 내역이 없습니다..');
+	<%' 		End If %>
+
+<%		End If 
+	Else %>
+		alert('본인 및 부양가족 등록후 종전근무지 이월기부금명세서 등록 가능합니다.');
+<%	End If %>
+}
+//정정내역
+function PreWork_Edit(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06027.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 종전근무지 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Human_Edit(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06020.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 부양가족 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_059(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06059.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 연금계좌 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_010(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06010.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 보험료 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_011(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06011.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 의료비 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_012(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06012.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 교육비 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_014(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06014.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 기부금 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_060(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06060.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 월세 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_019(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06019.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 외국인단일세율 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_016(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06016.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 연금보험료 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_013(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06013.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 주택자금 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_017(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06017.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 개인연금 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_022(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06022.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 소상공 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_021(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06021.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 주택마련 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_023(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06023.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 투자조합 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_018(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06018.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 신용카드 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_024(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06024.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 우리사주 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+function Edit_063(){
+<%
+	 If DataAdd_Check = "Y" Then
+		If empCd = "" Then %>
+			alert("사원을 선택해주세요.");
+<%		Else %>
+			ur = "UN06063.asp?empCd=<%=empCd%>&bsYr=<%=bsYr%>";
+			winRef=window.open(ur,"pop24","width=815,height=400,top=50,left=150,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no,top=0,left=0");
+			winRef.window.focus();
+<%		End If
+	Else %>
+		alert('소득공제신고서 저장 후 장기집합 정정내역 등록이 가능합니다.');
+<%	End If %>
+}
+
+function goLinkPage(){
+	var strUrl = "http://neo.payshow.co.kr/ALogin.exp?cmpCd=<%=cmpCd%>&TargetGubun=A002&en_empCd=<%=en_empCd%>";
+
+	//strUrl = encodeURIComponent(strUrl)
+	//alert(strUrl);
+	window.open(strUrl,"<%=replace(empCd,"-","")%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+}
+
+function goLinkPage1(){
+	var strUrl = "https://teys.hometax.go.kr/websquare/websquare.wq?w2xPath=/ui/ys/e/g/UTEYSEGA01.xml";
+
+	//strUrl = encodeURIComponent(strUrl)
+	//alert(strUrl);
+	window.open(strUrl,"<%=replace(empCd,"-","")%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+}
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+
+ function fnAesEncrypt(){
+ 
+	var aesUtil = new AesUtil(128);
+    var _encodeEmpNO = aesUtil.encode("201604");
+
+	//alert("Encrypt String : " + _encodeEmpNO);
+}
+
+function fncPrint(){
+	
+	var _params_enc = {projectName:"YEAREND",formName:"unique01",cmpCd:"<%=cmpCd%>",empCd1:"<%=empCd%>",empCd2:"<%=empCd%>",FROM_DATE:"2018-01-01",TO_DATE:"2018-12-31",bsYr:"<%=bsYr%>",YEAR_LEN:"N"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_all(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	var _params_enc = {projectName:"TEST",formName:"form002_N_test",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>",QR_CODE:""}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+}
+function fncPrint_medi(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"altoma",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint1(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	var _params_enc = {projectName:"YEAREND",formName:"form002_2018",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>",QR_CODE:""}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+}
+function fncPrint_medi(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"altoma",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_credit(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form003",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_donation(){
+<%if cmpCd<>"U001" then%>
+//	alert("출력물은 2018-01-17일 오후 5시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form005",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_month(){
+<%if cmpCd<>"U001" then%>
+	alert("출력물은 2018-01-17일 오후 2시부터 출력 가능 합니다.");
+	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form008",cmpCd:"<%=cmpCd%>",empCd:"<%=empCd%>",bsYr:"<%=bsYr%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+</script>
+
+<form name="form" action="MidF_0112_new.html" method="post">
+<input type="hidden" name="Process" value="<%=Process%>">
+<input type="hidden" name="Resource_Page" value="A010">
+<input type="hidden" name="Page_Gubun" value="">
+<input type="hidden" name="Medi_Cost1" value="<%=Medi_Cost1%>">
+<input type="hidden" name="Medi_Cost2" value="<%=Medi_Cost2%>">
+<input type="hidden" name="Medi_Cost3" value="<%=Medi_Cost3%>">
+<input type="hidden" name="Medi_Cost4" value="<%=Medi_Cost4%>">
+<input type="hidden" name="Medi_Cost1_64" value="<%=Medi_Cost1_64%>">
+<input type="hidden" name="Medi_Cost1_65" value="<%=Medi_Cost1_65%>">
+<input type="hidden" name="Donation5" value="<%=Donation5%>">
+<input type="hidden" name="Credit_Card7" value="<%=Credit_Card7%>">
+
+<input type="hidden" name="MarryCost" value="<%=MarryCost%>">
+<input type="hidden" name="MoveCost" value="<%=MoveCost%>">
+<input type="hidden" name="FeneralCost" value="<%=FeneralCost%>">
+
+<input type="hidden" name="E_Annuity" value="<%=E_Annuity%>">
+<input type="hidden" name="E_Annuity1" value="<%=E_Annuity1%>">
+<input type="hidden" name="E_Annuity2" value="<%=E_Annuity2%>">
+<input type="hidden" name="E_Annuity3" value="<%=E_Annuity3%>">
+
+<input type="hidden" name="Retirement_Annuity" value="<%=Retirement_Annuity%>">
+<input type="hidden" name="Retirement_Annuity1" value="<%=Retirement_Annuity1%>">
+<input type="hidden" name="Retirement_Annuity2" value="<%=Retirement_Annuity2%>">
+<input type="hidden" name="Credit_Card6" value="<%=Credit_Card6%>">
+<input type="hidden" name="Long_Stocks_Fund01" value="<%=Long_Stocks_Fund01%>">
+<input type="hidden" name="Long_Stocks_Fund02" value="<%=Long_Stocks_Fund02%>">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="indi" value="0">
+
+<div class="right_side">
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>연말정산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연말정산</a></li>
+        <li class="active">중도정산</li>
+      </ol>
+    </section>
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+			   <div class="box-head table-responsive" style="margin:0 10px;">
+<!--tab menu -->
+<!--#include file="tab_menu_mid.asp"-->
+<!--tab menu end-->
+			   </div>
+			   <div class="box-body table-bordered table-responsive">
+					<div class="tb_list">
+
+
+
+	<table>
+		<caption>부양가족사항 </caption>
+	    	<colgroup>
+	        <col style="width:85%;">
+	        <col style="width:15%;">
+        </colgroup>
+		<tbody>
+		<%
+					sDef = ""
+					sDef = sDef & " SELECT"
+					sDef = sDef & "			 A.cmpCd"
+					sDef = sDef & "			,A.bsYr"
+					sDef = sDef & "			,A.empCd"
+					sDef = sDef & "			,ISNULL(A.NTS_FILENAME,'')		AS NTS_FILENAME"
+					sDef = sDef & "			,LEFT(A.CREATE_DATE,10)			AS CREATE_DATE"
+					sDef = sDef & " FROM	TB6699 A"
+					sDef = sDef & " WHERE	1=1"
+					sDef = sDef & "	AND 	A.cmpCd = '"& cmpCd &"' "
+					sDef = sDef & "	AND 	A.empCd = '"& empCd &"'	"
+					sDef = sDef & "	AND 	A.bsYr = '"& bsYr &"' "
+					sDef = sDef & "	ORDER BY CREATE_DATE ASC"
+
+					Set Rs = Dbcon.Execute(sDef)
+					
+					If (Rs.EOF and Rs.BOF) Then
+
+		%>
+				<tr>
+					<td height="20" align="center" bgcolor="#FFFFFF" colspan = "4">업로드된 전자파일 내역이 없습니다.</td>
+				</tr>
+				<%					
+					Else%>
+									<tr>
+				<td colspan=2>
+				<%
+						i = 1
+				
+						While Not Rs.EOF 							
+							bsYr = Rs("bsYr")
+							NTS_FILENAME = Rs("NTS_FILENAME")
+							CREATE_DATE = Rs("CREATE_DATE")						
+				%>
+국세쳉 PDF(<%=i%>) : <font color=red><a href="/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=NTS_FILENAME%>"><%=NTS_FILENAME%></a></font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+				
+				<% 	
+							i = i + 1
+							Rs.MoveNext
+						Wend
+						
+						Set Rs = Nothing						
+					End If
+				%></td></tr>
+		<tr>
+
+		<td>&nbsp;기준년도 
+		<select class="select_s" style="width:100px"  name="bsYr">
+		<option value="2024" <%If bsYr = "2024" Then Response.write "Selected" End If%>>2024</option>
+		<option value="2023" <%If bsYr = "2023" Then Response.write "Selected" End If%>>2023</option>
+		<option value="2022" <%If bsYr = "2022" Then Response.write "Selected" End If%>>2022</option>
+		</select> 
+		사번&nbsp;<input type="text" name="empCd" id="empCd"  class="input_s text-left" style="width:6%" value="<%=empCd%>" maxlength="10">&nbsp;
+		성명&nbsp;<input type="text" name="nmKrn"  class="input_s text-left" style="width:6%" value="<%=nmKrn%>">&nbsp;
+		입사일자&nbsp;<input type="text" name="Enter_Date"  class="input_s text-left" style="width:9%" value="<%=enter_date%>">&nbsp;
+		퇴사일자&nbsp;<input type="text" name="retire_date"  class="input_s text-left" style="width:9%" value="<%=retire_date%>">
+		연말정산타입&nbsp;<input type="text" name="year_calcu_type"  class="input_s text-left" style="width:8%" value="<%=year_calcu_type_name%>">&nbsp;
+		</td>
+		<td>
+		<%If Year_Calcu_Type="A040" then%>
+		<button type="button" class="btn btn-info" style="width:100px"  onClick="alert('기본공제 처리자 입니다.');">조회</button>
+		<%elseIf Year_Calcu_Type="A030" then%>
+		<button type="button" class="btn btn-info" style="width:100px"  onClick="alert('연말정산대상 제외자 입니다.');">조회</button>
+		<%else%>
+			<%If ipayview_ok="Y" then%>
+			<button type="button" class="btn btn-info" style="width:100px"  name="find"  onClick="document.form.submit();">조회</button>
+			<%else%>
+				<%If empCd="" then%>
+					<button type="button" class="btn btn-info" style="width:100px"  onClick="alert('사원선택후 작업 바랍니다.');">조회</button>
+				<%else%>
+					<button type="button" class="btn btn-info" style="width:100px"  onClick="alert('페이쇼가져오기를 실행하셔야 합니다.');">조회</button>
+				<%End if%>
+			<%End if%>
+		<%End if%>
+		<!--<% If Last_Final_YN =  "YES" Then %><a href="javascript:Delelte_It();"><img border="0" src="../images/delete.gif" style="cursor:hand"></a><% End If %>--></td>
+	</tr>
+	</tbody>
+</table>
+					</div>
+				</div>
+				<div class="box-footer" align="right">	   
+<%If Blank="N" then%>
+				<%If DataAdd_Check_1 = "Y" then%>		
+
+						<button type="button" class="btn btn-success" style="width:160px"  onClick="javascript:SendIt();">연말정산처리</button>&nbsp;&nbsp;
+				<!--<a href="javascript:alert('2016-01-19일 이후에 작업가능 합니다.');"><img src=../Image/icon_save_01.gif border=0 alt=저장></a>&nbsp;&nbsp;-->
+				<%else%>
+						<button type="button" class="btn btn-success" style="width:160px"  onClick="javascript:alert('부양가족 등록후 저장 바랍니다.');">연말정산처리</button>&nbsp;&nbsp;
+				<%End if%>
+<%else%>
+				<!--<a href="#" onClick="javascript:alert('본인 및 부양가족 등록후 저장 바랍니다.');"><img src=../Image/icon_save_01.gif border=0 alt=저장></a>&nbsp;&nbsp;-->
+<%End if%>				
+				</div>
+				<div class="box-header">
+					<span class="s2"><span class="s2_span">부양가족사항</span> 
+
+					<button type="button" class="btn btn-primary" onclick="javascript:Human_Add();">부양가족사항 등록</button>
+					</span>       
+				</div>     
+			   <div class="box-body table-bordered table-responsive">
+					<div class="tb_list">
+						<table class="board_type01">
+							<caption>부양가족사항 </caption>
+								<colgroup>
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:14%;">
+								<col style="width:6%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">                      
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">   
+							</colgroup>
+							<thead>
+								<tr>
+									<th class="height32">관계</th> 
+									<th class="height32">성명</th>
+									<th class="height32">주민번호</th>
+									<th class="height32">외국인</th>
+									<th class="height32">기본공제</th>
+									<th class="height32">장애인</th>
+									<th class="height32">부녀자</th>                    
+									<th class="height32">한부모</th>
+									<th class="height32">취학전 아동</th>
+									<th class="height32">출산.입양공제</th>  
+							  </tr>
+							</thead>
+							<tbody>
+									<%
+
+										'==================================================================
+										'소득공제신고서 저장되어야만 공제대상자를 보여준다.
+										'전년도 연말정산 부양가족에 등록되어 있지 않은 인원은 파란색으로 보여준다.
+										'==================================================================
+
+										'본인 Data get
+										SDEF = ""
+										SDEF = SDEF&" SELECT"
+										SDEF = SDEF&"		 		 A.empCd"
+										SDEF = SDEF&" 				,COMMON.DBO.F_FINDCODE('AAAA','06',A.RELATION)		AS	RELATION"
+										SDEF = SDEF&"				,ISNULL(A.RELATION,'')													AS	RELATION_CODE"
+										SDEF = SDEF&" 				,ISNULL(A.nmKrn ,'') 													AS	nmKrn"
+										SDEF = SDEF&" 				,ISNULL(COMMON.DBO.F_GET_DECRYPT_ID_NMB(A.idNmb,'A010'),'')  AS idNmb"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.BASIC,'N') 					 = 'Y' THEN 'o' ELSE '' END AS BASIC"
+										'SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANDI,'N') 					 = 'Y' THEN 'o' ELSE '' END AS HANDI"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A002' THEN '○' ELSE CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A003' THEN '○' ELSE CASE WHEN ISNULL(A.HANDI_code,'A001') = 'A004' THEN '○' ELSE '' END END END AS HANDI_CODE"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.WOMAN,'N') 				 = 'Y' THEN 'o' ELSE '' END AS WOMAN"
+										'20131104 추가
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.HANBUMO,'N') 			 = 'Y' THEN 'o' ELSE '' END AS HANBUMO"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.FOREIGNER,'N') 			 = 'Y' THEN 'o' ELSE '' END AS FOREIGNER"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.BABY,'N') 					 = 'Y' THEN 'o' ELSE '' END AS BABY"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.NOSCH_CHILD_YN,'N')	 = 'Y' THEN 'o' ELSE '' END AS NOSCH_CHILD_YN"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.CHILDBIRTH_YN,'N')		 = 'Y' THEN 'o' ELSE '' END AS CHILDBIRTH_YN"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.OLD_PENSION_YN,'N')	 = 'Y' THEN 'o' ELSE '' END AS OLD_PENSION_YN"
+										SDEF = SDEF&" 				,CASE WHEN ISNULL(A.adopt_yn,'N')= 'Y' THEN 'o' ELSE '' END	AS	adopt_yn		"
+										SDEF = SDEF&" FROM 			TB6004 A"
+										SDEF = SDEF&" WHERE 		1=1"
+										SDEF = SDEF&" AND			A.cmpCd = '"& cmpCd &"' "
+										SDEF = SDEF&" AND			A.empCd = '"& empCd &"' "
+										SDEF = SDEF&" AND			A.bsYr = '"& bsYr &"'	"
+										SDEF = SDEF&" ORDER BY"
+										SDEF = SDEF&"				A.RELATION"
+
+					'Response.write SDEF
+					'Response.end
+										Set Rs = Dbcon.Execute (sDef)
+
+										i = 1
+
+										If Not (Rs.EOF or Rs.BOF) Then
+											While Not Rs.EOF
+									%>
+								<tr>
+									<td class="height32"><%=Rs("Relation")%></td> 
+									<td class="height32"><%=Rs("nmKrn")%></td> 
+									<td class="height32"><%=Rs("idNmb")%></td>
+									<td class="height32"><%=Rs("Foreigner")%></td>
+									<td class="height32"><%=Rs("Basic")%></td>
+									<td class="height32"><%=Rs("HANDI_CODE")%></td>
+									<td class="height32"><%=Rs("Woman")%></td>                                 
+								  <td class="height32"><%=Rs("Hanbumo")%></td>
+								  <td class="height32"><%=Rs("NoSch_Child_Yn")%></td>
+								  <td class="height32"><%=Rs("adopt_yn")%></td>  
+							  </tr>
+									<%
+												Rs.MoveNext
+												i = i + 1
+											Wend
+										End If
+
+										Rs.Close
+										Set Rs = Nothing
+									%>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="box-header">
+					<span class="s2"><span class="s2_span">종전근무지</span> 
+
+					<button type="button" class="btn btn-primary" onclick="javascript:Data_Add();">종전근무지 등록</button>
+					</span>       
+				</div>     
+
+			   <div class="box-body table-bordered table-responsive">
+					<div class="tb_list">
+						<table class="board_type01">
+							<caption>종전근무지 </caption>
+								<colgroup>
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:14%;">
+								<col style="width:6%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">                      
+								<col style="width:10%;">
+								<col style="width:10%;">
+								<col style="width:10%;">
+							</colgroup>
+							<thead>
+								<tr>
+									<th class="height32">번 호</th> 
+									<th class="height32">종전근무지명</th>
+									<th class="height32">사업자번호</th>
+									<th class="height32">근무시작일</th>
+									<th class="height32">근무종료일</th>
+									<th class="height32">총액</th>
+									<th class="height32">비과세</th>                    
+									<th class="height32">근무지타입</th>
+									<th class="height32">이월기부금여부</th>
+									<th class="height32"></th>
+							  </tr>
+							</thead>
+							<tbody>
+						
+							<tr>
+					 
+								<%
+								Dim iwol_yn
+								'인적공제 Data Get
+								If DataAdd_Check = "Y" Then
+
+									sDef = ""                              
+									sDef = sDef & " SELECT"
+									sDef = sDef & " 	 A.cmpCd"
+									sDef = sDef & " 	,A.bsYr"
+									sDef = sDef & " 	,A.empCd"
+									sDef = sDef & " 	,A.SER"
+									sDef = sDef & " 	,A.OLD_CUST_CODE"
+									sDef = sDef & " 	,A.OLD_CUST_NAME"
+									sDef = sDef & " 	,A.OLD_START_DATE"
+									sDef = sDef & " 	,A.OLD_END_DATE"
+									sDef = sDef & " 	,A.OLD_ALL_AMT"
+									sDef = sDef & "	,COMMON.DBO.F_FINDCODE('AAAA','172',A.OLD_DATA_TYPE) AS OLD_DATA_TYPE"
+									sDef = sDef & " 	,(ISNULL(A.OLD_TAX_FREE,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_WRK_TF_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_FRGN_TF_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_RD_TF_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_UPBRING_TF_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_SCHOOL_TF_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_HOME_TRANS_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_TRAINING_AMT,0)"
+									sDef = sDef & " 		+ISNULL(A.OLD_FRGN_WRK_TF_AMT,0)) AS OLD_ALL_TF_AMT"
+									sDef = sDef & " FROM"
+									sDef = sDef & " 	TB6035 A"
+									sDef = sDef & " WHERE"
+									sDef = sDef & " 	1 = 1"
+									sDef = sDef & "	AND A.cmpCd = '"& cmpCd &"'	"
+									sDef = sDef & "	AND A.empCd = '"& empCd &"'		"
+									sDef = sDef & " 	AND left(A.bsYr,4) = '"& Left(bsYr,4) &"'	"
+
+					If Blank="Y" Then
+					sDef = sDef & "		AND 1=2"
+					End if
+
+									Set Rs = Dbcon.Execute (sDef)
+
+									If Not (Rs.EOF or Rs.BOF) Then
+
+										While Not Rs.EOF
+									sDef = ""                              
+									sDef = sDef & " SELECT * "
+									sDef = sDef & " FROM TB6043 A"
+									sDef = sDef & " WHERE "
+									sDef = sDef & " 	1 = 1"
+									sDef = sDef & "	AND A.cmpCd = '"& cmpCd &"'	"
+									sDef = sDef & "	AND A.empCd = '"& empCd &"'		"
+									sDef = sDef & " 	AND left(A.bsYr,4) = '"& Left(bsYr,4) &"'	"
+									If Blank="Y" Then
+									sDef = sDef & "		AND 1=2"
+									End if
+
+									Set Rs1 = Dbcon.Execute (sDef)
+									If Not(Rs1.eof And Rs1.bof) Then
+									iwol_yn="Y"
+									else
+									iwol_yn="N"
+									End If
+									Rs1.close
+									%>
+									<tr>
+										<td class="height32"><%=Rs("Ser")%></td> 
+										<td class="height32"><%=Rs("OLD_CUST_NAME")%></td> 
+										<td class="height32"><%=Rs("OLD_CUST_CODE")%></td>
+										<td class="height32"><%=Rs("OLD_START_DATE")%></td>
+										<td class="height32"><%=Rs("OLD_END_DATE")%></td>
+										<td class="height32"><%=Rs("OLD_ALL_AMT")%></td>
+										<td class="height32"><%=Rs("OLD_ALL_TF_AMT")%></td>                                 
+										<td class="height32"><%=Rs("OLD_DATA_TYPE")%></td>
+										<td class="height32"><%'=Rs("NoSch_Child_Yn")%></td>
+										<td class="height32"><a href="#" onClick="javascript:T_Donation_Old_Add();"><%If iwol_yn="Y" then%>Y [등록]<%else%>N [등록]<%End if%></a></td>  
+								   </tr>
+									
+									<%
+										Rs.MoveNext
+										Wend
+									Else
+									%>
+									<tr>
+										<td class="height32"></td> 
+										<td class="height32"></td> 
+										<td class="height32"></td>
+										<td class="height32"></td>
+										<td class="height32"></td>
+										<td class="height32"></td>
+										<td class="height32"></td>                                 
+										<td class="height32"></td>
+										<td class="height32"></td>
+										<td class="height32"></td>  
+								   </tr>
+									<%
+									End If
+
+									Rs.Close
+									Set Rs = Nothing
+								End If
+								%>
+								</table>
+								</td>
+							</tr>
+					   </table>
+					</div>
+				</div>
+				<div class="box-footer" align="right">	   
+<%If Blank="N" then%>
+				<%If DataAdd_Check_1 = "Y" then%>		
+
+						<button type="button" class="btn btn-success" style="width:160px"  onClick="javascript:SendIt();">연말정산처리</button>&nbsp;&nbsp;
+				<!--<a href="javascript:alert('2016-01-19일 이후에 작업가능 합니다.');"><img src=../Image/icon_save_01.gif border=0 alt=저장></a>&nbsp;&nbsp;-->
+				<%else%>
+						<button type="button" class="btn btn-success" style="width:160px"  onClick="javascript:alert('부양가족 등록후 저장 바랍니다.');">연말정산처리</button>&nbsp;&nbsp;
+				<%End if%>
+<%else%>
+				<!--<a href="#" onClick="javascript:alert('본인 및 부양가족 등록후 저장 바랍니다.');"><img src=../Image/icon_save_01.gif border=0 alt=저장></a>&nbsp;&nbsp;-->
+<%End if%>				
+				</div>
+
+			</div><!--//box-->
+
+
+
+
+
+
+		</div><!--//col-xs-12-->
+	</div><!--//row-->
+  </section>
+ </div><!--//content-wrapper-->
+</div><!--//right_side-->

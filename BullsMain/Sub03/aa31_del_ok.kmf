@@ -1,0 +1,30 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+USERID = session("USERID")
+tdArr = Request("deltdArr")
+valueArray = Split(tdArr,"#,")
+arrCnt = UBound(valueArray)
+'Response.write "aa" & tdArr
+'Response.end
+For i = 1 To arrcnt
+sDef = ""
+			sDef = sDef & " delete from tbl_t_daac where cmpCd='"&Split(valueArray(i),",")(0)&"' and empCd='"&Split(valueArray(i),",")(1)&"'"
+			'Response.write sDef & "<br>"
+			'Response.end
+			Dbcon.Execute(sDef)
+
+Next
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa31.kmf" method="post">
+<input type="hidden" id="searchChk" name="searchChk" value="<%=searchChk%>">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+document.sform.submit();
+delform.submit();
+</script>

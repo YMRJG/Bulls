@@ -1,0 +1,37 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+cmpCd = session("cmpCd")
+empCd = Request("empCd")
+prvDt = Request("prvDt")
+bsYr = Request("bsYr")
+sqnNmb = Request("sqnNmb")
+UserID = Request("userId")
+
+	chk = Request("chk")
+	archk=Split(chk,",")
+
+For i=0 To Ubound(archk)
+
+sDef = ""
+sDef = sDef & "exec sp_gaabPayRun "
+sDef = sDef & "'"&cmpCd&"'"
+sDef = sDef & " ,'"&Trim(archk(i))&"'"
+sDef = sDef & " ,'"&prvDt&"'"
+sDef = sDef & " ,'"&bsYr&"'"
+sDef = sDef & " ,'"&sqnNmb&"'"
+sDef = sDef & " ,'"&userId&"'"
+
+dbcon.execute(sDef)
+
+Next
+
+%>
+<form name="sform" action="MidF_0113.html" method="post">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.exp";
+alert("급여예외처리에 정상 반영 되었습니다.");
+document.sform.submit();
+</script>

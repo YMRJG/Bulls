@@ -1,0 +1,132 @@
+
+<%
+prvYymm = chkRequest(Request("prvYymm"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+Process = chkRequest(Request("Process"),"x")
+
+ReDim prvAmt(30)
+ReDim deduAmt(30)
+'response.write Request("prvAmt1")
+'Response.end
+prvTotal=0
+For i=1 To 30
+	If Trim(Request("prvAmt"&i)) = "" Then
+		prvAmt(i) = 1
+	Else
+		prvAmt(i) = chkRequest(Request("prvAmt"&i),"9")
+		prvTotal = prvTotal + prvAmt(i)
+	End If
+Next
+
+deduTotal=0
+For i=1 To 30
+	If Trim(Request("deduAmt"&i)) = "" Then
+		deduAmt(i) = 1
+	Else
+		deduAmt(i) = chkRequest(Request("deduAmt"&i),"9")
+		deduTotal = deduTotal + deduAmt(i)
+	End If
+Next
+
+
+If Trim(Request("Etc_TF_Amt")) = "" Then
+	Etc_TF_Amt = 1
+Else
+	Etc_TF_Amt = chkRequest(Request("Etc_TF_Amt"),"9")
+End If
+
+If Trim(Request("Ngt_Wrk_TF_Amt")) = "" Then
+	Ngt_Wrk_TF_Amt = 1
+Else
+	Ngt_Wrk_TF_Amt = chkRequest(Request("Ngt_Wrk_TF_Amt"),"9")
+End If
+
+If Trim(Request("Frgn_TF_Amt")) = "" Then
+	Frgn_TF_Amt = 1
+Else
+	Frgn_TF_Amt = chkRequest(Request("Frgn_TF_Amt"),"9")
+End If
+
+If Trim(Request("No_Pay_Amt")) = "" Then
+	No_Pay_Amt = 1
+Else
+	No_Pay_Amt = chkRequest(Request("No_Pay_Amt"),"9")
+End If
+
+If Trim(Request("No_Stan_Amt")) = "" Then
+	No_Stan_Amt = 1
+Else
+	No_Stan_Amt = chkRequest(Request("No_Stan_Amt"),"9")
+End If
+
+If Trim(Request("NO_RETURN_TF_AMT")) = "" Then
+	NO_RETURN_TF_AMT = 1
+Else
+	NO_RETURN_TF_AMT = chkRequest(Request("NO_RETURN_TF_AMT"),"9")
+End If
+
+If Trim(Request("UpBring_Tf_Amt")) = "" Then
+	UpBring_Tf_Amt = 1
+Else
+	UpBring_Tf_Amt = chkRequest(Request("UpBring_Tf_Amt"),"9")
+End If
+
+If Trim(Request("Rd_Tf_Amt")) = "" Then
+	Rd_Tf_Amt = 1
+Else
+	Rd_Tf_Amt = chkRequest(Request("Rd_Tf_Amt"),"9")
+End If
+
+If Trim(Request("SCHOOL_TF_AMT")) = "" Then
+	SCHOOL_TF_AMT = 1
+Else
+	SCHOOL_TF_AMT = chkRequest(Request("SCHOOL_TF_AMT"),"9")
+End If
+
+prv_Detail = Trim(chkRequest(Request("prv_Detail"),"x"))
+Dedu_Detail = Trim(chkRequest(Request("Dedu_Detail"),"x"))
+
+sDef = ""
+sDef = sDef & " Exec sp_tbltcbab "
+sDef = sDef & "					 '" & cmpCd & "'"
+sDef = sDef & "					,'" & prvYymm & "'"
+sDef = sDef & " 				,'" & sqnNmb & "'"
+sDef = sDef & "					,'" & empCd & "'"
+
+For i=1 To 30
+	sDef = sDef & "					,'" & prvAmt(i) & "'"
+Next
+
+For i=1 To 30
+	sDef = sDef & "					,'" & deduAmt(i) & "'"
+Next
+
+sDef = sDef & "					,'" & prvTotal & "'"
+sDef = sDef & "					,'" & deduTotal & "'"
+sDef = sDef & "					,'" & Etc_TF_Amt & "'"
+sDef = sDef & "					,'" & Ngt_Wrk_TF_Amt & "'"
+sDef = sDef & "					,'" & Frgn_TF_Amt & "'"
+sDef = sDef & "					,'" & No_Pay_Amt & "'"
+sDef = sDef & "					,'" & No_Stan_Amt & "'"
+sDef = sDef & "					,'" & NO_RETURN_TF_AMT & "'"
+sDef = sDef & "					,'" & UpBring_Tf_Amt & "'"
+sDef = sDef & "					,'" & Rd_Tf_Amt & "'"
+sDef = sDef & "					,'" & SCHOOL_TF_AMT & "'"
+sDef = sDef & "					,'" & Session("User_Id") & "'"
+sDef = sDef & "					,'" & Process & "'"
+				
+
+Dbcon.Execute (sDef)
+%>
+<form name="form" action="aaF81.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

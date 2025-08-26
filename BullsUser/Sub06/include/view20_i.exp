@@ -1,0 +1,314 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   page = Trim(request("page"))
+	pcity = Trim(request("pcity"))
+	
+   vSql = "select * from tbl_t_iabf where idx = " & cint(request("idx")) & ";"
+
+   Set oRs = Dbcon.execute(vSql)
+'Response.write "aa" & vSql
+If Not(oRs.eof And oRs.eof) then
+   'Hphone = Trim(oRs("Hphone"))
+   nmKrn = Trim(oRs("nmKrn"))
+   email = Trim(oRs("email"))
+   'pwd = Trim(oRs("qEmail"))
+   regDate = oRs("Submit_Date")
+   qFilename = oRs("qFilename")
+   Subject = GetCheckWord(oRs("Subject"))
+   content = GetCheckWord(trim(oRs("content")))
+   rchk = oRs("rchk")
+	midx = oRs("idx")
+End If
+oRs.close
+Set oRs = Nothing
+
+
+	'''''''''''''''''''''''''''''''''''''''''
+	' 카운트 증가
+	'''''''''''''''''''''''''''''''''''''''''
+
+	sDef = ""
+	sDef = sDef & " UPDATE	 tbl_t_iabf"
+	sDef = sDef & " SET		hit = (hit + 1) "
+	sDef = sDef & " WHERE	idx = " & cint(request("idx")) & ";"
+
+	Dbcon.Execute(sDef)	
+
+	'''''''''''''''''''''''''''''''''''''''''
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form action="aa20.exp" method="post" name="writeinform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="page" value="<%=page%>">
+			<input type="hidden" name="pcity" value="<%=pcity%>">
+			<input type="hidden" name="ForumID" value="0">
+
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 작성자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=nmKrn%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제목</label></th>
+							<td class="text-left">
+										
+									<input type="text" id="Subject" name="Subject" maxlength="100"  class="form-control" readonly value="<%=Subject%>">
+								
+							</td>
+						</tr>
+
+
+						<tr height=22>
+	
+							<th><label for="content1"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 내용</label></th>
+	
+							<td style="width:80%;height:200px;text-align:left;">
+							
+	<%=content%>
+	<%if qFilename <> "" And (Right(qFilename,3)="jpg" Or Right(qFilename,3)="gif" Or Right(qFilename,3)="png") then%>
+	<center>
+	<% If cmpCd="C017" Then %>
+	<img src="http://ssg.uniquepay.co.kr/upload/<%=cmpCd%>/<%=qFilename%>" border="0" width="90%" />
+
+	<% ElseIf cmpCd="C029" Then %>
+	<img src="http://kfuchs.uniquepay.co.kr/upload/<%=cmpCd%>/<%=qFilename%>" border="0" width="90%" />
+
+	<% ElseIf cmpCd="C033" Then %>
+	<img src="http://bnl.uniquepay.co.kr/upload/<%=cmpCd%>/<%=qFilename%>" border="0" width="90%" />
+
+
+	<% ElseIf cmpCd="C018" Then %>
+	<img src="http://pcity.uniquepay.co.kr/upload/<%=cmpCd%>/<%=qFilename%>" border="0" width="90%" />
+	<% End If %>
+	</center>
+	<% End If %>
+							</td>
+						  </tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 첨부파일</label></th>
+							<td class="text-left">
+
+	<% If cmpCd="C017" Then %>
+	<a href="http://ssg.uniquepay.co.kr/upload/C017/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+
+	<% ElseIf cmpCd="C029" Then %>
+	<a href="http://kfuchs.uniquepay.co.kr/upload/C029/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+
+	<% ElseIf cmpCd="C033" Then %>
+	<a href="http://bnl.uniquepay.co.kr/upload/C033/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+
+	<% ElseIf cmpCd="C018" Then %>
+	<a href="http://pcity.uniquepay.co.kr/upload/C018/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+	<% ElseIf cmpCd="C143" Then %>
+	<a href="http://main.uniquepay.co.kr/upload/C143/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+	<% ElseIf cmpCd="C007" Then %>
+	<a href="http://mbulls.paybell.kr/upload/C007/<%=qFilename%>" target="_blank"><%=qFilename%></a>
+	<% End If %>
+							<!--<%'if qFilename <> "" then%><a href="/down/down.asp?file=<%'=qfilename%>"><%'=qFilename%></a><%'end if%>-->
+							</td>
+						</tr>
+
+					</table>
+			</form>
+
+				<p align="left">
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val();">목록</button>
+				</p>
+			<% if Mode="0" And rchk="Y" then '공지사항 내용보기 and 댓글사용 %>
+			<%' If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then %>
+				<table  class="table table-bordered">
+				<form action="aa20_view_ok.exp" method="post" name="rform" accept-charset="utf-8">
+				<input type="hidden" name="empCd" value="<%=session("empCd")%>">
+				<input type="hidden" name="midx" value="<%=midx%>">
+				<input type="hidden" name="page" value="<%=page%>">
+				<input type="hidden" name="proc" value="save">
+				<input type="hidden" name="pcity" value="<%=pcity%>">
+					<tr height="45">
+						<td class="text-left" width="100%">
+						<div class="form-group">
+							<textarea name="rcontent" wrap="hard" style="width:100%;" class="form-control" rows="3" placeholder="내용을 작성해주세요."></textarea>
+							<button type="button" class="btn btn-block btn-primary btn-lg" onclick="go_rsave();">저장</button>
+						</div>
+						</td>
+					</tr>
+				</form>
+
+<%
+sDef = ""
+sDef = sDef & " select a.*,b.nmKrn from tbl_t_iabg a "
+sDef = sDef & " inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+sDef = sDef & " where a.midx='"&midx&"' order by rmidx desc, regdate asc "
+Set Rs = Server.CreateObject("ADODB.Recordset")
+Rs.pagesize = 10
+Rs.cursorlocation = 3
+Rs.Open sDef, dbcon, 1
+ 
+		if Not Rs.BOF and Not Rs.EOF Then
+			Rs.absolutepage = page
+			Totalpage = Rs.pageCount
+
+			vLoop = 1
+	
+			Do until (Rs.EOF Or (vLoop > Rs.PageSize))
+			rempCd=Rs("empCd")
+			rnmKrn=Rs("nmKrn")
+			rregdate=Rs("regdate")
+			rcontent=Rs("rcontent")
+			ridx=Rs("idx")
+			rstep = Rs("step")
+			If rstep = "1" Then
+			rnMKrn = "관리자"
+			End If
+%>
+					<tr height="25">
+						<td class="text-left" width="100%">
+						
+								<div style="display:inline;float:left;color:royalblue;<% If rstep = "1" Then %>padding-left:15px;"<% End If %>"><% If rstep = "1" Then %> └ <% End If %><%=rnmKrn%> &nbsp; </div><div style="display:inline;float:left;size:11px;color:#aaaaaa;"><%=rregdate%> &nbsp; </div>
+								<div style="display:inline;"> &nbsp; <%If session("empCd")=rempCd then%><a href="javascript:rcontent_del(<%=ridx%>);"><i class="fa fa-fw fa-close"></i></a><%End if%></div>
+								<div <% If rstep = "1" Then %>style="padding-left:28px;"<% End If %>><pre style="overflow:auto;width:100%;white-space:pre-wrap;"><%=rcontent%></pre></div>
+						</td>
+					</tr>
+
+		<%
+			  Rs.MoveNext 
+			  vLoop = vLoop + 1  
+			loop
+			Rs.Close
+			Set Rs = Nothing
+		 End if
+		%>
+				</table>
+				
+<!--paging begin --> 
+<div style="width:100%;height:40px;text-align:center;overflow:hidden;" title="페이지 수 매기기">
+	<span class="pages">
+		<%
+		If CInt(page) / 10 < 1 Then
+			i = 1
+			page_Limit = 10
+		Else
+			i = (CInt(page) \ 10) * 10
+			page_Limit = ((CInt(page) \ 10) + 1) * 10
+		End If	
+
+		While i <= Totalpage and i <= page_Limit
+			If i = CInt(page) Then
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><button type='button' class='btn btn-block btn-info'><%=i%></button></div>
+		<%
+			Else
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><a href="javascript:Go_page1('<%=i%>');"><button type='button' class='btn btn-block btn-default' style='display:inline;float:left;'><%=i%></button></a></div>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+	</span>
+</div>
+<!--paging end --> 
+
+			<%' End If  %>
+			<% End If  %>
+
+
+<!--// Footer Area -->
+
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.writeinform;
+	form.submit();
+}
+function go_rsave(){
+	if (document.rform.rcontent.value=="")
+	{
+		alert("내용을 입력하세요.");
+		document.rform.rcontent.focus();
+		return;
+	}
+	document.rform.submit();
+}
+function rcontent_del(ridx){
+	if(confirm("댓글을 삭제하시겠습니까?")){
+		location.href="aa20_view_ok.exp?page=<%=page%>&pcity=<%=pcity%>&proc=del&midx=<%=midx%>&ridx="+ridx;
+	}
+}
+//-->
+</script>

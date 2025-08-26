@@ -1,0 +1,130 @@
+<% 
+Session.CodePage = 65001
+Response.Expires = 0 
+'#########################################################
+' 주민번호 뒷자리 숨김기능 추가 2014-05-12 김용일
+' Jumin_Hidden 변수 사용 숨김:Y 숨기지 않음이 : N
+'#########################################################
+Dim Print_Gubun,		Print_Num,			bsYr,			Print_Use,			Print_To
+Dim	Print_Date_From,	Print_Date_To,		Print_Date_Req,		User_Id,			myHTML
+Dim	User_Name,		User_Email,			K_Email,			Subject,			Recipient,			JMail
+Dim	Print_Date_Write,	Cnt,				sDef,				Rs,		Admin_ID
+Dim User_Email2,		Recipient2,			myText,				Mail_SendType
+Dim Admin_Name,			Admin_Email
+
+
+Dim Jumin_hidden
+
+Print_Gubun = Request("Print_Gubun")
+Print_Num = Request("Print_Num")
+bsYr = Request("bsYr")
+Print_Use = Request("Print_Use")
+Print_To = Request("Print_To")
+Print_Date_From = Request("Print_Date_From")
+Print_Date_To = Request("Print_Date_To")
+Print_Date_Req = Request("Print_Date_Req")
+cmpCd = session("cmpCd")
+empCd = Request("empCd")
+nmKrn = Request("nmKrn")
+User_Id = Request("SelectAdmin")
+Jumin_hidden = Request("Jumin_hidden")
+'Response.write empCd
+'Response.end
+
+
+'If Print_Gubun = "A004" Then
+'	bsYr = Left(Now(),4)
+'End If
+
+'If Print_Gubun = "A005" Or Print_Gubun = "A010" Then
+'	bsYr = Left(Print_Date_From,4)
+'End If
+
+
+'재직증명서이면서 신청매수가 1장 이상일때는 루프를 돌면서 갯수만큼 레코드를 만든다.
+
+		Print_Date_Write = Left(Now(),10)
+
+		sDef = ""
+		sDef = sDef & " Insert Into tbl_m_iafb("
+		sDef = sDef & " 			 cmpCd "
+		sDef = sDef & " 			,empCd "
+		sDef = sDef & " 			,nmKrn "
+		sDef = sDef & " 			,Print_Gubun "
+		sDef = sDef & " 			,Print_Num "
+		sDef = sDef & "				,bsYr "
+		sDef = sDef & " 			,Print_Use "
+		sDef = sDef & " 			,Print_To "
+		sDef = sDef & " 			,Print_Date_From "
+		sDef = sDef & " 			,Print_Date_To "
+		sDef = sDef & " 			,Print_Date_Req "
+		sDef = sDef & " 			,Print_Date_Write "
+
+		'''sDef = sDef & " 			,Act_Gubun "
+
+		If cmpCd = "C029" Then
+			sDef = sDef & " 			,Act_Gubun "
+			sDef = sDef & " 			,mdfDt "
+		else
+			sDef = sDef & " 			,Act_Gubun "
+
+		End If
+
+		sDef = sDef & " 			,cnser"
+		sDef = sDef & " 			,cnsDt "
+		sDef = sDef & " 			,Jumin_hidden) "
+		sDef = sDef & " 	Values ("
+		sDef = sDef & "	 			 '" & cmpCd & "'"
+		sDef = sDef & " 			,'" & empCd & "'"
+		sDef = sDef & " 			,'" & nmKrn & "'"
+		sDef = sDef & " 			,'" & Print_Gubun & "'"
+		sDef = sDef & " 			,'" & Print_Num & "'"
+		sDef = sDef & " 			,'" & bsYr & "'"
+		sDef = sDef & " 			,'" & Print_Use & "'"
+		sDef = sDef & " 			,'" & Print_To & "'"
+		sDef = sDef & " 			,'" & Print_Date_From & "'"
+		sDef = sDef & " 			,'" & Print_Date_To & "'"
+		sDef = sDef & " 			,'" & Print_Date_Req & "'"
+		sDef = sDef & " 			,'" & Print_Date_Write & "'"
+
+		If cmpCd = "C029" Then
+			'sDef = sDef & " 		,'A001' "
+			sDef = sDef & " 		, '" & Print_Gubun & "'"
+			sDef = sDef & " 		, CONVERT(VARCHAR(10), GETDATE(),120) "
+		else
+			sDef = sDef & " 			,'' "
+
+		End If	
+
+		sDef = sDef & " 			,'" & Session("empCd") & "'"
+		sDef = sDef & " 			, CONVERT(VARCHAR(40), GETDATE(),120) "
+		sDef = sDef & " 			,'" & Jumin_hidden & "'"
+		sDef = sDef & " )"   	
+
+
+'If   (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+'Response.write "=sDef==" + sDef
+'Response.end
+'End if
+
+		Dbcon.Execute(sDef)
+
+
+
+%>
+<script language="javascript">
+//alert("증명서 신청이 접수되었습니다.")
+
+<% If cmpCd = "C029" Then  %>	
+	alert("증명서 발급처리 되었습니다.")
+<% else %>	
+	alert("증명서 신청이 접수되었습니다.")
+
+<% End If %>	
+
+document.location = "aa30.exp"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

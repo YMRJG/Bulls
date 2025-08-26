@@ -1,0 +1,228 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+ 
+'#######################################################################
+Function rndPasswd(intPassLength,aaa)
+	Dim araChars(6) '암호에 사용될 문자들을 저장할 배열 생성
+	araChars(0) = "2"
+	araChars(1) = "3"
+	araChars(2) = "4"
+	araChars(3) = "5"
+	araChars(4) = "6"
+	araChars(5) = "a"
+	araChars(6) = "9"
+	Dim braChars(3) '암호에 사용될 문자들을 저장할 배열 생성
+	braChars(0) = "2"
+	braChars(1) = "3"
+	braChars(2) = "b"
+	braChars(3) = "5"
+
+	Dim strPassword
+	 
+	strPassword = docNo & "-"
+	
+	Randomize
+
+	Do Until Len(strPassword) = intPassLength - 4
+		strPassword = strPassword & araChars(int(rnd()*6))
+	Loop
+
+	strPassword = strPassword & "-"
+	Do Until Len(strPassword) = intPassLength + 1
+		strPassword = strPassword & braChars(int(rnd()*3))
+	Loop
+
+	rndPasswd = strPassword
+End Function
+'#######################################################################
+	Dim docid
+
+	Const MAX_SIZE = 10240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.Codepage = 65001
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+
+	Process = UploadForm("Process")
+	If Process = "" Then
+		Process = "Insert"
+	End If
+	
+	empCd = UploadForm("empCd")(1)
+	nmKrn = UploadForm("nmKrn")(1)
+	docNo = UploadForm("docNo")
+	docid = UploadForm("docid")(1)	
+	bogoDate = UploadForm("bogoDate")(1)	
+ 
+ 
+
+'===========================================설문
+idx = UploadForm("idx")(1)
+tidx = UploadForm("tidx")(1)
+nmKrn = UploadForm("nmKrn")(1)
+empCd = UploadForm("empCd")(1)
+fctCd = UploadForm("fctCd")(1)
+dprCd = UploadForm("dprCd")(1)
+achk1=UploadForm("achk1")(1)
+achk2=UploadForm("achk2")(1)
+achk3=UploadForm("achk3")(1)
+achk4=UploadForm("achk4")(1)
+achk5=UploadForm("achk5")(1)
+achk6=UploadForm("achk6")(1)
+achk7=UploadForm("achk7")(1)
+achk8=UploadForm("achk8")(1)
+achk9=UploadForm("achk9")(1)
+achk10=UploadForm("achk10")(1)
+bchk1=UploadForm("bchk1")(1)
+bchk2=UploadForm("bchk2")(1)
+bchk3=UploadForm("bchk3")(1)
+bchk4=UploadForm("bchk4")(1)
+bchk5=UploadForm("bchk5")(1)
+bchk6=UploadForm("bchk6")(1)
+bchk7=UploadForm("bchk7")(1)
+bchk8=UploadForm("bchk8")(1)
+bchk9=UploadForm("bchk9")(1)
+bchk10=UploadForm("bchk10")(1)
+rd1=UploadForm("rdo1")(1)
+rd2=UploadForm("rdo2")(1)
+rd3=UploadForm("rdo3")(1)
+rd4=UploadForm("rdo4")(1)
+rd5=UploadForm("rdo5")(1)
+rd6=UploadForm("rdo6")(1)
+rd7=UploadForm("rdo7")(1)
+rd8=UploadForm("rdo8")(1)
+rd9=UploadForm("rdo9")(1)
+rd10=UploadForm("rdo10")(1)
+txt1_9=UploadForm("txt1_9")(1)
+txt2_9=UploadForm("txt2_9")(1)
+txt3_9=UploadForm("txt3_9")(1)
+txt4_9=UploadForm("txt4_9")(1)
+txt5_9=UploadForm("txt5_9")(1)
+txt6_9=UploadForm("txt6_9")(1)
+txt7_9=UploadForm("txt7_9")(1)
+txt8_9=UploadForm("txt8_9")(1)
+txt9_9=UploadForm("txt9_9")(1)
+txt10_9=UploadForm("txt10_9")(1)
+txt1=UploadForm("txt1")(1)
+txt2=UploadForm("txt2")(1)
+txt3=UploadForm("txt3")(1)
+txt4=UploadForm("txt4")(1)
+txt5=UploadForm("txt5")(1)
+txt6=UploadForm("txt6")(1)
+txt7=UploadForm("txt7")(1)
+txt8=UploadForm("txt8")(1)
+txt9=UploadForm("txt9")(1)
+txt10=UploadForm("txt10")(1)
+txtarea=UploadForm("txtarea")(1)
+
+	If Process = "delete" Then'다시작성
+		sDef = " delete From "
+		sDef = sDef & "			tbl_t_survey "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+		sDef = sDef & "		and docid = '" & docid & "'"
+
+		Dbcon.Execute (sDef)
+
+%>
+			<script language="javascript">
+				alert("삭제되었습니다.다시작성하십시오.");
+				location.href="aa10.exp?empCd=<%=empCd%>&nmKrn=<%=nmKrn%>&no=<%=docno%>&docno=<%=docno%>";
+			</script>	
+<%
+			Response.End
+	End If
+		
+	If Process = "Insert" Or Process = "Save" Or Process = "Save1" Then
+		sDef = " Select "
+		sDef = sDef & "			* "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_survey "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+		sDef = sDef & "		and docno = '" & docno & "'"
+		'Response.write sDef
+		'Response.end
+		Set Rs = Dbcon.Execute (sDef)
+	
+		If Not (Rs.Eof Or Rs.Bof) Then
+
+			result=1
+
+%>
+	<!--#include file="include/aa10_update_inc.exp"-->
+<%
+		Else
+
+	'=======================================================================
+		result=1
+
+
+			%>
+			<!--#include file="include/aa10_insert_inc.exp"-->
+			<%
+
+
+'	End if
+	'=======================================================================
+	End If'eof bof
+
+End If'insert
+'Response.end
+'합격통보===========================================
+
+'mPayAmt = UploadForm("mPayAmt")(1)
+'sudangAmt1 = UploadForm("sudangAmt1")(1)
+'sudangAmt2 = UploadForm("sudangAmt2")(1)
+'sudangAmt3 = UploadForm("sudangAmt3")(1)
+'If mPayAmt="" Then
+'mPayAmt=0
+'End if
+'If sudangAmt1="" Then
+'sudangAmt1=0
+'End if
+'If sudangAmt2="" Then
+'sudangAmt2=0
+'End if
+'If sudangAmt3="" Then
+'sudangAmt3=0
+'End if
+
+demandFile = UploadForm("demandFile")(1)
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+
+<form name="sform" action="aa10.exp" method="post">
+	<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+	<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+	<input type="hidden" name="schYM" value="<%=schYM%>">
+	<input type="hidden" name="docno" value="<%=docno%>">
+	<input type="hidden" name="groupdocno" value="<%=groupdocno%>">
+	<input type="hidden" name="docid" value="<%=docid%>">
+	<input type="hidden" name="groupdocid" value="<%=groupdocid%>">
+	<input type="hidden" name="hand_phone" value="<%=hand_phone%>">
+	<input type="hidden" name="fctCd" value="<%=fctCd%>">
+	<input type="hidden" name="dprCd" value="<%=dprCd%>">
+	<input type="hidden" name="psf" value="<%=psf%>">
+	<input type="hidden" name="pst" value="<%=pst%>">
+	<input type="hidden" name="rank" value="<%=rank%>">
+	<input type="hidden" name="ofcRsp" value="<%=ofcRsp%>">
+	<input type="hidden" name="jikgun" value="<%=jikgun%>">
+	<input type="hidden" name="enter_date" value="<%=enter_date%>">
+</form>
+
+<script language="javascript">
+	alert("저장 되었습니다.");
+	//parent.fixture.document.location.href = "/Common_Files/Emp_List.html";
+	document.sform.submit();
+	//form.submit();
+</script>

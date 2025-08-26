@@ -1,0 +1,57 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+schYm=request("schYm")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			a.*,b.nmKrn as nmKrn,c.scmpNm as scmpNm,count(*) over() as cnt "
+sDef = sDef & "	from tbl_t_planbulls a "
+sDef = sDef & "	inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+sDef = sDef & "	inner join tbl_m_haah c on a.cmpCd=c.cmpCd and a.scmpCd=c.scmpCd"
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+sDef = sDef & " and  A.empCd  = '" & session("empCd") & "' "
+sDef = sDef & " and  left(A.arDate,7) = '" & schYm & "' "
+'sDef = sDef & " and  A.cusCd = '" & cusCd & "' "
+'If schscmpNm<>"" Then
+'	sDef = sDef & " and  (A.scmpCd like '%" & scmpCd & "%' or A.scmpNm like '%" & scmpCd & "%')"
+'End if
+sDef = sDef & " Order by A.arDate asc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					arDate="<a href='#' onclick=javascript:Item_Select('"&cusCd&"','"&Rs("scmpCd")&"');>"&Rs("arDate")&"</a>"
+					nmKrn=Rs("nmKrn")
+					spboss=Rs("spboss")
+					fctNm=Rs("fctNm")
+					scmpNm=Rs("scmpNm")
+					memo=Rs("memo")
+%>
+    [
+      "<%=arDate%>",
+      "<%=nmKrn%>",
+      "<%=spboss%>",
+      "<%=fctNm%>",
+      "<%=scmpNm%>",
+      "<%=memo%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

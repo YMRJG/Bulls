@@ -1,0 +1,158 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+
+<%
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+  Set theFields = File 'UploadForm("qFileName")(1)
+
+  if theFields.FileExists then
+    qFileName = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(qFileName, ".") <> 0 then
+      FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+      ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+    else
+      FileOnly = qFileName
+      ExtOnly  = ""
+    end if
+  
+    Path2 = Path1 & "\" & qFileName
+  
+    if Fso.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not Fso.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  qFilename = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+' Response.Write Path2 & " 저장완료<br>"
+      theFields.Save Path2
+
+	  'response.end
+    end if
+  end if
+
+'파일끝
+	FileAdd = Path2
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+
+Response.buffer = true
+Response.Expires = 0
+ 
+Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 500
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+empCd=UploadForm("empCd")(1)
+nmKrn=UploadForm("nmKrn")(1)
+hangmok=UploadForm("hangmok")(1)
+feeDate=UploadForm("feeDate")(1)
+oilkm=UploadForm("oilkm")(1)
+oilAmt=UploadForm("oilAmt")(1)
+feeAmt1=UploadForm("feeAmt1")(1)
+feeAmt2=UploadForm("feeAmt2")(1)
+feeAmt3=UploadForm("feeAmt3")(1)
+feeAmt4=UploadForm("feeAmt4")(1)
+feeAmt5=UploadForm("feeAmt5")(1)
+feeAmt6=UploadForm("feeAmt6")(1)
+feeAmt7=UploadForm("feeAmt7")(1)
+qfilename=UploadForm("filename")(1)
+
+
+Process = UploadForm("Process")
+
+UploadForm.AbsolutePath = True
+UploadForm.OverWrite    = True
+	
+'Path1 = SERVER.MapPath("\upload")
+Path1 = SERVER.MapPath("\upload\" & session("empCd") & "")
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+
+
+if InStrRev(qFileName, ".") <> 0 then
+  FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+  ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+else
+  FileOnly = qFileName
+  ExtOnly  = ""
+end if
+
+nFile = FileAdd(UploadForm("filename")(1))
+
+'테스트
+'Path2 = "D:\WebSite\reserveday_sample.xlsx"
+'Response.write "aa" & nFile
+'Response.end
+
+		sDef=""
+		sDef=sDef&" insert into tbl_t_fee_file "
+		sDef=sDef&" (cmpCd,empCd,nmKrn,dprCd,feeDate,hangmok,filename,regDate,regId) "
+		sDef=sDef&" values "
+		sDef=sDef&" ('"&cmpCd&"'"
+		sDef=sDef&" ,'"&empCd&"'"
+		sDef=sDef&" ,'"&nmKrn&"'"
+		sDef=sDef&" ,'"&session("dprCd")&"'"
+		sDef=sDef&" ,'"&feeDate&"'"
+		sDef=sDef&" ,'" & hangmok & "'"
+		sDef=sDef&" ,'"&qfilename&"'"
+		sDef=sDef&" ,getdate()"
+		sDef=sDef&" ,'"&session("userId")&"'"
+		sDef=sDef&" )"
+
+'Response.write sDef & "11<br>"
+'Response.end
+		Dbcon.execute(sDef)
+
+%>
+<form name="iform" action="aa13_1.exp" method="POST">
+<input type="hidden" name="modalOpen" value="Y">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="feeDate" value="<%=feeDate%>">
+<input type="hidden" name="hangmok" value="<%=hangmok%>">
+<input type="hidden" name="oilkm" value="<%=oilkm%>">
+<input type="hidden" name="oilAmt" value="<%=oilAmt%>">
+<input type="hidden" name="feeAmt1" value="<%=feeAmt1%>">
+<input type="hidden" name="feeAmt2" value="<%=feeAmt2%>">
+<input type="hidden" name="feeAmt3" value="<%=feeAmt3%>">
+<input type="hidden" name="feeAmt4" value="<%=feeAmt4%>">
+<input type="hidden" name="feeAmt5" value="<%=feeAmt5%>">
+<input type="hidden" name="feeAmt6" value="<%=feeAmt6%>">
+<input type="hidden" name="feeAmt7" value="<%=feeAmt7%>">
+<input type="hidden" name="Process" value="<%=Process%>">
+</form>
+<script language="javascript">
+alert("정상적으로 저장되었습니다.");
+iform.submit();
+</script>
+
+<!--</body>
+</html>-->

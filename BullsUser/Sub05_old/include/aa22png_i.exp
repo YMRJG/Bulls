@@ -1,0 +1,211 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+
+<%
+prvYymm = Request("prvYymm")
+If prvYymm = "" Then
+	prvYymm = Left(Date(),7)
+End If
+
+
+
+
+sDef = ""
+sDef = sDef & " select "
+sDef = sDef & " [01],[02],[03],[04],[05],[06],[07],[08],[09],[10],[11],[12],[13],[14],[15],[16],[17],[18],[19],[20],[21],[22],[23],[24],[25],[26],[27],[28],[29],[30],[31] "
+sDef = sDef & " 	from ( "
+sDef = sDef & " 		SELECT day(wrkToday) as wrkday, STUFF "
+sDef = sDef & " 			( "
+sDef = sDef & " 				(SELECT top 10 ',' + aa.strNm +'('+ left(e.scmpNm,7) +')' "
+sDef = sDef & " FROM absnAndTrdn aa "
+sDef = sDef & " Left Outer Join tbl_m_haab b on aa.cmpCd = b.cmpCd "
+sDef = sDef & " Left Outer Join tbl_m_haae e on aa.cmpCd = e.cmpCd and aa.scmpCd=e.scmpCd "
+sDef = sDef & " WHERE wrkToday = a.wrkToday and empCd <> '000001' and aa.cmpCd = '"&cmpCd&"' "
+If Session("idLev") = "A061" And cmpCd = "C018" Then
+sDef = sDef & " and e.scmpCd = '"& session("userid") &"' "
+End If
+'sDef = sDef & " ORDER BY gngHour desc "
+sDef = sDef & " FOR XML PATH('') "
+sDef = sDef & " 			), 1, 1, '' "
+sDef = sDef & " 		) wrkNm "
+sDef = sDef & " 		  FROM absnAndTrdn A "
+sDef = sDef & " 		  where cmpCd = '"&cmpCd&"' and empCd <> '000001' and left(wrkToday,7) = '"&prvYymm&"' "
+If Session("idLev") = "A061" And cmpCd = "C018" Then
+sDef = sDef & "			and a.scmpCd = '"& session("userid") &"' "
+End If
+sDef = sDef & " 		  group by a.cmpCd,wrkToday ) AAA "
+sDef = sDef & " 	pivot ("
+sDef = sDef & " 			min(wrkNm)"
+sDef = sDef & " 			for wrkday "
+sDef = sDef & " in([01],[02],[03],[04],[05],[06],[07],[08],[09],[10],[11],[12],[13],[14],[15],[16],[17],[18],[19],[20],[21],[22],[23],[24],[25],[26],[27],[28],[29],[30],[31]) "
+sDef = sDef & " 	  ) AAA "
+
+Set Rs = dbCon.Execute(sDef)
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+'Response.write sDef
+End if
+
+Dim MonthArray
+Dim DayValueArray
+Dim Note
+
+ThisDay_Week = DatePart("w",CDate(prvYymm & "-01"))
+
+ThisMonth = DateAdd("d",-1,DateAdd("m",1,CDate(prvYymm & "-01")))
+
+ThisMonth_LastDay = Mid(CStr(ThisMonth),9,2)
+
+ReDim MonthArray(ThisMonth_LastDay)
+ReDim DayValueArray(ThisMonth_LastDay)
+ReDim Note(ThisMonth_LastDay)
+
+MonthArray(0) = 0
+DayValueArray(0) = 0
+If Not(Rs.eof And Rs.bof) then
+For i = 1 to ThisMonth_LastDay
+	If i < 10 Then
+		MonthArray(i) = "0" & i
+	Else
+		MonthArray(i) = i
+	End If
+	
+	If Rs(i-1) <> "" Then
+			dayNote = Rs(i-1)
+			DayValueArray(i) = Replace(dayNote,",","<br/>")&"<br><div style='width:52px;height:20px;text-align:right;position:static;vertical-align:bottom;background-color:#ff9933;'>상세보기</div>"
+	End If
+Next
+Else
+
+For i = 1 to ThisMonth_LastDay
+	If i < 10 Then
+		MonthArray(i) = "0" & i
+	Else
+		MonthArray(i) = i
+	End If
+Next
+
+End if
+
+RemainDay_Of_Week = 7 - ThisDay_Week - 1
+
+Yymm = prvYymm
+
+On Error Resume Next
+%>
+
+<Script Language = "Javascript">
+
+</script>
+
+
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<%
+wrkToday = Request("wrkToday")
+If wrkToday = "" Then
+wrkToday = Date()
+End If
+dept = Request("dept")
+empCd=session("empCd")
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa20_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+	<!-- <img src="https://www.everdevel.com/material/images/HTML/asimo.png" width="500" height="500" alt="test사진" /> -->
+	<img src="/img/gtnytest.png" width="100%" height="700"  alt="test사진" />
+
+
+    </section>
+
+</div><!-- class="content-wrapper"-->

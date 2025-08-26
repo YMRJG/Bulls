@@ -1,0 +1,118 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+sch_channel=request("sch_channel")
+sch_area=request("sch_area")
+sch_team=request("sch_team")
+sch_storeGu=request("sch_storeGu")
+sch_chongpanGu=request("sch_chongpanGu")
+sch_zesagent=request("sch_zesagent")
+
+sDef = ""
+sDef = sDef & " Select" 
+sDef = sDef & "	a.*,isnull(a.xCoordi,'') as xCoordi,"
+sDef = sDef & "	area.smlNm as areaNm,"
+sDef = sDef & "	bunryu.smlNm as bunryuNm,"
+sDef = sDef & "	mbunryu.smlNm as mbunryuNm,"
+sDef = sDef & "	sbunryu.smlNm as sbunryuNm,"
+sDef = sDef & "	zesagent as agentNm,"
+sDef = sDef & "	jigum.smlNm as jigumNm,"
+sDef = sDef & "	channel.smlNm as channelNm,"
+sDef = sDef & "	a.store as storeNm,"
+sDef = sDef & "	count(*) over() as cnt "
+'sDef = sDef & "	16635 as cnt "
+sDef = sDef & "	From  tbl_m_haah A "
+sDef = sDef & "	left outer join tbl_m_hada area on a.cmpCd=area.cmpCd and area.lrgCd='area' and a.area=area.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada bunryu on a.cmpCd=bunryu.cmpCd and bunryu.lrgCd='bunryu' and a.bunryu=bunryu.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada mbunryu on a.cmpCd=mbunryu.cmpCd and mbunryu.lrgCd='mbunryu' and a.mbunryu=mbunryu.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada sbunryu on a.cmpCd=sbunryu.cmpCd and sbunryu.lrgCd='sbunryu' and a.sbunryu=sbunryu.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada agent on a.cmpCd=agent.cmpCd and agent.lrgCd='agent' and a.agent=agent.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada jigum on a.cmpCd=jigum.cmpCd and jigum.lrgCd='jigum' and a.jigum=jigum.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada channel on a.cmpCd=channel.cmpCd and channel.lrgCd='channel' and a.channel=channel.smlCd"
+'sDef = sDef & "	left outer join tbl_m_hada store on a.cmpCd=store.cmpCd and store.lrgCd='store' and a.store=store.smlCd"
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' and left(scmpCd,1)='Z'"
+'sDef = sDef & " and  A.scmpNm not like '%E-Mart                      Lotte-Mart%' "
+If sch_channel<>"" Then
+	sDef = sDef & " and  A.channel = '"&sch_channel&"'"
+End if
+If sch_area<>"" Then
+	sDef = sDef & " and  A.area = '"&sch_area&"'"
+End if
+If sch_team<>"" Then
+	sDef = sDef & " and  A.team = '"&sch_team&"'"
+End if
+If sch_storeGu<>"" Then
+	sDef = sDef & " and  A.storeGu = '"&sch_storeGu&"'"
+End if
+If sch_chongpanGu<>"" Then
+	sDef = sDef & " and  A.chongpanGu = '"&chongpanGu&"'"
+End if
+If sch_zesagent<>"" Then
+	sDef = sDef & " and  A.zesagent like '%"&sch_zesagent&"%'"
+End if
+sDef = sDef & " Order by len(A.scmpCd) asc,A.scmpCd asc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					scmpCd="<a href='#' onclick=javascript:Item_Select('"&cusCd&"','"&Rs("scmpCd")&"');>"&Rs("scmpCd")&"</a>"
+					'cusNm=Rs("cusNm")
+					area=Rs("areaNm")
+					gugun=Rs("gugun")
+					zesagent=Rs("agentNm")
+					channel=Rs("channelNm")
+					store=Rs("storeNm")
+					storeGu=Rs("storeGu")
+					'channelstore=Rs("channelNm") & Rs("storeNm")
+					scmpNm=Replace(Rs("scmpNm"),",","")
+					shape=Rs("shape")
+					teamNo=Rs("teamNo")
+					team=Rs("team")
+					scmpScale=Rs("scmpScale")
+					scmpPos=Rs("scmpPos")
+					historyMent=Rs("historyMent")
+					chongpanGu=Rs("chongpanGu")
+					marketgu1=Rs("marketgu1")
+					marketgu2=Rs("marketgu2")
+					baljuTarget=Rs("baljuTarget")
+
+		
+%>
+    [
+      "<%=scmpCd%>",
+      "<%=channel%>",
+      "<%=scmpNm%>",
+      "<%=shape%>",
+      "<%=teamNo%>",
+      "<%=team%>",
+      "<%=storeGu%>",
+      "<%=scmpScale%>",
+      "<%=scmpPos%>",
+      "<%=historyMent%>",
+      "<%=chongpanGu%>",
+      "<%=marketgu1%>",
+      "<%=marketgu2%>",
+      "<%=zesagent%>",
+      "<%=baljuTarget%>",
+      "<%=area%>",
+      "<%=gugun%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

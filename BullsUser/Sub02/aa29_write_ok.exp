@@ -1,0 +1,230 @@
+ <!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+
+	matchNum = Request("matchNum")
+	Process=request("Process")
+
+cmpCd=session("cmpCd")
+fctCd=session("fctCd")
+dprCd=session("dprCd")
+workDate=request("workDate")
+scmpCd=request("scmpCd")
+empCd=request("empCd")
+arDate=request("arDate")
+
+MJSipyn=request("MJSipyn")
+MJSgddanga=request("MJSgddanga")
+MJSgdpack=request("MJSgdpack")
+MJSgrdanga=request("MJSgrdanga")  
+MJSgrpack=request("MJSgrpack")
+MJSgdgwasu=request("MJSgdgwasu")
+MJSgrgwasu=request("MJSgrgwasu")
+MJSgdonegram=request("MJSgdonegram")
+MJSgdpackcnt=request("MJSgdpackcnt")
+MJSgdpackgram=request("MJSgdpackgram")
+MJSgronegram=request("MJSgronegram")
+MJSgrpackcnt=request("MJSgrpackcnt")
+MJSgrpackgram=request("MJSgrpackgram")
+MJSsizex=request("MJSsizex")
+MJSsizey=request("MJSsizey")
+MJSsizeh=request("MJSsizeh")
+MJSsizea=request("MJSsizea")
+MJSsizev=request("MJSsizev")
+MJSbalgd=request("MJSbalgd")
+MJSbalgr=request("MJSbalgr")
+MTSipyn=request("MTSipyn")
+MTSgoodsnm=request("MTSgoodsnm")
+MTSgoodskind=request("MTSgoodskind")
+MTSbulkamt=request("MTSbulkamt")
+MTSpackamt=request("MTSpackamt")
+MTSbulkonegram=request("MTSbulkonegram")
+MTSpackonegram=request("MTSpackonegram")
+MTSsizex=request("MTSsizex")
+MTSsizey=request("MTSsizey")
+MTSsizeh=request("MTSsizeh")
+MTSsizea=request("MTSsizea")
+MTSsizev=request("MTSsizev")
+JUNeventyn=request("JUNeventyn")
+JUNsdate=request("JUNsdate")
+JUNedate=request("JUNedate")
+JUNbalcnt=request("JUNbalcnt")
+PJSsetupyn=request("PJSsetupyn")
+PJSgift=request("PJSgift")
+PJStrend=request("PJStrend")
+PTStrend=request("PTStrend")
+Ccontent=request("Ccontent")
+Cmemo=request("Cmemo")
+Mbefmonth=request("Mbefmonth")
+Mnowmonth=request("Mnowmonth")
+Mmemo=request("Mmemo")
+'Response.write "aa" & nFile
+'Response.end
+If Process<>"DELETE" Then
+	sDef=""
+	sDef=sDef&" select * from tbl_t_workbulls where matchNum='"&matchNum&"'"
+	'Process=""
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+	Process="UPDATE"
+	Else
+	Process="INSERT"
+	End If
+	Rs.close
+	Set Rs = nothing
+End If
+
+Select Case UCase(Process)
+
+	Case "INSERT"
+	
+		WriteDate = Now()
+		
+		sDef = "INSERT INTO tbl_t_workbulls (cmpCd, fctCd, dprCd, workDate, scmpCd, empCd, matchNum, arDate, MJSipyn, MJSgddanga, MJSgdpack, MJSgrdanga, MJSgrpack,"
+		sDef = sDef & " MJSgdgwasu, MJSgrgwasu, MJSgdonegram, MJSgdpackcnt, MJSgdpackgram, MJSgronegram, MJSgrpackcnt, MJSgrpackgram, MJSsizex, MJSsizey, MJSsizeh, "
+		sDef = sDef & " MJSsizea, MJSsizev, MJSbalgd, MJSbalgr, MTSipyn, MTSgoodsnm, MTSgoodskind, MTSbulkamt, MTSpackamt, MTSbulkonegram, MTSpackonegram, MTSsizex, "
+		sDef = sDef & " MTSsizey, MTSsizeh, MTSsizea, MTSsizev, JUNeventyn, JUNsdate, JUNedate, JUNbalcnt, "
+		sDef = sDef & " PJSsetupyn, PJSgift, PJStrend, PTStrend, Ccontent, Cmemo, Mbefmonth, Mnowmonth, Mmemo, regId, regDate "
+		sDef = sDef & " ) VALUES "
+		sDef = sDef & "('" & cmpCd & "'"
+		sDef = sDef & ",'" & fctCd & "'"
+		sDef = sDef & ",'" & dprCd & "'"
+		sDef = sDef & ",'" & workDate & "'"
+		sDef = sDef & ",'" & scmpCd & "'"
+		sDef = sDef & ",'" & empCd & "'"
+		sDef = sDef & ",'" & matchNum & "'"
+		sDef = sDef & ",'" & arDate & "'"
+		sDef = sDef & ",'" & MJSipyn & "'"
+		sDef = sDef & ",'" & MJSgddanga & "'"
+		sDef = sDef & ",'" & MJSgdpack & "'"
+		sDef = sDef & ",'" & MJSgrdanga & "'"  
+		sDef = sDef & ",'" & MJSgrpack & "'"
+		sDef = sDef & ",'" & MJSgdgwasu & "'"
+		sDef = sDef & ",'" & MJSgrgwasu & "'"
+		sDef = sDef & ",'" & MJSgdonegram & "'"
+		sDef = sDef & ",'" & MJSgdpackcnt & "'"
+		sDef = sDef & ",'" & MJSgdpackgram & "'"
+		sDef = sDef & ",'" & MJSgronegram & "'"
+		sDef = sDef & ",'" & MJSgrpackcnt & "'"
+		sDef = sDef & ",'" & MJSgrpackgram & "'"
+		sDef = sDef & ",'" & MJSsizex & "'"
+		sDef = sDef & ",'" & MJSsizey & "'"
+		sDef = sDef & ",'" & MJSsizeh & "'"
+		sDef = sDef & ",'" & MJSsizea & "'"
+		sDef = sDef & ",'" & MJSsizev & "'"
+		sDef = sDef & ",'" & MJSbalgd & "'"
+		sDef = sDef & ",'" & MJSbalgr & "'"
+		sDef = sDef & ",'" & MTSipyn & "'"
+		sDef = sDef & ",'" & MTSgoodsnm & "'"
+		sDef = sDef & ",'" & MTSgoodskind & "'"
+		sDef = sDef & ",'" & MTSbulkamt & "'"
+		sDef = sDef & ",'" & MTSpackamt & "'"
+		sDef = sDef & ",'" & MTSbulkonegram & "'"
+		sDef = sDef & ",'" & MTSpackonegram & "'"
+		sDef = sDef & ",'" & MTSsizex & "'"
+		sDef = sDef & ",'" & MTSsizey & "'"
+		sDef = sDef & ",'" & MTSsizeh & "'"
+		sDef = sDef & ",'" & MTSsizea & "'"
+		sDef = sDef & ",'" & MTSsizev & "'"
+		sDef = sDef & ",'" & JUNeventyn & "'"
+		sDef = sDef & ",'" & JUNsdate & "'"
+		sDef = sDef & ",'" & JUNedate & "'"
+		sDef = sDef & ",'" & JUNbalcnt & "'"
+		sDef = sDef & ",'" & PJSsetupyn & "'"
+		sDef = sDef & ",'" & PJSgift & "'"
+		sDef = sDef & ",'" & PJStrend & "'"
+		sDef = sDef & ",'" & PTStrend & "'"
+		sDef = sDef & ",'" & Ccontent & "'"
+		sDef = sDef & ",'" & Cmemo & "'"
+		sDef = sDef & ",'" & Mbefmonth & "'"
+		sDef = sDef & ",'" & Mnowmonth & "'"
+		sDef = sDef & ",'" & Mmemo & "'"		
+		
+		
+		sDef = sDef & ",'" & session("userId") & "' "
+		sDef = sDef & ",convert(varchar(10),getdate(),121) "
+		sDef = sDef & ") "
+
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+
+	Case "UPDATE"
+		
+		sDef = ""
+		sDef = sDef & " Update tbl_t_workbulls Set "
+		sDef = sDef & " workDate='" & workDate & "'"
+		sDef = sDef & ",MJSipyn='" & MJSipyn & "'"
+		sDef = sDef & ",MJSgddanga='" & MJSgddanga & "'"
+		sDef = sDef & ",MJSgdpack='" & MJSgdpack & "'"
+		sDef = sDef & ",MJSgrdanga='" & MJSgrdanga & "'"  
+		sDef = sDef & ",MJSgrpack='" & MJSgrpack & "'"
+		sDef = sDef & ",MJSgdgwasu='" & MJSgdgwasu & "'"
+		sDef = sDef & ",MJSgrgwasu='" & MJSgrgwasu & "'"
+		sDef = sDef & ",MJSgdonegram='" & MJSgdonegram & "'"
+		sDef = sDef & ",MJSgdpackcnt='" & MJSgdpackcnt & "'"
+		sDef = sDef & ",MJSgdpackgram='" & MJSgdpackgram & "'"
+		sDef = sDef & ",MJSgronegram='" & MJSgronegram & "'"
+		sDef = sDef & ",MJSgrpackcnt='" & MJSgrpackcnt & "'"
+		sDef = sDef & ",MJSgrpackgram='" & MJSgrpackgram & "'"
+		sDef = sDef & ",MJSsizex='" & MJSsizex & "'"
+		sDef = sDef & ",MJSsizey='" & MJSsizey & "'"
+		sDef = sDef & ",MJSsizeh='" & MJSsizeh & "'"
+		sDef = sDef & ",MJSsizea='" & MJSsizea & "'"
+		sDef = sDef & ",MJSsizev='" & MJSsizev & "'"
+		sDef = sDef & ",MJSbalgd='" & MJSbalgd & "'"
+		sDef = sDef & ",MJSbalgr='" & MJSbalgr & "'"
+		sDef = sDef & ",MTSipyn='" & MTSipyn & "'"
+		sDef = sDef & ",MTSgoodsnm='" & MTSgoodsnm & "'"
+		sDef = sDef & ",MTSgoodskind='" & MTSgoodskind & "'"
+		sDef = sDef & ",MTSbulkamt='" & MTSbulkamt & "'"
+		sDef = sDef & ",MTSpackamt='" & MTSpackamt & "'"
+		sDef = sDef & ",MTSbulkonegram='" & MTSbulkonegram & "'"
+		sDef = sDef & ",MTSpackonegram='" & MTSpackonegram & "'"
+		sDef = sDef & ",MTSsizex='" & MTSsizex & "'"
+		sDef = sDef & ",MTSsizey='" & MTSsizey & "'"
+		sDef = sDef & ",MTSsizeh='" & MTSsizeh & "'"
+		sDef = sDef & ",MTSsizea='" & MTSsizea & "'"
+		sDef = sDef & ",MTSsizev='" & MTSsizev & "'"
+		sDef = sDef & ",JUNeventyn='" & JUNeventyn & "'"
+		sDef = sDef & ",JUNsdate='" & JUNsdate & "'"
+		sDef = sDef & ",JUNedate='" & JUNedate & "'"
+		sDef = sDef & ",JUNbalcnt='" & JUNbalcnt & "'"
+		sDef = sDef & ",PJSsetupyn='" & PJSsetupyn & "'"
+		sDef = sDef & ",PJSgift='" & PJSgift & "'"
+		sDef = sDef & ",PJStrend='" & PJStrend & "'"
+		sDef = sDef & ",PTStrend='" & PTStrend & "'"
+		sDef = sDef & ",Ccontent='" & Ccontent & "'"
+		sDef = sDef & ",Cmemo='" & Cmemo & "'"
+		sDef = sDef & ",Mbefmonth='" & Mbefmonth & "'"
+		sDef = sDef & ",Mnowmonth='" & Mnowmonth & "'"
+		sDef = sDef & ",Mmemo='" & Mmemo & "'"		
+		
+
+
+	
+		sDef = sDef & " Where"
+		sDef = sDef & " 			matchNum = '"& matchNum & "'"
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+	
+	Case "DELETE"
+
+		sDef = ""
+		sDef = sDef & " Delete From tbl_t_workbulls  "
+		sDef = sDef & " Where matchNum = '" & matchNum & "'"
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+
+End Select
+%>

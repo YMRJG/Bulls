@@ -1,0 +1,59 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<%
+cmpCd = Request("cmpCd")
+empCd = request("empCd1")
+wrkToday = request("wrkToday")
+gngHour = request("gngHour")
+qtngHour = request("qtngTime")
+'Response.write qtngHour
+'Response.end
+
+mdfer = Session("userId")
+'받아온 항목 배열로 작업
+cmpCd = Split(cmpCd,", ")
+empCd = Split(empCd,", ")
+wrkToday = Split(wrkToday,", ")
+'cnt = UBound(empCd)
+cnt = UBound(wrkToday)
+gngHour = Split(gngHour,", ")
+qtngHour = Split(qtngHour,", ")
+
+
+For i = 0 To cnt 
+	'sDef = ""
+	'sDef = sDef & " Update absnAndTrdn "
+	'sDef = sDef & " Set gngHour = '" & gngHour(i) & "'"
+	'sDef = sDef & " ,qtngTime = '" & qtngHour(i) & "'"
+	'sDef = sDef & " ,mdfer = '" & mdfer & "'"
+	'sDef = sDef & " ,mdfDt = '" & Date() & "'"
+	'sDef = sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+	'sDef = sDef & " And empCd = '" & empCd(i) & "'"
+	'sDef = sDef & " And wrkToday = '" & wrkToday(0) & "'"
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn "
+	sDef = sDef & " Set "
+	sDef = sDef & " gngHour = '" & gngHour(i) & "'"
+	If Trim(request("qtngTime")) <> "" then
+	sDef = sDef & " ,qtngTime = '" & qtngHour(i) & "'"
+	End if
+	sDef = sDef & " ,mdfer = '" & mdfer & "'"
+	sDef = sDef & " ,mdfDt = '" & Date() & "'"
+	sDef = sDef & " Where 1=1 "
+	sDef = sDef & " and cmpCd = '" & cmpCd(0) & "'"
+	sDef = sDef & " And empCd = '" & session("empCd") & "'"
+	sDef = sDef & " And wrkToday = '" & wrkToday(i) & "'"
+
+	dbcon.execute(sDef)
+Next
+
+%>
+<form name="form">
+<!--<input type='hidden' name='wrkToday' value="<%'=wrkToday(0)%>"/>-->
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('내역을 수정 하였습니다.');"
+		Response.write "form.action='aa20.exp';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

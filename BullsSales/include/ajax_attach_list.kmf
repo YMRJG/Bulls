@@ -1,0 +1,101 @@
+<!--#include virtual="/UniqueInc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+empCd=request("empCd")
+
+		'/*********************** 메인 쿼리 시작*********************/
+sDef = ""	
+sDef=sDef&" Select A.empCd,max(b.nmKrn) as nmKrn,max(d.bubNm) as bubNm,max(c.fctNm) as fctNm "
+sDef=sDef&" ,min(case when realName='이력서' and isnull(A.filename,'')<>'' then '<font color=red>O</font>' else 'x' end) as '이력서'  "
+sDef=sDef&" ,min(case when realName='주민등본'  and isnull(A.filename,'')<>'' then '<font color=red>O</font>' else 'x' end) as '주민등본'  "
+sDef=sDef&" ,min(case when realName='가족관계' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '가족관계'  "
+sDef=sDef&" ,min(case when realName='주민초본'  and isnull(A.filename,'')<>'' then '<font color=red>O</font>' else 'x' end) as '주민초본'  "
+sDef=sDef&" ,min(case when realName='건강진단' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '건강진단'  "
+sDef=sDef&" ,min(case when realName='공제증권' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '공제증권'  "
+sDef=sDef&" ,min(case when realName='보증보험1' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '보증보험1'  "
+sDef=sDef&" ,min(case when realName='보증보험2' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '보증보험2'  "
+sDef=sDef&" ,min(case when realName='자격증' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '자격증'  "
+sDef=sDef&" ,min(case when realName='통장사본' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '통장사본'  "
+sDef=sDef&" ,min(case when realName='졸업증명' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '졸업증명'  "
+sDef=sDef&" ,min(case when realName='경력증명' and isnull(A.filename,'')<>''  then '<font color=red>O</font>' else 'x' end) as '경력증명'  "
+sDef=sDef&" ,min(case when realName='원천징수영수증' and isnull(A.filename,'')<>'' then '<font color=red>O</font>' else 'x' end) as '원천징수영수증'  "
+sDef=sDef&" ,max(A.regId) as regId "
+sDef=sDef&" ,max(A.regDate) as regDate  "
+sDef=sDef&" From tbl_t_contract_file A  "
+sDef=sDef&" inner join tbl_t_baab B on A.cmpCd=B.cmpCd and A.empCd=B.empCd  "
+sDef=sDef&" left outer join tbl_t_contract BB on A.cmpCd=BB.cmpCd and A.empCd=BB.empCd  "
+sDef=sDef&" left outer join tbl_d_haac C on A.cmpCd=C.cmpCd and B.fctCd=C.fctCd  "
+sDef=sDef&" left outer join tbl_d_haad D on A.cmpCd=D.cmpCd and B.dprCd=D.bubCd  "
+sDef=sDef&" Where A.cmpCd = '"&session("cmpCd")&"' and A.empCd='"&empCd&"' "
+sDef=sDef&" group by a.cmpCd,a.empCd  "
+sDef=sDef&" order by a.cmpCd,a.empCd desc "
+'이력서,주민등본,주민초본,가족관계,건강진단,공제증권,보증보험,자격증,통장사본,졸업증명,경력증명
+		'/***********************// 메인 쿼리 끝*********************/
+'Response.write sDef
+'Response.end
+		
+		Set Rs = Dbcon.Execute (sDef)
+
+%>	
+
+<div class="left_side">
+
+	<!--<div class="co_name">
+    	<h2>회사명 : <%'=cmpNm%></h2>    
+    </div>-->
+<!--form 태그 시작 -->
+<form name="xform" action="<%=request.servervariables("script_name")%>" method="post">
+
+  
+	<table id="example1" class="table table-hover">
+
+		<%
+		vLoop=0
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		%>
+		<tr>
+			<th>이력서</th>
+			<th>주민등본</th>
+			<th>가족관계</th>
+			<th>주민초본</th>
+			<th>건강진단</th>
+			<th>공제증권</th>
+			<th>보증보험1</th>
+			<th>보증보험2</th>
+			<th>자격증</th>
+			<th>통장사본</th>
+			<th>졸업증명</th>
+			<th>경력증명</th>
+			<th>원천징수영수증</th>
+		</tr>
+		<tr>
+		<%'이력서,주민등본,주민초본,가족관계,건강진단,공제증권,보증보험,자격증,통장사본,졸업증명,경력증명%>
+			<th class="text-center"><%=Rs("이력서")%></th>
+			<th class="text-center"><%=Rs("주민등본")%></th>
+			<th class="text-center"><%=Rs("가족관계")%></th>
+			<th class="text-center"><%=Rs("주민초본")%></th>
+			<th class="text-center"><%=Rs("건강진단")%></th>
+			<th class="text-center"><%=Rs("공제증권")%></th>
+			<th class="text-center"><%=Rs("보증보험1")%></th>
+			<th class="text-center"><%=Rs("보증보험2")%></th>
+			<th class="text-center"><%=Rs("자격증")%></th>
+			<th class="text-center"><%=Rs("통장사본")%></th>
+			<th class="text-center"><%=Rs("졸업증명")%></th>
+			<th class="text-center"><%=Rs("경력증명")%></th>
+			<th class="text-center"><%=Rs("원천징수영수증")%></th>
+		</tr>
+		<%
+		End If
+			
+		Rs.Close
+		Set Rs = Nothing
+		%>
+	</table>
+</form>
+</div>

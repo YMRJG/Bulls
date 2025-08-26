@@ -1,0 +1,271 @@
+<%
+
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_dateS = chkRequest(Request("Retire_dateS"),"Date")
+Retire_dateE = chkRequest(Request("Retire_dateE"),"Date")
+
+
+Page = chkRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 A.empCd "
+sDef = sDef & "			,B.nmKrn "
+sDef = sDef & "			,A.Retire_date "
+sDef = sDef & "			,A.Type_date"
+sDef = sDef & "			,IsNull(A.Avg_Amt,0) as Avg_Amt  "
+sDef = sDef & "			,(IsNull(A.Cur_Gpay,0) - IsNull(A.Cur_Honr_Gpay,0) - IsNull(A.Ad_Notice_Allow,0))    as  Gpay "
+
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faab A"
+sDef = sDef & "			Left Outer Join tbl_t_baab B"
+sDef = sDef & "			On	A.cmpCd = B.cmpCd "
+sDef = sDef & "			And A.empCd   = B.empCd "
+
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd In (B.empCd) "
+sDef = sDef & "		And B.cmpCd = '"& cmpCd &"'"
+
+If Not (Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & "	And A.empCd = '"& empCd &"'"	
+End IF
+
+If Not (Trim(Retire_dateS) = "" or Trim(Retire_dateE) = "") Then
+	sDef = sDef & "	And A.Retire_date Between '"& Retire_dateS &"' and '"& Retire_dateE &"'"	
+End IF
+
+sDef = sDef & "	Order by A.Retire_date desc"
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 10
+Rs.Open sDef,Dbcon,1	
+%>
+<script language="javascript">
+
+function Prev_Page(Page){
+	if (Page < 1) {
+		form.Page.value = 1;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(form.TotalPage.value)){
+		form.Page.value = form.TotalPage.value;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+function Go_Page(Page){
+	form.Page.value = Page;
+	form.submit();
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+    $( "#Retire_dateS" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,   
+	  changeYear: true    
+    });
+});
+
+$( function() {
+
+    $( "#Retire_dateE" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,   
+	  changeYear: true  
+    });
+    
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>퇴직금계산 현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">퇴직금계산 현황</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa41.kmf">퇴직금계산 현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa42.kmf">중간정산관리</a></span></li>
+					<li class=""><span><a class="tab" href="aa43.kmf">퇴직처리 현황</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<form Name="form"  method="post" action = "aa41.kmf">
+					<input type="hidden" name="blank" value="N">
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사원번호</span> <input size="8" class=input_s_30 name="empCd" value="<%=empCd%>">&nbsp;</li> 
+						<li><span>■ 성명</span> <input size="8" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" Readonly> &nbsp;</li> 
+						<li><span>■ 퇴직일</span> <input size="10" class=input_s_20 name="Retire_dateS" id="Retire_dateS" value="<%=Retire_dateS%>" maxlength="10" onkeyup="return Convert_Date(this);"> ~ <input size="10" class=input_s_20 name="Retire_dateE" id="Retire_dateE" value="<%=Retire_dateE%>" maxlength="10" onkeyup="return Convert_Date(this);">&nbsp;</li> 
+						<li>
+							<button type="submit" class="btn btn-default" onclick="javascript:Check_Search(form,'aa41.kmf');">조회</button>
+						</li> 
+					</ul>
+					</div>
+
+					<h2 class="page-header">*퇴직금계산 현황</h2>
+
+
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:16.666666666%;">
+									<col style="width:16.666666666%;">
+									<col style="width:16.666666666%;">
+									<col style="width:16.666666666%;">
+									<col style="width:16.666666666%;">
+									<col style="width:16.666666666%;">
+								</colgroup>
+								<tbody>
+								<tr> 
+									<th>사번</td>
+									<th>성명</td>
+									<th>퇴직일자</td>
+									<th>근속기간</td>
+									<th>평균임금</td>
+									<th>퇴직금</td>
+								</tr>
+							<%
+							If (Rs.EOF and Rs.BOF) Then
+							%>
+								<tr> 
+									<td colspan="6">해당 조건에 대한 퇴직금 데이터가 없습니다.</td>
+								</tr>
+								
+							<%
+							Else
+								TotalPage = Rs.PageCount
+								Rs.absolutepage = Page
+								i = 1
+							
+								While Not Rs.EOF and i <= Rs.PageSize
+							%>
+								<tr> 
+									<td><%=Rs("empCd")%></td>
+									<td><%=Rs("nmKrn")%></td>
+									<td><%=Rs("Retire_date")%></td>
+									<td><%=Rs("Type_date")%></td>
+									<td><%=Convert_FormatNumber(Rs("Avg_Amt"))%></td>
+									<td><%=Convert_FormatNumber(Rs("Gpay"))%></td>
+								</tr>
+							<%
+									Rs.MoveNext
+									i = i + 1
+								Wend
+							End If
+							
+							 Set Rs = Nothing
+							%>
+							</table>
+							</div>
+
+					<div class="pagination mt30" title="페이지 수 매기기">
+						<span class="control">
+							<% If Cint(Page) > 1 Then %>
+								<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">‹</i></a></span>
+							<% End if%>
+						</span>
+
+						<span class="pages">
+							<% If TotalPage > 0 Then %>
+									<span class="m on"><a href="#"><%=Page%></a></span> /
+									<span class="m"><a href="#"><%=TotalPage%></a></span>
+							<% End if%>
+						</span>
+
+						<span class="control">
+							 <% If Cint(Page) < TotalPage Then %>
+								<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">›</i></a></span>
+							<% End if%>
+						</span>
+					</div>
+
+					</form>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

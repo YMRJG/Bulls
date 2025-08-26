@@ -1,0 +1,79 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+Process = chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+Idx = chkRequest(Request("Idx"),"9")
+Holi_From = chkRequest(Request("Holi_From"),"Date")
+Holi_To = chkRequest(Request("Holi_To"),"Date")
+Holi_Type = chkRequest(Request("Holi_Type"),"x")
+Holi_Day = chkRequest(Request("Holi_Day"),"9")
+Note = chkRequest(Request("Note"),"x")
+User_ID = Session("User_Id")
+
+
+sDef = ""
+sDef = sDef & " Exec sp_tblteacb "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "				,'" & Idx & "'"
+sDef = sDef & "				,'" & empCd & "'"
+sDef = sDef & "				,'" & Holi_From & "'"
+sDef = sDef & "				,'" & Holi_To & "'"
+sDef = sDef & "				,'" & Holi_Type & "'"
+sDef = sDef & "				,'" & Note & "'"
+sDef = sDef & "				,'" & Session("User_ID") & "'"
+sDef = sDef & "				,'" & Process & "'"
+
+Set Rs = Dbcon.Execute (sDef)
+    
+If Not(Rs.EOF or Rs.BOF) Then
+
+		If Rs(0) = 0 Then
+		%>
+		<script langauge="javascript">
+		alert("정상 처리 되었습니다.");
+
+		</script>
+		<%
+		ElseIf Rs(0) = -1 Then
+		%>
+		<script langauge="javascript">
+		alert("입력일수가 사용가능일수의 한도를 초과하였습니다.\n확인 후 다시 입력하시기 바랍니다.");
+		location.href = "aa21.kmf";
+		</script>
+		<%
+		ElseIf Rs(0) = -2 Then
+		%>
+		<script langauge="javascript">
+		alert("휴가등록 일자가 중복되었습니다.\n확인 후 다시 입력하시기 바랍니다.");
+		location.href = "aa21.kmf";
+		</script>
+		<%
+		ElseIf Rs(0) = -3 Then
+		%>
+		<script langauge="javascript">
+		alert("실제 신청일수가 없습니다.\n확인 후 다시 입력하시기 바랍니다.");
+		location.href = "aa21.kmf";
+		</script>
+		<%
+		End If
+Else
+%>
+		<script langauge="javascript">
+		alert("레코드가 없습니다.");
+		location.href = "aa21.kmf";
+		</script>
+<%
+End If
+Rs.close
+Set Rs = Nothing
+%>
+<form name="form" action="aa21.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

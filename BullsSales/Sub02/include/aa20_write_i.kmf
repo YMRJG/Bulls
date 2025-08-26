@@ -1,0 +1,917 @@
+
+
+<script language="javascript">
+$(function(){//전체선택 체크박스 클릭 
+	$("#allCheck").click(function() {
+		//만약 전체 선택 체크박스가 체크된상태일경우 
+		if($("#allCheck").prop("checked")) {//해당화면에 전체 checkbox들을 체크해준다 
+		$("input[type=checkbox]").prop("checked",true);// 전체선택 체크박스가 해제된 경우 
+		} else {//해당화면에 모든 checkbox들의 체크를해제시킨다.
+		$("input[type=checkbox]").prop("checked",false);
+	}
+	});
+});
+ // 이전 페이지
+function Prev_Page(Page){
+	if (Page < 1) {
+		form.Page.value = 1;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+// 다음 페이지
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(form.TotalPage.value)){
+		form.Page.value = form.TotalPage.value;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+// 선택 페이지
+function Go_Page(Page){
+	form.Page.value = Page;
+	form.submit();
+}
+
+// 페이지 초기화 재귀 Submit
+function Init_Page_Submit() {
+//alert('bb');
+	 
+	form.Page.value = "";
+	form.Work_State.checked = false;
+	//form.fctCd.value = '';
+	form.submit();
+}
+function Init_Page_Submit1(val) {
+
+	 
+	form.Page.value = "";
+	form.Work_State.checked = false;
+	//form.fctCd.value = '';
+	//setCookie("fctCd", val, 30);
+	form.submit();
+}
+
+function goPage(val){
+	//form.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+function goClear(val){
+	form.fctCd.value="";
+	form.action=val;
+	form.submit();
+}
+function Row_New1(event) {
+alert(event.KeyCode);
+if (e.KeyCode==13)
+{
+	if (form.arDate.value=="")
+	{
+	alert("일자를 등록하세요!!");
+	form.arDate.focus();
+	return false;
+	}
+	if (form.scmpCd.value=="")
+	{
+	alert("담당매장을 등록하세요!!");
+	form.scmpCd.focus();
+	return false;
+	}
+
+	if(confirm("Call계획을 등록하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.action = "aa20_write_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+}
+function Row_New() {
+
+if (form.scmpCd.value=="")
+{
+alert("담당매장을 등록하세요!!");
+form.scmpCd.focus();
+return false;
+}
+
+	if(confirm("매장을 배정하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.action = "aa20_write_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+function Row_Del() {
+
+	if ($("input:checkbox[name='chk']").is(":checked")==false)
+	{
+		alert("적어도 한개는 체크가 되어야 합니다.");
+			return false;
+	}
+
+	if(confirm("배정된 매장을 삭제하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.Process.value="Delete";
+		form.action = "aa20_write_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//form.tbubCd.value = bubCd;
+	form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.action = "aa20_detail.exp";
+	form.submit();
+}
+function go_edit(psf,pst,rank,tc) {
+	//alert('aa');
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.Process.value="Save";
+	form.ppsf.value=psf;
+	form.ppst.value=pst;
+	form.rrank.value=rank;
+	form.totCnt.value=tc;
+	form.action = "aaF20_write.kmf";
+	form.submit();
+}
+function go_del(psf,pst,rank,psfNm,pstNm,rankNm,totcnt) {
+	//alert(psf);
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	if (confirm(psfNm+"/"+pstNm+"/"+rankNm+"을 정말 삭제 하시겠습니까?"))
+	{
+		form.Process.value="Delete";
+		form.ppsf.value=psf;
+		form.ppst.value=pst;
+		form.rrank.value=rank;
+		form.totCnt.value=totcnt;
+		form.action = "aa11_ok.exp";
+		form.submit();
+	} else {
+		return false;
+	}
+}
+function goNext(val) {
+if (val=='1')
+{
+form.scmpCd.focus();
+}
+if (val=='2')
+{
+form.memo.focus();
+}
+}
+function Row_upload(idx,vloop) {
+var fileCheck = $('#file').val();
+if(!fileCheck){
+        alert("파일을 첨부해 주세요");
+        return false;
+}
+
+	var msg="파일을 업로드 하시겠습니까?";
+	if (!confirm(msg))
+	{
+		return false;
+	} else {
+		//alert($("#file"+vloop).val());
+		document.form.encoding = "multipart/form-data";
+		document.form.action="callplan_up_ok.exp";
+		document.form.submit();
+	}
+}
+function searchScmp(val) {
+		
+	   param="scmpCd="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/scmpInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#scmpInc").html(data) ;
+				//document.Nform.action="aa31.kmf";
+				//document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+
+}
+function chgChannel(val) {
+		
+	   param="channel="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/scmpInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#scmpInc").html(data) ;
+				//document.Nform.action="aa31.kmf";
+				//document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function chgBrand(val) {
+		
+	   param="brand="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/bunryuInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#bunryuInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	   param="brand="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/mbunryuInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#mbunryuInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	   param="brand="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/sbunryuInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#sbunryuInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	   param="brand="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/channelInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#channelInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function chgBunryu(val,val1) {
+	   param="brand="+val+"&bunryu="+val1;
+        $.ajax({
+            type : "GET",
+            url : "/data/mbunryuInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#mbunryuInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	   param="brand="+val+"&bunryu="+val1;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/sbunryuInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#sbunryuInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	   param="brand="+val+"&bunryu="+val1;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/channelInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#channelInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+</script>
+<%
+	If Request("Page") = "" Then 
+		Page = 1  '넘어온 페이지 값이 없으면 현재 페이지에 1을 넣어준다
+	Else
+		Page = CInt(Request("Page")) '넘어온 페이지 값이 있으면 현재 페이지에 그 값을 사용
+	End If
+empCd=request("empCd")
+sDef=""
+sDef=sDef& " select a.*,b.dprNm as dprNm from tbl_t_baab a "
+sDef=sDef& " left outer Join tbl_m_haad b On a.cmpCd=b.cmpCd And a.dprCd=b.dprCd"
+sDef=sDef& " where a.cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+
+spboss=Rs("manager1")
+dprCd=Rs("dprCd")
+dprNm=Rs("dprNm")
+nmKrn=Rs("nmKrn")
+Else
+spboss=""
+dprCd=""
+dprNm=""
+nmKrn=""
+End If
+Rs.close
+Set Rs = Nothing
+'seq 구하기
+sDef=""
+sDef=sDef& " select isnull(max(seq),0) as maxseq "
+sDef=sDef& " from tbl_t_damdang a "
+sDef=sDef& " where a.cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+
+'Response.write sDef
+'Response.end
+Set mRs = dbcon.execute(sDef)
+
+maxseq=CInt(mRs(0))+1
+
+mRs.close
+Set mRs=nothing
+%>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>매장배정 등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">매장관리</a></li>
+        <li class="active">매장배정 등록</li>
+      </ol>
+   </section>
+
+  <form name="form" method="post" id="form" action = "aaF20_write.kmf">
+  <input type="hidden" name="Process" id="Process" value="Save">
+  <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+<input type="hidden" name="Page" value="<%=Page%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <!--<a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF20_write.kmf');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;-->
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-right" onclick="goPage('aa20.kmf');">이전목록</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th>브랜드</th>
+									<th>대분류</th>
+									<th>중분류</th>
+									<th>소분류</th>
+									<th rowspan="4">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">배정하기</button>
+									</th>
+								</tr>
+								<tr>
+									<td >
+									<select class="form-control" name="sch_brand" title="브랜드" onchange="chgBrand(this.value);">
+										<option value = "" <%If sch_brand="" then%>selected<%End if%>>브랜드 전체</option>
+										<option value = "공용" <%If sch_brand="공용" then%>selected<%End if%>>공용</option>
+										<option value = "불스원" <%If sch_brand="불스원" then%>selected<%End if%>>불스원</option>
+									</select>
+									</td>
+									<td >
+									<select class="form-control" name="sch_bunryu"  id="bunryuInc" title="대분류" onchange="chgBunryu(form.sch_brand.value,this.value);">
+										<option value = "">대분류 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 smlCd,smlNm "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_hada "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and lrgCd='bunryu'"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("smlCd")%>" <% If sch_bunryu = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>
+									</select>
+									
+									</td>
+									<td >
+									<select class="form-control" name="sch_mbunryu"  id="mbunryuInc" title="중분류">
+										<option value = "">중분류 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 smlCd,smlNm "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_hada "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and lrgCd='mbunryu'"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("smlCd")%>" <% If sch_mbunryu = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>
+									</select>
+									
+									</td>
+									<td >
+									<select class="form-control" name="sch_sbunryu" id="sbunryuInc" title="소분류">
+										<option value = "">소분류 전체</option>
+										<%
+										sDef = ""
+										sDef = sDef & "	Select "
+										sDef = sDef & "			 smlCd,smlNm "
+										sDef = sDef & "	From "
+										sDef = sDef & " 		tbl_m_hada "
+										sDef = sDef & "	Where "
+										sDef = sDef & "			cmpCd = '"& cmpCd &"' and lrgCd='sbunryu'"
+										Set Rs1 = Dbcon.Execute(sDef)
+			
+										While Not Rs1.EOF
+										%>
+										  <option value="<%=Rs1("smlCd")%>" <% If sch_sbunryu = Rs1("smlCd") Then Response.Write "selected" End If %>><%=Rs1("smlNm")%></option>
+										<%
+											Rs1.MoveNext
+										Wend
+							
+										Set Rs1 = Nothing
+										%>
+									</select>
+									
+									</td>
+								</tr>
+								<tr>
+									<th>매장(키워드)</th>
+									<th>채널</th>
+									<th colspan="2">매장코드</th>
+								</tr>
+								<tr>
+									<td>
+										  <input name="sch_scmpNm" class="form-control" onblur="searchScmp(this.value);" value="">
+									</td>
+									<td>
+										  <select class="form-control pull-right select2" id="channelInc" name="channel" onchange="chgChannel(this.value,'<%=empCd%>')">
+
+										  </select>
+									</td>
+									<td colspan="2">
+									<%If scmpCd="" then%>
+													  <select multiple="multiple" class="form-control" name="scmpCd" id="scmpInc">
+													  </select>
+									<%else%>
+													<%
+													sDef = ""
+													sDef = sDef & "	Select "
+													sDef = sDef & "			 a.scmpCd,b.scmpNm "
+													sDef = sDef & "	From "
+													sDef = sDef & " 		tbl_t_damdang a left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+													sDef = sDef & "	Where "
+													sDef = sDef & "			a.cmpCd = 'C107' and	a.empCd = '"&empCd&"'"
+													Set Rs = dbcon.execute(sDef)
+													%>
+													  <select multiple="multiple" class="form-control" name="scmpCd" id="scmpInc">
+														 <option value="">매장을 선택 하세요</option>
+														 <%
+														 Do Until Rs.eof
+														 %>
+														  <option value="<%=Rs("scmpCd")%>"><%=Rs("scmpNm")%></option>
+														<%
+														Rs.movenext
+														Loop
+														Rs.close
+														Set Rs = nothing
+														%>
+													  </select>
+									<%End if%>
+									</td>
+									<!--<td><input type="text" class="form-control" name="memo" id="memo" value=""></td>-->
+
+								</tr>
+
+							</table>
+						</div><br><br>
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+
+sDef=""
+sDef=sDef&" select a.*,b.scmpNm,c.smlNm as channelNm"
+sDef=sDef&" from tbl_t_damdang a "
+sDef=sDef&" left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+sDef=sDef&" left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and b.channel=c.smlCd and c.lrgCd='channel'"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+sDef=sDef&" and a.empCd='"&empCd&"' "
+
+sDef=sDef&" order by a.seq desc;"
+'Response.write sDef
+		Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+		Rs.PageSize = 8
+		Rs.Open sDef,Dbcon,1
+
+%>
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th><input type="checkbox" name="allCheck" id="allCheck" value=""></th>
+									<th>순번</th>
+									<th>채널</th>
+									<th>매장코드</th>
+									<th>매장명</th>
+									<th>특이사항</th>
+								</tr>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+		TotalPage = Rs.PageCount
+		Rs.absolutepage = Page
+		j = 0
+
+While Not Rs.EOF and j < Rs.PageSize
+%>
+								<tr>
+									<td><input type="checkbox" name="chk" value="<%=Rs("scmpCd")%>"></td>
+									<td><%=Rs("seq")%></td>
+									<td><%=Rs("channelNm")%></td>
+									<td><%=Rs("scmpCd")%></td>
+									<td><%=Rs("scmpNm")%></td>
+									<td><%=Rs("memo")%></td>
+								</tr>
+<%
+
+	j = j + 1
+	Rs.MoveNext
+wEnd 
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+							</table>
+
+
+						</div>
+				</div>
+					
+<!--paging begin --> 
+<div class="pagination mt20" title="페이지 수 매기기">
+	<span class="control">
+		<!--<span class="m first" title="맨앞 페이지"><a href="#"><i class="ic">«</i></a></span>-->
+		<span class="m prev" title="이전 페이지">
+			<% If CInt(Page) > 1 Then %>
+				<a href="javascript:Prev_Page('<%=Page-1%>');"><i class="ic">‹</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">‹</i></a>
+			<% End If %>
+		</span>
+	</span>
+
+	<span class="pages">
+		<%
+		If CInt(Page) / 5 < 1 Then
+			i = 1
+			Page_Limit = 5
+		Else
+			i = (CInt(Page) \ 5) * 5
+			Page_Limit = ((CInt(Page) \ 5) + 1) * 5
+		End If	
+
+		While i <= TotalPage and i <= Page_Limit
+			If i = CInt(Page) Then
+		%>
+			<span class="m on"><a href="#"><%Response.write i %></a></span>
+		<%
+			Else
+		%>
+			<span class="m"><%Response.write "<a href=javascript:Go_Page('" & i & "');>"&i&"</a>"%></span>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+		
+		<!--<span class="m on"><a title="현재 1 페이지">1</a></span>
+		<span class="m"><a href="#" title="2 페이지">2</a></span>-->
+		
+	</span>
+
+	<span class="control">
+		<span class="m next" title="다음 페이지">
+			<%If CInt(Page) < CInt(TotalPage) Then %>
+				<a href="javascript:Next_Page('<%=Page+1%>');"><i class="ic">›</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">›</i></a>
+			<% End if%>
+		</span>
+		<!--<span class="m last" title="맨끝 페이지"><a href="#"><i class="ic">»</i></a></span>-->
+	</span>
+</div>
+<!--paging end --> 
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<div class="box-footer">	   
+					<!--<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>-->
+					<button type="button" class="btn btn-danger pull-right" onclick="Row_Del();">선택삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include file="modals.html"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script src="/AL/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+ 
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#yymm').monthpicker(options);
+
+   $('#btn_yymm').bind('click', function () {
+      $('#yymm').monthpicker('show');
+   });
+
+</script>
+<script type="text/javascript">	 
+  /*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_tyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+<script>
+$( function() {
+/*script function*/
+$("#memo").keyup(function(event){
+    if(event.keyCode == 13){
+       Row_New();
+    }
+});
+
+});
+</script>
+
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>
+
+<script>
+	$("#channel").select2({
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널을 먼저 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

@@ -1,0 +1,515 @@
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "  a.*,aa.*,isnull(a.signImg,0) as signImg,isnull(a.signImg1,0) as signImg1,isnull(a.signImg2,0) as signImg2,b.empCd as empCd,b.nmKrn,b.Hand_Phone,b.Address,b.idNmb1,b.idNmb2,c.dprCd,c.dprNm " 
+	sDef = sDef & " , b.enter_date,b.retire_date,isnull(b.mPayAmt,'') as mpa,isnull(b.dPayAmt,'') as dpa,isnull(b.hPayAmt,'') as hpa,d.fctNm as fctNm,d.fctRegi_No as fctRegi_No "
+	sDef = sDef & " , d.fctBoss_Name as fctBoss_Name,d.fctADDR_ENG as fctUrl,d.chrgTel as chrgTel,d.Address as fctAddr,a.docid as docid,b.email,isnull(a.finishGu,'N') as finishGu,bb.jikgub,bb.tribe,bb.squad "
+	sDef = sDef & " , a.email as email, a.hp as hp, a.frHH as frHH, a.frMM as frMM, a.toHH as toHH, a.toMM as toMM, a.resTtime as resTtime , a.resFhh as resFhh, a.resFmm as resFmm , a.resThh as resThh "
+	sDef = sDef & " , a.resTmm as resTmm, a.wWday1 as wWday1, a.wWday2 as wWday2, a.ressCnt as ressCnt, a.worksigub as worksigub, a.paddress as paddress, f.smlNm, b.pst , ff.smlNm as psfNm, b.psf "
+	sDef = sDef & "	From tbl_t_baab b "
+	sDef = sDef & " left outer join  tbl_t_contract a on A.cmpCd=b.cmpCd and a.empCd=b.empCd and A.docNo = '" & no &"' "
+	sDef = sDef & " 	and A.swYY = '" & schYY &"' and A.swMM = '" & schMM &"'"
+	sDef = sDef & " left outer join  tbl_t_contract_add aa on A.docid=aa.docid "
+	sDef = sDef & " left outer join  tbl_m_haad c on b.cmpCd=c.cmpCd and b.dprCd=c.dprCd "
+	sDef = sDef & " left outer join  tbl_m_haac d on b.cmpCd=d.cmpCd and b.fctCd=d.fctCd "
+	sDef = sDef & " left outer join  tbl_r_baab bb on b.cmpCd=bb.cmpCd and b.empCd=bb.empCd "
+	sDef = sDef & " left outer join  tbl_m_hada f on b.cmpCd=f.cmpCd and b.pst = f.smlcd and f.lrgCd='pst' "
+	sDef = sDef & " left outer join  tbl_m_hada ff on b.cmpCd=ff.cmpCd and b.psf = ff.smlcd and ff.lrgCd='psf' "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			b.cmpCd = '"& cmpCd & "'"
+	sDef = sDef & " 	and b.empCd = '" & empCd &"'"
+	
+	If (Request.ServerVariables("REMOTE_ADDR") = session("ip")) or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write sDef & "<br>"
+	End if  
+
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	dPayAmt=0
+	mPayAmt=0
+	hPayAmt=0
+	yPayAmt=0
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+	
+		Process = "Save"
+		empCd = Rs("empCd")	
+		nmKrn = Rs("nmKrn")
+		email = Rs("email")
+		empCd=Rs("empCd")
+
+		pst=Rs("pst")
+		dprNm=Rs("dprNm")
+		smlNm=Rs("smlNm")
+		dprCd=Rs("dprCd")
+		jikgub=Rs("jikgub")
+		tribe=Rs("tribe")
+		squad=Rs("squad")
+		usemonth=Rs("usemonth")
+
+			swYY=Rs("swYY")
+			swMM=Rs("swMM")
+			swDD=Rs("swDD")
+			If isnull(swYY) Or swYY="" Then
+				Process = "Save1"
+				swYY=schYY
+			End if
+			If isnull(swMM) Or swMM="" Then
+				swMM=schMM
+			End if
+			If isnull(swDD) Or swDD="" Then
+				swDD=schDD
+			End if
+			ewYY=Rs("ewYY")
+			ewMM=Rs("ewMM")
+			ewDD=Rs("ewDD")
+
+		enter_date=Rs("enter_date")
+		workPlace=Rs("workPlace")
+		jobContent=Rs("jobContent")
+		jobContent1=Rs("jobContent1")
+		jobContent2=Rs("jobContent2")
+		etc2=Rs("etc2")'유효기간
+
+
+		If cmpCd="C131" Or cmpCd="C141" Or cmpCd="C142" Then '반가워요 우리모두 화이팅
+			If IsNull(jobContent1) = true Then
+				jobContent1= ""
+			Else
+				jobContent1= Replace(Replace(Replace(Replace(Replace(Replace(jobContent1,"년",""),"월",""),"일",""),"-",""),".","")," ","")
+			End if		
+			
+			jobContentN1 = Left(jobContent1,4)
+			jobContentN2 = Mid(jobContent1,5,2)
+			jobContentN3 = Right(jobContent1,2)
+
+			If IsNull(etc2) = true Then
+				etc2=""
+			Else
+				Enter_date=	Replace(Replace(Replace(Replace(Replace(Replace(etc2,"년",""),"월",""),"일",""),"-",""),".","")," ","")
+			End if		
+
+			etc2_viewN1 = Left(etc2,4)
+			etc2_viewN2 = Mid(etc2,5,2)
+			etc2_viewN3 = Right(etc2,2)
+		End if
+
+		jobPosition=Rs("jobPosition")
+		jobGrade=Rs("jobGrade")
+		swHour=Rs("swHour")
+		swMin=Rs("swMin")
+		ewHour=Rs("ewHour")
+		ewMin=Rs("ewMin")
+		srHour=Rs("srHour")
+		srMin=Rs("srMin")
+		erHour=Rs("erHour")
+		erMin=Rs("erMin")
+		'데코라인 마감조
+		eswHour=Rs("eswHour")
+		eswMin=Rs("eswMin")
+		eewHour=Rs("eewHour")
+		eewMin=Rs("eewMin")
+		esrHour=Rs("esrHour")
+		esrMin=Rs("esrMin")
+		eerHour=Rs("eerHour")
+		eerMin=Rs("eerMin")
+
+		workDay=Rs("workDay")
+		holiday=Rs("holiday")
+		mPayAmt=Rs("mPayAmt")
+		reason=Rs("reason")
+
+		If Rs("mpa")<>"" Then
+			mPayAmt=Rs("mpa")
+		End if
+		
+		dPayAmt=Rs("dPayAmt")
+
+		If Rs("dpa")<>"" Then
+			dPayAmt=Rs("dpa")
+		End if
+		
+		hPayAmt=Rs("hPayAmt")
+		
+		If Rs("hpa")<>"" Then
+			hPayAmt=Rs("hpa")
+		End If
+		
+		bonusYN=Rs("bonusYN")
+
+		Select Case bonusYN
+			Case "Y"
+				bonusYN="있음"
+			Case "N"
+				bonusYN="없음"
+			Case else
+				bonusYN=bonusYN
+		End select
+
+		bonusAmt=Rs("bonusAmt")
+		sudangYN=Rs("sudangYN")
+		
+		Select Case sudangYN
+			Case "Y"
+				sudangYN="있음"
+			Case "N"
+				sudangYN="없음"
+			Case else
+				sudangYN=sudangYN
+		End Select
+		
+		sudangNM1=Rs("sudangNM1")
+		sudangAmt1=Rs("sudangAmt1")
+		sudangNM2=Rs("sudangNM2")
+		sudangAmt2=Rs("sudangAmt2")
+		sudangNM3=Rs("sudangNM3")
+		sudangAmt3=Rs("sudangAmt3")
+		sudangNM4=Rs("sudangNM4")
+		sudangAmt4=Rs("sudangAmt4")
+		payDayGu=Rs("payDayGu")
+		payDay=Rs("payDay")
+		payMethod=Rs("payMethod")
+
+		If cmpCd="C006" then'사임당용
+			contractYY=Left(Rs("enter_date"),4)
+			contractMM=Right(Left(Rs("enter_date"),7),2)
+			contractDD=Right(Rs("enter_date"),2)
+		Else
+			contractYY=Rs("contractYY")
+			contractMM=Rs("contractMM")
+			contractDD=Rs("contractDD")
+		End if
+
+		memo1=Rs("memo1")
+		memo2=Rs("memo2")
+		hp=Rs("Hand_Phone")
+		Hand_Phone=Rs("Hand_Phone")
+		Address=Rs("Address")
+		idNmb1=Rs("idNmb1")
+		idNmb2=Rs("idNmb2")
+		Address=Rs("Address")
+		work_stateNM=Rs("work_stateNM")
+		swHHMMtxt=Rs("swHHMMtxt")
+		srHHMMtxt=Rs("srHHMMtxt")
+		payAmttxt=Rs("payAmttxt")
+		'가불요청서
+		returnMethod=Rs("returnMethod")
+		account=Rs("account")
+		prePay=Rs("prePay")
+		'유니크
+		yPayAmt=Rs("yPayAmt")'연봉
+		during=Rs("during")'수습기간
+		mTimetxt=Rs("mTimetxt")'월근무시간
+		etc1=Rs("etc1")'유효기간
+		
+
+		signImgLen=Len(Rs("signImg"))
+		signImg1Len=Len(Rs("signImg1"))
+		signImg2Len=Len(Rs("signImg2"))
+		'tbl_t_contract_add 항목
+		address1=Rs("address1")
+		agnm=Rs("agnm")
+		agidNmb1=Rs("agidNmb1")
+		agrele=Rs("agrele")
+		aghp=Rs("aghp")
+		agaddress=Rs("agaddress")
+		svnm1=Rs("svnm1")
+		svhp1=Rs("svhp1")
+		svnm2=Rs("svnm2")
+		svhp2=Rs("svhp2")
+		chdt=Rs("chdt")
+		tel=Rs("tel")
+		'불스원 추가 일자체크 totDay workHour(1일근무시간)
+		day1=Rs("day1")
+		day2=Rs("day2")
+		day3=Rs("day3")
+		day4=Rs("day4")
+		day5=Rs("day5")
+		day6=Rs("day6")
+		day7=Rs("day7")
+		day8=Rs("day8")
+		day9=Rs("day9")
+		day10=Rs("day10")
+		day11=Rs("day11")
+		day12=Rs("day12")
+		day13=Rs("day13")
+		day14=Rs("day14")
+		day15=Rs("day15")
+		day16=Rs("day16")
+		day17=Rs("day17")
+		day18=Rs("day18")
+		day19=Rs("day19")
+		day20=Rs("day20")
+		day21=Rs("day21")
+		day22=Rs("day22")
+		day23=Rs("day23")
+		day24=Rs("day24")
+		day25=Rs("day25")
+		day26=Rs("day26")
+		day27=Rs("day27")
+		day28=Rs("day28")
+		day29=Rs("day29")
+		day30=Rs("day30")
+		day31=Rs("day31")
+		day70=Rs("day70")
+		day71=Rs("day71")
+
+		day80=Rs("day80")
+		day81=Rs("day81")
+
+		day90=Rs("day90")
+		day91=Rs("day91")
+
+		day100=Rs("day100")
+		day101=Rs("day101")
+
+		day110=Rs("day110")
+		day111=Rs("day111")
+
+		day120=Rs("day120")
+		day121=Rs("day121")
+
+		totDay = 0
+		If UCase(day1)="Y" Then totDay=totDay + 1
+		If UCase(day2)="Y" Then totDay=totDay + 1
+		If UCase(day3)="Y" Then totDay=totDay + 1
+		If UCase(day4)="Y" Then totDay=totDay + 1
+		If UCase(day5)="Y" Then totDay=totDay + 1
+		If UCase(day6)="Y" Then totDay=totDay + 1
+		If UCase(day7)="Y" Then totDay=totDay + 1
+		If UCase(day8)="Y" Then totDay=totDay + 1
+		If UCase(day9)="Y" Then totDay=totDay + 1
+		If UCase(day10)="Y" Then totDay=totDay + 1
+		If UCase(day11)="Y" Then totDay=totDay + 1
+		If UCase(day12)="Y" Then totDay=totDay + 1
+		If UCase(day13)="Y" Then totDay=totDay + 1
+		If UCase(day14)="Y" Then totDay=totDay + 1
+		If UCase(day15)="Y" Then totDay=totDay + 1
+		If UCase(day16)="Y" Then totDay=totDay + 1
+		If UCase(day17)="Y" Then totDay=totDay + 1
+		If UCase(day18)="Y" Then totDay=totDay + 1
+		If UCase(day19)="Y" Then totDay=totDay + 1
+		If UCase(day20)="Y" Then totDay=totDay + 1
+		If UCase(day21)="Y" Then totDay=totDay + 1
+		If UCase(day22)="Y" Then totDay=totDay + 1
+		If UCase(day23)="Y" Then totDay=totDay + 1
+		If UCase(day24)="Y" Then totDay=totDay + 1
+		If UCase(day25)="Y" Then totDay=totDay + 1
+		If UCase(day26)="Y" Then totDay=totDay + 1
+		If UCase(day27)="Y" Then totDay=totDay + 1
+		If UCase(day28)="Y" Then totDay=totDay + 1
+		If UCase(day29)="Y" Then totDay=totDay + 1
+		If UCase(day30)="Y" Then totDay=totDay + 1
+		If UCase(day31)="Y" Then totDay=totDay + 1
+		'totDay='Rs("totDay")
+		workHour=Rs("workHour")
+		weekHour=Rs("weekHour")
+'2018-08-28 사업장정보 추가 유준상
+		fctNm=Rs("fctNm")
+		fctRegi_No=Rs("fctRegi_No")
+		fctBoss_Name=Rs("fctBoss_Name")
+		fctUrl=Rs("fctUrl")
+		fctAddr=Rs("fctAddr")
+		chrgTel=Rs("chrgTel")
+'2018-09-14 개인정보 추가 유준상
+		essYN=Rs("essYN")
+		choYN=Rs("choYN")
+		allYN=Rs("allYN")
+'2018-09-17 파견취지 추가 유준상
+		pcmpNm=Rs("pcmpNm")
+		pperson=Rs("pperson")
+		pwhy=Rs("pwhy")
+		pnm=Rs("pnm")
+		pjik=Rs("pjik")
+		spYY=Rs("spYY")
+		spMM=Rs("spMM")
+		spDD=Rs("spDD")
+		pbuse1=Rs("pbuse1")
+		pjik1=Rs("pjik1")
+		pnm1=Rs("pnm1")
+		pbuse2=Rs("pbuse2")
+		pjik2=Rs("pjik2")
+		pnm2=Rs("pnm2")
+		peat=Rs("peat")
+		peat1=Rs("peat1")
+		peat2=Rs("peat2")
+		peat3=Rs("peat3")
+		phouse=Rs("phouse")
+		docid=Rs("docid")
+		finishGu=Rs("finishGu")
+
+		email = Rs("email")
+		hp = Rs("hp")
+		frHH = Rs("frHH")
+		frMM = Rs("frMM")
+		toHH = Rs("toHH")
+		toMM = Rs("toMM")
+		resTtime = Rs("resTtime")
+		resFhh = Rs("resFhh")
+		resFmm = Rs("resFmm")
+		resThh = Rs("resThh")
+		resTmm = Rs("resTmm")
+		wWday1 = Rs("wWday1")
+		wWday2 = Rs("wWday2")
+		ressCnt = Rs("ressCnt")
+		worksigub = Rs("worksigub")
+		paddress = Rs("paddress")
+
+		eyYn=Rs("eyYn")
+		workYn=Rs("workYn")
+		npsYn=Rs("npsYn")
+		healthYn=Rs("healthYn")
+		swWeek1 = Rs("swWeek1")
+		swTime1 = Rs("swTime1")
+		swHour1 = Rs("swHour1")
+		swMin1 = Rs("swMin1")
+		ewHour1 = Rs("ewHour1")
+		ewMin1 = Rs("ewMin1")
+		srHour1 = Rs("srHour1")
+		srMin1 = Rs("srMin1")
+		erHour1 = Rs("erHour1")
+		erMin1 = Rs("erMin1")					 
+		swWeek2 = Rs("swWeek2")
+		swTime2 = Rs("swTime2")
+		swHour2 = Rs("swHour2")
+		swMin2 = Rs("swMin2")
+		ewHour2 = Rs("ewHour2")
+		ewMin2 = Rs("ewMin2")
+		srHour2 = Rs("srHour2")
+		srMin2 = Rs("srMin2")
+		erHour2 = Rs("erHour2")
+		erMin2 = Rs("erMin2")					 
+		swWeek3 = Rs("swWeek3")
+		swTime3 = Rs("swTime3")
+		swHour3 = Rs("swHour3")
+		swMin3 = Rs("swMin3")
+		ewHour3 = Rs("ewHour3")
+		ewMin3 = Rs("ewMin3")
+		srHour3 = Rs("srHour3")
+		srMin3 = Rs("srMin3")
+		erHour3 = Rs("erHour3")
+		erMin3 = Rs("erMin3")					 
+		swWeek4 = Rs("swWeek4")
+		swTime4 = Rs("swTime4")
+		swHour4 = Rs("swHour4")
+		swMin4 = Rs("swMin4")
+		ewHour4 = Rs("ewHour4")
+		ewMin4 = Rs("ewMin4")
+		srHour4 = Rs("srHour4")
+		srMin4 = Rs("srMin4")
+		erHour4 = Rs("erHour4")
+		erMin4 = Rs("erMin4")					 
+		swWeek5 = Rs("swWeek5")
+		swTime5 = Rs("swTime5")
+		swHour5 = Rs("swHour5")
+		swMin5 = Rs("swMin5")
+		ewHour5 = Rs("ewHour5")
+		ewMin5 = Rs("ewMin5")
+		srHour5 = Rs("srHour5")
+		srMin5 = Rs("srMin5")
+		erHour5 = Rs("erHour5")
+		erMin5 = Rs("erMin5")
+		swWeek6 = Rs("swWeek6")
+		swTime6 = Rs("swTime6")
+		swHour6 = Rs("swHour6")
+		swMin6 = Rs("swMin6")
+		ewHour6 = Rs("ewHour6")
+		ewMin6 = Rs("ewMin6")
+		srHour6 = Rs("srHour6")
+		srMin6 = Rs("srMin6")
+		erHour6 = Rs("erHour6")
+		erMin6 = Rs("erMin6")
+		addPercent = Rs("addPercent")
+		etcNm2 = Rs("etcNm2")
+		etcSudang2 = Rs("etcSudang2")
+		etcNm3 = Rs("etcNm3")
+		etcSudang3 = Rs("etcSudang3")
+		etcNm4 = Rs("etcNm4")
+		etcSudang4 = Rs("etcSudang4")
+		etcNm5 = Rs("etcNm5")
+		etcSudang5 = Rs("etcSudang5")
+		etcNm6 = Rs("etcNm6")
+		etcSudang6 = Rs("etcSudang6")
+		useFYy = Rs("useFYy")
+		useFMm = Rs("useFMm")
+		useFDd = Rs("useFDd")
+		useTYy = Rs("useTYy")
+		useTMm = Rs("useTMm")
+		useTDd = Rs("useTDd")
+		overAmt=Rs("overAmt")
+		'불스원 반차 월
+		st1=Rs("st1")
+		'불스원 반차 일
+		st2=Rs("st2")
+		st3=Rs("st3")
+
+		wt1=Rs("wt1")
+		wt2=Rs("wt2")
+		wt3=Rs("wt3")
+		wt4=Rs("wt4")
+		wt5=Rs("wt5")
+		wt6=Rs("wt6")
+		If wt1="" Or IsNull(wt1) Then wt1=0
+		If wt2="" Or IsNull(wt2) Then wt2=0
+		If wt3="" Or IsNull(wt3) Then wt3=0
+		If wt4="" Or IsNull(wt4) Then wt4=0
+		If wt5="" Or IsNull(wt5) Then wt5=0
+		If wt6="" Or IsNull(wt6) Then wt6=0
+		If st3="" Or IsNull(st3) Then st3=0
+		wt7=CInt(wt1)+CInt(wt2)+CInt(wt3)+CInt(wt4)+CInt(wt5)+CInt(wt6)+Cdbl(st3)
+
+If workPlace="" Or IsNull(workPlace) Then
+	workPlace=Rs("dprNm")
+End if
+
+If etc2="" Or IsNull(etc2) Then
+	etc2=Rs("psfNm")
+End If
+
+If docno="K1071" Or docno="L1071" Then
+bsYr=Left(Date(),4)
+sDef=""
+sDef=sDef&" select a.cmpCd,a.empCd,b.bsYr "
+sDef=sDef&" ,isnull(b.takeCnt,0) as takeCnt"
+sDef=sDef&" ,isnull(b.useCnt,0) as useCnt"
+sDef=sDef&" ,isnull(b.remainCnt,0) as remainCnt "
+sDef=sDef&" ,datediff(m,a.enter_date,getdate()) as wday "
+sDef=sDef&" from tbl_t_baab a "
+sDef=sDef&" left outer join (select cmpCd,empCd,bsYr "
+sDef=sDef&" ,max(case when gubun='start' then cnt else 0 end) as takeCnt "
+sDef=sDef&" ,sum(case when gubun='use' then cnt else 0 end) as useCnt "
+sDef=sDef&" ,max(case when gubun='start' then cnt else 0 end)-sum(case when gubun='use' then cnt else 0 end) as remainCnt "
+sDef=sDef&" from tbl_t_annual where cmpCd='C107' and bsYr='"&bsYr&"'"
+
+sDef=sDef&" group by cmpCd,empCd,bsYr "
+
+sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+sDef=sDef&" where a.cmpCd='C107' and a.empCd='"&empCd&"' and b.bsYr='"&bsYr&"'"
+
+Set qRs=dbcon.execute(sDef)
+If Not(qRs.eof And qRs.bof) Then
+ewYY=qRs("takeCnt")
+ewMM=qRs("useCnt")
+ewDD=qRs("remainCnt")
+End If
+qRs.close
+Set qRs = Nothing
+
+End if
+'	Else
+	'Response.write "aa"
+	'Response.end
+'		signImgLen="0"
+'		signImg1Len="0"
+'		signImg2Len="0"
+If Not isnull(Rs("idx")) then
+copyyn = "n"
+End If
+
+	End If
+	'Response.write "aa" & docid
+	'Response.end
+	Rs.Close
+	Set Rs = Nothing
+%>

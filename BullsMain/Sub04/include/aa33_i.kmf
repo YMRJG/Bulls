@@ -1,0 +1,325 @@
+<%
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+bsYymm = chkRequest(Request("bsYymm"),"x")
+
+
+
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+
+
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		 A.empCd "
+sDef = sDef & " 		,A.bsYymm "
+sDef = sDef & " 		,B.nmKrn "
+sDef = sDef & " 		,IsNull(A.Avg_Pay,0) as Avg_Pay "
+sDef = sDef & " 		,IsNull(A.Avg_Bonus,0) as Avg_Bonus "
+sDef = sDef & " 		,IsNull(A.Avg_YyamPay,0) as Avg_YyamPay "
+sDef = sDef & " 		,IsNull(A.Tong_Amt,0) as Tong_Amt "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_t_faai A"
+sDef = sDef & " 		Left Outer Join tbl_t_baab B"
+sDef = sDef & " 		On	A.cmpCd = B.cmpCd "
+sDef = sDef & " 		And	A.empCd = B.empCd "
+sDef = sDef & " Where "
+sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+
+
+
+If Not(Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & " And A.empCd = '" & empCd & "'"
+End If
+
+
+
+If Not (bsYymm =  "") Then
+	sDef = sDef & " And A.bsYymm = '" & bsYymm & "'"
+End If
+
+
+
+sDef = sDef & "	Order By "
+sDef = sDef & "			A.bsYymm,A.empCd"
+
+Set Rs = Dbcon.Execute(sDef)
+
+
+
+%>
+<script language="javascript">
+
+function RowUpdate(Getform) {
+	Msg = "수정 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Update";
+		Getform.submit();
+		return;
+	}
+}
+
+
+function RowDelete(Getform) {
+
+	Msg = "삭제 하시겠습니까?";
+	if (confirm(Msg)) {
+
+		Getform.Process.value = "Delete";
+		Getform.submit();
+		return;
+	}
+}
+
+
+function SendIt(){
+	if (document.Eform.empCd.value ==""){
+		alert("사번을 입력해주시기 바랍니다.");
+		document.Eform.empCd.focus();
+		return;		
+	}
+
+	if (document.Eform.bsYymm.value ==""){
+		alert("기준년월을 입력해주시기 바랍니다.");
+		document.Eform.bsYymm.focus();
+		return;		
+	}
+
+	Eform.submit();
+}
+
+
+function Copy(){
+
+	if (document.form.bsYymm.value ==""){
+		alert("당월 기준년월을 입력해주시기 바랍니다.");
+		document.form.bsYymm.focus();
+		return;		
+	}
+
+	if (document.form.bsYymm_Copy.value ==""){
+		alert("이월 기준년월을 입력해주시기 바랍니다.");
+		document.form.bsYymm_Copy.focus();
+		return;		
+	}
+
+	if (document.form.empCd.value ==""){
+		alert("사번을 입력해주시기 바랍니다.");
+		document.form.empCd.focus();
+		return;		
+	}
+
+	form.action = "aa33_ok.exp";
+	form.submit();
+}
+
+
+function Choice_empCd(el, el_Copy){
+	el_Copy.empCd.value = el.empCd.value;
+	el_Copy.nmKrn.value = el.nmKrn.value;
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>예외처리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">예외처리</li>
+      </ol>
+   </section>
+
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form name="form" action = "aa33.exp">
+					<div class="searchbox">
+					<ul>	
+						<li><b>당월</b> : <span>■ 기준년월</span> <input size="8" class=input_s_30 name="bsYymm" id="bsYymm" maxlength="7" value="<%=bsYymm%>" onkeyup="return Convert_Yymm(this);" onkeypress="javascript:Check_Enter(form,'aa33.exp');"> &nbsp;<input type="button" id="btn_bsYymm" value="" /></li> 
+						<li><span>■ 사원번호</span>  <input size="10" class=input_s_30 name="empCd" value="<%=empCd%>" onkeyPress="javascript:Check_Enter(form,'aa33.exp');" ondblclick="javascript:Choice_empCd(form,Eform);"> &nbsp;</li> 
+						<li><span>■ 성명</span>   <input size="10" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" ReadOnly >  &nbsp;</li> 
+						<li><b>이월</b> : <input size="8" class=input_s_30 name="bsYymm_Copy" maxlength="7" onkeyup="return Convert_Yymm(this);"> <a href="javascript:Copy()"> &nbsp;</li> 
+					</ul>
+					</div>
+					</form>
+
+					<br>
+					<h2 class="page-header">*예외처리</h2>
+
+						<div class="left_list mt20">
+							<table>
+								<caption>사번</caption>
+								<colgroup>
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+									<col style="width:12.5%">
+								</colgroup>
+								<thead>
+								<tr align="center" bgcolor="e4e4e4"> 
+									<th>기준년월</td>
+									<th>사원번호</td>
+									<th>성명</td>
+									<th>3개월 급여</td>
+									<th>3개월 상여</td>
+									<th>3개월 연월차</td>
+									<th>통상임금</td>
+									<th>작업</td>
+								</tr>
+								<%
+								i = 1
+								While Not Rs.EOF
+								%>
+								<form name="form<%=i%>" action = "aa33_ok.exp">
+								<input Type="hidden" Name="Process" value="">
+								<input Type="hidden" Name="empCd" value="<%=Rs("empCd")%>">
+								<input Type="hidden" Name="SelectempCd" value="<%=empCd%>">
+								<input Type="hidden" Name="bsYymm" value="<%=Rs("bsYymm")%>">
+								<tr align="center"> 
+									<td><%=Rs("bsYymm")%></td>
+									<td><%=Rs("empCd")%></td>
+									<td><%=Rs("nmKrn")%></td>
+									<td>
+										 <input size="12" class=input_s name="Avg_Pay" value="<%=Convert_FormatNumber(Rs("Avg_Pay"))%>" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="12" class=input_s name="Avg_Bonus" value="<%=Convert_FormatNumber(Rs("Avg_Bonus"))%>" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="12" class=input_s name="Avg_YyamPay" value="<%=Convert_FormatNumber(Rs("Avg_YyamPay"))%>" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="10" class=input_s name="Tong_Amt" value="<%=Convert_FormatNumber(Rs("Tong_Amt"))%>" onkeyup="return Convert_Num(this);"></td>
+									<td>
+									<% If Display_Yn = "Y" Then %>
+											<a href="<% If Rw_Type = "Y" Then %>javascript:RowUpdate(sform<%=i%>);<% Else %>#<% End If %>">
+												 <img src=../Image/icon_edit.gif border=0 alt=수정></a><a href="<% If Rw_Type = "Y" Then %>javascript:RowDelete(sform<%=i%>);<% Else %>#<% End If %>"><img src=../Image/icon_delete.gif border=0 alt=삭제 ></a>
+									  <% End If %>
+									  </td>
+								</tr>
+								</form>	
+								<%
+									Rs.MoveNext
+									i = i + 1
+								wEnd
+								
+								Set Rs = Nothing
+								%>
+								<form name="Eform" action="aa33_ok.exp">
+								<input Type="hidden" Name="Process" value="Insert">
+								<input Type="hidden" Name="SelectempCd" value="<%=empCd%>">
+								<tr align="center"> 
+									<td><input size="8" class=input_s name="bsYymm" onkeyup="return Convert_Yymm(this);"></td> 
+									<td>
+										 <input size="10" class=input_s name="empCd"></td>
+									<td>
+										 <input size="10" class=input_s name="nmKrn"></td>
+									<td>
+										 <input size="12" class=input_s name="Avg_Pay" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="12" class=input_s  name="Avg_Bonus" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="12" class=input_s name="Avg_YyamPay" onkeyup="return Convert_Num(this);"></td>
+									<td>
+										 <input size="10" class=input_s name="Tong_Amt" onkeyup="return Convert_Num(this);"></td>
+									<td>
+									<% If Display_Yn = "Y" Then %>
+											<a href="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>">
+												 <img src=../Image/icon_save.gif border=0 alt=등록></a>
+									  <% End If %>
+									  </td>
+								</tr>
+								</form>
+								</table>
+					</form>
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

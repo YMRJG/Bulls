@@ -1,0 +1,172 @@
+<script language="javascript">
+function Row_New() {
+	if(confirm("신규 입력하시겠습니까?")) {
+		document.sform.Pay_Item_sqnNmb.value = "";
+		document.sform.action = "aa32_detail.kmf";
+		document.sform.submit();
+	}
+	return;
+}
+
+function Item_Select(sqnNmb,Pay_Item_sqnNmb,lrgCd,smlCd) {
+	sform.sqnNmb.value = sqnNmb;
+	sform.Pay_Item_sqnNmb.value = Pay_Item_sqnNmb;
+	sform.lrgCd.value = lrgCd;
+	sform.smlCd.value = smlCd;
+	sform.action = "aa32_detail.kmf";
+	sform.submit();
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지급항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">지급항목설정</li>
+      </ol>
+    </section>
+
+   <form name="sform" action="aa32.kmf" method="post">
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa34.kmf">월별지급항목</a></span></li>
+					<li class="current"><span><a class="tab" href="aa32.kmf">과업수당</a></span></li>
+					<li class=""><span><a class="tab" href="aa33.kmf">수습율설정</a></span></li>
+				</ul>  
+				</div>
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+				<form name="sform" action="aa32.kmf" method="post">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:15%">
+							<col style="width:8%">
+							<col style="width:17%">
+							<col style="width:18%">
+							<col style="width:19%">
+							<col style="width:23%">
+						</colgroup>
+						<thead>
+						<tr>
+						 <th>급여구분</td>
+						 <th>순번</td>
+						 <th>지급항목</td>
+						 <th>대구분</td>
+						 <th>소구분</td>
+						 <th>금&nbsp; 액</td>
+						</tr>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+					  sDef = sDef & "		A.sqnNmb,"
+						sDef = sDef & "		C.smlNm		as sqnNmb_Nm,"
+					  sDef = sDef & "		A.Pay_Item_sqnNmb,"
+						sDef = sDef & "		A.Pay_Item_sqnNmb	as Pay_Item_sqnNmb_Nm,"
+						sDef = sDef & "		B.Item_Name,"
+					  sDef = sDef & "		A.lrgCd,"
+						sDef = sDef & "		Case When A.lrgCd = 'prv' Then '직급'"
+					  sDef = sDef & "			 When A.lrgCd = 'jobGrp' Then '직군'"     
+					  sDef = sDef & "			 When A.lrgCd = 'pst' Then '직위'"
+					  sDef = sDef & "			 When A.lrgCd = 'ofcRsp' Then '직책'"
+					  sDef = sDef & "			 When A.lrgCd = 'job' Then '직무'"	  	  
+					  sDef = sDef & "			 When A.lrgCd = 'psf' Then '직종' Else '' End as lrgCd_Name,"
+					  sDef = sDef & "		A.smlCd,"
+					  sDef = sDef & "		D.smlNm		as smlCd_Nm,"
+					  sDef = sDef & "		A.Cal_Expr"
+					  sDef = sDef & " From"
+					  sDef = sDef & "		tbl_m_hafd A"
+					  sDef = sDef & "		Left Outer Join tbl_m_habb B"
+					  sDef = sDef & "	On	A.cmpCd = B.cmpCd"
+					  sDef = sDef & "		and	A.sqnNmb = B.sqnNmb"
+					  sDef = sDef & "	and	A.Pay_Item_sqnNmb = B.Item_sqnNmb"
+					  sDef = sDef & "		Left Outer Join tbl_m_hada C"
+					  sDef = sDef & "	On	C.cmpCd = '"&cmpCd&"'"
+					  sDef = sDef & "	and	A.sqnNmb = C.smlCd"
+					  sDef = sDef & "	and	C.lrgCd = 'sqnNmb'"
+					  sDef = sDef & "		Left Outer Join tbl_m_hada D"
+					  sDef = sDef & "	On	A.cmpCd = D.cmpCd"
+					  sDef = sDef & "	and	A.lrgCd = D.lrgCd"
+					  sDef = sDef & "	and	A.smlCd = D.smlCd"
+					  sDef = sDef & " Where"
+					  sDef = sDef & "		A.cmpCd = '" & cmpCd & "'"
+
+					  Set Rs = Dbcon.Execute (sDef)
+					  
+						While Not Rs.EOF
+						%>
+						<tr bgcolor="ffffff" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("sqnNmb")%>','<%=Rs("Pay_Item_sqnNmb")%>','<%=Rs("lrgCd")%>','<%=Rs("smlCd")%>');"> 
+						 <td><%=Rs("sqnNmb_Nm")%></td>
+						 <td><%=Rs("Pay_Item_sqnNmb_Nm")%></td>
+						 <td><%=Rs("Item_Name")%></td>
+						 <td><%=Rs("lrgCd_Name")%></td>
+						 <td><%=Rs("smlCd_Nm")%></td>
+						 <td><%=Rs("Cal_Expr")%></td>
+						 </tr>
+						<%
+						Rs.MoveNext
+						Wend
+						
+						Set Rs = Nothing
+						%>
+						</table>
+					  </div>
+					<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+					<input type="hidden" name="Pay_Item_sqnNmb" value="<%=Pay_Item_sqnNmb%>">
+					<input type="hidden" name="lrgCd" value="<%=lrgCd%>">
+					<input type="hidden" name="smlCd" value="<%=smlCd%>">
+				<% 
+						If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) Then 
+							Display_Yn = "Y"
+						End if
+				%>
+				<div class="box-footer" align="right">	
+					<li class="right">
+						<input type="hidden" name="Item_sqnNmb" value="">
+						<% If Display_Yn = "Y" Then %>
+							<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New()<% Else %>#<% End If %>;">신규</button>
+						<% End If %>
+					</li>
+				</div>
+
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>

@@ -1,0 +1,183 @@
+<%
+'Option Explicit
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.kmfires = 0
+Response.Buffer = true 
+%>
+<!--#include file="aesLibrary.asp"-->
+<%
+	sendType = Request("sendType")
+	prvYymm = Request("prvYymm")	
+	empCd = request("empCd")
+
+	all = request("all")
+	chk = request("chk")
+	schk = split(chk,",")
+ 
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " A.cmpCd					as	cmpCd "
+	sDef = sDef & " ,A.empCd					as	empCd "
+	sDef = sDef & " ,A.nmKrn					as	nmKrn "
+	sDef = sDef & " ,A.email						as	Email "
+	sDef = sDef & " ,B.prvYymm					as	prvYymm "
+	sDef = sDef & " From tbl_t_baab a "
+	sDef = sDef & " Left Outer Join tbl_t_cbac b on a.cmpCd = b.cmpCd and a.empCd = b.empCd "
+	sDef = sDef & " Where 1=1 "
+	sDef = sDef & " And a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And b.prvYymm = '" & prvYymm & "'"
+	sDef = sDef & " And isnull(a.email,'') <> '' "
+	If chk <> "" Then
+				sDef = sDef & "and ("
+				for i=0 to ubound(schk)
+					If (i > 0 and i <= ubound(schk)) Then
+						sDef= sDef & " or "
+					End if
+					sDef = sDef & "		A.empCd = '"& Trim(schk(i)) &"' "				
+				Next
+				sDef = sDef & ")"
+	ElseIf all <> "" then
+					sDef = sDef			
+	End If
+	 
+	'Response.write sDef
+	'Response.end
+	Dbcon.Execute sDef
+	Set Rs = Dbcon.Execute (sDef)
+
+
+
+'Response.write cmpNm & "<br>" & ofcRsp & "<br>" & nmKrn & "<br>" & mailAdr & "<br>" & sendType
+'Response.End
+
+'**************************************************************************************************************************************
+'	메일 발송 시작
+	dim objMail, str2
+
+	Const cdoSendUsingMethod = "http://schemas.microsoft.com/cdo/configuration/sendusing" 
+	Const cdoSendUsingPort = 2 
+	Const cdoSMTPServer = "http://schemas.microsoft.com/cdo/configuration/smtpserver" 
+	Const cdoSMTPServerPort = "http://schemas.microsoft.com/cdo/configuration/smtpserverport" 
+	Const cdoSMTPConnectionTimeout = "http://schemas.microsoft.com/cdo/configuration/smtpconnectiontimeout" 
+	Const cdoSMTPAccountName = "http://schemas.microsoft.com/cdo/configuration/smtpaccountname" 
+	Const cdoSMTPAuthenticate = "http://schemas.microsoft.com/cdo/configuration/smtpauthenticate" 
+	Const cdoBasic = 1 
+	Const cdoSendUserName = "http://schemas.microsoft.com/cdo/configuration/sendusername" 
+	Const cdoSendPassword = "http://schemas.microsoft.com/cdo/configuration/sendpassword" 
+	Const cdoSendUsingPickup = "http://schemas.microsoft.com/cdo/configuration/smtpserverpickupdirectory"
+	If Rs.EOF and Rs.BOF Then
+%>
+		<script>
+			alert("보낼 메일이 없습니다.");
+			location.href="aa84.kmf";
+		</script>
+		<% 
+	Else
+		While Not Rs.EOF
+			Dim objConfig ' As CDO.Configuration 
+			Dim objMessage ' As CDO.Message 
+			Dim Fields ' As ADDbcon.Fields ' Get a handle on the config object and it's fields 
+
+			Set objConfig = Server.CreateObject("CDO.Configuration") 
+			Set Fields = objConfig.Fields ' Set config fields we care about 
+
+
+			With Fields 
+				.Item(cdoSendUsingMethod) = cdoSendUsingPort 
+				.Item(cdoSMTPServer) = "smtp.cafe24.com"
+				.Item(cdoSMTPServerPort) = 587 
+				.Item(cdoSMTPAuthenticate) = cdoBasic 
+				.Item(cdoSendUserName) = "help@uniquepay.co.kr"
+				.Item(cdoSendPassword) = "uniq7410"
+				'.Item(cdoSendUserName) = "ymrjg@uniquepay.co.kr"
+				'.Item(cdoSendPassword) = "yy112233"
+				.Item(cdoSendUsingPickup) = Path1
+				.Update 
+			End With 
+ 
+			Set objMessage = Server.CreateObject("CDO.Message") 
+			'Set iBp = objMessage.addAttachment(Path1)
+			'iBp.ContentMediaType="application/octet-stream/video/mp4"
+			'iBp.ContentMediaType="video/mp4"
+			Set objMessage.Configuration = objConfig 
+%>
+	<!--#include file="../paymail.html"-->
+<%
+
+'암호화
+			en_empCd = AESEncrypt(Rs("empCd"), "dkagh")
+'===========================================
+			Path1 = Server.MapPath("file/"&fileName) '또는 절대경로(폴더에 쓰기권한 설정 필요)
+
+
+With objMessage 
+.BodyPart.Charset = "UTF-8"
+.To = Rs("Email") '"batman@gotham.com" 
+'.To = "altoma@naver.com" 
+'.From = "help@uniquepay.co.kr"'"superman@crypton.net" 
+.From = "help@uniquepay.co.kr"'"superman@crypton.net" 
+.Subject = Rs("nmKrn") & "님의 " & Rs("prvYymm") &"월 급여명세서"
+''''''.HTMLBody = html_str
+If ( cmpCd = "C133" Or cmpCd = "C134" Or cmpCd = "C135" Or cmpCd = "C136" Or cmpCd = "C137" Or cmpCd = "C138" Or cmpCd = "C139" Or cmpCd = "C140" ) then
+	.HTMLBody = " <a href='http://main.uniquepay.co.kr/sub02/paymailok3.html?cmpCd="&cmpCd&"&empCd="&en_empCD&"&prvYymm="&Rs("prvYymm")&"'><img src='http://main.uniquepay.co.kr/img/ga_payCheck.png'></a>"
+elseIf ( cmpCd = "C131" Or cmpCd = "C142" Or cmpCd = "C141") then
+	.HTMLBody = " <a href='http://main.uniquepay.co.kr/sub02/paymailok3.html?cmpCd="&cmpCd&"&empCd="&en_empCD&"&prvYymm="&Rs("prvYymm")&"'><img src='http://main.uniquepay.co.kr/img/bravo_payCheck.png'></a>"
+Else
+	.HTMLBody = " <a href='http://main.uniquepay.co.kr/sub02/paymailok3.html?cmpCd="&cmpCd&"&empCd="&en_empCD&"&prvYymm="&Rs("prvYymm")&"'><img src='http://main.uniquepay.co.kr/img/bravo_payCheck.png'></a>"
+End If 
+'.HTMLBody = " <a href='https://rt.uniquepay.co.kr/sub02/paymailok2.html?cmpCd="&cmpCd&"&empCd="&Rs("empCd")&"&prvYymm="&Rs("prvYymm")&"'><img src='https://rt.uniquepay.co.kr/img/payCheck.png'></a><br> <a href='https://rt.uniquepay.co.kr/sub02/nonPopup.docx'>급여명세서가 열리지 않을 경우 해당 워드문서를 참고해 주세요.</a>"
+'.CreateMHTMLBody "http://rt.uniquepay.co.kr/sub02/paymail.html"
+
+If fileName <> "" Then
+.AddAttachment Server.MapPath("file/"&fileName)
+End If
+
+.Send 
+
+sDef = ""
+sDef = sDef & " Insert Into tbl_mail_log ("
+sDef = sDef & "						cmpCd,"
+sDef = sDef & "						empCd,"
+sDef = sDef & "						empNm,"
+sDef = sDef & "						yymm,"
+sDef = sDef & "						email"
+sDef = sDef & "						)"
+sDef = sDef & "					Values"
+sDef = sDef & "						("
+sDef = sDef & "					'" & Rs("cmpCd") & "',"
+sDef = sDef & "					'" & Rs("empCd") & "',"
+sDef = sDef & "					'" & Rs("nmKrn") & "',"
+sDef = sDef & "					'" & Rs("prvYymm") & "',"
+sDef = sDef & "					'" & Rs("Email") & "'"
+sDef = sDef & "						)"
+
+Dbcon.Execute (sDef)
+End With
+
+
+'Response.Write html_str
+'Response.end
+
+				Set Fields = Nothing 
+				Set objMessage = Nothing 
+				Set objConfig = Nothing 
+
+				Rs.MoveNext
+			Wend
+		End If
+	
+		Set Rs = Rs.NextRecordSet
+
+		
+		Set Rs = Nothing
+
+ 
+'	메일 발송 끝
+'**************************************************************************************************************************************
+%>
+<script>
+alert("메일이 발송 되었습니다.");
+location.href="/sub02/aa84.kmf";
+</script>
+

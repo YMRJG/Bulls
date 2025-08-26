@@ -1,0 +1,559 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+	matchNum = request("matchNum")
+	BoardName =  "샘플링보고서 작성"
+
+
+'Response.write pcity &"<--" 
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<script>
+function Row_Save() {
+	var form = document.sform;
+	form.action="aa28_write_ok.exp";
+	form.submit();
+}
+function check_val() {
+	var form = document.sform;
+
+	form.submit();
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+			<h1><%=BoardName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+				<li class="active"><%=BoardName%></li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+          <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+              <li class="active"><a href="aa28_write.exp?matchNum=<%=matchNum%>">정보등록</a></li>
+              <li><a href="aa28_fee_write.exp?matchNum=<%=matchNum%>">경비/사진등록</a></li>
+            </ul>
+		  </div>
+
+            <div class="box-body">
+<!--내용-->
+ <% 
+workDate=request("workDate")
+If workDate="" Then
+workDate=Date()
+End if
+
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_zeswork a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+cmpCd=Rs("cmpCd")
+fctCd=Rs("fctCd")
+dprCd=Rs("dprCd")
+workDate=Rs("workDate")
+scmpCd=Rs("scmpCd")
+empCd=Rs("empCd")
+samDate=Rs("samDate")
+jundanYn=Rs("jundanYn")
+madaeYn=Rs("madaeYn")
+ssYn=Rs("ssYn")
+ssKind=Rs("ssKind") 
+ssgdCnt=Rs("ssgdCnt")
+ssgrCnt=Rs("ssgrCnt")
+gdsAmt=Rs("gdsAmt")
+gds1Amt=Rs("gds1Amt")
+grsAmt=Rs("grsAmt")
+grs1Amt=Rs("grs1Amt")
+bwgdsDan=Rs("bwgdsDan")
+bwgds1Amt=Rs("bwgds1Amt")
+bwgrsDan=Rs("bwgrsDan") 
+bwgrs1Amt=Rs("bwgrs1Amt") 
+tasaYn=Rs("tasaYn") 
+tasaNm=Rs("tasaNm")
+uniformYn=Rs("uniformYn") 
+handpkYn=Rs("handpkYn") 
+sscleanYn=Rs("sscleanYn")
+posmYn=Rs("posmYn")
+twgdCnt=Rs("twgdCnt")
+twgrCnt=Rs("twgrCnt")
+twtotAmt=Rs("twtotAmt") 
+bwgdCnt=Rs("bwgdCnt") 
+bwgrCnt=Rs("bwgrCnt") 
+xmdSize=Rs("xmdSize")
+ymdSize=Rs("ymdSize") 
+workTime=Rs("workTime") 
+damdang=Rs("damdang")
+address=Rs("address")
+issue=Rs("issue")
+Else
+workDate=""
+scmpCd=""
+empCd=""
+samDate=""
+jundanYn=""
+madaeYn=""
+ssYn=""
+ssKind=""
+ssgdCnt=""
+ssgrCnt=""
+gdsAmt=""
+gds1Amt=""
+grsAmt=""
+grs1Amt=""
+bwgdsDan=""
+bwgds1Amt=""
+bwgrsDan=""
+bwgrs1Amt=""
+tasaYn=""
+tasaNm=""
+uniformYn="" 
+handpkYn=""
+sscleanYn=""
+posmYn=""
+twgdCnt=""
+twgrCnt=""
+twtotAmt=""
+bwgdCnt=""
+bwgrCnt=""
+xmdSize=""
+ymdSize=""
+workTime=""
+damdang=""
+address=""
+issue=""
+End If
+Rs.close
+Set Rs = Nothing
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_zesplan a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+empCd=Rs("empCd")
+scmpCd=Rs("scmpCd")
+scmpNm=Rs("scmpNm")
+samDate=Rs("samDate")
+ingGu=Rs("ingGu")
+gubunCd=Rs("gubunCd")
+eventCd=Rs("eventCd")
+shapeCd=Rs("shapeCd")
+albaNm=Rs("albaNm")
+dayPay=Rs("dayPay")
+albaHp=Rs("albaHp")
+albaIdnmb=Rs("albaIdnmb")
+matchNum=Rs("matchNum")
+End If
+Rs.close
+Set Rs = Nothing
+
+
+%>
+
+			<form action="aa28_write.exp" method="post" name="sform"  id="sform" accept-charset="utf-8"><!--enctype="multipart/form-data" -->
+			<input type="hidden" name="mode" value="0">
+			<input type="text" name="matchNum" value="<%=matchNum%>">
+			<input type="hidden" name="scmpCd" value="<%=scmpCd%>">
+			<input type="hidden" name="empCd" value="<%=empCd%>">
+			<input type="hidden" name="samDate" value="<%=samDate%>">
+			<input type="hidden" name="Process" value="INSERT">
+
+				<!--<p class="notice"> 필수 입력사항</p>-->
+					<table  class="table table-bordered table-response" style="background-color:#e4e4e4;">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:15%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:*;">
+							
+						</colgroup>
+						<tr>
+							<th>샘플링계획일자</td>
+							<th>매장명</td>
+							<th>진행</td>
+							<th>구분</td>
+							<th>이벤트</td>
+							<th>형태</td>
+							<th>행사자명</td>
+							<th>휴대폰</td>
+							<th>주민번호</td>
+						</tr>
+						<tr>
+							<td><%=samDate%></td>
+							<td><%=scmpNm%></td>
+							<td><%=ingGu%></td>
+							<td><%=gubunCd%></td>
+							<td><%=eventCd%></td>
+							<td><%=shapeCd%></td>
+							<td><%=albaNm%></td>
+							<td><%=albaHp%></td>
+							<td><%=albaIdnmb%></td>
+						</tr>
+					</table>
+					<table  class="table table-bordered">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:40%;">
+							<col style="width:10%;">
+							<col style="width:40%;">
+							
+						</colgroup>
+						<tbody>
+						<tr>
+							<th><label for="workDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="workDate" name="workDate" class="form-control"  autocomplete="off" value="<%=workDate%>">
+								</div>
+							</td>
+							<th></th>
+							<td></td>
+
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>기본사항</b></th></tr>
+						<tr>
+	
+	
+							<th><label for="jundanYn"> 전단유무</label></th>
+							<td>
+								<select name="jundanYn" class="form-control">
+								<option <%If jundanYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If jundanYn="전단" then%>selected<%End if%> value="전단">전단</option>
+								<option <%If jundanYn="비전단" then%>selected<%End if%> value="비전단">비전단</option>
+								</select>
+							
+							</td>
+							<th><label for="madaeYn"> 행사매대 위치</label></th>
+							<td><input type="text" name="madaeYn" class="form-control" value="<%=madaeYn%>"></td>
+						  </tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>시식현황</b></th></tr>
+						<tr>
+
+							<th><label for="ssYn"> 시식여부</label></th>
+							<td>
+								<select name="ssYn" class="form-control">
+								<option <%If ssYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If ssYn="시식" then%>selected<%End if%> value="시식">시식</option>
+								<option <%If ssYn="권장" then%>selected<%End if%> value="권장">권장</option>
+								</select>
+							</td>
+							<th><label for="ssKind"> 시식키위종류는?</label></th>
+							<td>
+								<select name="ssKind" class="form-control">
+								<option <%If ssKind="" then%>selected<%End if%> value="">선택</option>
+								<option <%If ssKind="골드" then%>selected<%End if%> value="골드">골드</option>
+								<option <%If ssKind="그린" then%>selected<%End if%> value="그린">그린</option>
+								<option <%If ssKind="골드/그린" then%>selected<%End if%> value="골드/그린">골드/그린</option>
+								<option <%If ssKind="유기농골드" then%>selected<%End if%> value="유기농골드">유기농골드</option>
+								<option <%If ssKind="유기농그린" then%>selected<%End if%> value="유기농그린">유기농그린</option>
+								<option <%If ssKind="유기농골드/그린" then%>selected<%End if%> value="유기농골드/그린">유기농골드/그린</option>
+								</select>
+							
+							</td>
+						</tr>
+
+						<tr>
+
+							<th><label for="jasa"> 골드시식량(개수)</label></th>
+							<td><input type="text" name="ssgdCnt" class="form-control" value="<%=ssgdCnt%>"></td>
+							<th><label for="jasa"> 그린시식량(개수)</label></th>
+							<td><input type="text" name="ssgrCnt" class="form-control" value="<%=ssgrCnt%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>판매현황</b></th></tr>
+						<tr>
+							<th><label for="jasa"> 골드키위판매금액</label></th>
+							<td><input type="text" name="gdsAmt" class="form-control" value="<%=gdsAmt%>"></td>
+							<th><label for="jasa"> 골드키위 1일 판매 총 금액</label></th>
+							<td><input type="text" name="gds1Amt" class="form-control" value="<%=gds1Amt%>"></td>
+						</tr>
+
+						<tr>
+							<th><label for="jasa"> 그린키위 판매 금액</label></th>
+							<td><input type="text" name="grsAmt" class="form-control" value="<%=grsAmt%>"></td>
+							<th><label for="jasa"> 그린키위 1일 판매 총 금액그린키위 1일 판매 총 금액</label></th>
+							<td><input type="text" name="grs1Amt" class="form-control" value="<%=grs1Amt%>"></td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>전주매출현황</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 전주 골드키위 판매 단가</label></th>
+							<td><input type="text" name="bwgdsDan" class="form-control" value="<%=bwgdsDan%>"></td>
+							<th><label for="jasa"> 전주 골드키위 1일 판매 금액</label></th>
+							<td><input type="text" name="bwgds1Amt" class="form-control" value="<%=bwgds1Amt%>"></td>
+						</tr>
+
+						<tr>
+
+							<th><label for="jasa"> 전주 그린키위 판매 단가</label></th>
+							<td><input type="text" name="bwgrsDan" class="form-control" value="<%=bwgrsDan%>"></td>
+							<th><label for="jasa"> 전주 그린키위 1일 판매 금액</label></th>
+							<td><input type="text" name="bwgrs1Amt" class="form-control" value="<%=bwgrs1Amt%>"></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>타사현황</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 타사제품 판매여부</label></th>
+							<td>
+								<select name="tasaYn" class="form-control">
+								<option <%If tasaYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If tasaYn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If tasaYn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							
+							</td>
+							<th><label for="jasa"> 타사제품 판매 시 경쟁사 명</label></th>
+							<td><input type="text" name="tasaNm" class="form-control" value="<%=tasaNm%>"></td>
+						</tr>
+
+						<tr>
+
+							<th><label for="uniformYn"> 행사자 복장</label></th>
+							<td>
+								<select name="uniformYn" class="form-control">
+								<option <%If uniformYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If uniformYn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If uniformYn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							
+							
+							</td>
+							<th><label for="handpkYn"> 핸드피켓을 손에 쥐고 샘플링을 하고 있나</label></th>
+							<td>
+								<select name="handpkYn" class="form-control">
+								<option <%If handpkYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If handpkYn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If handpkYn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							
+							
+							</td>
+						</tr>
+
+						<tr>
+
+							<th><label for="sscleanYn"> 시식대는 청결히 관리되고 있나요?</label></th>
+							<td>
+								<select name="sscleanYn" class="form-control">
+								<option <%If sscleanYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If sscleanYn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If sscleanYn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							
+							</td>
+							<th><label for="posmYn"> POSM 설치여부</label></th>
+							<td>
+								<select name="posmYn" class="form-control">
+								<option <%If posmYn="" then%>selected<%End if%> value="">선택</option>
+								<option <%If posmYn="YES" then%>selected<%End if%> value="YES">YES</option>
+								<option <%If posmYn="NO" then%>selected<%End if%> value="NO">NO</option>
+								</select>
+							
+							</td>
+						</tr>
+
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>금주</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 골드판매수량</label></th>
+							<td><input type="text" name="twgdCnt" class="form-control" value="<%=twgdCnt%>"></td>
+							<th><label for="jasa"> 그린판매수량</label></th>
+							<td><input type="text" name="twgrCnt" class="form-control" value="<%=twgrCnt%>"></td>
+						</tr>
+
+						<tr>
+
+							<th><label for="jasa"> 총매출</label></th>
+							<td><input type="text" name="twtotAmt" class="form-control" value="<%=twtotAmt%>"></td>
+							<th></th>
+							<td></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>전주</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 골드판매수량</label></th>
+							<td><input type="text" name="bwgdCnt" class="form-control" value="<%=bwgdCnt%>"></td>
+							<th><label for="jasa"> 그린판매수량</label></th>
+							<td><input type="text" name="bwgrCnt" class="form-control" value="<%=bwgrCnt%>"></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>매대사이즈(Cm)</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 가로</label></th>
+							<td><input type="text" name="xmdSize" class="form-control" value="<%=xmdSize%>"></td>
+							<th><label for="jasa"> 세로</label></th>
+							<td><input type="text" name="ymdSize" class="form-control" value="<%=ymdSize%>"></td>
+						</tr>
+<tr style="background-color:#cccccc;"> <th colspan="4"><b>매장정보</b></th></tr>
+						<tr>
+
+							<th><label for="jasa"> 근무시간</label></th>
+							<td><input type="text" name="workTime" class="form-control" value="<%=workTime%>"></td>
+							<th><label for="jasa"> 매장담당자</label></th>
+							<td><input type="text" name="damdang" class="form-control" value="<%=damdang%>"></td>
+						</tr>
+						<tr>
+
+							<th><label for="jasa"> 주소</label></th>
+							<td><input type="text" name="address" class="form-control" value="<%=address%>"></td>
+							<th><label for="jasa"> 이슈</label></th>
+							<td><input type="text" name="issue" class="form-control" value="<%=issue%>"></td>
+						</tr>
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn">등록하기</button><!--onclick="Row_Save();"-->
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="history.go(-1);">취소하기</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+
+
+<!--내용-================================================================================================================================================->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script language="javascript">
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$( function() {
+
+    $("#workDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	 $('#workDate').datepicker('setDate', 'today');
+
+
+	$("#selectBtn").click(function(){ 
+				
+		//var form = $('#sform')[0];
+        //var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "aa28_write_ok.exp",
+			//enctype: 'multipart/form-data',
+			data: $('#sform').serialize(),
+			//processData: false,    
+			//contentType: false,      
+			//cache: false,           
+			//timeout: 600000,       
+			success:function() {
+				//sform.submit();
+				alert("저장완료.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

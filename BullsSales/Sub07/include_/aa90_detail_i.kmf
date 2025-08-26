@@ -1,0 +1,237 @@
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	fctCd = chkRequest(Request("fctCd"),"x")
+	dprRegi_No = chkRequest(Request("dprRegi_No"),"x")
+ 	
+	If fctCd = "" Then 
+		sDef = " Select"
+		sDef = sDef & "		right(max(dprCd),3)  as MAX_dprCd  "
+		sDef = sDef & " from tbl_m_haad "
+		sDef = sDef & " where cmpCd = '" & cmpCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		dprCd = Rs("MAX_dprCd")+1
+
+		len_dprCd = Len(dprCd)
+		
+		If ( isnull(len_dprCd)  ) Then 	 
+			dprCd = "A001"
+		End If 
+
+		If ( len_dprCd = "1" Or len_dprCd = "") Then 	 
+			dprCd = "A00"&dprCd
+		ElseIf len_dprCd = "2" Then 
+			dprCd = "A0"&dprCd
+		End if 
+
+	Else
+		sDef = " select"
+		sDef = sDef & "		dprCd, dprNm, dprPNm, dprLevel, Parent_Code "
+		sDef = sDef & "		, Manager, Create_Date, Expire_Date, fctCd, idTax_Type "
+		sDef = sDef & "		, wrker, wrkTime, dprRegi_No, dprBoss_Name, manager_buseo, manager_buseo_nm "
+		sDef = sDef & " from tbl_m_haad "
+		sDef = sDef & " where cmpCd = '" & cmpCd & "' "
+		sDef = sDef & " and dprRegi_No = '" & dprRegi_No & "' "
+ 
+		Set Rs = Dbcon.Execute (sDef)
+
+		dprCd = rs("dprCd")
+		dprNm = rs("dprNm")
+		dprBoss_Name = rs("dprBoss_Name")
+		Manager = rs("Manager")
+		manager_buseo = rs("manager_buseo")
+		manager_buseo_nm = rs("manager_buseo_nm")
+
+	End If 
+ 
+	If Rs.EOF or Rs.BOF Then	 
+		Process = "Insert"
+	End If
+
+	Set Rs = Nothing
+%>
+<script language="javascript">
+	function Row_Save(){
+		if(sform.dprCd.value == "") {
+			alert("법인 코드는 필수입력 항목입니다.");
+			sform.dprCd.focus();
+			return;
+		}
+
+		if(sform.dprNm.value == "") {
+			alert("법인명은 필수입력 항목입니다.");
+			sform.dprNm.focus();
+			return;
+		}
+
+		if(confirm("법인 코드 " + sform.dprCd.value + " (을)를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa90_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa90_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa90.kmf";
+		sform.submit();
+	}
+
+	function SearchPost(Zip_Code, Address) {
+		window.open("../Common_Files/SearchPost.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.fctBoss_Id1.value.length == 6) {
+				el.fctBoss_Id2.focus();
+			}
+		}
+		return;
+	}
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	} 
+
+	function sml_OnClick(f){ 
+		var frm = document.sform;
+		var target = document.getElementById("sml_selected");
+		
+		frm.sml_cd.value = f;
+		frm.sml_nm.value = target.options[target.selectedIndex].text;
+	}	
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>법인관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">법인관리</li>
+      </ol>
+   </section>
+
+	<form name="sform" name="aa90_detail.kmf" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<h2 class="page-header">*법인관리</h2>
+					<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+							<tr align="center">
+								 
+								<th><span style="font-weight: 400">법인코드</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="4" class="form-control" name="dprCd" value="<%=dprCd%>" readonly maxlength="4" <%If dprCd <> "" Then Response.Write "readonly" End If%>></b>
+								</td>
+								<th><span style="font-weight: 400">법인명</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="16" class="form-control" name="dprNm" value="<%=dprNm%>"></b>
+								</td>				
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">법인등록번호</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="13" class="form-control" name="dprRegi_No" value="<%=dprRegi_No%>" maxlength="12" onClick="return CheckSelect(this);" onKeyUp="return Check_Regi(this);"></b>
+								</td>
+								<th><span style="font-weight: 400">대표자</span></th>
+								<td class="text-left">
+									<b>&nbsp;<input size="13" class="form-control" name="dprBoss_Name" value="<%=dprBoss_Name%>"></b>
+								</td> 
+							</tr>
+						 
+							<tr align="center">
+								<th><span style="font-weight: 400">담당자</span></td>
+								<td class="text-left">
+									&nbsp;<b><input size="13" class="form-control" name="manager" value="<%=manager%>"></b>
+								</td>				
+								<th>담당자 부서</td>
+								<input type = "hidden" name = "sml_cd" value="<%=manager_buseo%>">
+								<input type = "hidden" name = "sml_nm" value="<%=manager_buseo_nm%>">
+								<td class="text-left">
+									&nbsp;<select size="1" name="smlCd" style="wIdth: 80" class="form-control" OnChange='javascript:sml_OnClick(this.value);' id = "sml_selected">
+												<option selected value=""></option>
+				<%
+												sDef = ""
+												sDef = sDef & " Select"
+												sDef = sDef & "			smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " where lrgCd = 'job' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+				 
+												Set Rs1 = dbCon.Execute (sDef)
+
+												While Not Rs1.EOF
+				%>
+												 
+													<option value="<%=Rs1("smlCd")%>" <% If Rs1("smlCd") = manager_buseo Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+				<%
+												Rs1.MoveNext
+												Wend
+
+											Rs1.Close
+											Set Rs1 = Nothing
+				%>
+										</select>
+								</td>
+							</tr>
+						 
+						</table>
+					</div>
+				 
+					<input type="hidden" name="Process" value="<%=Process%>">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

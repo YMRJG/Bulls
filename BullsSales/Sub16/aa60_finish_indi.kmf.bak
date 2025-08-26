@@ -1,0 +1,106 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	cmpCd = Request("cmpCd")
+	empCd = request("empCd1")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	finishYn = request("finishYn")
+
+	gngHour = request("gngHour")
+	If gngHour ="" Then
+	gngHour=" "
+	End if
+	qtngTime = request("qtngTime")
+	If qtngTime ="" Then
+	qtngTime=" "
+	End if
+	workPatten = request("workPatten")
+	workPattenbuf = request("workPattenbuf")
+	
+	gngHour = Split(gngHour,", ")
+	qtngTime = Split(qtngTime,", ")
+	arworkPatten = Split(workPatten,", ")
+	arworkPattenbuf = Split(workPattenbuf,", ")
+
+	chk=Replace(request("chk")," ","")
+	chk1=Split(chk,",")
+
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+	cmpCd = Split(cmpCd,", ")
+    cnt1=ubound(chk1)
+	'Response.write "aa" & cnt1
+	'Response.end
+	For j = 0 To cnt1
+	'Response.write chk1(j) & "<br>"
+			chk2=split(chk1(j),"#")
+			'cnt = ubound(chk2)
+			'For i = 0 To cnt 
+			empCd=chk2(0)
+			wrkToday=chk2(1)
+			vLoop=chk2(2)-1
+
+			sDef = ""
+			sDef = sDef & " Update absnAndTrdn "
+			sDef = sDef & " Set finishYn = '" & finishYn & "'"
+			sDef = sDef & " ,gngHour = '" & gngHour(vLoop) & "'"
+			sDef = sDef & " ,qtngTime = '" & qtngTime(vLoop) & "'"
+			sDef = sDef & " ,workPatten = '" & arworkPatten(vLoop) & "'"
+			sDef = sDef & " ,workPattenbuf = '일반'"
+			'sDef = sDef & " ,pinchHitter = '" & arpinchHitter(vLoop) & "'"
+			'sDef = sDef & " ,pinchHitterNm = '" & arpinchHitterNm(vLoop) & "'"
+			sDef = sDef & " ,mdfer = '" & mdfer & "'"
+			sDef = sDef & " ,mdfDt = '" & now() & "'"
+			sDef = sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+			sDef = sDef & " And empCd = '" & empCd & "'"
+			sDef = sDef & " And wrkToday = '" & wrkToday & "'"
+			'Response.write sDef & "<br>"
+			dbcon.execute(sDef)
+			'sDef=""
+			'sDef=sDef&" select * from absnAndTrdn a " 
+			'sDef=sDef&" left outer join tbl_t_eaba b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and  b.bsYymm = left('"&wrkToday(0)&"',7)" 
+			'sDef = sDef & " Where a.cmpCd = '" & cmpCd(0) & "'"
+			'sDef = sDef & " And a.empCd = '" & empCd(i) & "'"
+			'sDef = sDef & " And a.wrkToday = '" & wrkToday(0) & "'"
+		'Next
+
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+	'wk=wrkToday(0)
+'If session("fctCd") = "A011" Or session("fctCd") = "A004" then 
+'aa = Right(wrkToday,2)
+
+'If aa >= "21" Then
+'wrkTodayq = dateadd("m",1,wrkToday)
+'End if
+'yymm=Left(wrkTodayq,7)
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update_C107_25 'C107','','"&yymm&"'"
+'Else
+yymm=Left(wrkToday,7)
+sDef=""
+sDef=sDef&" Exec sp_absnToeaba_update_C107 'C107','','"&yymm&"'"
+'End if
+If request.servervariables("remote_addr")=session("ip") Then
+'Response.write sDef
+'Response.end
+End if
+dbcon.execute(sDef)
+
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		If finishYn="Y" then
+		Response.write "alert ('마감 하였습니다.');"
+		else
+		Response.write "alert ('마감 취소 하였습니다.');"
+		End if
+		Response.write "form.action='aaF60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

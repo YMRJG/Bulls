@@ -1,0 +1,444 @@
+<!--#include virtual="/UniqueInc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<!--상단 인클루드 -->
+<script language="javascript">
+// 사원선택
+
+function SetChecked()
+{
+	frm=document.mform ;
+	len = frm.elements.length;
+	var i=0;
+	for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked==true)
+			{
+				frm.elements[i].checked=false;
+			} else {
+				frm.elements[i].checked=true;
+			}
+		}
+	}document.mform.elements
+}
+
+function Row_finish(val) {
+		var frm = document.mform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		frm.prvDt.value=frm.prvYymm.value+'-10';
+		frm.sqnNmb.value='A001';		
+	//var Str1 = document.mform.Del_Type.value; 대상개월수
+	var Base_Yymm = frm.prvYymm.value;
+	//var nmKrn = frm.nmKrn.value;
+	if (val=="del")
+	{
+		if (confirm(Base_Yymm + " 월  급여 를 마감취소 하시겠습니까?")) {
+		
+			frm.action = "/Sub02/aa81modal_finish_chk_ok.kmf?Process=Delete";
+			frm.submit();
+			
+		}
+	} else {
+		if (confirm(Base_Yymm + " 월  급여 를 마감처리를 하시겠습니까?")) {
+		
+			frm.action = "/Sub02/aa81modal_finish_chk_ok.kmf?Process=BackUp";
+			frm.submit();
+			
+		}
+	}
+
+}
+function Row_calcu(val) {
+
+		var frm = document.mform;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한분 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		
+
+		if (frm.prvYymm.value == "") {
+			alert("지급년월 입력은 필수입니다");
+			frm.prvYymm.focus();
+			return;
+		}
+		frm.prvDt.value=frm.prvYymm.value+'-10';
+		frm.sqnNmb.value='A001';
+
+
+
+		msg = "지급년월 " + frm.prvYymm.value + "의 급여계산을 처리하시겠습니까?";
+
+		if (confirm(msg)) {
+
+			frm.action = "/Sub02/aa70modal_chk_ok.kmf";
+			frm.submit();
+
+		} else {
+			alert("계산을 취소하셨습니다");
+			return;
+		}
+
+		
+		
+
+}
+
+</script>
+		<%
+
+		
+dprCd = Request("dprCd")
+sqnNmb = Request("sqnNmb")
+prvYymm = Request("prvYymm")
+
+'Response.write "aa" & dprCd
+'Response.end
+
+'dprCd="A005"
+
+		'급여마감관련
+		If prvYymm = "" Then
+
+			sDef = ""	
+			sDef = sDef & " Select "
+			sDef = sDef & "			Max(prvYymm)"
+			sDef = sDef & " From "
+			sDef = sDef & "			tbl_t_cbab "
+			sDef = sDef & "	Where "
+			sDef = sDef & "			cmpCd = '" & session("cmpCd") & "'"
+			sDef = sDef & "		and sqnNmb = 'A001'"
+
+			Set Rs1 = Dbcon.Execute(sDef)
+
+			If Not (Rs1.BOF or Rs1.EOF) Then
+				prvYymm = Rs1(0)
+			End If
+
+			Rs1.Close
+			Set Rs1 = Nothing
+
+		End If
+		If sqnNmb="" Then
+		sqnNmb="A001"
+		End if
+
+		
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		 A.empCd"
+		sDef = sDef & "			,A.nmKrn"
+		sDef = sDef & "			,A.idNmb1"
+		sDef = sDef & "			,ISNULL(A.Retire_Date,'') AS Retire_Date "
+		sDef = sDef & "			,B.dprNm"
+		sDef = sDef & "			,c.smlNm as psfNm"
+		sDef = sDef & "			,d.smlNm as pstNm"
+		sDef = sDef & "			,A.idNmb"
+		sDef = sDef & "			,A.dprCd,A.psf,A.pst,A.ofcRsp,a.retire_date,count(*) over() as cnt "
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_t_baab A"
+		sDef = sDef & "			Left Outer Join tbl_m_haad B On	A.cmpCd = B.cmpCd and	A.dprCd = B.dprCd"
+		sDef = sDef & "			Left Outer Join tbl_m_hada C On	A.cmpCd = C.cmpCd and	C.lrgCd='psf' and a.psf=c.smlCd"
+		sDef = sDef & "			Left Outer Join tbl_m_hada D On	A.cmpCd = D.cmpCd and	D.lrgCd='pst' and a.pst=d.smlCd"
+		'sDef = sDef & "			Left Outer Join tbl_t_cbab E On	A.cmpCd = E.cmpCd and	D.lrgCd='pst' and a.pst=d.smlCd"
+		'sDef = sDef & "			Left Outer Join tbl_t_cbaC F On	A.cmpCd = D.cmpCd and	D.lrgCd='pst' and a.pst=d.smlCd"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.cmpCd = '" & session("cmpCd") & "'"
+
+		
+			sDef = sDef & "	and	(isnull(A.retire_date,'1900-01-01') = '' or isnull(A.retire_date,'1900-01-01') = '1900-01-01' or isnull(A.retire_date,'1900-01-01') >= '"&Left(DateAdd("m",-1,now()),7)&"-01"&"')"' and a.work_state='A005'"
+
+
+		If dprCd <> "" Then
+			sDef = sDef & " and	A.dprCd = '" & dprCd & "'"
+		End If
+		
+			sDef = sDef & " Order By"		
+			sDef = sDef & "		   	A.empCd "
+
+		'Response.write sDef
+
+If   (Request.ServerVariables("REMOTE_ADDR") = session("ip")) or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then
+'Response.write sDef
+'Response.end
+End if
+
+		
+		Set Rs = dbcon.execute(sDef)
+
+		If Not(Rs.eof And Rs.bof) Then
+		dprNm=Rs("dprNm")
+		End if
+		%>		
+
+<div class="left_side">
+
+<!--form 태그 시작 -->
+<form name="mform" action="<%=Request.ServerVariables("script_name")%>" method="post">
+<input type="hidden" name="Work_State" id="Work_State2" value="Conti">
+<input type="hidden" name="prvDt" value="">
+<input type="hidden" name="sqnNmb" value="">
+<input type="hidden" name="dprCd" value="<%=dprCd%>">
+<div style="width:90%; margin:0 auto"> 
+<div class="tb_list mt20">
+<table>
+	<caption>기준년도</caption>
+		<colgroup>
+		<col style="width:30%;">
+		<col style="width:70%;">
+	</colgroup>
+<tbody>
+
+	<tr>
+		<th>부서</th>
+		<td>
+			  <h2><%=dprNm%></h2>
+		</td>
+	</tr>
+
+	<tr>
+		<th colspan="2">
+									<input size="10" class=input_s_30 id="prvYymm" name="prvYymm" maxlength="7" value="<%=prvYymm%>" onkeypress="return Check_prvYymm(this)" onKeyUp="return Convert_Yymm(this)"> <input type="button" id="btn_prvYymm" value="" />
+									<!--<small class="label label-warning pull-right" onclick="javascript:Row_finish('');">선택마감취소</small>
+									<small class="label label-info pull-right" onclick="javascript:Row_finish('');">선택급여마감</small>-->
+									<button type="button" class="btn btn-warning pull-right" onclick="javascript:Row_finish('del');">마감취소</button>&nbsp;&nbsp;&nbsp;&nbsp;
+									<button type="button" class="btn btn-success1 pull-center" onclick="javascript:Row_calcu('');">급여처리</button>&nbsp;&nbsp;&nbsp;&nbsp;
+									<button type="button" class="btn btn-info pull-center" onclick="javascript:Row_finish('');">급여마감</button>&nbsp;&nbsp;&nbsp;&nbsp;
+									
+			
+		</th>
+	</tr>
+</tbody>
+</table>
+</div> 
+</div>
+
+
+    
+<!--list begin -->
+<div style="width:90%; margin:0 auto"> 
+<div class="left_list mt20">
+<table>
+	<caption>사번</caption>
+		<colgroup>
+		<col style="width:*;">
+		<col style="width:20%;">
+		<col style="width:15%;">
+		<col style="width:30%;">
+		<col style="width:12%;">
+		<col style="width:18%;">
+	</colgroup>
+<thead>
+	<tr>
+		<th><input type="checkbox"  name="All" onClick="javascript:SetChecked();"></th>
+		<th>사번</th>
+		<th>성명</th>
+		<th>직책</th>
+		<th>생년월일</th>
+		<th>퇴사일</th>
+	</tr>
+</thead>
+	<%
+	If Not (Rs.EOF or Rs.BOF) Then
+	sDef=""
+		sDef = sDef & "			select cmpCd,empCd,prvYymm,count(*) over() as ecnt  "
+		sDef = sDef & "			from tbl_t_cbab where cmpCd='"&session("cmpCd")&"'  "
+		sDef = sDef & "			and prvYymm='"&prvYymm&"' "
+		If dprCd <> "" Then
+			sDef = sDef & " and	dprCd = '" & dprCd & "'"
+		End If
+		Set eRs = dbcon.execute(sDef)
+		If Not(eRs.eof And eRs.bof) Then
+		ecnt=eRs("ecnt")
+		Else
+		ecnt=0
+		End If
+		eRs.close
+		Set eRs = nothing
+	sDef=""
+		sDef = sDef & "			select cmpCd,empCd,prvYymm,count(*) over() as ecnt  "
+		sDef = sDef & "			from tbl_t_cbac where cmpCd='"&session("cmpCd")&"'  "
+		sDef = sDef & "			and prvYymm='"&prvYymm&"' "
+		If dprCd <> "" Then
+			sDef = sDef & " and	dprCd = '" & dprCd & "'"
+		End If
+		Set eRs = dbcon.execute(sDef)
+		If Not(eRs.eof And eRs.bof) Then
+		fcnt=eRs("ecnt")
+		Else
+		fcnt=0
+		End If
+		eRs.close
+		Set eRs = nothing
+
+	cnt=Rs("cnt")
+%>
+<tbody>
+	<tr>
+		<td colspan="6">급여대상자수 : <%=cnt%> 명 :::::: 급여처리 : <%=ecnt%> 명 :::::: 급여마감 : <%=fcnt%></td>
+	</tr>
+<%
+
+		i = 1
+
+		While Not Rs.EOF
+'급여히스토리 점검
+			sDef = ""	
+			sDef = sDef & " Select "
+			sDef = sDef & "		Case When Count(*) > 0 Then 'Y' Else 'N' End As PayHistory_YN "
+			sDef = sDef & " From "
+			sDef = sDef & "		tbl_t_cbac A "
+			sDef = sDef & " Where "
+			sDef = sDef & "			A.cmpCd = '" & session("cmpCd") & "'"
+			sDef = sDef & "   	and A.prvYymm = '" & prvYymm & "'"
+			sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "'"
+			sDef = sDef & "	  	and A.empCd = '" & Rs("empCd") & "'"
+		'Response.write sDef
+		'Response.end
+			Set Rs2 = Dbcon.Execute(sDef)
+
+			If Not (Rs2.BOF and Rs2.EOF) Then
+				PayHistory_YN = Rs2(0)
+			Else
+				PayHistory_YN = ""
+			End If
+
+			Rs2.Close
+			Set Rs2 = Nothing
+'개인설정 점검
+			sDef = ""	
+			sDef = sDef & " Select "
+			sDef = sDef & "		Case When Count(*) > 0 Then 'Y' Else 'N' End As setting_yn "
+			sDef = sDef & " From "
+			sDef = sDef & "		tbl_t_caab A "
+			sDef = sDef & " Where "
+			sDef = sDef & "			A.cmpCd = '" & session("cmpCd") & "'"
+			sDef = sDef & "	  	and A.empCd = '" & Rs("empCd") & "'"
+		'Response.write sDef
+		'Response.end
+			Set Rs2 = Dbcon.Execute(sDef)
+
+			If Not (Rs2.BOF and Rs2.EOF) Then
+				setting_yn = Rs2(0)
+			Else
+				setting_yn = ""
+			End If
+
+			Rs2.Close
+			Set Rs2 = Nothing
+'해당월 급여 작업 여부 점검
+			sDef = ""	
+			sDef = sDef & " Select "
+			sDef = sDef & "		Case When Count(*) > 0 Then 'Y' Else 'N' End As Pay_YN "
+			sDef = sDef & " From "
+			sDef = sDef & "		tbl_t_cbab A "
+			sDef = sDef & " Where "
+			sDef = sDef & "			A.cmpCd = '" & session("cmpCd") & "'"
+			sDef = sDef & "   	and A.prvYymm = '" & prvYymm & "'"
+			sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "'"
+			sDef = sDef & "	  	and A.empCd = '" & Rs("empCd") & "'"
+		'Response.write sDef
+		'Response.end
+			Set Rs2 = Dbcon.Execute(sDef)
+
+			If Not (Rs2.BOF and Rs2.EOF) Then
+				Pay_YN = Rs2(0)
+			Else
+				Pay_YN = ""
+			End If
+
+			Rs2.Close
+			Set Rs2 = Nothing
+	%>
+
+	<tr <%If PayHistory_YN="Y" then%>style="background-color:#eee;"<%End if%>>
+		<td class="text-center"><input type="checkbox" name="chk" value="<%=Rs("empCd")%>"></td>
+		<td class="text-center"><a href="javascript:Choice_Emp('<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("psf")%>','<%=Rs("pst")%>','<%=Rs("ofcRsp")%>')" title="<%=Rs("dprNm")%>"><%=Rs("empCd")%></a><br>
+		<%If setting_Yn="N" then%><small class="label label-primary" onclick="javascript:Row_finish('');" style="cursor:hand;">환경설정</small><%End if%>
+		</td>
+		<td class="text-center" <%If TRim(Rs("Retire_Date")) = "" Then Response.Write "class='blue'" Else Response.Write "class='red'" End If%>><%=Rs("nmKrn")%><br>
+		<%If Pay_YN="N" then%><small class="label label-success" onclick="javascript:Row_finish('');" style="cursor:hand;">급여처리</small><%End if%>
+		
+		</td>
+		<td class="text-center"><%=Rs("psfNm")%><br>/<%=Rs("pstNm")%></td>
+		<td class="text-center"><%=Rs("idNmb1")%></td>
+		<td class="text-center"><%=Rs("retire_date")%><br>
+		<%If PayHistory_YN="Y" then%><small class="label label-warning" onclick="javascript:Row_finish('');" style="cursor:hand;">마감취소</small><%End if%>
+		</td>
+	</tr>
+	<%
+			Rs.MoveNext
+			i = i + 1
+		Wend
+	Else
+	%>
+	<tr>
+		<td colspan="6" class="text-center">해당자료가 없습니다</td>
+	</tr>
+	<%
+	End If
+	%>
+</tbody>
+</table>
+</div> 
+<!--list end --> 
+
+</div>
+</form>
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer;
+	border:0;
+	height:24px;
+}
+</style>

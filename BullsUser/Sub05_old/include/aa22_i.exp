@@ -1,0 +1,282 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+AnlYymm = Request("AnlYymm")
+If AnlYymm = "" Then
+AnlYymm = Left(Date(),7)
+End If
+cmpCd = Session("cmpCD")
+empCd = Session("empCD")
+
+''''무조건 근태폼으로 만들어지게함 
+docno="F" +  Right(cmpCd,3)
+
+
+
+'If cmpCd = "C017" Then
+'	docno="F017"
+'	groupdocno="F017"
+
+'ElseIf cmpCd = "C029" Then
+'	docno="F029"
+'	groupdocno="F029"
+
+'ElseIf cmpCd = "C033" Then
+'	docno="F033"
+'	groupdocno="F033"
+
+'End If
+
+
+%>
+
+<script language="JavaScript">
+
+	function vctAcpt(cmpCd,idx,empCd,nmKrn,bsDt){
+		//location.href="aa22_view.exp?cmpCd="+cmpCd+"&idx="+idx+"&empCd="+empCd+"&nmKrn="+nmKrn+"&bsDt="+bsDt
+		location.href="aa21.exp?cmpCd="+cmpCd+"&docid="+idx+"&empCd="+empCd+"&nmKrn="+nmKrn+"&bsDt="+bsDt
+		return;
+	}
+
+	function addvctApl(){
+		location.href="aa21.exp"
+		return;
+	}
+
+	function vctApl(){
+		form.action = "aa21_Ok.exp"
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#startDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#startDt" ));
+});
+$( function() {
+
+    $( "#endDt" ).datepicker({
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+    setDatepickerToday($( "#endDt" ));
+});
+</script>
+<!--style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style-->
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>근태신청내역</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">휴가관리</a></li>
+        <li class="active">근태신청내역</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive">
+<form name='form' id='form3' action = "" method = 'post'>
+<input type='hidden' name='cmpCd' value='<%=cmpCd%>'/>
+<input type='hidden' name='empCd' value='<%=empCd%>'/>
+<table class="table table-border">
+	<colgroup>
+		<col style="width:10%">
+		<col style="width:20%">
+		<col style="width:10%">
+		<col style="width:10%">
+		<col style="width:10%">
+		<col style="width:20%">
+		<col style="width:10%">
+		<col style="width:10%">
+	</colgroup>
+	<tbody>
+		<tr>
+			<th><input type="checkbox" id='chkall'/></th>
+			<th>문서번호 (상세내역보기 : 문서번호를 클릭)<br>제목</th>
+			<th>성명</th>
+			<th>신청일자</th>
+			<th>근태종류</th>
+			<th>휴가일</th>
+			<th>서명</th>
+			<th>승인여부</th>
+		</tr>
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " A.empCd													as	empCd "
+	sDef = sDef & " ,A.docid												as idx "
+	sDef = sDef & " ,B.nmKrn												as	nmKrn "
+	sDef = sDef & " ,left(convert(varchar(10),a.regDate,120),10)			as	bsDt "
+	sDef = sDef & " ,D.smlNm												as	holyType "
+	sDef = sDef & " ,C.smlNm												as	acpt "
+	sDef = sDef & " ,A.swYY+'-'+a.swMM+'-'+a.swDD							as	startDt "
+	sDef = sDef & " ,A.ewYY+'-'+a.ewMM+'-'+a.ewDD							as	endDt "
+	sDef = sDef & " ,A.etc1													as	subject "
+	sDef = sDef & " ,len(isnull(A.signImg,0))									as	signLen "
+	sDef = sDef & " From tbl_t_contract A "
+	sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd = B.empCd "
+sDef = sDef & " Left Outer Join tbl_m_hada C On C.cmpCd = 'Pubc' and isnull(A.sendYn,'N') = c.smlCd and c.lrgCd = 'vctAcpt' "
+sDef = sDef & " Left Outer Join tbl_m_hada D On D.cmpCd = 'Pubc' And A.workDay = D.smlCd and D.lrgCd = 'holyType' "
+	sDef = sDef & " Where A.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And A.empCd = '" & empCd & "'"
+	sDef = sDef & " And A.docno = '" & docno & "'"
+	'Response.write sDef
+	Set Rs = dbcon.Execute(sDef)
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="5">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+			While Not Rs.EOF
+%>
+
+		<tr>
+			<td><input type="checkbox" name='checkbox' id='checkbox' value='<%=Rs("idx")%>'<%If Rs("acpt")="승인" Then Response.write "disabled" End if%>/></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("idx")%><br><%=Rs("subject")%></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("nmKrn")%></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("bsDt")%></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("holyType")%></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("startDt") %>~<%=Rs("endDt") %></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%If CInt(Rs("signLen")) > 100 then%>O<%else%>X<%End if%></td>
+			<td onclick="javascript:vctAcpt('<%=cmpCd%>','<%=Rs("idx")%>','<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsDt")%>')"><%=Rs("acpt")%></td>
+
+		</tr>
+<%
+				
+				Rs.MoveNext
+				RowCnt = RowCnt + 1
+	
+			Wend
+		End If
+		
+		Rs.Close
+		Set Rs = Nothing
+%>
+			<input type='hidden' id='tdArr' name='tdarr'>
+	</tbody>
+</table>
+
+</form>
+</div>
+
+<div class='box-footer'>
+  
+   <!--
+ 	<button type="button"  class="btn btn-flat bg-navy btn-sm pull-right" id="deleteBtn" />삭제하기</button>
+	<button type="button" class="btn btn-flat bg-navy btn-sm pull-right" onclick="javascript:vctApl();"> 저장하기</button>
+	-->
+
+	<button type="button"  class="btn btn-flat bg-primacy btn-sm pull-right" onclick='javascript:addvctApl();'/>휴가 추가신청하기</button>
+	</ul>
+</div>
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>
+<script>
+<!--
+$(function(){
+	$("#chkall").click(function(){
+		if($("#chkall").prop("checked")){
+			$("input[name=checkbox]").not(":disabled").prop("checked",true);
+		}else{
+			$("input[name=checkbox]").prop("checked",false);
+
+		}
+
+	})
+});
+
+		$("#deleteBtn").click(function(){ 
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var cmpCd = tr.children().find($("[id='checkbox']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var cmpCd = cmpCd
+				// 가져온 값을 배열에 담는다.
+				tdArr.push(cmpCd);
+				$('#tdArr').val(tdArr);
+			});
+			$("#form").attr("action","vctAplDel.html").attr("method","post").submit();
+
+
+		});
+
+		//-->
+</script>

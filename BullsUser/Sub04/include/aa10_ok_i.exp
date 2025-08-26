@@ -1,0 +1,48 @@
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+Process = Request("Process")
+cmpcd = Request("cmpcd")
+empCd = Request("empCd")
+pcity = Request("pcity")
+prvYymm = Request("prvYymm")
+cnt = Request("cnt")
+
+'Response.write "================================================>" & Process
+'Response.End
+
+
+If Process = "Save" Then
+	sDef = ""
+	sDef = sDef & " Delete from Payroll.dbo.tbl_t_TimeSchedule " 	
+	sDef = sDef & " where cmpcd = '"& cmpcd &"' and empcd  = '"& empcd &"' and Yymm = '"& Replace(prvYymm,"-","") &"' "
+	Dbcon.Execute(sDef)
+
+	For i = 0 To cnt -1
+		sDef = ""
+		sDef = sDef & " Insert into Payroll.dbo.tbl_t_TimeSchedule (cmpCd, empCd, Yymm, day," 
+		sDef = sDef & " Jucha, sTime, eTime, curDate, weekend, RegDate) "
+		sDef = sDef & " values ('"& cmpcd &"','"& empCd &"','"& Replace(prvYymm,"-","") &"','"& Request("day" & i+1) &"',"
+		sDef = sDef & " '', '"& Request("sTime" & i+1) &"','"& Request("eTime" & i+1) &"','"& Request("curDate" & i+1) &"', '"& Request("weekend" & i+1) &"', getdate()) "
+'Response.write "================================================>" & sdef &  "<br><br>"	
+		Dbcon.Execute(sDef)
+	Next
+	
+
+End If
+
+%>
+<form name="sform" action="aa10.exp" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="pcity" value="<%=pcity%>">
+</form>
+<script language='javascript'>
+	alert("자료가 저장되었습니다.");
+	document.sform.submit();
+	form.submit();
+</script>
+<!--#include virtual="/include/dbClose.html" -->
+<body>
+</body>

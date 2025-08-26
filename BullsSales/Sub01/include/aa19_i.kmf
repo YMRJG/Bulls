@@ -1,0 +1,79 @@
+<%
+	cmpCd_G = chkRequest(Request("cmpCd_G"),"x")
+	fctCd_G = chkRequest(Request("fctCd_G"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+
+	cmpCd = Session("cmpCd") 
+	empCd = Session("empCd") 
+ 
+	If cmpCd_G = "" Then
+	 cmpCd_G = cmpCd
+	End if
+
+	wrkState_S=Request("wrkState_S")
+	nmKrn_S=Request("nmKrn_S")
+	dprCd_S = Request("dprCd_S")
+
+'Response.write cmpCd_G &"^"& cmpCd_G & "<--"
+
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>인사변동내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인사변동내역</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub01aa19" class="table table-striped">
+						<thead>
+							<tr>
+								<th>사번</th>
+								<th>이름</th>
+								<th>입사일</th>
+								<th>퇴사일</th>
+								<th>생년월일</th>
+								<th>그룹입사일</th>
+								<th>사업장</th>
+								<th>법인</th>
+								<th>수정사유</th>
+								<th>수정종류</th>
+							</tr>
+						</thead>
+					</table>			
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+  $(function () {
+    $('#sub01aa19').DataTable({
+       "ajax": "/data/sub01aa19_query.kmf?cmpCd=<%=cmpCd%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

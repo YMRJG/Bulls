@@ -1,0 +1,424 @@
+<%
+Tax_Gubun = chkRequest(Request("Tax_Gubun"),"x")
+bsYymm_From = chkRequest(Request("bsYymm_From"),"x")
+bsYymm_To = chkRequest(Request("bsYymm_To"),"x")
+Tax_Yymm = chkRequest(Request("Tax_Yymm"),"x")
+
+
+If Tax_Gubun = "" Then
+	Tax_Gubun = "Retire"
+End If
+
+
+IF bsYymm_From = "" THEN
+	bsYymm_From = LEFT(NOW(),4)&"-01"
+END IF
+
+
+
+IF bsYymm_To = "" THEN
+	bsYymm_To = LEFT(NOW(),7)
+END IF
+
+
+
+If Tax_Gubun = "Retire" Then
+
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & " 		 A.empCd		as empCd "
+	sDef = sDef & " 		,B.nmKrn		as nmKrn "
+	sDef = sDef & " 		,A.bsYymm	as bsYymm "	
+	sDef = sDef & " 		,A.Retire_Date	as Retire_Date "
+	sDef = sDef & " 		,ISNULL(A.GPAY,0)			AS TOT_AMT " 
+
+	sDef = sDef & " 		,case when A.Bal_Income2013 is NULL then A.Bal_Income else A.BAL_INCOME2013 end	as Bal_Income "
+	sDef = sDef & " 		,case when A.Bal_Jumin2013 is NULL then A.Bal_Jumin else A.BAL_Jumin2013 end	as Bal_Jumin "
+
+
+	sDef = sDef & " 		,'0'			as Bal_Afdc "
+	sDef = sDef & " 		,A.Tax_Yymm		as Tax_Yymm "
+	sDef = sDef & "			,A.Esubmit		as Esubmit "
+	sDef = sDef & " From"
+	sDef = sDef & " 		tbl_t_faab A "
+	sDef = sDef & " 		Left Outer Join	tbl_t_baab B "
+	sDef = sDef & " 	On	A.cmpCd = B.cmpCd "
+	sDef = sDef & " 	And	A.empCd = B.empCd "
+	sDef = sDef & " Where"
+	sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+
+
+	If bsYymm_From = "" and bsYymm_To = "" and Tax_Yymm = "" Then
+		sDef = sDef & "	And Tax_Yymm = ''"
+	End If
+
+
+	If bsYymm_From <> "" and bsYymm_To <> "" Then
+		sDef = sDef & " And	A.bsYymm Between '"& bsYymm_From &"' and '"& bsYymm_To &"'"
+	End If	
+
+
+	If Tax_Yymm <> "*" and Tax_Yymm <> "" Then
+		sDef = sDef & "	And Tax_Yymm = '"& Tax_Yymm &"'"
+	End If
+
+	sDef = sDef & " Order by "
+	sDef = sDef & "			A.bsYymm	desc ,A.Retire_Date desc"
+
+Else
+
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & " 		 A.empCd		as empCd "
+	sDef = sDef & " 		,B.nmKrn		as nmKrn "
+	sDef = sDef & " 		,A.bsYr	as bsYymm "
+	sDef = sDef & " 		,A.Retire_Date	as Retire_Date "
+	sDef = sDef & " 		,A.Taxa_Pay + A.All_TF_Amt	as Tot_Amt "
+	sDef = sDef & " 		,A.Bal_Income	as Bal_Income "
+	sDef = sDef & " 		,A.Bal_Jumin	as Bal_Jumin "
+	sDef = sDef & " 		,A.Bal_Afdc		as Bal_Afdc "
+	sDef = sDef & " 		,A.Tax_Yymm		as Tax_Yymm "
+	sDef = sDef & "			,A.Esubmit		as Esubmit "
+	sDef = sDef & " From"
+	sDef = sDef & " 		tbl_t_FaaB A "
+	sDef = sDef & " 		Left Outer Join	tbl_t_baab B"
+	sDef = sDef & " 	On	A.cmpCd = B.cmpCd"
+	sDef = sDef & " 	And	A.empCd = B.empCd"
+	sDef = sDef & " Where"
+	sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	And bsYr like '____-__'"
+
+
+	If bsYymm_From = "" and bsYymm_To = "" and Tax_Yymm = "" Then
+		sDef = sDef & "	And Tax_Yymm = ''"
+	End If
+
+
+	If bsYymm_From <> "" and bsYymm_To <> "" Then
+		sDef = sDef & " 	And	Substring(A.Retire_Date,1,7) Between '" & bsYymm_From & "' And '" & bsYymm_To & "'"
+		sDef = sDef & "		And (A.bsYr Between '"& bsYymm_From &"' and '" & bsYymm_To & "'	or	 A.bsYr Like '"& Left(bsYymm_From,4) &"%')"
+	End If
+
+
+	If Tax_Yymm <> "*" and Tax_Yymm <> "" Then
+		sDef = sDef & "		And Tax_Yymm = '"& Tax_Yymm &"'"
+	End If
+
+	sDef = sDef & " Order by "
+	sDef = sDef & "			A.bsYr	desc ,A.Retire_Date desc"
+	
+	
+
+	
+End If
+'Response.write sDef
+Set Rs = Dbcon.Execute(sDef)
+%>
+<script language="javascript">
+
+function ERowCheck(flag) {
+	if (document.all.OneCheck == null){
+		return;
+	}
+	
+	if (document.all.OneCheck.length == null){
+		document.all.OneCheck.checked = (flag == 'Check') ? true:false;
+	} else {
+		for(var i = 0; i < document.all.OneCheck.length; i++) {
+			document.all.OneCheck[i].checked = (flag == 'Check') ? true:false;
+		}
+	}
+}
+
+function EchkCheck() {
+
+	if (document.all.EchkAll.checked==false){
+			ERowCheck('UnCheck');
+	}else{	
+			ERowCheck('Check');
+	}
+}
+
+function SendIt(Val){
+	var Check = 0 ;
+
+
+	if (Eform.OneCheck != null){
+		for (var i=0;i<document.Eform.OneCheck.length;i++){
+			if (document.Eform.OneCheck[i].checked == true){
+				Check++;
+			}
+		}
+	}	
+
+	if (Eform.OneCheck == null && Check==0){
+		alert("처리할 데이타를 선택해주세요");
+		return;
+	}
+
+
+
+	if (Val == "Tran") {
+		if (document.Eform.Tax_Yymm.value == ""){
+			alert("원천세 신고일을 입력해주세요");
+			return;
+		}
+
+		if (confirm("원천세 신고년월 : " + document.Eform.Tax_Yymm.value + " 로 처리하시겠습니까? ")==false) {
+			return;
+		}
+
+		Eform.submit();
+	} else if (Val == "Clear"){
+		if (confirm("원천세 신고를 취소하시겠습니까? ")==false) {
+			return;
+		}
+		document.Eform.Tax_Yymm.value = "";
+		Eform.submit();
+	}
+}
+
+function aa(){
+	alert("AA");
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>퇴직소득대상 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">퇴직소득대상</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa11_1.kmf">퇴직소득대상</a></span></li>
+					<li class=""><span><a class="tab" href="aa11_2.kmf">근로소득대상</a></span></li>
+				</ul>  
+				</div>		
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="sform" action="aa11_1.kmf" method="post">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 기준년월</span> <input maxLength="7" class=input_s_30 name="bsYymm_From" id="bsYymm_From" onchange="javascript:sform.submit();" value="<%=bsYymm_From%>" >&nbsp;<input type="button" id="btn_bsYymm_From" value="" /> ~ <input maxLength="7" class=input_s_30 name="bsYymm_To" id="bsYymm_To" value="<%=bsYymm_To%>" onchange="javascript:sform.submit();">&nbsp;<input type="button" id="btn_bsYymm_To" value="" /></li> 
+						<li><span>■ 신고년월</span> <input maxLength="7" class=input_s_30 name="Tax_Yymm" id="Tax_Yymm" value="<%=Tax_Yymm%>" onchange="javascript:sform.submit();">&nbsp;<input type="button" id="btn_Tax_Yymm" value="" /></li> 
+					</ul>
+					</div>
+				</form>
+				<h2 class="page-header">*신고대상</h2>		
+						
+						<form name="Eform" action="aa11_ok.kmf?Tax_Gubun=<%=Tax_Gubun%>&bsYymm_From=<%=bsYymm_From%>&bsYymm_To=<%=bsYymm_To%>" method="post">
+						<% If Tax_Gubun="Retire" Then %>
+						<div class="left_list mt20">
+							<table>
+								<caption>사번</caption>
+								<colgroup>
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+								</colgroup>
+								<thead>
+								<tr> 
+									<th rowspan="2">귀속<br>년도</td>
+									<th rowspan="2">사원번호</td>
+									<th rowspan="2">성명</td>
+									<th rowspan="2">퇴직일자</td>
+									<th rowspan="2">퇴직급여</td>
+									<th colspan="3">차감세액</td>
+									<th>원천세</td>
+									<th rowspan="2">선택<br>
+										  <input type="checkbox" name="EchkAll1" value="All" Onclick="javascript: EchkCheck('Check')"></td>
+								</tr>
+								<tr> 
+									<th>소득세</td>
+									<th>지방소득세</td>
+									<th>농어촌세</td>
+									<th>지급년월</td>
+								</tr>
+						<% Else %>
+						<div class="left_list mt20">
+							<table>
+								<caption>사번</caption>
+								<colgroup>
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+									<col style="width:10%">
+								</colgroup>
+								<thead>
+								<tr> 
+									<th rowspan="2">귀속<br>년도</td>
+									<th rowspan="2">사원번호</td>
+									<th rowspan="2">성명</td>
+									<th rowspan="2">퇴직일자</td>
+									<th rowspan="2">총소득</td>
+									<th colspan="3">차감세액</td>
+									<th>원천세</td>
+									<th rowspan="2">선택<br>
+										  <input1_ type="checkbox" name="EchkAll" value="All" Onclick="javascript: EchkCheck('Check')"></td>
+								</tr>
+								<tr> 
+									<th>소득세</td>
+									<th>지방소득세</td>
+									<th>농어촌세</td>
+									<th>지급년월</td>
+								</tr>
+						<% End If 
+						If Rs.EOF and Rs.BOF Then
+						%>
+								<tr> 
+									<td colspan="10" width="692" align="center">해당 조건에 대한 데이터가 없습니다</td>
+								</tr>		
+						<%
+						Else
+							While Not Rs.EOF
+							%>
+								<tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#f4f4f4'"> 
+									<td class="text-center"><%=Rs("bsYymm")%></td>
+									<td class="text-center"><%=Rs("empCd")%></td>
+									<td class="text-center"><%=Rs("nmKrn")%></td>
+									<td class="text-center"><%=Rs("Retire_Date")%></td>
+									<td class="text-right"><%=Convert_FormatNumber(Rs("Tot_Amt"))%></td>
+									<td class="text-right"><%=Convert_FormatNumber(Rs("Bal_Income"))%></td>
+									<td class="text-right"><%=Convert_FormatNumber(Rs("Bal_Jumin"))%></td>
+									<td class="text-right"><%=Convert_FormatNumber(Rs("Bal_Afdc"))%></td>
+									<td class="text-center"><%=Rs("Tax_Yymm")%></td>
+									<td class="text-center"> <input type="checkbox" name="OneCheck" value="<%=Rs("Retire_Date")%><%=Rs("bsYymm")%><%=Rs("empCd")%>"></td>
+								</tr>
+						<%
+							Rs.MoveNext
+							Wend
+					
+						End If
+						%>				
+						</table>
+						</div>
+						<br>
+						<table width="100%" border="0" cellspacing="0" cellpadding="0">
+							<tr> 
+								<td height=33 align="right">지급년월 : <input maxLength="7" class=input_s_10 id="Tax_Yymm2" name="Tax_Yymm" onkeyup="javascript:return Convert_Yymm(this);">&nbsp;<input type="button" id="btn_Tax_Yymm2" value="" /> 
+								<% If Display_Yn = "Y" Then %>
+								<span class="pull-right">
+								<button type="submit" class="btn btn-default" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt('Tran');<% Else %>#<% End If %>;">확인</button>
+								<button type="submit" class="btn btn-default" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt('Clear');<% Else %>#<% End If %>;">취소</button>
+								</span> 
+							  <% End If %>
+								  </td>
+							</tr>
+						</table>
+						</form>
+				</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm_From').monthpicker(options);
+
+   $('#btn_bsYymm_From').bind('click', function () {
+      $('#bsYymm_From').monthpicker('show');
+   });
+
+    $('#bsYymm_To').monthpicker(options);
+
+   $('#btn_bsYymm_To').bind('click', function () {
+      $('#bsYymm_To').monthpicker('show');
+   });
+
+    $('#Tax_Yymm').monthpicker(options);
+
+   $('#btn_Tax_Yymm').bind('click', function () {
+      $('#Tax_Yymm').monthpicker('show');
+   });
+
+    $('#Tax_Yymm2').monthpicker(options);
+
+   $('#btn_Tax_Yymm2').bind('click', function () {
+      $('#Tax_Yymm2').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm_From {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_bsYymm_To {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_Tax_Yymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_Tax_Yymm2 {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

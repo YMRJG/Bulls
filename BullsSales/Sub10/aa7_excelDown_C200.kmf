@@ -1,0 +1,634 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<% 
+	Session.CodePage = 65001
+	Response.Charset = "utf-8"
+	Response.Expires = 0 
+%>
+
+<%
+	cmpCd = Session("cmpCd")
+	empCd1 = Request("empCd1")
+	empCd2 = Request("empCd2")
+	Target_All = Request("Target_All")
+	fctCd = Trim(Request("fctCd"))
+	schSignYM = request("schSignYM")
+	dprCd_S = request("dprCd_S")
+	docno=request("docno")
+	schYM=request("schYM")
+	finishGu=request("finishGu")
+	signYN=request("signYN")
+	'retireGu=request("retireGu")
+	'Response.write empCd2 
+	'Response.end
+
+
+	schName=Trim(request("schName"))
+	schidNmb=Trim(request("schidNmb"))
+	schTel=Trim(request("schTel"))
+	aptScale=Trim(request("aptScale"))
+
+'##############################################################################################
+' 리스트와 엑셀 다운로드의 조회결과가 달라서 리스트의 조회결과로 수정(이전쿼리) 
+' 2020-09-09 이활성
+'##############################################################################################
+'	sDef = ""
+'	sDef = sDef & " Select "
+'
+'	If Trim(cmpCd) ="C031" Then
+'		sDef = sDef & "			 a.contractYY+'-'+a.contractMM as swYM "
+'	Else
+'		sDef = sDef & "			 a.swYY+'-'+a.swMM as swYM "		
+'	End if
+'
+'	sDef = sDef & "			 ,c.fctNM "
+'	sDef = sDef & "			 ,b.nmKrn "
+'	sDef = sDef & "			 ,a.swYY+'-'+a.swMM+'-'+a.swDD+' ~ '+a.ewYY+'-'+a.ewMM+'-'+a.ewDD "
+'	sDef = sDef & "			 ,b.idNmb1+'-'+b.idNmb2 "
+'	sDef = sDef & "			 ,a.hPayAmt "
+'	sDef = sDef & "			,e.totDay "
+'	sDef = sDef & "			 ,a.dPayAmt "
+'	sDef = sDef & "			 ,a.mPayAmt "
+'	sDef = sDef & "			 ,case when b.work_state='A001' then '정상근무'  when b.work_state='A005' then '퇴직' when b.work_state='A009' then '오류' else '' end as etc  "
+'	sDef = sDef & "			 ,a.signImg "
+'	sDef = sDef & "			 ,a.signImg1 "
+'	sDef = sDef & "			 ,a.signImg2 "
+'	sDef = sDef & "			 ,isnull(aa.signCnt,0) as signCnt "
+'	sDef = sDef & "			 ,a.docid "
+'	sDef = sDef & "			 ,e.signImg3 "
+'	sDef = sDef & "			 ,e.signImg4 "
+'	sDef = sDef & "			 ,e.signImg5 "
+'	sDef = sDef & "			 ,a.signDate, AA.title "
+'
+'	sDef = sDef & " from "
+'	sDef = sDef & " 		tbl_t_contract A  "
+'	sDef = sDef & " 		inner join tbl_t_doc AA on a.cmpCd=AA.cmpCd and a.docno= AA.no "
+'	sDef = sDef & " 		inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd= b.empCd "
+'	sDef = sDef & " 		inner join tbl_m_haac c on a.cmpCd=c.cmpCd and b.fctCd= c.fctCd "
+'	sDef = sDef & " 		inner join tbl_m_haad d on a.cmpCd=d.cmpCd and b.dprCd= d.dprCd "
+'	sDef = sDef & " 		left outer join tbl_t_contract_add e on a.cmpCd=e.cmpCd and a.docid= e.docid "
+'	sDef = sDef & " Where  "
+'	sDef = sDef & "			A.cmpCd ='" & cmpCd & "'" 
+'
+'	'sDef = sDef & " Select "
+'	'sDEf = sDef & "			 a.swYY+'-'+a.swMM as swYM,b.nmKrn,c.fctNM,b.idNmb1+'-'+b.idNmb2,a.dPayAmt,a.hPayAmt,a.mPayAmt "
+'	'sDef = sDef & " From "
+'	'sDef = sDef & " 		tbl_t_contract A "
+'	'sDef = sDef & " 		inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd= b.empCd"
+'	'sDef = sDef & " 		inner join tbl_m_haac c on a.cmpCd=c.cmpCd and b.dprCd= c.dprCd"
+'	'sDef = sDef & " 		inner join tbl_m_haad d on a.cmpCd=d.cmpCd and b.fctCd= d.fctCd"
+'	'sDef = sDef & " Where "
+'	'sDef = sDef & "			A.cmpCd ='" & cmpCd & "'" 
+'
+'	If saupjang <>"" Then
+'		sDef = sDef & "		and B.fctCd = '"& fctCd &"'"
+'	End If
+'
+'	if schSignYM <> "" then
+'		sDef = sDef & "	and left(convert(varchar(10),A.signDate,23),7) = '"& schSignYM &"' "
+'	end if
+'
+'	if dprCd_S <> "" then
+'		sDef = sDef & "	and	B.dprCd = '"& dprCd_S &"'"
+'	end if
+'
+'	If docno <> "" Then
+'		sDef = sDef & "	and	AA.no = '"& docno &"'"
+'	End If
+'
+'	If schName <> "" Then
+'		sDef = sDef & "	and (b.nmKrn like '%" & schName & "%' or A.empCd like '%" & schName & "%')"
+'	End If
+'	If schTel <> "" Then
+'		sDef = sDef & "	and	b.Hand_Phone like '%" & schTel & "%'"
+'	End If
+'	If schidNmb <> "" Then
+'		sDef = sDef & "	and b.idNmb like '%" & schidNmb & "%'"
+'	End If
+
+'##############################################################################################
+' 리스트와 엑셀 다운로드의 조회결과가 달라서 리스트의 조회결과로 수정(수정한쿼리) 
+' 2020-09-09 이활성
+'##############################################################################################
+	sDef = ""
+	sDef = sDef & " Select "
+
+	If Trim(cmpCd) ="C031" Or Trim(cmpCd) ="C015" Then
+		sDef = sDef & "			 b.contractYY+'-'+b.contractMM as swYM "
+	Else
+		sDef = sDef & "			 b.swYY+'-'+b.swMM as swYM "		
+	End if
+
+	sDef = sDef & " ,e.fctNM ,a.nmKrn ,b.swYY+'-'+b.swMM+'-'+b.swDD+' ~ '+b.ewYY+'-'+b.ewMM+'-'+b.ewDD, "
+	sDef = sDef & " left(a.idNmb,6)+'-'+ right(a.idNmb,7), "
+	sDef = sDef & " b.hPayAmt ,bb.totDay ,b.dPayAmt ,b.mPayAmt,"
+	sDef = sDef & " case when a.work_state='A001' then '정상근무' when a.work_state='A005' then '퇴직' when a.work_state='A009' then '오류' else '' end as etc ,"
+	sDef = sDef & " len(isnull(b.signImg,0)) as llen1 "
+	sDef = sDef & " ,len(isnull(b.signImg1,0)) as llen2 "
+	sDef = sDef & " ,len(isnull(b.signImg2,0)) as llen3 "
+	sDef = sDef & " ,len(isnull(bb.signImg3,0)) as llen4 "
+	sDef = sDef & " ,len(isnull(bb.signImg4,0)) as llen5 "
+	sDef = sDef & " ,len(isnull(bb.signImg5,0)) as llen6 "
+	sDef = sDef & " ,len(isnull(bb.signImg6,0)) as llen7 "
+	sDef = sDef & " , b.signDate, c.title,isnull(c.signCnt,0) as signCnt ,b.docid,bb.workHour as workHour,e.aptScale "
+	'sDef = sDef & " (Select dprNM from tbl_m_haad where cmpCd = a.cmpCd and dprCd = a.dprCd) as dprNM "
+	sDef = sDef & " From Vwbaab A "
+	sDef = sDef & " left outer join tbl_t_doc c on a.cmpCd=c.cmpCd and isnull(c.groupdocno,'')=c.no "
+	sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.docno=c.no "
+	sDef = sDef & " left outer join tbl_t_contract_add bb on a.cmpCd=bb.cmpCd and b.docid=bb.docid "
+	sDef = sDef & " left outer join  tbl_d_haac e on a.cmpCd=e.cmpCd and a.fctCd= e.fctCd "
+	'sDef = sDef & " left outer join (select cmpCd,empCd,docid,max(sendDate) as sendDate from tbl_t_send where docid is NOT NULL group by cmpCd,empCd,docid) s on a.cmpCd=s.cmpCd and a.empCd=s.empCd and b.docid=s.docid  "
+	'sDef = sDef & " Cross Apply (Select count(*) totalCount From Vwbaab A "
+	'sDef = sDef & " left outer join tbl_t_doc c on a.cmpCd=c.cmpCd and isnull(c.groupdocno,'')=c.no "
+  'sDef = sDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.docno=c.no "
+	'sDef = sDef & " left outer join tbl_t_contract_add bb on a.cmpCd=bb.cmpCd and b.docid=bb.docid "
+	'sDef = sDef & " left outer join (select cmpCd,empCd,docid,max(sendDate) as sendDate from tbl_t_send where docid is NOT NULL group by cmpCd,empCd,docid) s  "
+'	sDef = sDef & " on a.cmpCd=s.cmpCd and a.empCd=s.empCd and b.docid=s.docid Where A.cmpCd = 'C010' and isnull(b.finishGu,'N')='N'  and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'')  ) [Count]  "
+	'sDef = sDef & " on a.cmpCd=s.cmpCd and a.empCd=s.empCd and b.docid=s.docid "
+	'sDef = sDef & " Where A.cmpCd = '" & cmpCd & "' and isnull(b.finishGu,'N')='N'   "
+
+	'풀무원
+	'If cmpcd ="C010" Then
+	'	sDef = sDef & " and isnull(c.no,'')=isnull(a.jobGrp,'')  "
+	'End if
+
+	'서명년월
+	'if schSignYM <> "" then
+	'	sDef = sDef & "	and left(convert(varchar(10),B.signDate,23),7) = '"& schSignYM &"' "
+	'end If
+
+	'sDef = sDef & " and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'')  ) [Count]  "
+	sDef = sDef & " Where  A.cmpCd ='" & cmpCd & "' " 
+
+	If fctCd <>"" Then
+		sDef = sDef & " and A.fctCd = '"& fctCd &"'"
+	End If
+
+	'계약년월
+	If schYM <> "" And Trim(cmpCd) <>"C031" AND Trim(cmpCd) <>"C015" Then
+		sDef = sDef & " and isnull(B.swYY,'') = Left('"& schYM &"',4) and isnull(B.swMM,'') = right('"& schYM &"',2) "
+	End if
+
+'리스트와 쿼리가 달라서 리스트와 일치시킴 2020-10-30 이활성
+'	If cmpCd <> "C015" Then 
+'		If schYM <> "" And Trim(cmpCd) ="C031"  Then
+'			sDef = sDef & " and isnull(B.contractYY,'') = Left('"& schYM &"',4) and isnull(B.contractMM,'') = right('"& schYM &"',2) "
+'		Else
+'			sDef = sDef & " and isnull(B.swYY,'') = Left('"& schYM &"',4) and isnull(B.swMM,'') = right('"& schYM &"',2) "
+'		End if
+'	End If 
+
+	'서명년월
+	if schSignYM <> "" then
+		sDef = sDef & "	and left(convert(varchar(10),B.signDate,23),7) = '"& schSignYM &"' "
+	end If
+
+	'이름
+	If schName <> "" Then
+		sDef = sDef & "	and (a.nmKrn like '%" & schName & "%' or b.empCd like '%" & schName & "%')"
+	End If
+
+	'주민번호
+	If schidNmb <> "" Then
+		sDef = sDef & "	and a.idNmb like '%" & Replace(schidNmb,"-","") & "%'"
+	End If
+
+	'부서
+	if dprCd_S <> "" then
+		sDef = sDef & "	and	A.dprCd = '"& dprCd_S &"'"
+	end if
+
+	'문서종류
+	If docno <> "" Then
+		sDef = sDef & "	and	c.no = '"& docno &"'"
+	End If	
+
+	'전화번호
+	If schTel <> "" Then
+		sDef = sDef & "	and a.Hand_Phone like '%" & schTel & "%'"
+	End If
+
+
+	If signYN = "Y" Then
+		sDef = sDef & " and (len(isnull(B.signImg,0)) > 100 or len(isnull(B.signImg1,0)) > 100) "
+	End If
+
+	If signYN = "N" Then
+		sDef = sDef & "and	(len(isnull(B.signImg,0)) <= 100 and len(isnull(B.signImg1,0)) <= 100) "
+	End if
+
+	If retireGu = "" And cmpcd = "C009" Then '데코라인용
+			sDef = sDef & " and c.no = 'C009' "
+	ElseIf retireGu = "Y" And cmpcd = "C009" Then
+			sDef = sDef & " and c.no = 'D009' "
+	ElseIf retireGu = "Y" And cmpcd = "C010" Then '사직서에 형식추가되면 추가할것 '사직원조회 조건 제거 유준상 2021-03-25
+			'sDef = sDef & " and c.no = (case when a.jobGrp in ('C010','D010','G010','H010') then 'J010' else 'I010' end) "
+	ElseIf retireGu = "K" And cmpcd = "C010" Then '연차계획서
+			sDef = sDef & " and c.no = 'K010' "
+	ElseIf retireGu = "Y" And cmpcd = "C200" Then
+			sDef = sDef & " and c.no = (case when a.jobGrp in ('C200','D007','F007') then 'I007' else 'I007' end) "
+	End If
+
+	If retireGu <> "Y" And (Trim(cmpcd) = "C008" Or Trim(cmpcd) = "C200" Or Trim(cmpcd) = "C011" Or Trim(cmpcd) = "C014")  Then
+		sDef = sDef & " and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'') "
+	End if
+	
+	If retireGu="Y" And Trim(cmpcd) = "C200" Then
+		sDef = sDef & " and A.Retire_Date = ''  "
+		sDef = sDef & " and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'') "
+	End If
+
+	If retireGu <> "Y" And retireGu <> "K" And Trim(cmpcd) = "C010" Then
+		'sDef = sDef & " and isnull(A.jobGrp,'')<>'' "
+		'sDef = sDef & " and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'') "
+	End if
+
+	If retireGu <> "Y" And Trim(cmpcd) = "C034" Then
+		sDef = sDef & " and isnull(A.jobGrp,'')<>'' and isnull(c.no,'')=isnull(a.jobGrp,'') "
+	End if
+
+	if aptScale="1" and fctCd <> "" then
+		sDef = sDef & " and A.fctCd = '"&fctCd&"' "
+	End if
+
+	if aptScale="9" then
+		sDef = sDef & " and e.aptScale = '9'"
+	End if
+
+	If (Request.ServerVariables("REMOTE_ADDR") = session("ip")) or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		Response.write sDef
+		'Response.End 
+	End if 
+ 
+	Set Rs = Dbcon.Execute(sDef)
+
+%>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author></o:Author>
+  <o:LastAuthor></o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2001-10-29T04:27:28Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:VeRsion>10.2625</o:VeRsion>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+	<!--table
+		{mso-displayed-decimal-separator:"\.";
+		mso-displayed-thousand-separator:"\,";}
+	@page
+		{margin:1.0in .75in 1.0in .75in;
+		mso-header-margin:.5in;
+		mso-footer-margin:.5in;}
+	tr
+		{mso-height-source:auto;
+		mso-ruby-visibility:none;}
+	col
+		{mso-width-source:auto;
+		mso-ruby-visibility:none;}
+	br
+		{mso-data-placement:same-cell;}
+	.style0
+		{mso-number-format:General;
+		text-align:general;
+		vertical-align:middle;
+		white-space:nowrap;
+		mso-rotate:0;
+		mso-background-source:auto;
+		mso-pattern:auto;
+		color:windowtext;
+		font-size:11.0pt;
+		font-weight:400;
+		font-style:normal;
+		text-decoration:none;
+		font-family:돋움, monospace;
+		mso-font-chaRset:129;
+		border:none;
+		mso-protection:locked visible;
+		mso-style-name:표준;
+		mso-style-id:0;}
+	td
+		{mso-style-parent:style0;
+		padding-top:1px;
+		padding-right:1px;
+		padding-left:1px;
+		mso-ignore:padding;
+		color:windowtext;
+		font-size:11.0pt;
+		font-weight:400;
+		font-style:normal;
+		text-decoration:none;
+		font-family:돋움, monospace;
+		mso-font-chaRset:129;
+		mso-number-format:General;
+		text-align:general;
+		vertical-align:middle;
+		border:none;
+		mso-background-source:auto;
+		mso-pattern:auto;
+		mso-protection:locked visible;
+		white-space:nowrap;
+		mso-rotate:0;}
+	.xl24
+		{mso-style-parent:style0;
+		mso-number-format:"\@":
+		font-size:9pt}
+	.xl25
+		{mso-style-parent:style0;
+		mso-number-format:"\@":
+		font-size:9pt;font-weight:bolder;
+		}
+	ruby
+		{ruby-align:left;}
+	rt
+		{color:windowtext;
+		font-size:8.0pt;
+		font-weight:400;
+		font-style:normal;
+		text-decoration:none;
+		font-family:돋움, monospace;
+		mso-font-chaRset:129;
+		mso-char-type:none;
+		display:none;}
+	-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet1</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<body link=blue vlink=purple class=xl24>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' >순번</td>
+		<td class=xl25 width=80 style='width:60pt' >문서번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >문서명 </td>
+		<td class=xl25 width=80 style='width:60pt' >계약년월 </td>
+		<td class=xl25 width=80 style='width:60pt' >사업장명 </td>
+		<td class=xl25 width=80 style='width:60pt' >성명 </td>
+		<td class=xl25 width=80 style='width:60pt' >근무기간 </td>
+		<td class=xl25 width=80 style='width:60pt' >주민번호 </td>
+		<td class=xl25 width=80 style='width:60pt' >시급 </td>
+		<td class=xl25 width=80 style='width:60pt' >근무일수 </td>
+		<% If cmpCd="C010" Then %>
+		<td class=xl25 width=80 style='width:60pt' >1일 근로시간 </td>
+		<% End If %>
+		<td class=xl25 width=80 style='width:60pt' >일당 </td>
+		<td class=xl25 width=80 style='width:60pt' >총금액  </td>
+		<td class=xl25 width=80 style='width:60pt' >서명일자  </td>
+		<td class=xl25 width=80 style='width:60pt' >서명  </td>
+		<td class=xl25 width=80 style='width:60pt' >비고  </td>
+	</tr>
+	<%
+	i=1
+	'Response.write  Rs.EOF & "<-"
+	While Not Rs.EOF
+	llen=Rs("llen1")
+	llen1=Rs("llen2")
+	llen2=Rs("llen3")
+	llen3=Rs("llen4")
+	llen4=Rs("llen5")
+	llen5=Rs("llen6")
+	llen6=Rs("llen7")
+	signCnt=Rs("signCnt")
+	If Rs("swYM")<="2019-07" And signCnt=5 Then
+	signCnt="6"
+	End If
+
+	Select Case signCnt
+	Case 1
+		If CInt(llen) > 100 then
+		str1="O"
+		Else
+		str1="X"
+		End If
+	Case 2
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If CInt(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	Case 3
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If CInt(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen2) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	Case 4
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If CInt(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen2) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen3) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	Case 5
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If CInt(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen2) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen3) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen4) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	Case 6
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If CInt(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen2) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen3) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen4) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If CInt(llen5) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	Case 7
+		If CInt(llen) > 100 Then
+		str1="O"
+		Else
+		str1="X"
+		End If
+		If cint(llen1) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If cint(llen2) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If cint(llen3) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If cint(llen4) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If cint(llen5) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+		If cint(llen6) > 100 Then
+		str1=str1&"O"
+		else
+		str1=str1&"X"
+		End If
+	End select
+	%>
+	<tr height=18 style='height:13.5pt;'>        
+		<td class=xl24 width=80 style='width:60pt' ><%=i%></td>  
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(20)%></td>  <!--문서번호-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs("title")%></td><!--문서명-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(0)%></td><!--계약년월-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(1)%></td><!--사업장명-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(2)%></td><!--성명-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(3)%></td><!--근무기간-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(4)%></td><!--주민번호-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(5)%></td><!--시급-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(6)%></td><!--근무일수-->
+		<% If cmpCd="C010" Then %>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs("workHour")%></td>
+		<% End If %>
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(7)%></td><!--일당-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(8)%></td><!--총금액-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(17)%></td><!--서명일자-->
+		<td class=xl24 width=80 style='width:60pt' ><%=str1%></td><!--서명-->
+		<td class=xl24 width=80 style='width:60pt' ><%=Rs(9)%></td><!--비고-->
+	</tr>
+	<%
+	i=i+1
+	Rs.MoveNext
+	Wend
+
+Set Rs = Nothing
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=down_" & session.sessionId & ".xls"
+
+Response.End
+%>
+</table>
+</body>

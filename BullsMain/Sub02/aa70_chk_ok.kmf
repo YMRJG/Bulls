@@ -1,0 +1,115 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<%
+	prvYymm = chkRequest(Request("emp_prvYymm"),"x")
+	sqnNmb    = chkRequest(Request("emp_sqnNmb"),"x")
+	prvDt = chkRequest(Request("emp_prvDt"),"Date")
+	prvNm = chkRequest(Request("prvNm"),"x")
+ 
+	Bonus_From = ""'chkRequest(Request("Bonus_From"),"Date")
+	Bonus_To = ""'chkRequest(Request("Bonus_To"),"Date")
+	Tax_From = ""'chkRequest(Request("Tax_From"),"Date")
+	Tax_To = ""'chkRequest(Request("Tax_To"),"Date")
+ 
+	bufempCd = chkRequest(Request("emp_chk"),"x")
+	arrempcd = Split(bufempCd,",")
+	empCd2 = ""'chkRequest(Request("empCd2"),"x")
+ 
+	page = Request("page")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S=Request("dprCd_S")
+ 
+
+
+For i=0 To Ubound(arrempCd)
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(A.empCd) as Rowcnt"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_t_cbac A"
+	sDef = sDef & " 		Left Outer Join"
+	sDef = sDef & "			tbl_t_caab B"
+	sDef = sDef & "	 	On 	A.cmpCd = B.cmpCd"
+	sDef = sDef & "	 	and A.empCd = B.empCd"
+	sDef = sDef & " Where "
+	sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and A.prvYymm = '" & prvYymm & "'"
+	sDef = sDef & "		and A.sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & "		and A.empCd = '" & Trim(arrempcd(i)) & "'"
+
+	'If prvDtType <> "" Then
+	'	sDef = sDef & " and B.prvDtType = '" & prvDtType & "'"
+	'End If
+	If prvDtType="" Then
+	prvDtType="A010"
+	End if
+ 
+	
+	Set Rs = Dbcon.Execute(sDef)
+
+	Rowcnt = CDbl(Rs("Rowcnt"))
+
+	Set Rs = Nothing
+	 
+	If Rowcnt = 0 Then
+ 
+		sDef = ""
+		sDef = sDef & " Exec sp_caab "
+		sDef = sDef & "				 '" & cmpCd & "'"
+		sDef = sDef & "     		,'" & sqnNmb & "'"
+		sDef = sDef & "     		,'" & prvYymm & "'"
+		sDef = sDef & "     		,'" & prvNm & "'"
+		sDef = sDef & "     		,'" & prvDt & "'"
+		sDef = sDef & "     		,'" & Trim(arrempcd(i)) & "'"
+		sDef = sDef & "     		,'" & Trim(arrempcd(i)) & "'"
+		sDef = sDef & "     		,'" & fct_From & "'"
+		sDef = sDef & "     		,'" & Fac_To & "'"
+		sDef = sDef & "     		,'" & prvDtType & "'"
+		sDef = sDef & "     		,'E'"
+		sDef = sDef & "     		,'" & Income_Rate & "'"
+		sDef = sDef & "     		,'" & Session("User_Id") & "'"
+		if Session("User_Id")="ymrjg" then
+		'Response.write sDef
+		'Response.end
+		End if
+		Dbcon.Execute (sDef)
+		ResultType="Y"
+		'ResultMessage="정상적으로 급여 작업 했습니다."
+		Else
+		ResultType="N"
+
+	End if
+	'If request.servervariables("remote_addr")=session("ip") then
+		'Response.write sDef 
+		'Response.End
+	'End If
+Next	
+	
+
+
+
+
+'Rs.close
+'Set Rs = nothing
+%>
+<form name="form" action="aaF81.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="sqnNmb" value="<%=emp_sqnNmb%>">
+<input type="hidden" name="emp_prvYymm" value="<%=emp_prvYymm%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+</form>
+
+<script langauge="javascript">
+<%if ResultType="Y" then%>
+alert("정상 작업 되었습니다.");
+<%else%>
+alert("작업이 완료 되지 않았습니다.");
+<%end if%>
+form.submit();
+</script>

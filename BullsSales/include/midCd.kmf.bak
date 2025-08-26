@@ -1,0 +1,22 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+lrgCd=request("lrgCd")
+%>
+
+							<option value=""></option>
+	<%
+								sDef=""
+									sDef=sDef&" select mnuCd , mnuNm  from tbl_m_menu where cmpCd='C200' and depth='1' and lrgCd='"&lrgCd&"' group by mnuCd , mnuNm"
+
+									Set Rs = dbcon.execute(sDef)
+									Do Until Rs.eof
+									%>
+									<option value="<%=Rs("mnuCd")%>" <%If lrgCd=Rs("mnuCd") then%>selected<%End if%>><%=Rs("mnuNm")%></option>
+									<%
+									Rs.movenext
+									Loop
+									Rs.close
+									Set Rs = nothing
+								%>

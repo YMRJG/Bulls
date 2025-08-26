@@ -1,0 +1,269 @@
+<!--#include virtual="/uniqueInc/dbCon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 %>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+<!--[if gte mso 9]><xml>
+ <o:DocumentProperties>
+  <o:Author></o:Author>
+  <o:LastAuthor></o:LastAuthor>
+  <o:Created>2001-10-29T04:25:00Z</o:Created>
+  <o:LastSaved>2001-10-29T04:27:28Z</o:LastSaved>
+  <o:Company>cyberinsa</o:Company>
+  <o:VeRsion>10.2625</o:VeRsion>
+ </o:DocumentProperties>
+ <o:OfficeDocumentSettings>
+  <o:DownloadComponents/>
+  <o:LocationOfComponents HRef="file:///E:\"/>
+ </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<style>
+<!--table
+	{mso-displayed-decimal-separator:"\.";
+	mso-displayed-thousand-separator:"\,";}
+@page
+	{margin:1.0in .75in 1.0in .75in;
+	mso-header-margin:.5in;
+	mso-footer-margin:.5in;}
+tr
+	{mso-height-source:auto;
+	mso-ruby-visibility:none;}
+col
+	{mso-width-source:auto;
+	mso-ruby-visibility:none;}
+br
+	{mso-data-placement:same-cell;}
+.style0
+	{mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	white-space:nowrap;
+	mso-rotate:0;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	border:none;
+	mso-protection:locked visible;
+	mso-style-name:표준;
+	mso-style-id:0;}
+td
+	{mso-style-parent:style0;
+	padding-top:1px;
+	padding-right:1px;
+	padding-left:1px;
+	mso-ignore:padding;
+	color:windowtext;
+	font-size:11.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-number-format:General;
+	text-align:general;
+	vertical-align:middle;
+	border:none;
+	mso-background-source:auto;
+	mso-pattern:auto;
+	mso-protection:locked visible;
+	white-space:nowrap;
+	mso-rotate:0;}
+.xl24
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt}
+.xl25
+	{mso-style-parent:style0;
+	mso-number-format:"\@":
+	font-size:9pt;font-weight:bolder;
+	}
+ruby
+	{ruby-align:left;}
+rt
+	{color:windowtext;
+	font-size:8.0pt;
+	font-weight:400;
+	font-style:normal;
+	text-decoration:none;
+	font-family:돋움, monospace;
+	mso-font-chaRset:129;
+	mso-char-type:none;
+	display:none;}
+-->
+</style>
+<!--[if gte mso 9]><xml>
+ <x:ExcelWorkbook>
+  <x:ExcelWorksheets>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet1</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:Selected/>
+     <x:Panes>
+      <x:Pane>
+       <x:Number>3</x:Number>
+       <x:RangeSelection>$1:$65536</x:RangeSelection>
+      </x:Pane>
+     </x:Panes>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet2</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+   <x:ExcelWorksheet>
+    <x:Name>Sheet3</x:Name>
+    <x:WorksheetOptions>
+     <x:DefaultRowHeight>270</x:DefaultRowHeight>
+     <x:ProtectContents>False</x:ProtectContents>
+     <x:ProtectObjects>False</x:ProtectObjects>
+     <x:ProtectScenarios>False</x:ProtectScenarios>
+    </x:WorksheetOptions>
+   </x:ExcelWorksheet>
+  </x:ExcelWorksheets>
+  <x:WindowHeight>10800</x:WindowHeight>
+  <x:WindowWidth>12945</x:WindowWidth>
+  <x:WindowTopX>600</x:WindowTopX>
+  <x:WindowTopY>60</x:WindowTopY>
+  <x:ProtectStructure>False</x:ProtectStructure>
+  <x:ProtectWindows>False</x:ProtectWindows>
+ </x:ExcelWorkbook>
+</xml><![endif]-->
+</head>
+<%
+
+hosCd = request("hosCd")
+idx = request("idx")
+
+
+
+sDef = ""
+sDef = sDef & " select a.idx,a.hosCd,bb.hosNm,c.nmKrn,b.cmpCd,b.cmpNm,e.exmNm,dd.pckNm "
+sDef = sDef & " from tbl_t_reserv a "
+sDef = sDef & " inner join tbl_m_company b on a.cmpCd=b.cmpCd"
+sDef = sDef & " inner join tbl_m_hospital bb on a.hosCd=bb.hosCd"
+sDef = sDef & " inner join tbl_t_emp c on a.tgtidx=c.idx"
+sDef = sDef & " left outer join tbl_t_packageExam d on a.hosCd=d.hosCd and a.pckCd=d.pckCd"
+sDef = sDef & " left outer join tbl_m_package dd on d.hosCd=dd.hosCd and d.pckCd=dd.pckCd"
+sDef = sDef & " left outer join tbl_t_exam e on d.hosCd=e.hosCd and d.exmCd=e.exmCd"
+sDef = sDef & " where 1=1"
+sDef = sDef & " and a.hosCd='"&hosCd&"'"
+sDef = sDef & " and isnull(a.delGu,'')<>'Y'"
+sDef = sDef & " and a.idx='"&idx&"' "
+sDef = sDef & " order by CONVERT(int,e.exmCd)" 
+
+'Response.write sDef
+'Response.end
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+idx=Rs("idx")
+cmpNm=Rs("cmpNm")
+cmpCd=Rs("cmpCd")
+hosCd=Rs("hosCd")
+hosNm=Rs("hosNm")
+nmKrn=Rs("nmKrn")
+pckNm=Rs("pckNm")
+End if
+%>
+<body link=blue vlink=purple class=xl24>
+<table x:str border=0 cellpadding=0 cellspacing=0 width=320 style='border-collapse: collapse;table-layout:fixed;width:240pt'>
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+<%
+vLoop=0
+
+Do Until Rs.eof
+exmNm=Rs("exmNm")
+
+%>
+		<td class=xl25 width=80 style='width:60pt' ><%'=exmNm%></td>
+<%
+Rs.moveNext
+Loop
+
+%>
+		<td class=xl25 width=80 style='width:60pt' > </td>
+	</tr>
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' >순번 </td>
+		<td class=xl25 width=80 style='width:60pt' >병원코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >병원명 </td>
+		<td class=xl25 width=80 style='width:60pt' >회사코드 </td>
+		<td class=xl25 width=80 style='width:60pt' >회사명 </td>
+		<td class=xl25 width=80 style='width:60pt' >성명 </td>
+		<td class=xl25 width=80 style='width:60pt' >패키지명 </td>
+<%
+vLoop=0
+Rs.moveFirst
+Do Until Rs.eof
+exmNm=Rs("exmNm")
+
+%>
+		<td class=xl25 width=80 style='width:60pt' ><%=exmNm%></td>
+<%
+Rs.moveNext
+Loop
+
+%>
+		<td class=xl25 width=80 style='width:60pt' >end</td>
+	</tr>
+
+	<tr height=18 style='height:13.5pt'>
+		<td class=xl25 width=80 style='width:60pt' ><%=idx%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=hosCd%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=hosNm%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=cmpCd%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=cmpNm%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=nmKrn%></td>
+		<td class=xl25 width=80 style='width:60pt' ><%=pckNm%></td>
+<%
+vLoop=0
+Rs.moveFirst
+Do Until Rs.eof
+%>
+		<td class=xl25 width=80 style='width:60pt' ><%'=exmNm%></td>
+<%
+Rs.moveNext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+<td class=xl25 width=80 style='width:60pt' >end</td>
+	</tr>
+
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=result_" & session.sessionId & ".xls"
+
+Response.End
+%>
+</table>
+</body>

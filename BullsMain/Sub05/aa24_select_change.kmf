@@ -1,0 +1,72 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+inoutYn1 = Request("inoutYn1")
+Tax_Code = Request("Tax_Code")
+Tax_Section = Request("Tax_Section")
+inoutYn3 = Request("inoutYn3")
+Trade_Person_Section = Request("Trade_Person_Section")
+
+'디버깅용
+Response.Write "<br>inoutYn1 >> " & inoutYn1
+Response.Write "<br>Trade_Person_Section >> " & Trade_Person_Section
+Response.Write "<br>Tax_Code >> " & Tax_Code
+
+'=======================================================================================================================================
+' 업종코드 레이어 만들어주는 함수
+' 부모페이지(Tax_0024_Detail.html) 에서 거주자 구분,소득자의 법인/개인구분 여부에 따라 생성되는 업종코드 레이어 태그가 틀림
+'=======================================================================================================================================
+
+Function Tax_Combo_Change()
+	'======================================================================================================================================
+	' 기타 참고사항 	
+	'======================================================================================================================================
+	'-- Tax_Code 변경시에 세율 변경위해 사용자 정의 메소드 security_value 에 세율담는다.
+	'-- 자바스크립트 함수 참고사항 
+	'   1) Tax_Rate_Change (부모페이지Tax_0028_Detail.asp에서 정의된 함수) 의해 부모페이지의 세율 변경된다.
+	'	2) before_TaxSelect() : 본 iframe에서 유동적으로 데이타를 가져오기 위하여 필요로 하는 조건 필드의 데이타 유무를 체크하기 위함이다.
+	'======================================================================================================================================
+	sDef = ""
+	sDef = sDef & "	SELECT 	 A.smlCd	AS CODE "			'코드
+	sDef = sDef & "			,A.smlNm	AS NAME "			'코드명
+	sDef = sDef & "			,A.REF_KEY3		AS TAX_CODE "		'소득구분코드
+	sDef = sDef & "			,A.REF_KEY4		AS RATE "			'세율
+	sDef = sDef & "	FROM	tbl_m_hada A "
+	sDef = sDef & "	WHERE	1=1 "
+	sDef = sDef & "		AND A.cmpCd = 'pubc'"
+	sDef = sDef & "		AND A.smlCd <> 'A020'"		
+	sDef = sDef & "		AND A.lrgCd = '116'"				'대구분코드
+	sDef = sDef & "		AND A.REF_KEY1 = '"& Trade_Person_Section &"'"	'법인/개인구분
+	sDef = sDef & "		AND A.REF_KEY2 = '"& inoutYn1 &"'"	'거주구분	
+	sDef = sDef & "	ORDER BY "
+	sDef = sDef & "			A.REF_KEY3 "
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+       	While Not Rs.EOF
+       	 	Response.Write "<div style='cursor:hand;' onclick = javascript:Code('"& Rs("TAX_CODE") &"','"& Rs("CODE") &"','"& Rs("RATE") &"');>" & Rs("NAME") & "<br></div>"       	 	
+	       	Rs.MoveNext
+		Wend
+	End If
+	
+	Set Rs = Nothing
+
+End Function 
+
+%>
+<script language="javascript">
+function SetCode(){
+	parent.document.getElementById("Tax_Code_Change").innerHTML="<% Call Tax_Combo_Change()%>";
+	parent.sform.nmKrn.focus();
+}
+</script>
+<form name="tform" method="post">
+	거주구분 : <input type="text" name="inoutYn1" value="<%=inoutYn1%>">
+	<br>내외국인구분:<input type="text" name="inoutYn3" value="<%=inoutYn3%>">
+	<br>법인/개인구분:<input type="text" name="Trade_Person_Section" value="<%=Trade_Person_Section%>">
+	<br>소득구분코드:<input type="text" name="Tax_Code" value="<%=Tax_Code%>">
+	<br>소득구분:<input type="text" name="Tax_Section" value="<%=Tax_Section%>">
+</form>

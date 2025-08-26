@@ -1,0 +1,775 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+Response.contentType = "text/html; charset=utf-8" 
+%>
+	<script src="/js/ForGoogle.js"></script>
+	<!-- google analytics -->
+	<script>ForGoogle.analytics()</script>
+
+
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" crossorigin="anonymous"></script>
+	<!-- vue.js -->
+	<script src="https://cdn.jsdelivr.net/npm/vue"></script>
+
+	<meta property="og:title" content="fixed frame on table">
+	<meta property="og:description" content="fixed frame on table">
+	<meta name="og:image" content="http://www.mins01.com/img/logo.gif">
+	<meta property="og:image:width" content="190">
+	<meta property="og:image:height" content="70" />
+	<meta property="og:site_name" content="fixed frame on table" />
+	<meta property="og:type" content="website">
+	<!-- //meta og -->
+
+	<script src="/js/StickyOnTable.js"></script>
+	<link rel="stylesheet" href="/css/stickyOnTable.css">
+<script language="Javascript">
+function down_1() {
+
+	if (confirm("엑셀다운로드 하시겠습니까?"))
+	{
+
+			ur = "/Down/Sub06/Excel/aa60.kmf";
+
+		document.Nform.action=ur;
+		document.Nform.submit();
+	}
+}
+function gofinish(w,w1) {
+alert("마감페이지로 이동 합니다.");
+
+document.Nform.wrkToday.value=w;
+document.Nform.wrkToday1.value=w1;
+		document.Nform.action="aaF60_list.kmf";
+		document.Nform.submit();
+
+}
+
+	function Day_Detail(Day){
+		if(Day != "") {
+			Nform.wrkToday.value = Day;
+			Nform.wrkToday1.value = Day;
+			Nform.action = "aa60_list.kmf";
+			Nform.submit();
+		}
+		return;
+	}
+
+	function setCookie( name, value, expiredays ) {
+		var todayDate = new Date();
+		todayDate.setDate( todayDate.getDate() + expiredays );
+		document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+	}
+	function closeWin() {
+		if ( document.notice.chkbox11.checked ){
+			setCookie( "maindiv11", "done" , 1 );
+		}
+		document.all['divpop11'].style.visibility = "hidden";
+	}
+	function goPage(val) {
+	Nform.action=val;
+	Nform.submit();
+	}
+	function goClear(val) {
+	Nform.fctCd.value="";
+	Nform.area.value="";
+	Nform.manager1.value="";
+	Nform.salesMan.value="";
+	Nform.channel.value="";
+	Nform.scmpNm.value="";
+	Nform.upmu.value="";
+	Nform.bsYymm.value="";
+	//Nform.endDay.value="";
+	Nform.nmKrn.value="";
+	Nform.action=val;
+	Nform.submit();
+	}
+</script>
+
+
+	<script>
+	window.onresize = function(){
+		 StickyOnTable.apply(document.querySelector("#sot2"))
+		// StickyOnTable.apply(document.querySelector("#sot9"))
+		// StickyOnTable.apply(document.querySelector("#sot10"))
+
+	}
+	window.onload = function(){
+		let t;
+		t = performance.now()
+		StickyOnTable.apply(document.querySelector("#sot2"))
+		console.log('100x100 time',performance.now()-t);
+	};
+	function test(){
+		let icnt = 0 , t, table;
+		t = performance.now()
+		document.querySelectorAll("#sot2 > table > * > tr >td,#sot2 > table > * > tr >th").forEach((td, i) => {
+			icnt+=td.colSpan;
+		});
+		;
+		console.log('time',performance.now()-t,icnt);
+		icnt = 0;
+		t = performance.now()
+		table = document.querySelector("#sot2 > table");
+		for(const tr of table.rows){
+			for(const td of tr.cells){
+				icnt+=td.colSpan;
+			}
+		}
+		console.log('time',performance.now()-t,icnt);
+	}
+	</script>
+<style>
+
+.left_side1::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side1::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side1::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+
+	.sot-top{
+		background-color: #abc !important;
+	}
+	.sot-left{
+		background-color: #cba !important;
+	}
+	.sot-top.sot-left{
+		background-color: #caa !important;
+	}
+ .sot::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+	height: 5px; /*스크롤바의 너비*/
+}
+
+.sot::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.sot::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+
+</style>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>근태등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">출퇴근현황</li>
+      </ol>
+    </section>
+
+	<section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+			
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<%
+bsYymm = Request("bsYymm")
+If bsYymm = "" Then
+	bsYymm = Left(Date(),7)
+End If
+fctCd=request("fctCd")
+'Response.write "aa" & fctCd
+'Response.end
+area=request("area")
+manager1=request("manager1")
+salesMan=request("salesMan")
+channel=request("channel")
+scmpNm=request("scmpNm")
+upmu=request("upmu")
+'bsYymm=request("bsYymm")
+'endDay=request("endDay")
+nmKrn=request("nmKrn")
+
+%>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			<form name="Nform" action="aa60.kmf" method="post">
+			<input type="hidden" name="Empdd" value="only"> 
+			<input type="hidden" name="psf" value=""> 
+			<input type="hidden" name="pst" value=""> 
+			<input type="hidden" name="ofcRsp" value=""> 
+			<input type="hidden" name="wrkToday" value=""> 
+			<input type="hidden" name="wrkToday1" value=""> 
+						<div class="tb_list" style="width:100%;margin:0 auto;">
+						<table>
+							<caption>조회</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+							</colgroup>
+							<tbody>
+								<tr align="center">
+
+								<tr align="center">
+
+								  <th>기준년월</th>
+								  <td>
+									<input type="text" id="bsYymm" name="bsYymm" value="<%=bsYymm%>"> 
+									<input type="button" id="btn_bsYymm" value="" />
+								  </td>
+								  <th>SP명</th>
+								  <td><input type="text" name="nmKrn" id="nmKrn" class="form-control" value=""><input type="hidden" name="empCd" id="empCd" class="form-control" value="">									
+								</td>
+								</tr>
+							</tbody>
+						</table>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF67.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF67.kmf');">초기화</a>
+            </div>
+			<!--<div class="tb_list mt20  left_side"  style="width:2000px;height:50%;overflow:scroll;" >-->
+
+<div  id="sot2" class="tb_list mt20  sot" data-sot-top="1" data-sot-left="2"  style="width:2000px;height:550px;margin:0 auto;">
+<%
+sDef=""
+sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&bsYymm&"') "
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+lastday=Right(Rs(0),2)
+End If
+Rs.close
+Set Rs = Nothing
+%>
+		<table>
+        <tr>
+            <th>순번</th>
+			<th>사번</th>
+			<th>성명</th>
+			<th>월마감</th>
+<%
+For k=1 To lastday
+%>
+			<th><%=k%></th>
+<%
+Next
+%>
+
+        </tr>
+<%
+If emp_sdprCd<>"" Then
+dprCd=emp_sdprCd
+End if
+If session("idLev")="A003" Then
+dprCd=session("dprCd")
+'Else
+'dprCd=""
+End if
+sDef=""
+sDef=sDef&" Exec sp_absnAndtrdn_finish_C107 "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & fctCd & "'"
+sDef = sDef & "     		,'" & dprCd & "'"
+sDef = sDef & "     		,'" & area & "'"
+sDef = sDef & "     		,'" & manager1 & "'"
+sDef = sDef & "     		,'" & salesMan & "'"
+sDef = sDef & "     		,'" & channel & "'"
+sDef = sDef & "     		,'" & scmpNm & "'"
+sDef = sDef & "     		,'" & upmu & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & endDay & "'"
+sDef = sDef & "     		,'" & nmKrn & "'"
+sDef = sDef & "     		,'" & session("userId") & "'"
+
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+vLoop=1
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+fctNm=Rs("fctNm")
+dprNm=Rs("dprNm")
+scmpNmNm=Rs("scmpNm")
+manager1=Rs("manager1")
+manager1Nm=Rs("manager1Nm")
+upmu=Rs("upmu")
+hand_phone=Rs("hand_phone")
+idNmb1=Rs("idNmb1")
+
+%>
+<!--#include file="bgc.kmf"-->
+<%
+If lastday > "28" then
+	f29=Rs("f29")
+	f30=Rs("f30")
+		If lastday="31" then
+		f31=Rs("f31")
+		Else
+		f31="Y"
+		End If
+	Else
+	f29="Y"
+	f30="Y"
+End if
+'개인별 마감 체크
+If Rs("f1")="" Or Rs("f2")="" Or Rs("f3")="" Or Rs("f4")="" Or Rs("f5")="" Or Rs("f6")="" Or Rs("f7")="" Or Rs("f8")="" Or Rs("f9")="" Or Rs("f10")="" Or Rs("f11")="" Or Rs("f12")="" Or Rs("f13")="" Or Rs("f14")="" Or Rs("f15")="" Or Rs("f16")="" Or Rs("f17")="" Or Rs("f18")="" Or Rs("f19")="" Or Rs("f20")="" Or Rs("f21")="" Or Rs("f22")="" Or Rs("f23")="" Or Rs("f24")="" Or Rs("f25")="" Or Rs("f26")="" Or Rs("f27")="" Or Rs("f28")="" Or f29="" Or f30="" Or f31="" Then
+tempCd=""
+Else 
+tempCd="Y"
+End if
+'일자별 마감 체크
+If Rs("f1") <> "Y" Then
+wrkToday=bsYymm & "-01"
+wrkToday1=bsYymm & "-01"
+tf1="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf1="마감완"
+End if
+If Rs("f2") <> "Y" Then
+wrkToday=bsYymm & "-02"
+wrkToday1=bsYymm & "-02"
+tf2="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf2="마감완"
+End if
+If Rs("f3") <> "Y" Then
+wrkToday=bsYymm & "-03"
+wrkToday1=bsYymm & "-03"
+tf3="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf3="마감완"
+End if
+If Rs("f4") <> "Y" Then
+wrkToday=bsYymm & "-04"
+wrkToday1=bsYymm & "-04"
+tf4="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf4="마감완"
+End if
+If Rs("f5") <> "Y" Then
+wrkToday=bsYymm & "-05"
+wrkToday1=bsYymm & "-05"
+tf5="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf5="마감완"
+End If
+If Rs("f6") <> "Y" Then
+wrkToday=bsYymm & "-06"
+wrkToday1=bsYymm & "-06"
+tf6="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf6="마감완"
+End If
+If Rs("f7") <> "Y" Then
+wrkToday=bsYymm & "-07"
+wrkToday1=bsYymm & "-07"
+tf7="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf7="마감완"
+End If
+If Rs("f8") <> "Y" Then
+wrkToday=bsYymm & "-08"
+wrkToday1=bsYymm & "-08"
+tf8="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf8="마감완"
+End If
+If Rs("f9") <> "Y" Then
+wrkToday=bsYymm & "-09"
+wrkToday1=bsYymm & "-09"
+tf9="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf9="마감완"
+End If
+If Rs("f10") <> "Y" Then
+wrkToday=bsYymm & "-10"
+wrkToday1=bsYymm & "-10"
+tf10="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf10="마감완"
+End If
+If Rs("f11") <> "Y" Then
+wrkToday=bsYymm & "-11"
+wrkToday1=bsYymm & "-11"
+tf11="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf11="마감완"
+End If
+If Rs("f12") <> "Y" Then
+wrkToday=bsYymm & "-12"
+wrkToday1=bsYymm & "-12"
+tf12="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf12="마감완"
+End If
+If Rs("f13") <> "Y" Then
+wrkToday=bsYymm & "-13"
+wrkToday1=bsYymm & "-13"
+tf13="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf13="마감완"
+End If
+If Rs("f14") <> "Y" Then
+wrkToday=bsYymm & "-14"
+wrkToday1=bsYymm & "-14"
+tf14="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf14="마감완"
+End If
+If Rs("f15") <> "Y" Then
+wrkToday=bsYymm & "-15"
+wrkToday1=bsYymm & "-15"
+tf15="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf15="마감완"
+End If
+If Rs("f16") <> "Y" Then
+wrkToday=bsYymm & "-16"
+wrkToday1=bsYymm & "-16"
+tf16="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf16="마감완"
+End If
+If Rs("f17") <> "Y" Then
+wrkToday=bsYymm & "-17"
+wrkToday1=bsYymm & "-17"
+tf17="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf17="마감완"
+End If
+If Rs("f18") <> "Y" Then
+wrkToday=bsYymm & "-18"
+wrkToday1=bsYymm & "-18"
+tf18="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf18="마감완"
+End If
+If Rs("f19") <> "Y" Then
+wrkToday=bsYymm & "-19"
+wrkToday1=bsYymm & "-19"
+tf19="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf19="마감완"
+End If
+
+If Rs("f20") <> "Y" Then
+wrkToday=bsYymm & "-20"
+wrkToday1=bsYymm & "-20"
+tf20="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf20="마감완"
+End If
+
+If Rs("f21") <> "Y" Then
+wrkToday=bsYymm & "-21"
+wrkToday1=bsYymm & "-21"
+tf21="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf21="마감완"
+End If
+If Rs("f22") <> "Y" Then
+wrkToday=bsYymm & "-22"
+wrkToday1=bsYymm & "-22"
+tf22="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf22="마감완"
+End If
+If Rs("f23") <> "Y" Then
+wrkToday=bsYymm & "-23"
+wrkToday1=bsYymm & "-23"
+tf23="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf23="마감완"
+End if
+If Rs("f24") <> "Y" Then
+wrkToday=bsYymm & "-24"
+wrkToday1=bsYymm & "-24"
+tf24="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf24="마감완"
+End If
+If Rs("f25") <> "Y" Then
+wrkToday=bsYymm & "-25"
+wrkToday1=bsYymm & "-25"
+tf25="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf25="마감완"
+End If
+If Rs("f26") <> "Y" Then
+wrkToday=bsYymm & "-26"
+wrkToday1=bsYymm & "-26"
+tf26="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf26="마감완"
+End If
+If Rs("f27") <> "Y" Then
+wrkToday=bsYymm & "-27"
+wrkToday1=bsYymm & "-27"
+tf27="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf27="마감완"
+End If
+If Rs("f28") <> "Y" Then
+wrkToday=bsYymm & "-28"
+wrkToday1=bsYymm & "-28"
+tf28="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf28="마감완"
+End If
+If Rs("f29") <> "Y" Then
+wrkToday=bsYymm & "-29"
+wrkToday1=bsYymm & "-29"
+tf29="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf29="마감완"
+End If
+If Rs("f30") <> "Y" Then
+wrkToday=bsYymm & "-30"
+wrkToday1=bsYymm & "-30"
+tf30="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf30="마감완"
+End If
+If Rs("f31") <> "Y" Then
+wrkToday=bsYymm & "-31"
+wrkToday1=bsYymm & "-31"
+tf31="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+Else
+tf31="마감완"
+End if
+%>
+		<tr>
+           <td><%=vLoop%></td>
+			<td><%=empCd%></td>
+			<td><%=nmKrn%></td>
+			<td> <%If tempCd="" then%><small class="label bg-purple" style="cursor:hand;" onclick="finish();">마감하기</small><%End if%></td>
+			<td style="background-color:<%=bgc1%>"><%=Rs("a1")%><%=Rs("f1")%></td>
+			<td style="background-color:<%=bgc2%>"><%=Rs("a2")%><%=Rs("f2")%></td>
+			<td style="background-color:<%=bgc3%>"><%=Rs("a3")%><%=Rs("f3")%></td>
+			<td style="background-color:<%=bgc4%>"><%=Rs("a4")%><%=Rs("f4")%></td>
+			<td style="background-color:<%=bgc5%>"><%=Rs("a5")%><%=Rs("f5")%></td>
+			<td style="background-color:<%=bgc6%>"><%=Rs("a6")%><%=Rs("f6")%></td>
+			<td style="background-color:<%=bgc7%>"><%=Rs("a7")%><%=Rs("f7")%></td>
+			<td style="background-color:<%=bgc8%>"><%=Rs("a8")%><%=Rs("f8")%></td>
+			<td style="background-color:<%=bgc9%>"><%=Rs("a9")%><%=Rs("f9")%></td>
+			<td style="background-color:<%=bgc10%>"><%=Rs("a10")%><%=Rs("f10")%></td>
+			<td style="background-color:<%=bgc11%>"><%=Rs("a11")%><%=Rs("f11")%></td>
+			<td style="background-color:<%=bgc12%>"><%=Rs("a12")%><%=Rs("f12")%></td>
+			<td style="background-color:<%=bgc13%>"><%=Rs("a13")%><%=Rs("f13")%></td>
+			<td style="background-color:<%=bgc14%>"><%=Rs("a14")%><%=Rs("f14")%></td>
+			<td style="background-color:<%=bgc15%>"><%=Rs("a15")%><%=Rs("f15")%></td>
+			<td style="background-color:<%=bgc16%>"><%=Rs("a16")%><%=Rs("f16")%></td>
+			<td style="background-color:<%=bgc17%>"><%=Rs("a17")%><%=Rs("f17")%></td>
+			<td style="background-color:<%=bgc18%>"><%=Rs("a18")%><%=Rs("f18")%></td>
+			<td style="background-color:<%=bgc19%>"><%=Rs("a19")%><%=Rs("f19")%></td>
+			<td style="background-color:<%=bgc20%>"><%=Rs("a20")%><%=Rs("f20")%></td>
+			<td style="background-color:<%=bgc21%>"><%=Rs("a21")%><%=Rs("f21")%></td>
+			<td style="background-color:<%=bgc22%>"><%=Rs("a22")%><%=Rs("f22")%></td>
+			<td style="background-color:<%=bgc23%>"><%=Rs("a23")%><%=Rs("f23")%></td>
+			<td style="background-color:<%=bgc24%>"><%=Rs("a24")%><%=Rs("f24")%></td>
+			<td style="background-color:<%=bgc25%>"><%=Rs("a25")%><%=Rs("f25")%></td>
+			<td style="background-color:<%=bgc26%>"><%=Rs("a26")%><%=Rs("f26")%></td>
+			<td style="background-color:<%=bgc27%>"><%=Rs("a27")%><%=Rs("f27")%></td>
+			<td style="background-color:<%=bgc28%>"><%=Rs("a28")%><%=Rs("f28")%></td>
+<%If lastday > "28" then%>
+			<td style="background-color:<%=bgc29%>"><%=Rs("a29")%><%=Rs("f29")%></td>
+			<td style="background-color:<%=bgc30%>"><%=Rs("a30")%><%=Rs("f30")%></td>
+			<%If lastday="31" then%>
+			<td style="background-color:<%=bgc31%>"><%=Rs("a31")%><%=Rs("f31")%></td>
+			<%End if%>
+<%End if%>
+        </tr>
+
+
+<%
+vLoop=vLoop+1
+Rs.movenext
+Loop
+%>
+<%else%>
+ 
+<%
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+				<tr>
+			<td></td>
+			<td></td>
+			<td></td>
+			<td>마감여부</td>
+			<td><%'=Rs("a1")%><%=tf1%></td>
+			<td><%'=Rs("a2")%><%=tf2%></td>
+			<td><%'=Rs("a3")%><%=tf3%></td>
+			<td><%'=Rs("a4")%><%=tf4%></td>
+			<td><%'=Rs("a5")%><%=tf5%></td>
+			<td><%'=Rs("a6")%><%=tf6%></td>
+			<td><%'=Rs("a7")%><%=tf7%></td>
+			<td><%'=Rs("a8")%><%=tf8%></td>
+			<td><%'=Rs("a9")%><%=tf9%></td>
+			<td><%'=Rs("a10")%><%=tf10%></td>
+			<td><%'=Rs("a11")%><%=tf11%></td>
+			<td><%'=Rs("a12")%><%=tf12%></td>
+			<td><%'=Rs("a13")%><%=tf13%></td>
+			<td><%'=Rs("a14")%><%=tf14%></td>
+			<td><%'=Rs("a15")%><%=tf15%></td>
+			<td><%'=Rs("a16")%><%=tf16%></td>
+			<td><%'=Rs("a17")%><%=tf17%></td>
+			<td><%'=Rs("a18")%><%=tf18%></td>
+			<td><%'=Rs("a19")%><%=tf19%></td>
+			<td><%'=Rs("a20")%><%=tf20%></td>
+			<td><%'=Rs("a21")%><%=tf21%></td>
+			<td><%'=Rs("a22")%><%=tf22%></td>
+			<td><%'=Rs("a23")%><%=tf23%></td>
+			<td><%'=Rs("a24")%><%=tf24%></td>
+			<td><%'=Rs("a25")%><%=tf25%></td>
+			<td><%'=Rs("a26")%><%=tf26%></td>
+			<td><%'=Rs("a27")%><%=tf27%></td>
+			<td><%'=Rs("a28")%><%=tf28%></td>
+<%If lastday > "28" then%>
+			<td><%'=Rs("a29")%><%=tf29%></td>
+			<td><%'=Rs("a30")%><%=tf30%></td>
+			<%If lastday="31" then%>
+			<td><%'=Rs("a31")%><%=tf31%></td>
+			<%End if%>
+<%End if%>
+        </tr>
+			 </table>
+
+
+				</div>
+				</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-success pull-right"  onclick="javascript:down_1();">엑셀다운</button>
+					<!--<button type="button" class="btn btn-info pull-right" onclick="javascript:Row_New();">신규</button>
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save();">저장</button>
+					<button type="button" class="btn btn-danger pull-right" onclick="javascript:Row_Delete();">삭제</button>-->
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+	</section>
+	</div>
+
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+	$('#btn_bsYymm').bind('click', function () {
+		$('#bsYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "고객사 선택!",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+	$("#tchannel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

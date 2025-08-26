@@ -1,0 +1,1005 @@
+<% 
+	'###########################################################################
+	'// 급여 > 급/상여 통계 > 항목별급여변동
+	'// 2020-11-04 
+	'// ab05_i.kmf
+	'// 급여 항목별급여변동 
+	'###########################################################################
+
+	prvYymm = chkRequest(Request("prvYymm"),"x")
+	sqnNmb = chkRequest(Request("sqnNmb"),"x")
+
+	'Response.write prvYymm & "<--"
+	If sqnNmb ="" Then
+		sqnNmb = "A001"
+	End if
+
+	If Not IsDate(prvYymm + "-01") Then
+		prvYymm = ""
+	End If
+
+	cstType = Trim(chkRequest(Request("cstType"),"x"))
+	prvDtType = chkRequest(Request("prvDtType"),"x")
+
+	If prvYymm = "" Then
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			Max(A.prvYymm) "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_cbab A"
+		sDef = sDef & "				Left Outer Join "
+		sDef = sDef & "			tbl_t_baab B"
+		sDef = sDef & "				On A.cmpCd = B.cmpCd "
+		sDef = sDef & " Where "
+		sDef = sDef & " 		A.cmpCd = '" & cmpCd & "' And A.sqnNmb = '"& sqnNmb &"'"
+		
+		Set Rs = Dbcon.Execute(sDef)
+		
+			prvYymm = Rs(0)
+		
+		Set Rs = Nothing
+
+	End If
+
+	Prev_Yymm = Mid(DateAdd("m",-1,prvYymm),1,7)
+%>
+
+<script language="JavaScript">
+
+	function SendIt() {
+
+		if (document.sform.prvYymm.value == "") {
+			alert("기준년월을 입력하여 주십시요");
+			document.sform.prvYymm.focus();
+			return;
+		}
+		sform.submit();
+	}
+
+	function Check_prvYymm(el) {
+		if(event.keyCode == 13) {
+			if(el.value.length == 7) {
+				sform.submit();
+			}
+		}
+		if (document.body==null) return true;
+			if (document.body.createTextRange==null) return true;
+
+		 var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if ((key >= "0") && (key <= "9")) {
+			return;
+		} else {
+			return false;
+		}
+	}
+
+	function ExcelDown() {
+		var frm = document.sform;
+		frm.action="ab05_excelDown.kmf?prvYymm=" + "<%=prvYymm%>" + "&sqnNmb=" + "<%=sqnNmb%>";
+		frm.submit();
+	}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>항목별급여변동 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">항목별급여변동</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+           <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="sform" action="ab05.kmf" method="post">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 기준년월</span> <input size="8" class="input_s_30" name="prvYymm" id="prvYymm" maxlength="7" value="<%=prvYymm%>" onkeypress="return Check_prvYymm(this)" onKeyUp="return Convert_Yymm(this)">&nbsp;<input type="button" id="btn_prvYymm" value="" /></li> 
+						<li><span>■ 급/상여 구분</span>             
+								<%
+								  sDef = ""
+								  sDef = sDef & " Select"
+								  sDef = sDef & "			smlCd,"
+								  sDef = sDef & "			smlNm "
+								  sDef = sDef & "	From"
+								  sDef = sDef & "			tbl_m_hada"
+								  sDef = sDef & "	Where"
+								  sDef = sDef & "			lrgCd = 'sqnNmb'"
+								  sDef = sDef & "		and cmpCd = 'Pubc'"
+								  sDef = sDef & " Order By "
+								  sDef = sDef & "			smlCd"
+
+								  Set Rs1 = dbCon.Execute (sDef)
+								%>
+									<select name="sqnNmb" onChange="javascript:Seq_Change();" class="select_s_40">
+									<%
+									While Not Rs1.EOF
+									 If sqnNmb = Trim(Rs1("smlCd")) then
+								%>
+										<option value="<%=Trim(Rs1("smlCd"))%>" Selected><%=Trim(Rs1("smlNm"))%></option>
+								<%
+									Else
+								%>
+										<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+								<%
+									End If
+									Rs1.MoveNext
+									Wend
+								%>
+								  </select>&nbsp;
+						</li>
+						<li>
+							<button type="submit" class="btn btn-info" onclick="javascript:form.submit();">조회</button>
+						</li> 	
+						<%If Display_Yn="Y" then%>
+						<li>
+							<button type="submit" class="btn btn-primary" onclick="javascript:ExcelDown('1');">엑셀받기</button>
+						</li>
+						<%End if%>
+					</ul>
+					</div>
+
+					<div class="list_header mt20">
+						<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+						<span class="s2 text_bold text_blue f15" style="margin-top:5px">급여증감집계</span>   
+					</div>
+
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:15%">
+								<col style="width:9%">
+								<col style="width:18%">
+								<col style="width:9%">
+								<col style="width:18%">
+								<col style="width:9%">
+								<col style="width:18%">
+							</colgroup>
+							<thead>
+							  <tr> 
+								 <th rowspan="2">급여항목</td>
+								 <th colspan="2">증감현황</td>
+								 <th colspan="2">(<%=prvYymm%>) 
+									월급여(당월)</td>
+								 <th colspan="2">(<%=Prev_Yymm%>) 
+									월급여(전월)</td>
+							  </tr>
+							  <tr> 
+								 <th>인원</td>
+								 <th>금액</td>
+								 <th>인원</td>
+								 <th>금액</td>
+								 <th>인원</td>
+								 <th>금액</td>
+							  </tr>
+							  <%
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & "			A.Item_Name		as Item_Name,"
+							  sDef = sDef & "			B.* "
+							  sDef = sDef & " From "
+							  sDef = sDef & "			tbl_m_habc A "
+							  sDef = sDef & "			Left Outer Join "
+							  sDef = sDef & "			("
+
+							  sDef = sDef & " 		Select "
+							  sDef = sDef & "					A.cmpCd		as cmpCd,"
+							  sDef = sDef & "					A.sqnNmb		as sqnNmb,"
+							  sDef = sDef & " 				A.Item_sqnNmb    as Alias, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then	 "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt1 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt1 Else 0 End) Else 0 End  as Amt1, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt1 Else 0 End) Else 0 End  as Last_Amt1, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt1 Else 0 End) Else 0 End  as This_Amt1, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt2 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt2 Else 0 End) Else 0 End   as Amt2, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt2 Else 0 End) Else 0 End  as Last_Amt2, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt2 Else 0 End) Else 0 End  as This_Amt2, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt3 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt3 Else 0 End) Else 0 End   as Amt3, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt3 Else 0 End) Else 0 End  as Last_Amt3, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt3 Else 0 End) Else 0 End  as This_Amt3, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt4 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt4 Else 0 End) Else 0 End   as Amt4, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt4 Else 0 End) Else 0 End  as Last_Amt4, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt4 Else 0 End) Else 0 End  as This_Amt4, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt5 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt5 Else 0 End) Else 0 End   as Amt5, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt5 Else 0 End) Else 0 End  as Last_Amt5, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt5 Else 0 End) Else 0 End  as This_Amt5, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt6 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt6 Else 0 End) Else 0 End   as Amt6, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt6 Else 0 End) Else 0 End  as Last_Amt6, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt6 Else 0 End) Else 0 End  as This_Amt6, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt7 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt7 Else 0 End) Else 0 End   as Amt7, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt7 Else 0 End) Else 0 End  as Last_Amt7, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt7 Else 0 End) Else 0 End  as This_Amt7, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt8 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt8 Else 0 End) Else 0 End   as Amt8, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt8 Else 0 End) Else 0 End  as Last_Amt8, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt8 Else 0 End) Else 0 End  as This_Amt8, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt9 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt9 Else 0 End) Else 0 End   as Amt9, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt9 Else 0 End) Else 0 End  as Last_Amt9, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt9 Else 0 End) Else 0 End  as This_Amt9, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt10 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt10 Else 0 End) Else 0 End   as Amt10, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt10 Else 0 End) Else 0 End  as Last_Amt10, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt10 Else 0 End) Else 0 End  as This_Amt10, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then	 "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt11 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt11 Else 0 End) Else 0 End  as Amt11, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt11 Else 0 End) Else 0 End  as Last_Amt11, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt11 Else 0 End) Else 0 End  as This_Amt11, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt12 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt12 Else 0 End) Else 0 End   as Amt12, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt12 Else 0 End) Else 0 End  as Last_Amt12, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt12 Else 0 End) Else 0 End  as This_Amt12, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt13 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt13 Else 0 End) Else 0 End   as Amt13, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt13 Else 0 End) Else 0 End  as Last_Amt13, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt13 Else 0 End) Else 0 End  as This_Amt13, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt14 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt14 Else 0 End) Else 0 End   as Amt14, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt14 Else 0 End) Else 0 End  as Last_Amt14, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt14 Else 0 End) Else 0 End  as This_Amt14, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt15 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt15 Else 0 End) Else 0 End   as Amt15, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt15 Else 0 End) Else 0 End  as Last_Amt15, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt15 Else 0 End) Else 0 End  as This_Amt15, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt16 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt16 Else 0 End) Else 0 End   as Amt16, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt16 Else 0 End) Else 0 End  as Last_Amt16, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt16 Else 0 End) Else 0 End  as This_Amt16, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt17 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt17 Else 0 End) Else 0 End   as Amt17, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt17 Else 0 End) Else 0 End  as Last_Amt17, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt17 Else 0 End) Else 0 End  as This_Amt17, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt18 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt18 Else 0 End) Else 0 End   as Amt18, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt18 Else 0 End) Else 0 End  as Last_Amt18, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt18 Else 0 End) Else 0 End  as This_Amt18, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt19 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt19 Else 0 End) Else 0 End   as Amt19, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt19 Else 0 End) Else 0 End  as Last_Amt19, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt19 Else 0 End) Else 0 End  as This_Amt19, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt20 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt20 Else 0 End) Else 0 End   as Amt20, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt20 Else 0 End) Else 0 End  as Last_Amt20, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt20 Else 0 End) Else 0 End  as This_Amt20, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then	 "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt21 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt21 Else 0 End) Else 0 End  as Amt21, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt21 Else 0 End) Else 0 End  as Last_Amt21, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt21 Else 0 End) Else 0 End  as This_Amt21, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt22 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt22 Else 0 End) Else 0 End   as Amt22, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt22 Else 0 End) Else 0 End  as Last_Amt22, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt22 Else 0 End) Else 0 End  as This_Amt22, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt23 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt23 Else 0 End) Else 0 End   as Amt23, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt23 Else 0 End) Else 0 End  as Last_Amt23, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt23 Else 0 End) Else 0 End  as This_Amt23, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt24 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt24 Else 0 End) Else 0 End   as Amt24, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt24 Else 0 End) Else 0 End  as Last_Amt24, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt24 Else 0 End) Else 0 End  as This_Amt24, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt25 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt25 Else 0 End) Else 0 End   as Amt25, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt25 Else 0 End) Else 0 End  as Last_Amt25, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt25 Else 0 End) Else 0 End  as This_Amt25, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt26 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt26 Else 0 End) Else 0 End   as Amt26, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt26 Else 0 End) Else 0 End  as Last_Amt26, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt26 Else 0 End) Else 0 End  as This_Amt26, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt27 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt27 Else 0 End) Else 0 End   as Amt27, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt27 Else 0 End) Else 0 End  as Last_Amt27, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt27 Else 0 End) Else 0 End  as This_Amt27, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt28 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt28 Else 0 End) Else 0 End   as Amt28, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt28 Else 0 End) Else 0 End  as Last_Amt28, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt28 Else 0 End) Else 0 End  as This_Amt28, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt29 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt29 Else 0 End) Else 0 End   as Amt29, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt29 Else 0 End) Else 0 End  as Last_Amt29, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt29 Else 0 End) Else 0 End  as This_Amt29, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt30 Else 0 End)  - "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt30 Else 0 End) Else 0 End   as Amt30, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then prvAmt30 Else 0 End) Else 0 End  as Last_Amt30, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then "
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then prvAmt30 Else 0 End) Else 0 End  as This_Amt30 "
+
+							  sDef = sDef & " 		From  "
+							  sDef = sDef & " 				tbl_m_habc A "
+							  sDef = sDef & " 					Left Outer Join "
+							  sDef = sDef & " 				tbl_t_cbab B "
+							  sDef = sDef & " 						On A.cmpCd = B.cmpCd "
+							  sDef = sDef & " 					and A.prvYymm = B.prvYymm "
+							  sDef = sDef & " 					and A.sqnNmb = B.sqnNmb "
+							  sDef = sDef & " 		Where  "
+							  sDef = sDef & " 					A.cmpCd = '" & cmpCd & "' "
+
+							  If cstType <> "" Then
+								sDef = sDef & "				and B.cstType = '" & cstType & "'"
+							  End If
+
+							  If prvDtType <> "" Then
+								sDef = sDef & "				and B.prvDtType = '" & prvDtType & "'"
+							  End If
+
+							  If sqnNmb <> "" then
+								  sDef = sDef & " 				and A.sqnNmb = '" & sqnNmb & "'"
+							  End if
+
+							  sDef = sDef & " 				and B.prvYymm Between '" & Prev_Yymm & "' and '" & prvYymm & "' "
+							  sDef = sDef & " 		Group By "
+							  sDef = sDef & " 				A.cmpCd,A.sqnNmb,A.Item_sqnNmb"
+							  sDef = sDef & "			) B"
+							  sDef = sDef & "				On A.cmpCd = B.cmpCd"
+							  sDef = sDef & "				and A.Item_sqnNmb = B.Alias "
+							  sDef = sDef & "				and A.sqnNmb = B.sqnNmb"
+							  sDef = sDef & " Where "
+							  sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+							  If sqnNmb <> "" then
+								  sDef = sDef & "		and A.sqnNmb = '" & sqnNmb & "'"
+							  End if
+							  sDef = sDef & "	   and A.prvYymm = '" & prvYymm & "'"
+					'Response.write sDef
+							  Set Rs = Dbcon.Execute(sDef)
+
+							  sDef = ""
+							  sDef = sDef & " Select"
+							  sDef = sDef & "     ' 지급총액'                 as Item_Name,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & prvYymm & "' Then 1 Else 0 End) - "
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & Prev_Yymm & "' Then 1 Else 0 End)            as Emp_Cnt,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & prvYymm & "' Then IsNull(prvTotal,0) Else 0 End)  -"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & Prev_Yymm & "' Then IsNull(prvTotal,0) Else 0 End)  as Amt,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & Prev_Yymm & "' Then 1 Else 0 End)        as Last_Cnt,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & Prev_Yymm & "' Then IsNull(prvTotal,0) Else 0 End)  as Last_Amt,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & prvYymm & "' Then 1 Else 0 End)        as This_Cnt,"
+							  sDef = sDef & "     SUM(Case When prvYymm = '" & prvYymm & "' Then IsNull(prvTotal,0) Else 0 End)  as This_Amt"
+							  sDef = sDef & " From "
+							  sDef = sDef & "     tbl_t_cbab "
+							  sDef = sDef & " Where "
+							  sDef = sDef & "     cmpCd = '" & cmpCd & "'"
+						
+							  If cstType <> "" Then
+									sDef = sDef & "		and cstType = '" & cstType & "'"
+							  End If
+
+							  If prvDtType <> "" Then
+									sDef = sDef & "			and prvDtType = '" & prvDtType & "'"
+							  End If
+
+							  If sqnNmb <> "" then
+								 sDef = sDef & "     and sqnNmb = '" & sqnNmb & "' "
+							  End if
+							  sDef = sDef & "     and prvYymm Between '" & Prev_Yymm & "' and '" & prvYymm & "'"
+							  sDef = sDef & " Group By"
+							  sDef = sDef & "     cmpCd,sqnNmb"
+
+
+							  Set Rs1 = Dbcon.Execute(sDef)
+							  
+							  If Not (Rs1.Eof Or Rs1.Bof) Then
+								Item_Name = Rs1("Item_Name")
+								Emp_Cnt = Convert_FormatNumber(Rs1("Emp_Cnt"))
+								Amt = Convert_FormatNumber(Rs1("Amt"))
+								This_Cnt = Convert_FormatNumber(Rs1("This_Cnt"))
+								This_Amt = Convert_FormatNumber(Rs1("This_Amt"))
+								Last_Cnt = Convert_FormatNumber(Rs1("Last_Cnt"))
+								Last_Amt = Convert_FormatNumber(Rs1("Last_Amt"))
+							  Else
+								Item_Name = ""
+								Emp_Cnt = ""
+								Amt = ""
+								This_Cnt = ""
+								This_Amt = ""
+								Last_Cnt = ""
+								Last_Amt = ""
+							  End If
+							 %>
+							  <tr> 
+								 <th><%=Item_Name%>　</td>
+								 <th><%=Emp_Cnt%>　</th>
+								 <th><%=Amt%>　</th>
+								 <th><%=This_Cnt%>　</th>
+								 <th><%=This_Amt%>　</th>
+								 <th><%=Last_Cnt%>　</th>
+								 <th><%=Last_Amt%>　</th>
+							  </tr>
+							  <%
+
+							  Set Rs1 = Nothing
+
+							  If Not(Rs.BOF or Rs.EOF)  Then
+
+								Num = 1
+
+								While Not Rs.EOF
+						
+								  If IsNull(Rs("Amt" & Num)) Then Amt = 0 Else Amt = Convert_FormatNumber(Rs("Amt" & Num)) End If
+								  If IsNull(Rs("This_Amt" & Num)) Then This_Amt = 0 Else This_Amt = Convert_FormatNumber(Rs("This_Amt" & Num)) End If
+								  If IsNull(Rs("Last_Amt" & Num)) Then Last_Amt = 0 Else Last_Amt = Convert_FormatNumber(Rs("Last_Amt" & Num)) End If
+							%>
+							  <tr> 
+								 <td><%=Rs("Item_Name")%>　</td>
+								 <td>　</td>
+								 <td><%=Amt%>　</td>
+								 <td>　</td>
+								 <td><%=This_Amt%>　</td>
+								 <td>　</td>
+								 <td><%=Last_Amt%>　</td>
+							  </tr>
+							  <%
+								  Num = Num + 1	
+						
+								  Rs.MoveNext
+								Wend
+
+							  End If
+
+							  Set Rs = Nothing
+
+
+
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & "			A.Item_Name		as Dedu_Item_Name,"
+							  sDef = sDef & "			B.* "
+							  sDef = sDef & " From "
+							  sDef = sDef & "			tbl_m_hacc A "
+							  sDef = sDef & "				Left Outer Join "
+							  sDef = sDef & "			("
+							  sDef = sDef & " 		Select"
+							  sDef = sDef & " 				A.cmpCd as cmpCd,"
+							  sDef = sDef & " 				A.sqnNmb   as sqnNmb,"
+							  sDef = sDef & " 				A.Item_sqnNmb    as Alias,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then	"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt1 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt1 Else 0 End) Else 0 End  as Dedu1,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt1 Else 0 End) Else 0 End  as Last_Dedu1,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '01' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt1 Else 0 End) Else 0 End  as This_Dedu1,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt2 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt2 Else 0 End) Else 0 End   as Dedu2,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt2 Else 0 End) Else 0 End  as Last_Dedu2,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '02' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt2 Else 0 End) Else 0 End  as This_Dedu2,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt3 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt3 Else 0 End) Else 0 End   as Dedu3,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt3 Else 0 End) Else 0 End  as Last_Dedu3,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '03' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt3 Else 0 End) Else 0 End  as This_Dedu3,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt4 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt4 Else 0 End) Else 0 End   as Dedu4,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt4 Else 0 End) Else 0 End  as Last_Dedu4,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '04' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt4 Else 0 End) Else 0 End  as This_Dedu4,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt5 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt5 Else 0 End) Else 0 End   as Dedu5,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt5 Else 0 End) Else 0 End  as Last_Dedu5,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '05' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt5 Else 0 End) Else 0 End  as This_Dedu5,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt6 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt6 Else 0 End) Else 0 End   as Dedu6,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt6 Else 0 End) Else 0 End  as Last_Dedu6,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt6 Else 0 End) Else 0 End  as This_Dedu6,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt7 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt7 Else 0 End) Else 0 End   as Dedu7,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt7 Else 0 End) Else 0 End  as Last_Dedu7,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt7 Else 0 End) Else 0 End  as This_Dedu7,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt8 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt8 Else 0 End) Else 0 End   as Dedu8,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt8 Else 0 End) Else 0 End  as Last_Dedu8,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt8 Else 0 End) Else 0 End  as This_Dedu8,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt9 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt9 Else 0 End) Else 0 End   as Dedu9,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt9 Else 0 End) Else 0 End  as Last_Dedu9,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt9 Else 0 End) Else 0 End  as This_Dedu9,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt10 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt10 Else 0 End) Else 0 End   as Dedu10,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt10 Else 0 End) Else 0 End  as Last_Dedu10,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt10 Else 0 End) Else 0 End  as This_Dedu10,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt11 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt11 Else 0 End) Else 0 End   as Dedu11,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt11 Else 0 End) Else 0 End  as Last_Dedu11,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt11 Else 0 End) Else 0 End  as This_Dedu11,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt12 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt12 Else 0 End) Else 0 End   as Dedu12,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt12 Else 0 End) Else 0 End  as Last_Dedu12,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt12 Else 0 End) Else 0 End  as This_Dedu12,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt13 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt13 Else 0 End) Else 0 End   as Dedu13,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt13 Else 0 End) Else 0 End  as Last_Dedu13,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt13 Else 0 End) Else 0 End  as This_Dedu13,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt14 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt14 Else 0 End) Else 0 End   as Dedu14,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt14 Else 0 End) Else 0 End  as Last_Dedu14,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt14 Else 0 End) Else 0 End  as This_Dedu14,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt15 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt15 Else 0 End) Else 0 End   as Dedu15,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt15 Else 0 End) Else 0 End  as Last_Dedu15,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt15 Else 0 End) Else 0 End  as This_Dedu15,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt16 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt16 Else 0 End) Else 0 End   as Dedu16,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt16 Else 0 End) Else 0 End  as Last_Dedu16,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt16 Else 0 End) Else 0 End  as This_Dedu16,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt17 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt17 Else 0 End) Else 0 End   as Dedu17,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt17 Else 0 End) Else 0 End  as Last_Dedu17,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt17 Else 0 End) Else 0 End  as This_Dedu17,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt18 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt18 Else 0 End) Else 0 End   as Dedu18,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt18 Else 0 End) Else 0 End  as Last_Dedu18,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt18 Else 0 End) Else 0 End  as This_Dedu18,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt19 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt19 Else 0 End) Else 0 End   as Dedu19,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt19 Else 0 End) Else 0 End  as Last_Dedu19,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt19 Else 0 End) Else 0 End  as This_Dedu19,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt20 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt20 Else 0 End) Else 0 End   as Dedu20,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt20 Else 0 End) Else 0 End  as Last_Dedu20,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt20 Else 0 End) Else 0 End  as This_Dedu20,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt21 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt21 Else 0 End) Else 0 End   as Dedu21,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt21 Else 0 End) Else 0 End  as Last_Dedu21,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt21 Else 0 End) Else 0 End  as This_Dedu21,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt22 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt22 Else 0 End) Else 0 End   as Dedu22,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt22 Else 0 End) Else 0 End  as Last_Dedu22,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt22 Else 0 End) Else 0 End  as This_Dedu22,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt23 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt23 Else 0 End) Else 0 End   as Dedu23,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt23 Else 0 End) Else 0 End  as Last_Dedu23,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt23 Else 0 End) Else 0 End  as This_Dedu23,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt24 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt24 Else 0 End) Else 0 End   as Dedu24,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt24 Else 0 End) Else 0 End  as Last_Dedu24,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt24 Else 0 End) Else 0 End  as This_Dedu24,"
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt25 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt25 Else 0 End) Else 0 End   as Dedu25,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt25 Else 0 End) Else 0 End  as Last_Dedu25,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt25 Else 0 End) Else 0 End  as This_Dedu25, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt26 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt26 Else 0 End) Else 0 End   as Dedu26,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt26 Else 0 End) Else 0 End  as Last_Dedu26,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt26 Else 0 End) Else 0 End  as This_Dedu26, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt27 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt27 Else 0 End) Else 0 End   as Dedu27,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt27 Else 0 End) Else 0 End  as Last_Dedu27,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt27 Else 0 End) Else 0 End  as This_Dedu27, "
+
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt28 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt28 Else 0 End) Else 0 End   as Dedu28,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt28 Else 0 End) Else 0 End  as Last_Dedu28,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt28 Else 0 End) Else 0 End  as This_Dedu28, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt29 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt29 Else 0 End) Else 0 End   as Dedu29,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt29 Else 0 End) Else 0 End  as Last_Dedu29,"
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt29 Else 0 End) Else 0 End  as This_Dedu29, "
+
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt30 Else 0 End)  -"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt30 Else 0 End) Else 0 End   as Dedu30, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & Prev_Yymm & "' Then deduAmt30 Else 0 End) Else 0 End  as Last_Dedu30, "
+							  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then"
+							  sDef = sDef & " 					SUM(Case When B.prvYymm = '" & prvYymm & "' Then deduAmt30 Else 0 End) Else 0 End  as This_Dedu30 "
+
+
+							  sDef = sDef & " 		From "
+							  sDef = sDef & " 				tbl_m_hacc A"
+							  sDef = sDef & " 					Left Outer Join"
+							  sDef = sDef & " 				tbl_t_cbab B"
+							  sDef = sDef & " 						On A.cmpCd = B.cmpCd"
+							  sDef = sDef & " 					and A.prvYymm = B.prvYymm"
+							  sDef = sDef & " 					and A.sqnNmb = B.sqnNmb"
+							  sDef = sDef & " 		Where "
+							  sDef = sDef & " 					A.cmpCd = '" & cmpCd & "'"
+							  IF cstType <> "" Then
+								  sDef = sDef & "				and B.cstType = '" & cstType & "'"
+							  End If
+							  IF prvDtType <> "" Then
+								  sDef = sDef & "				and B.prvDtType = '" & prvDtType & "'"
+							  End If
+							  If sqnNmb <> "" then
+								  sDef = sDef & " 				and A.sqnNmb = '"& sqnNmb &"' "
+							  End if	
+							  sDef = sDef & " 				and B.prvYymm Between '" & Prev_Yymm & "' and '" & prvYymm & "'"
+							  sDef = sDef & " 		Group By"
+							  sDef = sDef & " 				A.cmpCd,A.sqnNmb,A.Item_sqnNmb"
+							  sDef = sDef & "			) B "
+							  sDef = sDef & "				On A.cmpCd = B.cmpCd"
+							  sDef = sDef & "				and A.sqnNmb = B.sqnNmb"
+							  sDef = sDef & "				and A.Item_sqnNmb = B.Alias"
+							  sDef = sDef & " Where "
+							  sDef = sDef & "			A.prvYymm = '" & prvYymm & "'"
+
+							  If sqnNmb <> "" then
+									sDef = sDef & "			and A.sqnNmb = '"& sqnNmb &"' " 
+							  End If
+
+							  sDef = sDef & "	and A.cmpCd = '" & cmpCd & "' "
+
+							  Set Rs = Dbcon.Execute(sDef)
+
+							  sDef = ""
+							  sDef = sDef & " Select"
+							  sDef = sDef & "     ' 공제총액'                 as Dedu_Item_Name,"
+							  sDef = sDef & "         SUM(Case When prvYymm = '" & prvYymm & "' Then 1 Else 0 End) - "
+							  sDef = sDef & "         SUM(Case When prvYymm = '" & Prev_Yymm & "' Then 1 Else 0 End)            as Emp_Cnt,"
+							  sDef = sDef & "         SUM(Case When prvYymm = '" & prvYymm & "' Then deduTotal Else 0 End)  -"
+							  sDef = sDef & "         SUM(Case When prvYymm = '" & Prev_Yymm & "' Then deduTotal Else 0 End) as Dedu,"
+							  sDef = sDef & "			SUM(Case When prvYymm = '" & Prev_Yymm & "' Then 1 Else 0 End)        as Last_Cnt,"
+							  sDef = sDef & "			SUM(Case When prvYymm = '" & Prev_Yymm & "' Then deduTotal Else 0 End)  as Last_Dedu,"
+							  sDef = sDef & "			SUM(Case When prvYymm = '" & prvYymm & "' Then 1 Else 0 End)        as This_Cnt,"
+							  sDef = sDef & "			SUM(Case When prvYymm = '" & prvYymm & "' Then deduTotal Else 0 End)  as This_Dedu"
+							  sDef = sDef & " From "
+							  sDef = sDef & "     tbl_t_cbab "
+							  sDef = sDef & " Where "
+							  sDef = sDef & "     cmpCd = '" & cmpCd & "'"
+							  If cstType <> "" Then
+								  sDef = sDef & "			and cstType = '" & cstType & "'"
+							  End If
+							  If prvDtType <> "" Then
+								  sDef = sDef & "			and prvDtType = '" & prvDtType & "'"
+							  End If
+							  If sqnNmb <> "" then
+								  sDef = sDef & "     and sqnNmb = '"& sqnNmb &"' " 
+							  End if	
+							  sDef = sDef & "     and prvYymm Between '" & Prev_Yymm & "' and '" & prvYymm & "'"
+							  sDef = sDef & " Group By"
+							  sDef = sDef & "     cmpCd,sqnNmb"
+
+							  Set Rs1 = Dbcon.Execute(sDef)
+							  
+							  If Not (Rs1.Eof Or Rs1.Bof) Then
+								Dedu_Item_Name = Rs1("Dedu_Item_Name")
+								Dedu_Emp_Cnt = Convert_FormatNumber(Rs1("Emp_Cnt"))
+								Dedu = Convert_FormatNumber(Rs1("Dedu"))
+								Dedu_This_Cnt = Convert_FormatNumber(Rs1("This_Cnt"))
+								This_Dedu = Convert_FormatNumber(Rs1("This_Dedu"))
+								Dedu_Last_Cnt = Convert_FormatNumber(Rs1("Last_Cnt"))
+								Last_Dedu = Convert_FormatNumber(Rs1("Last_Dedu"))
+							  Else
+								Dedu_Item_Name = ""
+								Dedu_Emp_Cnt = ""
+								Dedu = ""
+								Dedu_This_Cnt = ""
+								This_Dedu = ""
+								Dedu_Last_Cnt = ""
+								Last_Dedu = ""
+							  End If
+							  
+							%>
+							  <tr> 
+								 <th><%=Dedu_Item_Name%>　</td>
+								 <th><%=Dedu_Emp_Cnt%>　</td>
+								 <th><%=Dedu%>　</td>
+								 <th><%=Dedu_This_Cnt%>　</td>
+								 <th><%=This_Dedu%>　</td>
+								 <th><%=Dedu_Last_Cnt%>　</td>
+								 <th><%=Last_Dedu%>　</td>
+							  </tr>
+							  <%
+							  Set Rs1 = Nothing
+
+							  If Not(Rs.BOF or Rs.EOF)  Then
+
+								Num = 1
+
+								While Not Rs.EOF
+
+								  If IsNull(Rs("Dedu" & Num)) Then Dedu= 0 Else Dedu= Convert_FormatNumber(Rs("Dedu" & Num)) End If
+								  If IsNull(Rs("This_Dedu" & Num)) Then This_Dedu= 0 Else This_Dedu= Convert_FormatNumber(Rs("This_Dedu" & Num)) End If
+								  If IsNull(Rs("Last_Dedu" & Num)) Then Last_Dedu= 0 Else Last_Dedu= Convert_FormatNumber(Rs("Last_Dedu" & Num)) End If
+							%>
+							  <tr> 
+								 <td><%=Rs("Dedu_Item_Name")%>　</td>
+								 <td>　</td>
+								 <td><%=Dedu%>　</td>
+								 <td>　</td>
+								 <td><%=This_Dedu%>　</td>
+								 <td>　</td>
+								 <td><%=Last_Dedu%>　</td>
+							  </tr>
+							  <%
+								  Num = Num + 1
+
+								  Rs.MoveNext
+								Wend
+
+							  End If
+
+							  Set Rs = Nothing
+							%>
+							</table>
+						 </td>
+					  </tr>
+					</table>
+
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

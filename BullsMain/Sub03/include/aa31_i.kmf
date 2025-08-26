@@ -1,0 +1,1043 @@
+
+<%
+Session.CodePage = 65001
+	Submit_Date = request("Submit_Date") 
+	checkCnt = Request("checkCnt")
+	searchChk = Request("searchChk")
+
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " IsNull(A.cmpCd,'')																	as	cmpCd "
+	sDef = sDef & " ,IsNull(A.empCd,'')																	as	empCd "
+	sDef = sDef & " ,IsNull(A.nmKrn,'')																	as	nmKrn "
+	sDef = sDef & " ,IsNull(A.idNmb1,'') + '-' + IsNull(A.idNmb2,'')													as	idNmb "
+	sDef = sDef & " ,IsNull(A.Enter_Date,'')																	as	Enter_Date "
+	sDef = sDef & " ,IsNull(A.Retire_date,'')																	as	Retire_Date "
+	sDef = sDef & " ,IsNull(B.Com_Tel,'')																	as	Com_Tel "
+	sDef = sDef & " ,CONVERT(CHAR(10),dateadd(day,1,IsNull(A.Retire_Date,'')),23)									as	dataOfLoss "
+	sDef = sDef & " ,IsNull(replace(convert(varchar,convert(money,D.work_earn_amt),1),'.00',''),0)							as	YearPay "
+	sDef = sDef & " ,IsNull(D.work_earn_amt,0)							as	YearPay_temp "
+	sDef = sDef & " ,DATEDIFF(month, "
+	sDef = sDef & " case when isnull(left(a.retire_date,4),'') = isnull(left(a.enter_date,4),'') then isnull(a.enter_date,'') else isnull(left(a.retire_date,4),'')+'-01-01' end "
+	sDef = sDef & "	,isnull(a.retire_date,'')) + "
+	sDef = sDef & " case when isnull(left(a.retire_date,4),'') = isnull(left(a.enter_date,4),'') then case when right(isnull(a.enter_date,''),2) <> '01' then 0 else 1 end else 1 end "
+	sDef = sDef & "																					as	hltInsNowYearMonth "
+	sDef = sDef & " ,case when substring(isnull(a.retire_date,''),6,2)<=03 then isnull(e.work_earn_amt,0) else 0 end				as	hltInsLastYearPay_old "
+	sDef = sDef & " ,isnull(e.work_earn_amt,0)			as	hltInsLastYearPay "
+	sDef = sDef & " ,0																					as	hltIns3mAvgPay "
+	sDef = sDef & " ,Case When isnull(left(a.enter_date,4),'') = isnull(left(a.retire_date,4),'') then 0 "
+	sDef = sDef & " else case when isnull(left(a.enter_date,4),'') = isnull(left(a.retire_date,4),'')-1 "
+	sDef = sDef & " then datediff(month,isnull(a.enter_date,''),str((isnull(left(a.retire_date,4),'')-1))+'-12-31')+case when isnull(right(a.enter_date,2),'') <> 01 then 0 else 1 end "
+	sDef = sDef & " else datediff(month,str((isnull(left(a.retire_date,4),'')-1))+'-01-01',str((isnull(left(a.retire_date,4),'')-1))+'-12-31')+ 1 end end "
+	sDef = sDef & "																						as hltInsLastYearMonth"
+	sDef = sDef & " ,Isnull(g.lossOfPnsnCode,'')														as lossOfPnsnCode "
+	sDef = sDef & " ,Isnull(g.erndTheFrstDay,'')														as erndTheFrstDay "
+	sDef = sDef & " ,Isnull(g.hltInsLossOfCode,'')														as hltInsLossOfCode "
+	sDef = sDef & " ,Isnull(g.hltInsLastYearSStlm,'')													as hltInsLastYearSStlm "
+	sDef = sDef & " ,Isnull(g.emplInsrLossOfCode,'')													as emplInsrLossOfCode "
+	sDef = sDef & " ,Isnull(g.emplInsrCncr,'')															as emplInsrCncr "
+	sDef = sDef & " ,Isnull(g.indsAcdnInsrLossOfCode,'')												as indsAcdnInsrLossOfCode "
+	sDef = sDef & " ,Isnull(g.indsAcdnInsrCncr,'')														as indsAcdnInsrCncr "
+	sDef = sDef & " ,IsNull(g.saveYn,'')																as	saveYn "
+	sDef = sDef & " From tbl_t_baab A "
+	sDef = sDef & " Left Outer Join tbl_m_haab B on A.cmpCd = B.cmpCd "
+	sDef = sDef & " Left Outer Join tbl_t_caab C on A.cmpCd = C.cmpCd And A.empCd = C.empCd "
+	sDef = sDef & " Left Outer Join ( "
+	sDef = sDef & " Select a.cmpCd , a.empCd, Sum( IsNull(prvTotal,0) - IsNull(Etc_TF_Amt,0) - IsNull(No_Return_TF_Amt,0) - IsNull(Ngt_Wrk_TF_Amt,0)- IsNull(No_Pay_Amt,0)- IsNull(RD_TF_Amt,0) - IsNull(Upbring_Tf_Amt,0)- IsNull(Food_Tf_Amt,0)) as work_earn_amt "
+	sDef = sDef & " From tbl_t_baab a "
+	sDef = sDef & " Left Outer Join tbl_t_cbab b on a.cmpCd = b.cmpCd and a.empCd = b.empCd "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " and left(b.prvYymm,4) = left(a.retire_date,4) "
+	sDef = sDef & " group by a.cmpCd , a.empCd ) d on a.cmpCd = d.cmpCd and a.empCd = d.empCd "'D
+	sDef = sDef & " Left Outer Join ( "
+	sDef = sDef & " Select a.cmpCd , a.empCd, sum(b.work_earn_amt) as work_earn_amt "
+	sDef = sDef & " From tbl_t_baab a "
+	sDef = sDef & " Left Outer Join tbl_t_cbab b on a.cmpCd = b.cmpCd and a.empCd = b.empCd "
+	sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " and left(b.prvYymm,4) = (left(a.retire_date,4)-1) "
+	sDef = sDef & " group by a.cmpCd , a.empCd ) e on a.cmpCd = e.cmpCd and a.empCd = e.empCd "'E
+	sDef = sDef & " left outer join tbl_t_daaa f on a.cmpCd = f.cmpCd and a.empCd = f.empCd "
+	sDef = sDef & " Left Outer Join tbl_t_daac g on a.cmpCd = g.cmpCd and a.empCd = g.empCd "
+	sDef = sDef & " Where A.CmpCd = '" & cmpCd & "'"
+	sDef = sDef & " And A.Work_State = 'A005' "
+	sDef = sDef & " And isnull(f.saveYn,'')='Y' "
+	If submit_date <> "" Then
+	sDef = sDef & " and left(a.retire_date,7)='"&submit_date&"'"
+	End If
+	If searchChk = "on" Then
+	sDef = sDef & " And Isnull(g.saveYn,'N') = 'Y' "
+	Else
+	sDef = sDef & " And Isnull(g.saveYn,'N') = 'N' "
+	End If
+	If session("userId")="cu5" then
+	'Response.write sDef
+	'Response.End
+	End if
+	Set Rs = Dbcon.Execute(sDef)
+'If Not(Rs.eof And Rs.bof) Then
+
+'End if
+%>
+
+<SCRIPT LANGUAGE="JavaScript">
+<!--
+
+function openPop(a,b)
+{
+	var URL
+	URL = "popup_loss.html?value="+a+"&filed="+a+b;
+
+	window.open(URL,"startpop","top=300,left=500,width=400,height=700,scrollbars=auto,resizable=no,status=no,toolbar=no");
+}
+function openPopGy(a,b,c)
+{
+//alert(a+b+c);
+	var URL
+	URL = "popup_goyong_loss.html?value="+a+"&filed="+a+c+"&filed1="+b+c;
+//alert(URL);
+	window.open(URL,"startpop","top=300,left=500,width=400,height=700,scrollbars=auto,resizable=no,status=no,toolbar=no");
+}
+//-->
+
+	function Search_emp()
+	{
+		if (Nform.searchChk.checked=='true')
+		{
+			Nform.controlChk.value=='Y'
+			Nform.action="aa31.kmf";
+			Nform.submit();
+			return;
+		}
+		else
+		{
+		Nform.action="aa31.kmf";
+		Nform.submit();
+		return;
+		}
+	}
+
+	function fncCommon(_paramStr) {
+		var aesUtil = new AesUtil(128);
+		var _encodeAesStr = aesUtil.encode( _paramStr);
+		var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+		var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", "ubiform2"); 
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("","ubiform2","width=1100,height=800");
+
+		if( uview ){
+			form.submit();
+			document.body.removeChild(form);
+		}
+		else{
+			console.log("uview is null");
+		}
+	}
+
+	function Print() {
+
+		var strURL= "";
+		var sDATE,sSEQNO, sOPT;
+		sOPT = "4대보험 상실신고서"
+		var conMsg = sOPT + "를 미리보기 하시겠습니까?";
+
+		if (confirm(conMsg)) {
+			var _params_enc = {projectName:"NewMain",formName:"Insur_Prt_003"}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+		}
+	}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>4대보험 상실신고서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">4대보험</a></li>
+        <li class="active">4대보험 상실신고서</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="Nform" method="post" action = "aa31_ok.kmf">
+
+					<h2 class="page-header">*상실신고</h2>	
+
+					<div class="left_list mt20">
+							<table width="100%" border="0" cellspacing="0" cellpadding="0">
+								<caption>사번</caption>
+								<colgroup>
+									<col style="width:10%">
+									<col style="width:30%">
+									<col style="width:60%">
+								</colgroup>
+								<tr> 
+									<th> 기준년월 </th> 
+									<td>
+									<input size="10" class=input_s_30 id="Submit_Date" name="Submit_Date" OnKeyup="return Convert_Date(this);" value="<%=Submit_Date%>">&nbsp;<input type="button" id="btn_Submit_Date" value="" />
+									<button type="submit" class="btn btn-info" onclick="javascript:Search_emp();">조회</button>
+									<input type ='checkbox' id='searchChk' name='searchChk' <% If searchChk="on" Then%>Checked<%End if %>><font color='black' size='2px'>신고자 검색</font>
+									</td>
+									<td>						
+										<%If Display_Yn="Y" then%>
+										<button type="submit" class="btn btn-success" id="selectBtn">저장</button>
+
+											<% If searchChk="on" Then%>
+											<button type="submit" class="btn btn-danger" id="deleteBtn">저장취소</button>
+											<button type="button" class="btn btn-warning" id="rprtBtn"> 정산자료생성</button>
+											<button type="button" class="btn btn-danger" id="rprtCcBtn"> 정산자료생성 취소</button>
+											<button type="submit" class="btn btn-primary" id="excelBtn">EDI 업로드자료받기</button>
+											<%else%>
+											<button type="button" class="btn btn-default" id="alertBtn">EDI 업로드자료받기</button>
+											<%End if%>
+										<%End if%>
+									</td> 
+								</tr>
+							</table>
+					</div>
+					<br>
+					<div class="left_list mt20">
+						<table width="100%">
+								<caption>4대보험 상실신고</caption>
+								<colgroup>
+									<col style="width:2%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+									<col style="width:5%;">
+								</colgroup>
+								<tr>
+									<th colspan='9'>공통</th>
+									<th colspan='2'>연금</th>
+									<th colspan='6'>건강</th>
+									<th colspan='2'>고용 & 산재</th>
+								</tr>
+								<tr>
+									<th><input type='checkbox' id='checkall' /></th>
+									<th>사원번호</th>
+									<th>성명</th>
+									<th>주민번호</th>
+									<th>입사일자</th>
+									<th>퇴사일자</th>
+									<th>전화번호<br>(회사대표)</th>
+									<th>상실일자<br>(퇴사일 다음날)</th>
+									<th>당해년도보수총액</th>
+									<th>상실부호</th>
+									<th>초일취득,당월상실자납부여부</th>
+									<th>상실부호</th>
+									<th>퇴직전3개월평균보수</th>
+									<th>당해연도산정월수</th>
+									<th>전년도정산구분</th>
+									<th>전년도보수총액</th>
+									<th>전년도산정월수</th>
+									<th>상실사유</th>
+									<th>구체적상실사유</th>
+								</tr>
+							<%
+							If Rs.EOF and Rs.BOF Then
+							%>
+							<tr>
+								<td class="text-center" colspan="27">자료가 없습니다.</td>
+							</tr>
+							<% 
+							Else
+							RowCnt = 1
+								While Not Rs.EOF
+emplInsrLossOfCode=Rs("emplInsrLossOfCode")
+emplInsrCncr=Rs("emplInsrCncr")
+	If emplInsrLossOfCode="" Then
+	emplInsrLossOfCode="11"
+	End if
+	If emplInsrCncr="" Then
+	emplInsrCncr="01 다른 직장으로 옮기기 위해 이직한 경우"
+	End If
+indsAcdnInsrLossOfCode=Rs("emplInsrLossOfCode")
+indsAcdnInsrCncr=Rs("emplInsrCncr")
+	If indsAcdnInsrLossOfCode="" Then
+	indsAcdnInsrLossOfCode="11"
+	End if
+	If indsAcdnInsrCncr="" Then
+	indsAcdnInsrCncr="01 다른 직장으로 옮기기 위해 이직한 경우"
+	End If
+
+hltInsLastYearPay=Rs("hltInsLastYearPay")
+	If hltInsLastYearPay="0" Then
+	hltInsLastYearSStlm="0"
+	Else
+	hltInsLastYearSStlm="2"
+	End if
+							%>	
+								<tr>
+									<!--공통 체크박스-->
+													
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='hidden' name='YearPayTemp' id='YearPayTemp' value='<%=Rs("YearPay_Temp")%>'>
+									<input type='checkbox' id='checkbox' name='checkbox' value='<%=Rs("cmpCd")%>'>
+									</td>
+									<!-- 공통 사원번호  -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("empCd")%></td>
+									<!-- 공통 성명 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("nmKrn")%></td>
+									<!-- 공통 주민번호 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("idNmb")%></td>
+									<!-- 공통 입사일자 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("Enter_Date")%>	</td>
+									<!-- 공통 퇴사일자 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("Retire_Date")%></td>
+									<!-- 공통 전화번호(회사대표) -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("Com_Tel")%></td>
+									<!-- 상실이자 (퇴사일 다음날) -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("dataOfLoss")%></td>
+									<!-- 당해년도 보수총액 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>><%=Rs("YearPay")%></td>
+									<!-- 연금 상실부호 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_j' id='lossOfPnsnCode<%=RowCnt%>' name='lossOfPnsnCode'<%If Rs("lossOfPnsnCode")="" Then%>value='03' <%else%> value='<%=Rs("lossOfPnsnCode")%>'<%End if%> <% If Rs("saveYn") <> "Y" Then%>onclick="javascript:openPop('lossOfPnsnCode',<%=RowCnt%>);"<%else%>  readonly<%End if%>>
+									</td>
+									<!-- 연금 초일취득,당월상실자납부여부 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_j' id='erndTheFrstDay<%=RowCnt%>' name='erndTheFrstDay'<%If Rs("erndTheFrstDay")="" And Right(Rs("Enter_Date"),2) ="01" Then%>value='1'<%ElseIf Rs("erndTheFrstDay")="" And Right(Rs("Enter_Date"),2) <>"01" Then%> value='2' <%else%> value='<%=Rs("erndTheFrstDay")%>'<%End if%>  <% If Rs("saveYn") <> "Y" Then%>onclick="javascript:openPop('erndTheFrstDay',<%=RowCnt%>);"<%else%>  readonly<%End if%>>
+									</td>
+									<!-- 건강 상실부호 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_j' id='hltInsLossOfCode<%=RowCnt%>' name='hltInsLossOfCode' <%If Rs("hltInsLossOfCode")="" then%>value='01'<%else%> value='<%=Rs("hltInsLossOfCode")%>'<%End if%>  <% If Rs("saveYn") <> "Y" Then%>onclick="javascript:openPop('hltInsLossOfCode',<%=RowCnt%>);"<%else%>  readonly<%End if%>>
+									</td>
+									<!-- 건강 퇴직전 3개월 평균보수 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_s' id='hltIns3mAvgPay' name='hltIns3mAvgPay' value='<%=Rs("hltIns3mAvgPay")%>'readonly>
+									</td>
+									<!-- 건강 당해연도 산정월수 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_s' id='hltInsNowYearMonth' name='hltInsNowYearMonth' value='<%=Rs("hltInsNowYearMonth")%>'readonly>
+									</td>
+									<!-- 건강 전년도 정산구분 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_j' id='hltInsLastYearSStlm<%=RowCnt%>' name='hltInsLastYearSStlm' value='<%=hltInsLastYearSStlm%>'  <% If Rs("saveYn") <> "Y" Then%>onclick="javascript:openPop('hltInsLastYearSStlm',<%=RowCnt%>);"<%else%>  readonly<%End if%>>
+									</td>
+									<!--건강 전년도 보수총액-->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_s' id='hltInsLastYearPay' name='hltInsLastYearPay' value='<%=Rs("hltInsLastYearPay")%>'readonly>
+									</td>
+									<!-- 전년도 산정월수 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_s' id='hltInsLastYearMonth' name='hltInsLastYearMonth' value='<%=Rs("hltInsLastYearMonth")%>'readonly>
+									</td>
+									<!-- 고용&산재 상실사유 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_j' id='emplInsrLossOfCode<%=RowCnt%>' name='emplInsrLossOfCode' value='<%=emplInsrLossOfCode%>'  <% If Rs("saveYn") <> "Y" Then%>onclick="javascript:openPopGy('emplInsrLossOfCode','emplInsrCncr',<%=RowCnt%>);"<%else%>  readonly<%End if%>>
+									</td>
+									<!-- 고용&산재 구체적상실사유 -->
+									<td<% If Rs("saveYn") = "Y" Then%> style="background-color:#cccccc"<%End if%>>
+									<input type='text' class='input_s' id='emplInsrCncr<%=RowCnt%>' name='emplInsrCncr' value='<%=emplInsrCncr%>'>
+									</td>
+
+									
+								</tr>
+							<%
+									Rs.MoveNext
+									RowCnt = RowCnt + 1
+								Wend
+							End If
+							
+							Rs.Close
+							Set Rs = Nothing
+
+							%>
+							<input type='hidden' id='tdArr' name='tdArr' value=''>
+							</table>
+					</div>
+
+					</div>
+
+					  </form>
+					  <form name="delform" action="aa31_del_ok.kmf" method="post" >
+
+							<input type="hidden" id="deltdArr" name="deltdArr" value="">
+							<input type="hidden" id="searchChk" name="searchChk" value="<%=searchChk%>">
+
+					  </form>
+					  <form name="rform" action="aa31_rpt_ok.kmf" method="post">
+							<input type="hidden" id="tdArr2" name="tdArr2" value="">
+					  </form>
+					  <form name="fform" action="/down/Sub03/Excel/aa003.kmf" method="post"target="w">
+							<input type="hidden" id="excelArr" name="excelArr" value="">
+					  </form>
+					  <form name="fform2" action="/down/Sub03/Excel/aa004.kmf" method="post"target="w">
+							<input type="hidden" id="excelArr2" name="excelArr2" value="">
+					  </form>
+		
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Submit_Date').monthpicker(options);
+
+   $('#btn_Submit_Date').bind('click', function () {
+      $('#Submit_Date').monthpicker('show');
+   });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Submit_Date {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+		<script language="JavaScript">
+<!--
+
+		$("#selectBtn").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			var prvyymm = $('#Submit_Date').val();
+
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var lossOfPnsnCode = tr.children().find($("[id^='lossOfPnsnCode']")).val();
+				var erndTheFrstDay = tr.children().find($("[id^='erndTheFrstDay']")).val();
+				var hltInsLossOfCode = tr.children().find($("[id^='hltInsLossOfCode']")).val();
+				var hltIns3mAvgPay = tr.children().find($("[id^='hltIns3mAvgPay']")).val();
+				var hltInsNowYearMonth = tr.children().find($("[id^='hltInsNowYearMonth']")).val();
+				var hltInsLastYearSStlm = tr.children().find($("[id^='hltInsLastYearSStlm']")).val();
+				var hltInsLastYearPay = tr.children().find($("[id^='hltInsLastYearPay']")).val();
+				var hltInsLastYearMonth = tr.children().find($("[id^='hltInsLastYearMonth']")).val();
+				var emplInsrLossOfCode = tr.children().find($("[id^='emplInsrLossOfCode']")).val();
+				var emplInsrCncr = tr.children().find($("[id^='emplInsrCncr']")).val();
+				var indsAcdnInsrLossOfCode = tr.children().find($("[id^='indsAcdnInsrLossOfCode']")).val();
+				var indsAcdnInsrCncr = tr.children().find($("[id^='indsAcdnInsrCncr']")).val();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				var YearPayTemp = tr.children().find($("[id^='YearPayTemp']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var aa = td.eq(1).text()
+				var a = td.eq(3).text()
+				var b = prvyymm
+				var c = td.eq(5).text()
+				var d = td.eq(6).text()
+				var e = td.eq(7).text()
+				var f = YearPayTemp
+				var g = td.eq(9).text()
+				var z = td.eq(10).text()
+				var h = lossOfPnsnCode
+				var i = erndTheFrstDay
+				var j = hltInsLossOfCode
+				var k = hltIns3mAvgPay
+				var l = hltInsNowYearMonth
+				var m = hltInsLastYearSStlm
+				var n = hltInsLastYearPay
+				var o = hltInsLastYearMonth
+				var p = emplInsrLossOfCode
+				var q = emplInsrCncr
+				var r = indsAcdnInsrLossOfCode
+				var s = indsAcdnInsrCncr
+				var cmpCd = cmpCd
+
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(aa);
+				tdArr.push(a);
+				tdArr.push(b);
+				tdArr.push(c);
+				tdArr.push(d);
+				tdArr.push(e);
+				tdArr.push(f);
+				tdArr.push(g);
+				tdArr.push(h);
+				tdArr.push(i);
+				tdArr.push(j);
+				tdArr.push(k);
+				tdArr.push(l);
+				tdArr.push(m);
+				tdArr.push(n);
+				tdArr.push(o);
+				tdArr.push(p);
+				tdArr.push(q);
+				tdArr.push(r);
+				tdArr.push(s);
+				$('#tdArr').val(tdArr);
+				
+				console.log(tdArr);
+				//console.log("b : " + b);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+				//console.log("YearPayTemp : " + YearPayTemp);
+
+			});
+
+			//$(function(){
+			//alert(tdArr);
+			//});
+			//$.post("aa21_ok.kmf",{tdArr});
+			$.ajaxSettings.traditional = true;
+			$.ajax({
+				type:"POST",
+				url: "aa31_ok.kmf",
+				data: {'tdArr' : encodeURI(tdArr)},
+				success:function() {
+					Nform.submit();
+					alert("저장완료.");
+					
+					},
+					 error:function(request,status,error){
+					alert("error:"+error);
+				   }
+			});
+
+
+		});
+
+		$("#deleteBtn").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var lossOfPnsnCode = tr.children().find($("[id^='lossOfPnsnCode']")).val();
+				var erndTheFrstDay = tr.children().find($("[id^='erndTheFrstDay']")).val();
+				var hltInsLossOfCode = tr.children().find($("[id^='hltInsLossOfCode']")).val();
+				var hltIns3mAvgPay = tr.children().find($("[id^='hltIns3mAvgPay']")).val();
+				var hltInsNowYearMonth = tr.children().find($("[id^='hltInsNowYearMonth']")).val();
+				var hltInsLastYearSStlm = tr.children().find($("[id^='hltInsLastYearSStlm']")).val();
+				var hltInsLastYearPay = tr.children().find($("[id^='hltInsLastYearPay']")).val();
+				var hltInsLastYearMonth = tr.children().find($("[id^='hltInsLastYearMonth']")).val();
+				var emplInsrLossOfCode = tr.children().find($("[id^='emplInsrLossOfCode']")).val();
+				var emplInsrCncr = tr.children().find($("[id^='emplInsrCncr']")).val();
+				var indsAcdnInsrLossOfCode = tr.children().find($("[id^='indsAcdnInsrLossOfCode']")).val();
+				var indsAcdnInsrCncr = tr.children().find($("[id^='indsAcdnInsrCncr']")).val();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				var YearPayTemp = tr.children().find($("[id^='YearPayTemp']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var aa = td.eq(1).text()
+				var a = td.eq(3).text()
+				var b = td.eq(4).text()
+				var c = td.eq(5).text()
+				var d = td.eq(6).text()
+				var e = td.eq(7).text()
+				var f = YearPayTemp
+				var g = td.eq(9).text()
+				var z = td.eq(10).text()
+				var h = lossOfPnsnCode
+				var i = erndTheFrstDay
+				var j = hltInsLossOfCode
+				var k = hltIns3mAvgPay
+				var l = hltInsNowYearMonth
+				var m = hltInsLastYearSStlm
+				var n = hltInsLastYearPay
+				var o = hltInsLastYearMonth
+				var p = emplInsrLossOfCode
+				var q = emplInsrCncr
+				var r = indsAcdnInsrLossOfCode
+				var s = indsAcdnInsrCncr
+				var cmpCd = cmpCd
+
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(aa);
+				tdArr.push(a);
+				tdArr.push(b);
+				tdArr.push(c);
+				tdArr.push(d);
+				tdArr.push(e);
+				tdArr.push(f);
+				tdArr.push(g);
+				tdArr.push(h);
+				tdArr.push(i);
+				tdArr.push(j);
+				tdArr.push(k);
+				tdArr.push(l);
+				tdArr.push(m);
+				tdArr.push(n);
+				tdArr.push(o);
+				tdArr.push(p);
+				tdArr.push(q);
+				tdArr.push(r);
+				tdArr.push(s);
+				$('#deltdArr').val(tdArr);
+				
+				console.log(tdArr);
+				//console.log("b : " + b);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+				//console.log("YearPayTemp : " + YearPayTemp);
+
+			});
+
+			//$(function(){
+			//alert(tdArr);
+			//});
+			//$.post("aa21_ok.kmf",{tdArr});
+			$.ajaxSettings.traditional = true;
+			$.ajax({
+				type:"POST",
+				url: "aa31_del_ok.kmf",
+				data: {'tdArr' : encodeURI(tdArr)},
+				success:function() {
+					delform.submit();
+					alert("저장 취소 완료.");
+					
+					},
+					 error:function(request,status,error){
+					alert("error:"+error);
+				   }
+			});
+
+
+		});
+							$("#alertBtn").click(function(){ 
+							alert("신고자 조회후 작업 바랍니다.");
+
+							});
+		$("#rprtBtn").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var lossOfPnsnCode = tr.children().find($("[id^='lossOfPnsnCode']")).val();
+				var erndTheFrstDay = tr.children().find($("[id^='erndTheFrstDay']")).val();
+				var hltInsLossOfCode = tr.children().find($("[id^='hltInsLossOfCode']")).val();
+				var hltIns3mAvgPay = tr.children().find($("[id^='hltIns3mAvgPay']")).val();
+				var hltInsNowYearMonth = tr.children().find($("[id^='hltInsNowYearMonth']")).val();
+				var hltInsLastYearSStlm = tr.children().find($("[id^='hltInsLastYearSStlm']")).val();
+				var hltInsLastYearPay = tr.children().find($("[id^='hltInsLastYearPay']")).val();
+				var hltInsLastYearMonth = tr.children().find($("[id^='hltInsLastYearMonth']")).val();
+				var emplInsrLossOfCode = tr.children().find($("[id^='emplInsrLossOfCode']")).val();
+				var emplInsrCncr = tr.children().find($("[id^='emplInsrCncr']")).val();
+				var indsAcdnInsrLossOfCode = tr.children().find($("[id^='indsAcdnInsrLossOfCode']")).val();
+				var indsAcdnInsrCncr = tr.children().find($("[id^='indsAcdnInsrCncr']")).val();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				var YearPayTemp = tr.children().find($("[id^='YearPayTemp']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var aa = td.eq(1).text()
+				var a = td.eq(3).text()
+				var b = td.eq(4).text()
+				var c = td.eq(5).text()
+				var d = td.eq(6).text()
+				var e = td.eq(7).text()
+				var f = YearPayTemp
+				var g = td.eq(9).text()
+				var z = td.eq(10).text()
+				var h = lossOfPnsnCode
+				var i = erndTheFrstDay
+				var j = hltInsLossOfCode
+				var k = hltIns3mAvgPay
+				var l = hltInsNowYearMonth
+				var m = hltInsLastYearSStlm
+				var n = hltInsLastYearPay
+				var o = hltInsLastYearMonth
+				var p = emplInsrLossOfCode
+				var q = emplInsrCncr
+				var r = indsAcdnInsrLossOfCode
+				var s = indsAcdnInsrCncr
+				var cmpCd = cmpCd
+
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(aa);
+				tdArr.push(a);
+				tdArr.push(b);
+				tdArr.push(c);
+				tdArr.push(d);
+				tdArr.push(e);
+				tdArr.push(f);
+				tdArr.push(g);
+				tdArr.push(h);
+				tdArr.push(i);
+				tdArr.push(j);
+				tdArr.push(k);
+				tdArr.push(l);
+				tdArr.push(m);
+				tdArr.push(n);
+				tdArr.push(o);
+				tdArr.push(p);
+				tdArr.push(q);
+				tdArr.push(r);
+				tdArr.push(s);
+				tdArr.push("rprt");
+				$('#tdArr2').val(tdArr);
+				
+				console.log(tdArr);
+				//console.log("b : " + b);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+				//console.log("YearPayTemp : " + YearPayTemp);
+
+			});
+
+			//$(function(){
+			//alert(tdArr);
+			//});
+			//$.post("aa21_ok.kmf",{tdArr});
+			$.ajaxSettings.traditional = true;
+			$.ajax({
+				type:"POST",
+				url: "aa31_rpt_ok.kmf",
+				data: {'tdArr2' : encodeURI(tdArr)},
+				success:function() {
+					alert("저장완료1.");
+					
+					},
+					 error:function(request,status,error){
+					alert("error:"+error);
+				   }
+			});
+
+
+		});
+
+		$("#rprtCcBtn").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var lossOfPnsnCode = tr.children().find($("[id^='lossOfPnsnCode']")).val();
+				var erndTheFrstDay = tr.children().find($("[id^='erndTheFrstDay']")).val();
+				var hltInsLossOfCode = tr.children().find($("[id^='hltInsLossOfCode']")).val();
+				var hltIns3mAvgPay = tr.children().find($("[id^='hltIns3mAvgPay']")).val();
+				var hltInsNowYearMonth = tr.children().find($("[id^='hltInsNowYearMonth']")).val();
+				var hltInsLastYearSStlm = tr.children().find($("[id^='hltInsLastYearSStlm']")).val();
+				var hltInsLastYearPay = tr.children().find($("[id^='hltInsLastYearPay']")).val();
+				var hltInsLastYearMonth = tr.children().find($("[id^='hltInsLastYearMonth']")).val();
+				var emplInsrLossOfCode = tr.children().find($("[id^='emplInsrLossOfCode']")).val();
+				var emplInsrCncr = tr.children().find($("[id^='emplInsrCncr']")).val();
+				var indsAcdnInsrLossOfCode = tr.children().find($("[id^='indsAcdnInsrLossOfCode']")).val();
+				var indsAcdnInsrCncr = tr.children().find($("[id^='indsAcdnInsrCncr']")).val();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				var YearPayTemp = tr.children().find($("[id^='YearPayTemp']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var aa = td.eq(1).text()
+				var a = td.eq(3).text()
+				var b = td.eq(4).text()
+				var c = td.eq(5).text()
+				var d = td.eq(6).text()
+				var e = td.eq(7).text()
+				var f = YearPayTemp
+				var g = td.eq(9).text()
+				var z = td.eq(10).text()
+				var h = lossOfPnsnCode
+				var i = erndTheFrstDay
+				var j = hltInsLossOfCode
+				var k = hltIns3mAvgPay
+				var l = hltInsNowYearMonth
+				var m = hltInsLastYearSStlm
+				var n = hltInsLastYearPay
+				var o = hltInsLastYearMonth
+				var p = emplInsrLossOfCode
+				var q = emplInsrCncr
+				var r = indsAcdnInsrLossOfCode
+				var s = indsAcdnInsrCncr
+				var cmpCd = cmpCd
+
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(aa);
+				tdArr.push(a);
+				tdArr.push(b);
+				tdArr.push(c);
+				tdArr.push(d);
+				tdArr.push(e);
+				tdArr.push(f);
+				tdArr.push(g);
+				tdArr.push(h);
+				tdArr.push(i);
+				tdArr.push(j);
+				tdArr.push(k);
+				tdArr.push(l);
+				tdArr.push(m);
+				tdArr.push(n);
+				tdArr.push(o);
+				tdArr.push(p);
+				tdArr.push(q);
+				tdArr.push(r);
+				tdArr.push(s);
+				tdArr.push("cancel");
+				$('#tdArr2').val(tdArr);
+				
+				console.log(tdArr);
+				//console.log("b : " + b);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+				//console.log("YearPayTemp : " + YearPayTemp);
+
+			});
+
+			//$(function(){
+			//alert(tdArr);
+			//});
+			//$.post("aa21_ok.kmf",{tdArr});
+			$.ajaxSettings.traditional = true;
+			$.ajax({
+				type:"POST",
+				url: "aa31_rpt_ok.kmf",
+				data: {'tdArr2' : encodeURI(tdArr)},
+				success:function() {
+					rform.submit();
+					alert("저장완료.");
+					
+					},
+					 error:function(request,status,error){
+					alert("error:"+error);
+				   }
+			});
+
+
+		});
+
+		$("#excelBtn").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var a = td.eq(1).text()
+				var b = td.eq(7).text()
+				var cmpCd = cmpCd
+				
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(a);
+				$('#excelArr').val(tdArr);
+				
+				console.log(tdArr);
+				console.log("a : " + a);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+			});
+			fform.action="/down/Sub03/Excel/aa003.kmf";
+			fform.submit();
+//$.ajaxSettings.traditional = true;
+//$.ajax({
+//	type:"POST",
+//	url: "/down/Sub03/Excel/aa003.kmf",
+//	data: {'excelArr' : encodeURI(tdArr)},
+//	success:function() {
+//		fform.submit();
+		//window.open("/down/Sub03/Excel/aa001.kmf","_blank");
+		
+//		},
+//	     error:function(request,status,error){
+//  /      alert("error:"+error);
+//       }
+//});
+//function eventSuccess(data)
+//			{
+//w.location.href="/down/Sub03/Excel/aa04.kmf";
+//			}
+		});
+
+		$("#excelBtn2").click(function(){ 
+			
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=checkbox]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var cmpCd = tr.children().find($("[id^='checkbox']")).val();
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+				
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var a = td.eq(1).text()
+				var b = td.eq(7).text()
+				var cmpCd = cmpCd
+				
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(cmpCd);
+				tdArr.push(a);
+				$('#excelArr2').val(tdArr);
+				
+				console.log(tdArr);
+				console.log("a : " + a);
+				//console.log("c : " + c);
+				//console.log("d : " + d);
+				//console.log("e : " + e);
+				//console.log("f : " + f);
+				//console.log("g : " + g);
+				//console.log("h : " + h);
+			});
+$.ajaxSettings.traditional = true;
+$.ajax({
+	type:"POST",
+	url: "/down/Sub03/Excel/aa004.kmf",
+	data: {'excelArr2' : encodeURI(tdArr)},
+	success:function() {
+		fform2.submit();
+		//window.open("/down/Sub03/Excel/aa001.kmf","_blank");
+		
+		},
+	     error:function(request,status,error){
+        alert("error:"+error);
+       }
+});
+//function eventSuccess(data)
+//			{
+//w.location.href="/down/Sub03/Excel/aa04.kmf";
+//			}
+		});
+
+$(function(){
+	$("#checkall").click(function(){
+		if($("#checkall").prop("checked")){
+			$("input[name=checkbox]").prop("checked",true);
+		//alert("AAA");
+		}else{
+			$("input[name=checkbox]").prop("checked",false);
+		//alert("BBB");
+		}
+
+	})
+});
+
+//-->
+</script>

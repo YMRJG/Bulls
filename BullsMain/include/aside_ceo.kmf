@@ -1,0 +1,154 @@
+<%
+sn = request.servervariables("script_name")
+ip = request.servervariables("remote_addr")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_haab where cmpCd='"&session("cmpCd")&"'"
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+cmpNm=Rs("cmpNm")
+End If
+Rs.close
+Set Rs = Nothing
+
+
+
+%>
+
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+
+        <div class="form-group">
+			<select Name = "cmpCd"  class="form-control">
+								<option><%=cmpNm%></option>
+			</select>
+        </div>
+		<ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+<%If  InStr(UCase(sn),"/SUB00/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s0010=""
+s0011=""
+s0020=""
+s0030=""
+s0040=""
+If  InStr(UCase(sn),"/SUB00/AA10") > 0 Then
+s0010="active"
+End if
+%>
+
+          
+            <a href="#"><i class="fa fa-handshake-o fa-fx"></i> <span>메인</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s0010%>"><a href="/SUB00/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 메인페이지</a></li>
+            <li class="<%=s0010%>"><a href="/SUB00/aa20.kmf"><i class="glyphicon glyphicon-menu-right"></i> 현황분석</a></li>
+            <!--<li class="<%'=s0030%>"><a href="/SUB00/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i> 자료실</a></li>-->
+          </ul>
+          
+        </li>
+
+<%If  InStr(UCase(sn),"/SUB08/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+<%
+s9910=""
+s9920=""
+s9930=""
+s9940=""
+s9950=""
+s9960=""
+If  InStr(UCase(sn),"/SUB99/AA10") > 0 Then
+s9910="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA20") > 0 Then
+s9920="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA30") > 0 Then
+s9930="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA40") > 0 Then
+s9940="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA50") > 0 Then
+s9950="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA60") > 0 Then
+s9960="active"
+End if
+
+'회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/
+sDef = ""
+sDef = sDef & " SELECT *,count(*) over() as cnt "
+sDef = sDef & " FROM	tbl_t_notice "
+sDef = sDef & " where delGu='N' and cmpCd='U001' and qForumID='A020'"
+'sDef = sDef & " order by ref desc,step asc"
+Set ooRs = dbcon.execute(sDef)
+ccnt=0
+If Not(ooRs.eof And ooRs.bof) Then
+ccnt=ooRs("cnt")
+End If
+ooRs.close
+Set ooRs = Nothing
+If ccnt = 0 Or isnull(ccnt) Then
+stat=""
+else
+stat="<span class='label label-danger pull-right'>"&ccnt&"</span>"
+End if
+
+%>
+<!--
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>마이페이지</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 공지사항<%=stat%></a></li>
+            <li class="<%=s9930%>"><a href="/Sub99/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의보기<%=stat1%></a></li>
+            <li class="<%=s9950%>"><a href="/Sub99/aa50.kmf"><i class="glyphicon glyphicon-menu-right"></i> 개인정보</a></li>
+            <li class="<%=s9940%>"><a href="/Sub99/aa40.kmf"><i class="glyphicon glyphicon-menu-right"></i> 비밀번호변경</a></li>
+            <li><a href="/Sub99/Logout.kmf"><i class="glyphicon glyphicon-menu-right"></i> 로그아웃</a></li>
+          </ul>
+-->
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>기타</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Logout.html"><i class="glyphicon glyphicon-menu-right"></i> 로그아웃</a></li>
+          </ul>		
+        </li>
+<%If ip="121.141.233.130" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span><%=sn%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의 관리</a></li>
+          </ul>
+        </li>
+<%End if%>
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

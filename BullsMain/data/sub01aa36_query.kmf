@@ -1,0 +1,85 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select Education_Sabun, Education_Naeyong, Education_Seq, Education_InOutGubun,"
+	sDef = sDef & "        Education_gigwan, Education_FromDate, Education_ToDate, Education_Time, Education_Biyong1,"
+	sDef = sDef & "        Education_Biyong2, Education_Biyong3, Education_Biyong4, Education_GoyDunggub, Education_Bigo,"
+	sDef = sDef & "        Education_InsertDate, Education_InsertSabun, Education_UpdateDate, Education_UPdateSabun,"
+	sDef = sDef & "        UseYn, A.nmKrn, Education_Etype, "
+	sDef = sDef & "        (Select fctNm from tbl_d_haac where cmpcd = '" & session("cmpCd") & "' and fctCd = A.fctcd and dprcd = A.dprcd ) as fctNm," 
+	sDef = sDef & "        (Select dprNm from tbl_m_haad where cmpcd = '" & session("cmpCd") & "' and dprCd = A.dprcd) as dprNm, "
+	sDef = sDef & "        count(*) over() as cnt "
+	sDef = sDef & "	 From tbl_t_baab A join tbl_d_Education B on A.cmpCd = B.cmpCd and A.empcd = B.Education_Sabun  "
+	sDef = sDef & " Where B.cmpCd = '"& session("cmpCd") &"'  "
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			dprNm=Rs("dprNm")
+			fctNm=Rs("fctNm")
+			Education_InOutGubun=Rs("Education_InOutGubun")
+			
+			If Education_InOutGubun = "1" Then 
+				Education_InOutGubun = "사내"
+			Else
+				Education_InOutGubun = "사외"
+			End If 
+
+			Education_Etype = Rs("Education_Etype")
+
+			If Education_Etype = "A001" Then 
+				Education_Etype = "수료"
+			ElseIf Education_Etype = "A002" Then 
+				Education_Etype = "미수료"
+			End If 
+			
+			nmKrn=Rs("nmKrn")
+			Education_Sabun=Rs("Education_Sabun")
+			Education_FromDate=Rs("Education_FromDate")
+			Education_ToDate=Rs("Education_ToDate")
+			Term = Education_FromDate & " ~ " & Education_ToDate
+
+			Education_Time=Rs("Education_Time")
+			Education_GoyDunggub=Rs("Education_GoyDunggub")
+		
+			Education_gigwan=Rs("Education_gigwan")
+			Education_Naeyong=Rs("Education_Naeyong")
+			Education_Biyong1=Rs("Education_Biyong1")
+			Education_Biyong2=Rs("Education_Biyong2")
+			Education_Biyong3=Rs("Education_Biyong3")
+			Education_Biyong4=Rs("Education_Biyong4")
+%>
+		 [
+			"<%=dprNm%>",
+			"<%=fctNm%>",
+			"<%=Education_InOutGubun%>",
+			"<%=Education_Etype%>",
+			"<%=nmKrn%>",
+			"<%=Term%>",
+			"<%=Education_Time%>",
+			"<%=Education_GoyDunggub%>",
+			"<%=Education_gigwan%>",
+			"<%=Education_Naeyong%>",
+			"<%=Education_Biyong1%>",
+			"<%=Education_Biyong2%>",
+			"<%=Education_Biyong3%>",
+			"<%=Education_Biyong4%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

@@ -1,0 +1,52 @@
+<%
+Process = MyRequest(Request("Process"),"x")
+Pay_Item_Seq_No = MyRequest(Request("Pay_Item_Seq_No"),"9")
+Seq_No = MyRequest(Request("Seq_No"),"x")
+Large_Code = MyRequest(Request("Large_Code"),"x")
+Small_Code = MyRequest(Request("Small_Code"),"x")
+Cal_Expr = MyRequest(Request("Cal_Expr"),"x")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			Count(*)"
+sDef = sDef & "	From"
+sDef = sDef & "			ASP_Common.dbo.TB7053"
+sDef = sDef & "	Where"
+sDef = sDef & "			Com_Code = '" & Com_Code & "'"
+sDef = sDef & "		and	Seq_No = '" & Seq_No & "'"
+sDef = sDef & "		and	Pay_Item_Seq_No = '" & Pay_Item_Seq_No & "'"
+sDef = sDef & "		and	Large_Code = '" & Large_Code & "'"
+sDef = sDef & "		and	Small_Code = '" & Small_Code & "'"
+	
+Set Rs = Dbcon.Execute (sDef)
+
+Dupl = Rs(0)
+
+Set Rs = Nothing
+
+If Process = "Insert" and Dupl <> "0" Then
+%>	
+<script langauge="javascript">
+alert("값이 중복되어 저장 하실 수 없습니다.");
+location.href = "aa32.exp?Pay_Item_Seq_No=<%=Pay_Item_Seq_No%>";
+</script>
+<%
+Else
+	sDef = ""
+	sDef = sDef & " Exec ASP_Common.dbo.Pr_TB7053 "
+	sDef = sDef & "					 '" & Com_Code & "'"
+	sDef = sDef & "					,'" & Seq_No & "'"
+	sDef = sDef & "					,'" & Pay_Item_Seq_No & "'"
+	sDef = sDef & "					,'" & Large_Code & "'"
+	sDef = sDef & "					,'" & Small_Code & "'"
+	sDef = sDef & "					,'" & Cal_Expr & "'"
+	sDef = sDef & "					,'" & Session("User_ID") & "'"
+	sDef = sDef & "					,'" & Process & "'"
+
+	Dbcon.Execute (sDef)
+End If
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<script langauge="javascript">
+location.href = "aa32.exp?Pay_Item_Seq_No=<%=Pay_Item_Seq_No%>";
+</script>

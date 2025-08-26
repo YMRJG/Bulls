@@ -1,0 +1,601 @@
+<%
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Fct = chkRequest(Request("Search_Fct"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+
+	If cmpCd ="" Then
+		cmpCd = Session("cmpCd") 
+	End If 
+
+	If (Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161") or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write "Display_Yn = " & Display_Yn & "<br>"
+	End if  
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	'cmpCd = Request("cmpCd")
+	'empCd = Request("empCd")
+	idx = Request("idx")
+
+	If idx = "" Then
+		idx = 0
+	End If
+
+	if page = "" then
+		page = 1
+	end if
+
+	sDef = ""
+	sDef = sDef & " Select a.empCd, a.nmKrn From tbl_t_baab a "
+	sDef = sDef & " Where a.cmpCd = '"& cmpCd & "' "
+	sDef = sDef & " and a.empCd = '" & empCd &"' "	
+'Response.write  sDef 
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Rs.close
+	Set Rs = Nothing
+
+	sDef = ""
+	sDef = sDef & " Select idx, cmpCd, refName, fctCd, dprCd, Contno, sDate, eDate, zip_code, Address, relation, hand_phone, property, deposit, regDate "
+	sDef = sDef & "	 From tbl_d_reference "
+	sDef = sDef & "	 Where cmpCd = '"& cmpCd & "' and idx = " & idx & " "
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+'Response.write "1111"
+		refName = Rs("refName")	
+		fctCd = Rs("fctCd")
+		dprCd = Rs("dprCd")
+		Contno = Rs("Contno")
+		sDate =Rs("sDate")
+		eDate =Rs("eDate")
+		zip_code =Rs("zip_code")
+		Address =Rs("Address")
+		relation =Rs("relation")
+		hand_phone =Rs("hand_phone")
+		property =Rs("property")
+		deposit =Rs("deposit")
+
+	Else
+'Response.write "2222"
+		refName = ""
+		fctCd = ""
+		dprCd = ""
+		Contno = ""
+		sDate = ""
+		eDate = ""
+		zip_code = ""
+		Address = ""
+		relation = ""
+		hand_phone = ""
+		property = ""
+		deposit = ""
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+	TmpDate = Now()
+
+	%>
+<script language="javascript">
+function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('area1').value = siNm;
+	//document.getElementById('area2').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	//alert(id);
+	/*id=getCookies("sid");
+	var _params={userId:id};
+	//alert(_params);
+	$.ajax({
+		type:"POST",
+		url: "/tmpLogin_Ok.kmf",
+		data: _params,
+		success:function() {
+			//alert('aa');
+			},
+		error:function(request,status,error){
+			alert("오류가 발생 했습니다");
+		   }
+	});	*/
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#area1").val(siNm);
+			$("#area2").val(sggNm);
+			$("#"+zip).val(zipNo);
+} 
+function jusoCallBack1(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+	//document.getElementById(addr1).value = roadFullAddr;
+	//document.getElementById(addr2).value = addrDetail; 		
+	//document.getElementById('area1').value = siNm;
+	//document.getElementById('area2').value = sggNm;
+	//document.getElementById(zip).value = zipNo;
+	searchAddressToCoordinate(roadFullAddr);
+			$("#"+addr1).val(roadFullAddr);
+			$("#"+addr2).val(addrDetail);
+			$("#"+zip).val(zipNo);
+} 
+
+/*주소로 좌표 얻기 */
+function searchAddressToCoordinate(address) {
+  naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],
+      point = new naver.maps.Point(item.x, item.y);
+	  $('#xCoordi').val(item.x);
+	  $('#yCoordi').val(item.y);
+	//alert(item.x+':'+item.y);
+    if (item.roadAddress) {
+      htmlAddresses.push('[도로명 주소] ' + item.roadAddress);
+    }
+
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      '<h4 style="margin-top:5px;">검색 주소 : '+ address +'</h4><br />',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+    map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+	function Row_New() {
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			//form.empCd.value = "";
+			form.Process.value = "New";
+			form.action = "aaF81.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save() {
+
+		if(form.refName.value == "") {
+			alert("보증인 입력은 필수입니다");
+			form.refName.focus();
+			return;
+		}
+
+		if(form.contno.value == "") {
+			alert("증권번호 입력은 필수입니다");
+			form.contno.focus();
+			return;
+		}
+
+		if(form.sDate.value == "") {
+			alert("보증기간 입력은 필수입니다");
+			form.sDate.focus();
+			return;
+		}
+
+		if(form.eDate.value == "") {
+			alert("보증기간 입력은 필수입니다");
+			form.eDate.focus();
+			return;
+		}
+
+		if(form.deposit.value == "") {
+			alert("보증기간 입력은 필수입니다");
+			form.deposit.focus();
+			return;
+		}		
+	
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "aa81_ok.kmf";
+			form.Process.value = "Insert";
+			form.submit();
+			return;
+		}
+	}
+
+	function Row_Delete() {
+		if(confirm("교육정보를 삭제 하시겠습니까?")) {
+			form.Process.value = "Delete";
+			form.action = "aa81_ok.kmf";
+			form.submit();
+			return;
+  		}
+	}
+
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+
+	function CheckOUT() {
+		if (document.form.Work_State.value != "A005") {
+			document.form.Retire_Date.value = "";
+			document.form.Retire_Date.disabled = true;
+		}else if (document.form.Work_State.value == "A005") {
+			document.form.Retire_Date.disabled = false;
+		}
+	}
+
+	function Cng_FacCode() {
+		if(form.dprCd.value!="") {
+			var arr_DFcode = form.dprCd.value.split("/");
+			var FClen = form.fctCd.length;
+				for(i=0;i<FClen;i++) {
+					if(arr_DFcode[1]==form.fctCd.options[i].value) {
+						form.fctCd.options[i].selected = true;
+						return;
+					}
+			}
+		}
+	}
+
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa81_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	//function goPopup(zip_name, address_name){ 
+	//	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	//}
+function goPopup(val,val1,val2){
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+
+</script>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>신원보증사항 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">신원보증사항</li>
+      </ol>
+   </section>
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+           <div class="box">
+<!--#include file="tab.kmf"-->	
+<!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<ul class="btn_area">
+					<form name="form" action="aaF81.kmf" method="post">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+					<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+					<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+						<li class="right" style="width:100%">
+						<div class="tb_list">
+							<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:30%;">
+								<col style="width:20%;">
+								<col style="width:30%;">
+							</colgroup>
+							<tbody>
+								<tr>
+									<th class="text_blue1 text_bold" height="30">사번*</th>
+									<td>
+										<%=empCd%>
+										<input type="hidden" class="input_s_60" name="empCd" value="<%=empCd%>">
+									</td>
+									<th class="text_blue1 text_bold">성명</th>
+									<td>
+										<%=nmKrn%>
+										<input type="hidden" class="input_s" name="nmKrn" value="<%=nmKrn%>">
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">보증인* (보증보험 : 보험회사명)</th>
+									<td colspan="3">
+										<input type="text" class="form-control" name="refName" value="<%=refName%>">
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">증권번호 (인보증 : 주민등록번호)</th>
+									<td  colspan="3">
+										<input type="text" name="contno" class="form-control" value="<%=contno%>" size="30">
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">보증기간*</th>
+									<td>
+										<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="gaindate" id="gaindate" maxlength="10" value="<%=gaindate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group --> ~ 
+											<!-- Date -->
+										  <div class="form-group">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="gaindate" id="gaindate" maxlength="10" value="<%=gaindate%>" onblur="focusout()">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+										  <!-- /.form group -->	
+									</td>
+									<th class="text_blue1 text_bold">관계</th>
+									<td>
+										<select name="relation" class="form-control">
+											<option value=""></option>
+				<%
+												sDef = ""
+												sDef = sDef & " Select smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " Where lrgCd='fmlRela' "
+												sDef = sDef & "	and cmpCd = 'Pubc'"
+												
+												Set Rs1 = Dbcon.Execute(sDef)							
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+				%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <% If relation = Trim(Rs1("smlCd")) Then Response.Write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+				<%
+													Rs1.MoveNext
+													Wend
+											
+												End If
+											
+												Set Rs1 = Nothing
+											%>
+										</select>    
+									</td>
+								</tr>
+								<tr>
+									<th class="text_blue1 text_bold">보증금액</th>
+									<td><input type="text" id="deposit" class="form-control" name="deposit" maxlength="10" value="<%=deposit%>""></td>
+									<th class="text_blue1 text_bold">재산세</th>
+									<td>
+										<input type="text" id="property"class="form-control" name="property" maxlength="10" value="<%=property%>"">
+									</td>
+								</tr>     
+								<tr>
+									<th class="text_blue1 text_bold">전화번호</th>
+									<td colspan="3"><input type="text" id="hand_phone" class="form-control" name="hand_phone" maxlength="18" value="<%=hand_phone%>"></td>
+								</tr>  
+								<tr>
+									<th class="text_blue1 text_bold">우편번호</th>
+									<td>
+										<!--
+										<input type="text" class="input_s_40" ID="Zip_Code" name="Zip_Code" value="<%=Zip_Code%>"> 
+										 <a href="javascript:void();" Onclick="goPopup('Zip_Code','Address');"><button type="button" class="btn_blue_s"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 검색</button></a>
+										-->
+										<div class="row">
+											<div class="col-xs-8">
+												<input type="text" class="form-control" ID="Zip_Code" name="Zip_Code" value="<%=Zip_Code%>">
+											</div>	
+											<a href="#" Onclick="goPopup('Zip_Code','Address','Address1');">
+												<!--<button type="button" class="btn_blue_s"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 검색</button>-->
+												<a href="javascript:void();" Onclick="goPopup('Zip_Code','Address','Address1');"><button type="button" class="btn btn-default">검색</button></a>
+											</a>
+										</div>										
+									</td>
+									<th class="text_blue1 text_bold">주소</th>
+									<td ><input type="text" class="form-control" ID="Address" name="Address" value="<%=Address%>"></td>
+								</tr>
+							
+							</tbody>
+							</table>
+						</li>
+					</ul>
+					<%
+						
+						sDef = ""
+						sDef = sDef & " Select idx, cmpCd, refname, fctCd, dprCd, Contno, sDate, eDate, zip_code, Address, relation, hand_phone, property, deposit, UseYn, regDate "
+						sDef = sDef & "   From tbl_d_reference "
+						sDef = sDef & "  Where cmpCd = '"& cmpCd &"' and empCd='"&empCd&"'"
+
+						Set Rs = Dbcon.Execute (sDef)
+					%>
+					<br>	
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:6%">
+								<col style="width:10%">
+								<col style="">
+								<col style="width:9%">
+								<col style="width:12%">
+								<col style="width:12%">
+								<col style="width:9%">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>보증인</th>
+									<th>증권번호</th>
+									<th>보증기간</th>
+									<th>관계</th>
+									<th>전화번호</th>
+									<th>재산세</th>
+									<th>보증금액</th>
+								</tr>
+							</thead>
+						<tbody>
+							<%
+							If Rs.EOF and Rs.BOF Then
+							%>
+							<tr>
+								<td class="text-center" colspan="7">자료가 없습니다.</td>
+							</tr>
+							<% 
+							Else
+
+							Totalpage = Rs.pageCount
+							Rs.absolutepage = page
+							i = 1
+
+								While Not Rs.EOF and i <= Rs.pageSize
+							%>
+									<tr>
+										<td><a href="aaF81.kmf?idx=<%=Rs("idx")%>"><%=Rs("refname")%></a></td>
+										<td><%=Rs("Contno")%></td>
+										<td><%=Rs("sDate")%>~<%=Rs("eDate")%></td>
+										<td>
+											<%
+												sDef = ""
+												sDef = sDef & " Select smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " Where lrgCd='fmlRela' "
+												sDef = sDef & " and cmpCd = 'pubc' "	
+												sDef = sDef & " and smlCd = '"& Trim(Rs("relation")) & "' "	
+												Set Rs1 = Dbcon.Execute (sDef)
+
+												If Not(Rs1.eof) Then
+													Response.write Rs1("smlNm")
+												End If
+
+												Set Rs1 = Nothing
+											%>
+										</td>
+										<td>
+											<%=Rs("hand_phone")%>	
+										</td>
+										<td>
+											<%=Convert_FormatNumber(Rs("property"))%>	
+										</td>
+										<td>
+											<%=Convert_FormatNumber(Rs("deposit"))%>	
+										</td>
+									</tr>
+							<%
+									Rs.MoveNext
+												i = i + 1
+
+								Wend
+							End If
+						
+							'Set Rs = Rs.NextRecordSet
+
+							'TotalPage = Rs("PageCount")				
+							
+							Rs.Close
+							Set Rs = Nothing
+
+							%>
+						</tbody>
+						</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	 
+					<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">신규</button>
+					<button type="button" class="btn btn-success" onclick="javascript:Row_Save();">저장</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

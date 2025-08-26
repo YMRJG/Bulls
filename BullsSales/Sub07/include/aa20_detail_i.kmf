@@ -1,0 +1,221 @@
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	cusCd = chkRequest(Request("cusCd"),"x")
+	'cusRegiNo = chkRequest(Request("cusRegiNo"),"x")
+ 	
+	If cusCd = "" Then 
+		sDef = " Select"
+		sDef = sDef & "		right(max(cusCd),3)  as MAX_cusCd  "
+		sDef = sDef & " from tbl_m_haaa "
+		sDef = sDef & " where cmpCd = '" & cmpCd & "' "
+		'sDef = sDef & " and cusCd = '" & cusCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		cusCd = Rs("MAX_cusCd")+1
+
+		len_cusCd = Len(cusCd)
+		
+		If ( isnull(len_cusCd)  ) Then 	 
+			cusCd = "A001"
+		End If 
+
+		If ( len_cusCd = "1" Or len_cusCd = "") Then 	 
+			cusCd = "A00"&cusCd
+		ElseIf len_cusCd = "2" Then 
+			cusCd = "A0"&cusCd
+		End if 
+
+	Else
+		sDef = " select"
+		sDef = sDef & "		*"', managerBuseo, managerBuseo_nm "
+		sDef = sDef & " from tbl_m_haaa "
+		sDef = sDef & " where cmpCd = '" & cmpCd & "' "
+		sDef = sDef & " and cusCd = '" & cusCd & "' "
+ 
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.eof And Rs.bof) then
+
+		cusCd = rs("cusCd")
+		cusNm = rs("cusNm")
+		cusRegiNo = rs("cusRegiNo")
+		cusBossNm = rs("cusBossNm")
+		Manager = rs("Manager")
+		managerBuseo = rs("managerBuseo")
+		End if
+		'managerBuseo_nm = rs("managerBuseo_nm")
+
+	End If 
+ 
+	If Rs.EOF or Rs.BOF Then	 
+		Process = "Insert"
+	End If
+
+	Rs.close
+	Set Rs = Nothing
+%>
+<script language="javascript">
+	function Row_Save(){
+		if(sform.cusCd.value == "") {
+			alert("고객사 코드는 필수입력 항목입니다.");
+			sform.cusCd.focus();
+			return;
+		}
+
+		if(sform.cusNm.value == "") {
+			alert("고객사명은 필수입력 항목입니다.");
+			sform.cusNm.focus();
+			return;
+		}
+
+		if(sform.manager.value == "") {
+			alert("담당자는 필수입력 항목입니다.");
+			sform.manager.focus();
+			return;
+		}
+
+		if(confirm("고객사 코드 " + sform.cusCd.value + " (을)를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa20_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa20_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa20.kmf";
+		sform.submit();
+	}
+
+	function SearchPost(Zip_Code, Address) {
+		window.open("../Common_Files/SearchPost.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.fctBoss_Id1.value.length == 6) {
+				el.fctBoss_Id2.focus();
+			}
+		}
+		return;
+	}
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	} 
+
+	function sml_OnClick(f){ 
+		var frm = document.sform;
+		var target = document.getElementById("sml_selected");
+		
+		frm.sml_cd.value = f;
+		frm.sml_nm.value = target.options[target.selectedIndex].text;
+	}	
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>고객사관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">고객사관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa20_detail.kmf" method="post">
+   <input type="hidden" name="Process" value="<%=Process%>">
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<h2 class="page-header">*고객사관리</h2>
+					<div class="tb_list table-responsive">
+						<table>
+							<caption>기본설정</caption>
+							<colgroup>
+								<col style="width:15%;">
+								<col style="width:35%;">
+								<col style="width:15%;">
+								<col style="width:35%;">
+							</colgroup>
+							<tbody>
+							<tr align="center">
+								 
+								<th>고객사코드*</th>
+								<td>
+									<input size="4" class="form-control" name="cusCd" value="<%=cusCd%>" readonly maxlength="4" <%If cusCd <> "" Then Response.Write "readonly" End If%>>
+								</td>
+								<th>고객사명*</th>
+								<td>
+									<input size="16" class="form-control" name="cusNm" value="<%=cusNm%>">
+								</td>				
+							</tr>
+							<tr align="center">
+								<th>사업자등록번호</th>
+								<td>
+									<input size="13" class="form-control" name="cusRegiNo" value="<%=cusRegiNo%>" maxlength="12" onClick="return CheckSelect(this);" onKeyUp="return Check_Regi(this);">
+								</td>
+								<th>대표자</th>
+								<td>
+									<input size="13" class="form-control" name="cusBossNm" value="<%=cusBossNm%>">
+								</td> 
+							</tr>
+						 
+							<tr align="center">
+								<th>담당자*</span></td>
+								<td>
+									<input size="13" class="form-control" name="manager" value="<%=manager%>">
+								</td>				
+								<th>담당자 부서</td>
+								<td>
+									<input size="13" class="form-control" name="managerBuseo" value="<%=managerBuseo%>">
+								</td>
+							</tr>
+						 
+						</table>
+					</div>
+				 
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

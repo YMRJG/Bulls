@@ -1,0 +1,522 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 %>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=Content-Type content="text/html; chaRset=utf-8">
+</head>
+
+
+<%
+cmpCd = Session("cmpCd")
+Target_All = Request("Target_All")
+saupjang = "A" & Trim(right(session("userId"),3))
+docno = Trim(Request("docno"))
+Search_Dept = Trim(Request("Search_Dept"))
+fctCd = Trim(Request("fctCd"))
+BoardCd=request("BoardCd")
+
+GELE = Trim(Request("GELE"))
+CHANNEL = Trim(Request("CHANNEL"))
+SAUP = Trim(Request("SAUP"))
+JIJUM = Trim(Request("JIJUM"))
+allCnt = Request("allCnt")
+FromDate = Request("FromDate")
+ToDate = Request("ToDate")
+Gubun = Request("Gubun")
+
+chkCh1 = Request("chkCh1")
+chkCh2 = Request("chkCh2")
+chkCh3 = Request("chkCh3")
+chkCh4 = Request("chkCh4")
+chkCh5 = Request("chkCh5")
+chkCh6 = Request("chkCh6")
+chkCh7 = Request("chkCh7")
+chkCh8 = Request("chkCh8")
+
+subsql = Request("subsql")
+subsql2 = Request("subsql2")
+subsql3 = Request("subsql3")
+subsql4 = Request("subsql4")
+
+subSql = ""
+chkChYn1= ""
+chkChYn2= ""
+chkChYn3= ""
+chkChYn4= ""
+chkChYn5= ""
+chkChYn6= ""
+chkChYn7= ""
+chkChYn8= ""
+chkChYn9= ""
+chkChYn10= ""
+chkChYn11= ""
+
+If chkCh1 = "A001" Then
+	subSql = subSql & "'A001',"	
+	viewchk  ="1"
+	chkChYn1 = "Y"
+End If
+
+If chkCh2 = "A002" Then
+	subSql = subSql & "'A002',"	
+	viewchk  ="1"
+	chkChYn2 = "Y"
+End If
+
+If chkCh3 = "A003" Then
+	subSql = subSql & "'A003',"	
+	viewchk  ="1"
+	chkChYn3 = "Y"
+End If
+
+If chkCh4 = "A004" Then
+	subSql = subSql & "'A004',"	
+	viewchk  ="1"
+	chkChYn4 = "Y"
+End If
+
+If chkCh5 = "A005" Then
+	subSql = subSql & "'A005',"	
+	viewchk  ="1"
+	chkChYn5 = "Y"
+End If
+
+If chkCh6 = "A006" Then
+	subSql = subSql & "'A006',"	
+	viewchk  ="1"
+	chkChYn6 = "Y"
+End If
+
+If chkCh7 = "A007" Then
+	subSql = subSql & "'A007',"	
+	viewchk  ="1"
+	chkChYn7 = "Y"
+End If
+
+If chkCh8 = "A008" Then
+	subSql = subSql & "'A008',"	
+	viewchk  ="1"
+	chkChYn8 = "Y"
+End If
+
+If chkCh9 = "A009" Then
+	subSql = subSql & "'A009',"	
+	viewchk  ="1"
+	chkChYn9 = "Y"
+End If
+
+If chkCh10 = "A010" Then
+	subSql = subSql & "'A010',"	
+	viewchk  ="1"
+	chkChYn10 = "Y"
+End If
+
+If chkCh11 = "A011" Then
+	subSql = subSql & "'A011',"	
+	viewchk  ="1"
+	chkChYn11 = "Y"
+End If
+
+'If allCnt = "" Or allCnt = 370 Then
+'	allCnt = 0
+'End if
+
+'If Len(subsql) > 1 then
+'	subsql = subsql & "#$%"
+'	subsql = replace(subsql,",#$%","")
+'	subsql = "(" & subsql & ")"
+'End If
+
+If allCnt = "" Then
+	allCnt = 0
+End if
+
+ReDim arrChk(allCnt-1)
+
+If Len(subSql) > 1 Then
+	For i = 0 To allCnt - 1
+		arrChk(i) = Request("sachk" & i) '#
+		'Response.write arrChk(i) & "<--<br>"
+	Next
+	chkcnt1 = i
+End If 
+
+If chkcnt1 = "" Then
+	chkcnt1 = 0
+End If 
+	
+	tmpYear = Left(FromDate,4)
+
+	'일자로 주차 구하기
+	sDef =" "
+	sDef = sDef & " Select A.YEAR,A.WEEK, A.From_date, A.to_date "
+	sDef = sDef & "	from ( SELECT '"& tmpYear &"' AS YEAR ,CASE WHEN LEN(NUMBER + 1) = 1 THEN '0' + CAST(NUMBER + 1 AS VARCHAR) ELSE CAST(NUMBER + 1 AS VARCHAR) END AS WEEK , "
+	sDef = sDef & "	 'Week ' + CASE WHEN LEN(NUMBER + 1) = 1 THEN '0' + CAST(NUMBER + 1 AS VARCHAR) ELSE CAST(NUMBER + 1 AS VARCHAR) END AS WEEK_NM , "
+	sDef = sDef & "	 CONVERT(VARCHAR(10), DATEADD(DAY, - (DATEPART(DW, CONVERT(SMALLDATETIME, '"& tmpYear &"' + '-01-01') + (NUMBER * 7)) - 2), CONVERT(SMALLDATETIME, '"& tmpYear &"'+'-01-01') + (NUMBER * 7)), 120) AS FROM_DATE,"
+	sDef = sDef & "	 CONVERT(VARCHAR(10), DATEADD(DAY, - (DATEPART(DW, CONVERT(SMALLDATETIME, '"& tmpYear &"' + '-01-01') + (NUMBER * 7)) - 2), CONVERT(SMALLDATETIME, '"& tmpYear &"'+'-01-01') + (NUMBER * 7)+6), 120) AS TO_DATE "
+   sDef = sDef & "     FROM MASTER.DBO.SPT_VALUES WHERE TYPE = 'P' AND NUMBER < 52 "
+	sDef = sDef & "   ) A "
+	sDef = sDef & "where (a.From_date between '"& FromDate &"' and '"& ToDate &"') "
+	sDef = sDef & " or (a.to_date between '"& FromDate &"' and '"& ToDate &"')"
+
+	Set Rs = Server.CreateObject("ADODB.Recordset")
+'Response.write sdef & "<br>"
+'Response.End 
+	Rs.Open sDef, Dbcon, 1
+	Dim TermArrData
+	If Not Rs.EOF Then
+		TermArrData = Rs.GetRows()
+	Else
+		ReDim TermArrData(8,0)
+	End If
+	Rs.Close
+	Set Rs = Nothing
+
+	'조회시작일과 마지막날짜를 구함
+	tmpFromDate = TermArrData(2,0)
+	tmpToDate = TermArrData(3,Ubound(TermArrData, 2))
+'Response.write tmpFromDate & "^" & tmpToDate & "<--"
+'Response.End 
+
+	sDef =" "
+	sDef = sDef & "Select F.GELE, (select smlNm from tbl_m_hada where cmpCd = F.cmpCd and lrgCd = 'GELE' and smlCd = F.GELE) as GELENM, "
+	sDef = sDef & "		 F.CHANNEL, (select smlNm from tbl_m_hada where cmpCd = F.cmpCd and lrgCd = 'CHANNEL' and smlCd = F.CHANNEL) as CHANNELNM, "
+	sDef = sDef & "		 F.SAUP, (select smlNm from tbl_m_hada where cmpCd = F.cmpCd and lrgCd = 'SAUP' and smlCd = F.SAUP) as SAUPNM, "
+	sDef = sDef & "		 F.JIJUM, (select smlNm from tbl_m_hada where cmpCd = F.cmpCd and lrgCd = 'JIJUM' and smlCd = F.JIJUM) as JIJUMNM, "
+	
+	sDef = sDef & "		 F.cnt "
+	sDef = sDef & " From ( "
+	sDef = sDef & "	Select b.cmpcd, b.GELE, b.CHANNEL, b.SAUP, b.JIJUM, count(*) as cnt "		 
+	sDef = sDef & "	 from payroll.dbo.tbl_t_iabd A join tbl_t_baab B on A.cmpcd = B.cmpcd and A.empcd = B.empcd " 
+
+	sDef = sDef & " Where A.cmpCd ='" & cmpCd & "' and A.BoardCd = '" & BoardCd & "' " 
+
+	If Gubun ="1" Then
+		'####################################################################################################
+		'로그인한 관리자의 채널 권한을 가져온다.
+		'####################################################################################################
+		sDef2 =" "
+		sDef2 = sDef2 & "Select distinct CHANNEL, SAUP "
+		sDef2 = sDef2 & "  from tbl_t_manageC014 "
+		sDef2 = sDef2 & " where Userid = '"& Session("userId")  &"'"
+
+		Set Rs1 = Server.CreateObject("ADODB.Recordset")
+
+		Dim arrData3
+		Rs1.Open sDef2, Dbcon, 1
+		If Not Rs1.EOF Then
+			arrData3 = Rs1.GetRows()
+		Else
+			ReDim arrData3(8,0)
+		End If
+		Rs1.Close
+		Set Rs1 = Nothing
+
+		If GELE <> "" Then
+			sDef = sDef & "	and	b.GELE = 'A002' "
+		End If
+
+		subsql3="("
+		subsql4="("
+		For i = 0 To Ubound(arrData3, 2)
+			subsql3 = subsql3 & "'" & arrData3(0, i) &"',"
+			subsql4 = subsql4 & "'" & arrData3(1, i) &"',"
+		Next
+
+		subtmp = subsql3
+		subtmp = subtmp & "#$%"
+		subtmp = replace(subtmp,",#$%",")")
+		subtmp = replace(subtmp,"('')","")
+
+		'CHANNEL
+		If Len(subtmp) > 1 Then
+			sDef = sDef & "	and	b.CHANNEL in " & subtmp
+		End If
+
+		subtmp = subsql4
+		subtmp = subtmp & "#$%"
+		subtmp = replace(subtmp,",#$%",")")
+		subtmp = replace(subtmp,"('')","")
+
+		'SAUP
+		If Len(subtmp) > 1 Then
+			sDef = sDef & "	and	b.SAUP in " & subtmp
+		End if	
+
+	Else
+
+		If GELE <> "" Then
+			sDef = sDef & " and b.GELE = '"& GELE &"' "
+		End If
+
+		'CHANNEL
+		If Len(subsql) > 1 Then
+			If Right(subsql,1) = "," Then
+				subsql = subsql & "#$%"
+				subsql = replace(subsql,",#$%","")
+				sDef = sDef & "	and	b.CHANNEL in (" & subsql & ") "
+			Else
+				sDef = sDef & "	and	b.CHANNEL in (" & subsql & ") "
+			End if
+		End If
+
+		'SAUP
+		If Len(subsql2) > 1 Then
+			subsql2 = subsql2 & "#$%"
+			subsql2 = replace(subsql2,",#$%","")
+			sDef = sDef & "	and	b.SAUP in (" & subsql2 &")"
+		End if	
+
+		If JIJUM <> "" Then
+			sDef = sDef & " and b.JIJUM = '"& JIJUM &"' "
+		End If
+
+		If tmpFromDate <> "" And tmpToDate <> "" Then
+			sDef = sDef & "	and A.Submit_date between '"& tmpFromDate &"' And '"& tmpToDate &"' "
+		End If
+		
+	End if
+
+	sDef = sDef & "		group by b.cmpcd, b.GELE, b.CHANNEL, b.SAUP, b.JIJUM "
+	sDef = sDef & "	) F "
+	Set Rs = Server.CreateObject("ADODB.Recordset")
+
+'Response.write sdef & "<br>" & Gubun
+'Response.end
+
+	Dim arrData, arrData2
+	Rs.Open sDef, Dbcon, 1
+	If Not Rs.EOF Then
+		arrData = Rs.GetRows()
+	Else
+		ReDim arrData(8,0)
+	End If
+	Rs.Close
+	Set Rs = Nothing
+
+%>																																														
+
+<body link=blue vlink=purple class=xl24>
+<table border="1">
+	<tr>
+		<td width="80" align="center">거래처</td>
+		<td width="80" align="center">채널</td>
+		<td width="80" align="center">사업장</td>
+		<td width="80" align="center">지점</td>
+		<%For i = 0 To Ubound(TermArrData, 2)%>
+			<%'If i = 0 then%>
+				<!--<td width="80"><%=Mid(fromDate,6,2)%>/<%=right(fromDate,2)%>~<%=Mid(TermArrData(3,i),6,2)%>/<%=right(TermArrData(3,i),2)%></td>-->
+			<%'else%>
+  			   <td width="80"><%=Mid(TermArrData(2,i),6,2)%>/<%=right(TermArrData(2,i),2)%>~<%=Mid(TermArrData(3,i),6,2)%>/<%=right(TermArrData(3,i),2)%></td>
+			<%'End if%>
+		<%Next%>
+	</tr>
+<%
+	If arrData(0,0) = "" Then
+%>
+		<tr>
+			<td colspan="7">자료가 없습니다.</td> 
+		</tr>
+<%
+	Else
+		For i = 0 To Ubound(arrData, 2)
+	%>	
+			<tr>  
+				<td width="100" align="center"><%=arrData(1, i)%> </td>
+				<td width="100" align="center"><%=arrData(3, i)%></td>
+				<td width="100" align="center"><%=arrData(5, i)%></td>
+				<td width="100" align="center"><%=arrData(7, i)%></td>
+				<!-- 이미지셀 시작  -->
+				<%	
+					for h = 0 To Ubound(TermArrData, 2)
+
+							'해당셀에 사번이 몇명인지구별
+							sDef =" "
+							sDef = sDef & " Select distinct A.EmpCd " 
+							sDef = sDef & " from payroll.dbo.tbl_t_iabd A join tbl_t_baab B on A.cmpcd = B.cmpcd and A.empcd = B.empcd "
+							sDef = sDef & " Where A.cmpCd ='" & cmpCd & "'  "
+
+							If arrData(0, i) <> "" Then
+								sDef = sDef & " and b.GELE = '"& arrData(0, i) &"' "
+							End If
+
+							If arrData(2, i) <> "" Then
+								sDef = sDef & " and b.CHANNEL = '"& arrData(2, i) &"' "
+							End If
+
+							If arrData(4, i) <> "" Then
+								sDef = sDef & " and b.SAUP = '"& arrData(4, i) &"' "
+							End If
+
+							If arrData(6, i) <> "" Then
+								sDef = sDef & " and b.JIJUM = '"& arrData(6, i) &"' "
+							End If
+
+							Set Rs = Dbcon.Execute (sDef)
+							
+							EmpCnt = Rs.RecordCount
+							Empwidth = EmpCnt * 95
+							Rs.Close
+							Set Rs = Nothing
+								
+							sDef =" "
+							sDef = sDef & " Select A.submit_Date, A.empcd, isnull(A.qFileName,'') as qFileName, isnull(A.qFileName1,'') as qFileName1, isnull(A.qFileName2,'') as qFileName2, " '5
+							sDef = sDef & " isnull(A.qFileName3,'') as qFileName3, isnull(A.qFileName4,'') as qFileName4, isnull(A.qFileName5,'') as qFileName5," '8
+							sDef = sDef & " isnull(A.qFileName6,'') as qFileName6, isnull(A.qFileName7,'') as qFileName7, isnull(A.qFileName8,'') as qFileName8," '11
+							sDef = sDef & " isnull(A.qFileName9,'') as qFileName9 " '13
+							sDef = sDef & " from payroll.dbo.tbl_t_iabd A join tbl_t_baab B on A.cmpcd = B.cmpcd and A.empcd = B.empcd "
+							sDef = sDef & " Where A.cmpCd ='" & cmpCd & "' and A.BoardCd = '" & BoardCd & "' " 
+							sDef = sDef & "   and A.submit_Date between '" & TermArrData(2,h) & "' and '" & TermArrData(3,h) & "'  "
+							
+							If arrData(0, i) <> "" Then
+								sDef = sDef & " and b.GELE = '"& arrData(0, i) &"' "
+							End If
+
+							If arrData(2, i) <> "" Then
+								sDef = sDef & " and b.CHANNEL = '"& arrData(2, i) &"' "
+							End If
+
+							If arrData(4, i) <> "" Then
+								sDef = sDef & " and b.SAUP = '"& arrData(4, i) &"' "
+							End If
+
+							If arrData(6, i) <> "" Then
+								sDef = sDef & " and b.JIJUM = '"& arrData(6, i) &"' "
+							End If
+
+							sDef = sDef & " Order by A.empcd "
+		'Response.write sDef
+							'Set Rs = Dbcon.Execute (sDef)
+								
+							Set Rs = Server.CreateObject("ADODB.Recordset")
+							Rs.Open sDef, Dbcon, 1
+
+							If Not Rs.EOF Then
+								arrData2 = Rs.GetRows()
+							Else
+								ReDim arrData2(8,0)
+							End If
+							Rs.Close
+							Set Rs = Nothing
+						 %>
+
+
+						 <td width="100" height="<%=Empwidth%>" align="center">
+							<table>
+								<tr>
+								
+						 <%
+						 	If arrData2(0,0) = "" Then
+
+							Else
+									tmpEmp = arrData2(1, 0)
+									For k = 0 To Ubound(arrData2, 2)
+										
+										filename = "http://mbulls.paybell.kr/upload/" & cmpCd & "/" & Replace(Left(arrData2(0, k),7),"-","") & "/" & arrData2(2, k)
+										if tmpEmp <> arrData2(1, k) Then
+						  %>
+											</tr>
+											<tr>	
+						  <%
+										End If
+						   %>
+												<td align="center" width="80">
+													<div align="center">
+
+														<img src="http://mbulls.paybell.kr/upload/<%=cmpCd%>/<%=Replace(Left(arrData2(0, k),7),"-","")%>/<%=arrData2(2, k)%>" width="60" height="60" align="center">
+														<br>
+														<a href="<%=filename%>" target="_blank">
+															<font size="1"><b>[이미지]</b></font>
+														</a>
+													</div>
+												</td>
+							<%
+												If arrData2(3, k) <> "" Then
+												filename = "http://mbulls.paybell.kr/upload/" & cmpCd & "/" & Replace(Left(arrData2(0, k),7),"-","") & "/" & arrData2(3, k)
+							%>
+												<td align="center" width="80">
+													<div align="center">
+														<img src="http://mbulls.paybell.kr/upload/<%=cmpCd%>/<%=Replace(Left(arrData2(0, k),7),"-","")%>/<%=arrData2(3, k)%>" width="60" height="60" align="center">
+														<br>
+														<a href="<%=filename%>" target="_blank">
+															<b>[이미지]</b>
+														</a>
+													</div>
+												</td>
+							<%
+												End If
+												
+												If arrData2(4, k) <> "" Then
+												filename = "http://mbulls.paybell.kr/upload/" & cmpCd & "/" & Replace(Left(arrData2(0, k),7),"-","") & "/" & arrData2(4, k)
+							%>
+												<td align="center" width="80">
+													<div align="center">
+														<img src="http://mbulls.paybell.kr/upload/<%=cmpCd%>/<%=Replace(Left(arrData2(0, k),7),"-","")%>/<%=arrData2(4, k)%>" width="60" height="60" align="center">
+														<br>
+														<a href="<%=filename%>" target="_blank">
+															<b>[이미지]</b>
+														</a>
+													</div>
+												</td>
+							<%
+												End If
+
+												If arrData2(5, k) <> "" Then
+												filename = "http://mbulls.paybell.kr/upload/" & cmpCd & "/" & Replace(Left(arrData2(0, k),7),"-","") & "/" & arrData2(5, k)
+							%>
+												<td align="center" width="80">
+													<div align="center">
+														<img src="http://mbulls.paybell.kr/upload/<%=cmpCd%>/<%=Replace(Left(arrData2(0, k),7),"-","")%>/<%=arrData2(5, k)%>" width="60" height="60" align="center">
+														<br>
+														<a href="<%=filename%>" target="_blank">
+															<b>[이미지]</b>
+														</a>
+													</div>
+												</td>
+							<%
+												End If
+
+												If arrData2(6, k) <> "" Then
+												filename = "http://mbulls.paybell.kr/upload/" & cmpCd & "/" & Replace(Left(arrData2(0, k),7),"-","") & "/" & arrData2(6, k)
+							%>
+												<td align="center" width="80">
+													<div align="center">
+														<img src="http://mbulls.paybell.kr/upload/<%=cmpCd%>/<%=Replace(Left(arrData2(0, k),7),"-","")%>/<%=arrData2(6, k)%>" width="60" height="60" align="center">
+														<br>
+														<a href="<%=filename%>" target="_blank">
+															<b>[이미지]</b>
+														</a>
+													</div>
+												</td>
+							<%
+												End If
+										Next
+										arrData2 = Null
+									End if
+							%>
+								</tr>
+							</table>
+						</td>
+			<%
+					Next	
+			%>
+				<!-- 이미지셀 끝  -->
+			</tr>
+		<%
+		Next	
+		
+	End if
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<%
+Response.Buffer = TRUE
+Response.Expires = 0
+Response.ContentType = "application/vnd.ms-excel"
+Response.AddHeader "Content-Disposition", "attachment;filename=C007" & saupjang &"_" & session.sessionId & ".xls"
+
+Response.End
+%>
+</table>
+</body>

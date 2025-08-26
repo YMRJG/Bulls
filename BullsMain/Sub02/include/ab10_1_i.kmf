@@ -1,0 +1,381 @@
+<%
+	empCd	= Request("empCd")
+	nmKrn		= Request("nmKrn")
+	Date_From		= Request("Date_From")
+	Date_To		= Request("Date_To")
+	Set Rs = Server.CreateObject("ADODB.Recordset")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 			 dprCd "
+	sDef = sDef & " 			,dprNm "
+	sDef = sDef & " From "
+	sDef = sDef & " 			tbl_m_haad"
+	sDef = sDef & " Where "
+	sDef = sDef & " 			cmpCd = '" & cmpCd & "'"
+
+	Rs.Open sDef, Dbcon, 1, 1
+			
+	dprCNT = Rs.RecordCount
+		
+	If dprCNT > 0 Then
+		ReDim dprData(2, dprCNT)
+		
+		For i = 0 To dprCNT - 1
+			dprData(0, i) = Rs("dprCd")
+			dprData(1, i) = Rs("dprNm")
+			Rs.MoveNext
+		Next
+	End If
+
+	Rs.Close
+	Set Rs = Nothing
+		
+	Set Rs = Server.CreateObject("ADODB.Recordset")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 			 smlCd "
+	sDef = sDef & " 			,smlNm "
+	sDef = sDef & " From "
+	sDef = sDef & " 			tbl_m_hada"
+	sDef = sDef & " Where "
+	sDef = sDef & " 			lrgCd = 'sqnNmb'"
+	sDef = sDef & " 		and (smlCd < 'A011' or smlCd >= 'A020') "
+	sDef = sDef & "			and cmpCd = '"&cmpCd&"'"
+		
+	Rs.Open sDef, DbCon, 1, 1
+			
+	payCNT = Rs.RecordCount
+			
+	If payCNT > 0 Then
+		ReDim payDATA(2, payCNT)
+			
+		For i = 0 To payCNT - 1
+			payDATA(0, i) = Rs("smlCd")
+			payDATA(1, i) = Rs("smlNm")
+			Rs.MoveNext
+		Next
+	End If
+		
+	Set Rs = Nothing		
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			IsNull(Total_Excel,'N') "
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+		Total_Excel = Rs(0)
+
+	Set Rs = Nothing
+
+'Response.write Request.ServerVariables("HTTP_HOST") & "<-----------------------------------------------"
+%>
+<script language="javascript">
+	function send(Kind) {
+
+		prvYymm = document.excel.prvYymm.value;
+		eYymm = document.excel.eYymm.value;
+		sqnNmb = document.excel.sqnNmb.value;
+		dprYn = document.excel.dprYn.value;
+		prvDateType = document.excel.prvDateType_1.value;
+//alert(eYymm);
+
+		if (document.excel.Term[0].checked == true){
+			Term  = document.excel.Term[0].value;
+		} else if (document.excel.Term[1].checked == true){
+			Term  = document.excel.Term[1].value;
+		} else if (document.excel.Term[2].checked == true) {
+			Term  = document.excel.Term[2].value;
+		} else {
+			Term  = document.excel.Term[3].value;
+		}
+
+		if (prvYymm == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.excel.prvYymm.focus();
+		return;
+		}
+		if (eYymm == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.excel.eYymm.focus();
+		return;
+		}
+		if (sqnNmb == "") {
+		alert("급상여구분은 필수입력 사항입니다.");
+		document.excel.sqnNmb.focus();
+		return;
+		}
+		
+		if (Kind == '1'){
+			ur = "/Down/Sub02/Excel/aa01_1.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&prvYymm="+prvYymm+"&eYymm="+eYymm+"&sqnNmb="+sqnNmb+"&dprYn="+dprYn+"&prvDateType="+prvDateType  + "&Ref=" + window.location;
+		} else if (Kind=='2'){
+			if (Term == 'Etc') {
+			<% If Total_Excel = "Y" Then %>
+				ur = "/Down/Sub02/Excel/aa02.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&prvYymm="+prvYymm+"&sqnNmb="+sqnNmb+"&dprYn="+dprYn+"&prvDateType="+prvDateType + "&Term="+Term +"&prvYychk="+ excel.prvYychk.checked + "&Ref=" + window.location;
+			<% Else %>
+				ur = "/Down/Sub02/Excel/aa02.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&prvYymm="+prvYymm+"&sqnNmb="+sqnNmb+"&dprYn="+dprYn+"&prvDateType="+prvDateType + "&Term=dprCd" +"&prvYychk="+ excel.prvYychk.checked + "&Ref=" + window.location;
+			<% End If %>
+			}else{
+				ur = "/Down/Sub02/Excel/aa02.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&prvYymm="+prvYymm+"&sqnNmb="+sqnNmb+"&dprYn="+dprYn+"&prvDateType="+prvDateType + "&Term="+Term +"&prvYychk="+ excel.prvYychk.checked + "&Ref=" + window.location;
+			}
+//2018-08-09 여의도미디어증권 예외처리
+		} else if (Kind=='PO01'){
+			ur = "/Down/Sub02/Excel/aa01_PO01.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&prvYymm="+prvYymm+"&sqnNmb="+sqnNmb+"&dprYn="+dprYn+"&prvDateType="+prvDateType +"&prvYychk="+ excel.prvYychk.checked + "&Ref=" + window.location;
+		}
+
+		open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		return;
+	}
+
+	function send1() {
+		
+			dprYn1 = document.excel.dprYn1.value;
+			dprYn = document.excel.dprYn.value;
+
+			ur = "/Down/Sub02/Excel/aa03.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&dprCd="+ dprYn1 + "&Ref=" + window.location;
+
+			open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		return;
+		
+	}
+
+	function send2() {
+	
+		bsYr = document.excel.bsYr.value;
+		Pay_No = document.excel.Pay_No.value;
+
+		if (Pay_No == "") {
+			alert("급여테이블구분은 필수입력 사항입니다.");
+			document.excel.Pay_No.focus();
+			return;
+		}
+
+		ur = "/Down/Sub02/Excel/aa04.exp?User_ID=<%=User_ID%>&User_Gubun=A001"+"&bsYr="+ bsYr +"&Pay_No="+Pay_No + "&Ref=" + window.location;
+		open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+
+		return;
+	
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여자료 엑셀받기 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여자료 엑셀받기</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+         <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="ab10_1.kmf">급여자료 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_2.kmf">급여기초자료 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_3.kmf">은행이체내역 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_4.kmf">예외처리 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_5.kmf">전월이전급여 엑셀받기</a></span></li>
+				</ul>  
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form  name="excel" method="post">
+					<h2 class="page-header">*급여자료 엑셀받기</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:15%;">
+							<col style="width:35%;">
+							<col style="width:15%;">
+							<col style="width:35%;">
+						</colgroup>
+						<tbody>
+						 <tr> 
+						  <th>지급년월</td>
+						  <td>
+							<input size="8"  id="prvYymm" name="prvYymm" onkeypress="IsNumber();" onkeyup="return Convert_Yymm(this);" maxLength="7">&nbsp;<input type="button" id="btn_prvYymm" value="" />
+							<input size="8"  id="eYymm" name="eYymm" onkeypress="IsNumber();" onkeyup="return Convert_Yymm(this);" maxLength="7">&nbsp;<input type="button" id="btn_eYymm" value="" />
+							<!--<input type="checkbox" id="prvYychk" name="prvYychk"> 년검색-->
+						  </td>
+						  <th>급상여구분</td>
+						  <td>
+							<select name="sqnNmb" class=select_s>
+							  <option value="ALL">전체</option>
+							<%
+							  If payCNT > 0 Then
+								For i = 0 To payCNT - 1
+								  If SeqNo = payDATA(0, i) Then
+							%>
+							  <option value="<%=payDATA(0, i)%>" selected><%=payDATA(1, i)%></option>
+							<%
+								  Else
+							%>
+							  <option value="<%=payDATA(0, i)%>"><%=payDATA(1, i)%></option>
+							<%
+								  End If
+								Next
+							  End If
+							%>
+							</select>
+						  </td>
+						</tr>
+						<tr> 
+						  <th>
+						  부서 선택 </th>
+						  <td>
+						  <% If dprCNT > 0 Then %>
+							<select name="dprYn" class=select_s>
+							  <option value ="all">전체 사업장</option>	
+							<%
+							  For i = 0 To dprCNT - 1
+								If dprYn = dprData(0, i) Then
+							%>
+							  <option value="<%=dprData(0, i)%>" Selected><%=dprData(1, i)%></option>
+							<%
+								Else
+							%>
+							  <option value="<%=dprData(0, i)%>"><%=dprData(1, i)%></option>
+							<%
+								End If
+							  Next
+							%>
+							</select>
+							<%
+							  Else
+							%>
+							<input type="hidden" name="dprYn" value="all">
+							<%
+							  End if
+							%>
+							</td>
+							<th>급여계산그룹</td>
+							<td>
+							<select name="prvDateType_1" class=select_s>
+							  <option value = "">전체</option> 
+							<%
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & " 			 smlCd "
+							  sDef = sDef & " 			,smlNm "
+							  sDef = sDef & " From "
+							  sDef = sDef & " 			tbl_m_hada "
+							  sDef = sDef & " Where "
+							  sDef = sDef & " 			lrgCd='prvDateType'"
+							  sDef = sDef & " 		And cmpCd = '"& cmpCd &"'"
+							 
+							  Set Rs = Dbcon.Execute (sDef)
+					
+							  While Not Rs.Eof
+							%>
+							  <option value="<%=Rs("smlCd")%>" <% If Jiguk_Date = Trim(Rs("smlCd")) Then Response.Write "selected" End if %>><%=Trim(Rs("smlNm"))%> 일</option>
+							<%
+								Rs.MoveNext
+							  wEnd
+
+							  Set Rs = Nothing
+							%>
+							</select>
+						  </td>
+						</tr>
+						<tr> 
+						  <th>집계표</td>
+						  <td colspan="3">부서별 
+							<input type="radio" Name = "Term" value= "dprCd" checked>
+							직군별 
+							<input type="radio" Name = "Term" value= "jobGrp">
+							원가구분별 
+							<input type="radio" Name = "Term" value= "cstType">
+						  </td>
+						</tr>
+				</table>
+			  </div>
+			  <%If Display_Yn="Y" then%>
+			  <div class="list_header mt20">
+				  <span class="pull-right">
+				  <button type="submit" class="btn btn-primary" onclick="javascript:send('1');">엑셀받기</button>	
+				  <button type="submit" class="btn btn-primary" onclick="javascript:send('2');">집계표받기</button>
+				  </span>   
+			  </div>
+			  <%End if%>
+			</form>      
+		</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+   var startYear = 2011;
+   var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+   };
+   $('#prvYymm').monthpicker(options);
+
+	var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+   };
+   $('#eYymm').monthpicker(options);
+
+	$('#btn_prvYymm').bind('click', function () {
+		$('#prvYymm').monthpicker('show');
+	});
+
+	$('#btn_eYymm').bind('click', function () {
+		$('#eYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+
+#btn_eYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+
+</style>

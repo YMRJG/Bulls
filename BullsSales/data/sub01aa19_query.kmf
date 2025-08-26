@@ -1,0 +1,88 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select *, count(*) over() as cnt from tbl_t_baab_history "
+	sDef = sDef & " where cmpCd = '" & session("cmpCd") & "'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+	  		empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+
+			Enter_date=Rs("Enter_date")
+			Retire_date=Rs("Retire_date")
+			Birth_Date=Rs("Birth_Date")
+			ReEnter_Date=Rs("ReEnter_Date")
+
+			sDef = ""
+			sDef = sDef & " Select fctCd, fctNm "
+			sDef = sDef & " From tbl_d_haac "
+			sDef = sDef & " Where cmpCd = '"& session("cmpCd") &"'"
+			sDef = sDef & " and fctCd = '"& Rs("fctCd") &"'"
+
+			Set Rs1 = Dbcon.Execute (sDef)
+
+			If Not(Rs1.eof) Then
+				fctNm = Rs1("fctNm")
+			End If
+
+			Set Rs1 = Nothing
+				
+			sDef = ""
+			sDef = sDef & " Select dprCd ,dprNm "
+			sDef = sDef & " From tbl_m_haad "
+			sDef = sDef & " Where cmpCd = '"& session("cmpCd") &"'"
+			sDef = sDef & " and dprCd = '"& Rs("dprCd") &"'"
+
+			Set Rs1 = Dbcon.Execute (sDef)
+
+			If Not(Rs1.eof) Then
+				dprNM = Rs1("dprNM")
+			End If
+
+			Set Rs1 = Nothing
+
+			spec_skill=Rs("spec_skill")
+			BEditType=Rs("BEditType")
+			
+			If Rs("BEditType") = "I" Then
+				BEditTypee =  "입력"
+			ElseIf Rs("BEditType") = "U" Then
+				BEditType =  "수정"
+			ElseIf Rs("BEditType") = "D" Then
+				BEditType =  "삭제"
+			Else
+			
+			End if
+%>
+		 [
+			"<%=empcd%>",
+			"<%=nmKrn%>",
+			"<%=Enter_date%>",
+			"<%=Retire_date%>",
+			"<%=Birth_Date%>",
+			"<%=ReEnter_Date%>",
+			"<%=fctNm%>",
+			"<%=dprNM%>",
+			"<%=spec_skill%>",
+			"<%=BEditType%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

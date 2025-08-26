@@ -1,0 +1,1529 @@
+<!--#include virtual="/common_files/sysPubFunction.html" -->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/include/YearAcc_bsYr.exp" -->
+<!--#include virtual="/include/YearAcc_Type.exp" -->
+<!--include virtual="/aesLibrary.asp" -->
+<script>
+function BaseyearChange(){
+	Base_Year = document.form.bsyr.value ;
+//alert(Base_Year);
+
+		form.action = "MidF_0122_New.html";
+		form.submit();
+}
+
+function ContensSearch(){
+	Base_Year = document.form.bsyr.value ;
+		form.action = "MidF_0122_New.html";
+		form.submit();
+}
+</script>
+<%
+'Dim	empCd,				bsyr,			sDef,				Rs,					CMPNM
+Dim	Regi_No,			Bubin_Num,			Boss_Name,			dprNm,			Fac_Regi_No
+Dim	Fac_Addr,			Etc_Income,			Bef_All_Pay,		Bef_All_Bonus,		Bef_Allow_Bonus
+Dim	Bef_All_Amt,		Bef_Tax_Free,		Now_All_pay,		Now_All_Bonus,		Now_Allow_Bonus
+Dim	Now_All_Amt,		All_Pay,			All_Bonus,			Allow_Bonus,		Tot_Amt
+Dim	Frgn_TF_Amt,		Ngt_Wrk_TF_Amt,		Etc_TF_Amt,			All_TF_Amt,			Taxa_Pay
+Dim	Work_Dedu,			Taxa_Work_Amt,		Me_Dedu,			Wife_Dedu,			Family_Cnt
+Dim	Family_Dedu,		Basic_Dedu,			Old_Cnt,			Old_Dedu,			Handicap_Cnt
+Dim	Handicap_Dedu,		Woman_Dedu,			Bringup_Cnt,		Bringup_Dedu,		Minor_Dedu
+Dim	Medi_Insur,			Hire_Insur,			Insu_Amt,			Insu_Tot,			Medi_Cost
+Dim	Educ_Cost,			House_Dedu,			Donation,			Stan_Dedu,			Spec_Dedu
+Dim	K_Annuity,			Gongje_Tot,			Chagam_Amt,			P_Annuity,			Annuity
+Dim	Invest_Amt,			Credit_Card,		Mycom_Stock_Dedu,	Foreign_Work_Dedu,	Tax_Standard,		Calcu_Tax,			Work_Tax_Dedu
+Dim	Tax_Johap_Dedu,		Long_Stock_Save,	House_Interest,		Foreign_Paid,		Stock_Save,			Tot_Tax_Dedu
+Dim	Income_Law,			Jo_Spec_Law,		Tot_Law_Dedu,		Deci_Income,		Deci_Afdc
+Dim	Deci_Jumin,			Tot_Deci_Tax,		Bef_Income,			Bef_Afdc,			Bef_Jumin
+Dim	Tot_Bef_Tax,		Paid_Income,		Paid_Afdc,			Paid_Jumin,			Tot_Paid_Tax
+Dim	Bal_Income,			Bal_Afdc,			Bal_Jumin,			Tot_Bal_Tax,		Cust_Name1
+Dim	Cust_Code1,			Old_All_Pay1,		Old_All_Bonus1,		Old_Allow_Bonus1,	Old_All_Amt1
+Dim	Old_K_Annuity1,		Old_Tax_Free1,		Old_Insu_Amt1,		Old_Income_Tax1,	Old_Jumin_Tax1
+Dim	Old_Afdc1,			Cust_Name2,			Cust_Code2,			Old_All_Pay2,		Old_All_Bonus2
+Dim	Old_Allow_Bonus2,	Old_All_Amt2,		Old_K_Annuity2,		Old_Tax_Free2,		Old_Insu_Amt2
+'Dim	Old_Income_Tax2,	Old_Jumin_Tax2,		Old_Afdc2,			nmKrn,				fctCd
+Dim	Cust_Name5,			Cust_Code5,			Old_All_Pay5,		Old_All_Bonus5
+Dim	Old_Allow_Bonus5,	Old_All_Amt5,		Old_K_Annuity5,		Old_Tax_Free5,		Old_Insu_Amt5
+Dim	Old_Income_Tax5,	Old_Jumin_Tax5,		Old_Afdc5,			Tot_Jo_Spec_Dedu,	CASH_RECEIPT,	RETIRE_ANNUITY_DEDU
+Dim	D_Rd_Tf_Amt,		Children_Cnt,		Children_Dedu,		E_Annuity
+Dim Now_Stock_Option,	Bef_Stock_Option,	All_Stock_Option
+
+'출산입양자수	출산입양자공제액	주택임차차입금원리금상환액	장기주택저당차입금이자상환액	소기업소상공인공제부금소득공제	출산보육수당	외국인근로자	장기주식형저축
+Dim CHILDBIRTH_CNT,		CHILDBIRTH_DEDU,	HOUSE_DEDU1,	HOUSE_DEDU2,	SOHO_DEDU,	D_UPBRING_TF_AMT,	D_FRGN_WRK_TF_AMT	,LONG_STOCKS_FUND_DEDU
+'Dim	YearAcc_Open_Year,	i,					j
+
+' 2010년 연말정산 필드 추가 -2010.06.22-이웅
+' 공무원 연금	,군인연금	,별정우체국연금	,과학기술인공제	,건강보험료	,고용보험료	,보장성보험	,장애인전용	,월세액	,청약저축	,근로자주택마련	,주택청약종합저축	,장기주택마련저축	
+Dim E_ANNUITY1		,E_ANNUITY2		,E_ANNUITY3		,RETIRE_ANNUITY_DEDU1		,ETC_INSU_AMT	,HANDI_INSU_AMT 	,HOUSE_DEDU3	,HOUSE_DETAIL2	,HOUSE_DETAIL5	,HOUSE_DETAIL3		,HOUSE_DETAIL4
+Dim KEEP_EMPLOYMENT_DEDU	,NOW_RD_TF_AMT		,OLD_RD_TF_AMT1		,OLD_RD_TF_AMT2		,OLD_RD_TF_AMT5		
+
+'2011년 연말정산 필드추가 -이웅-2011.04.27-
+Dim HOUSE_DEDU1_1,		HOUSE_DEDU1_2,		HOUSE_DEDU2_1,		HOUSE_DEDU2_2,		HOUSE_DEDU2_3,	HOUSE_DEDU2_4,	HOUSE_DEDU2_5,	HOUSE_DEDU2_8,	HOUSE_DEDU2_9,	HOUSE_DEDU2_10,	HOUSE_DEDU2_11
+Dim YMANWORKER_LAW
+
+Dim blank,indi
+'20150109 월세액세액공제액 추가 전진우
+Dim HOUSE_DEDU3_S
+blank="N"'request("blank")
+indi=request("indi")
+
+
+'response.write "**" & empCd
+
+'/************** 연말정산 귀속년도 Setting **************/
+IF bsyr = "" Then
+  sDef = ""
+  sDef = sDef & " Select "
+  sDef = sDef & " 		Max(bsyr)  "
+  sDef = sDef & " From "
+  sDef = sDef & " 		TB6002 "
+  sDef = sDef & " Where "
+  sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+  sDef = sDef & " 	and Mid_Calcu_YN = 'N'"
+  sDef = sDef & " 	and empCd = '"& empCd &"'"
+  
+  Set Rs = Dbcon.Execute(sDef)
+  	
+  If Not (Rs.EOF and Rs.BOF) Then
+' 		bsyr = Rs(0)
+  End If
+End If
+
+If request("bsyr") ="" then
+bsyr = "2022"'MyRequest(Request("bsyr"),"x")
+Else
+bsyr=MyRequest(Request("bsyr"),"x")
+End if
+
+
+	'Response.Redirect "Mid_0122_New.html"
+
+	
+'/********************** 성명 검색 **********************/
+If Trim(nmKrn) = "" and Trim(empCd) <> "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+
+End If
+
+'/********************** 기본정보 구하기 **********************/
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "				 B.dprNm "
+sDef = sDef & " From "
+sDef = sDef & "				tbl_t_baab A"
+
+sDef = sDef & "				Left Outer Join tbl_m_haad B"
+sDef = sDef & "				On 	A.cmpCd = B.cmpCd"
+sDef = sDef & "				And A.dprCd = B.dprCd"
+
+sDef = sDef & "	Where "
+sDef = sDef & "				A.cmpCd = '"& cmpCd &"'"
+sDef = sDef & "			And A.empCd = '"& empCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not Rs.BOF or Not Rs.EOF Then
+	dprNm = Rs("dprNm")
+End If
+
+Set Rs = Nothing
+'If indi="1" Then
+'nmKrn=""
+'empCd=""
+'Enter_Date=""
+'End if
+
+%>
+
+<form Name="form" method="post" action="MidF_0122_New.html">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="indi" value="0">
+
+<div class="right_side">
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>연말정산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연말정산</a></li>
+        <li class="active">중도정산</li>
+      </ol>
+    </section>
+
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+			   <div class="box-head table-responsive" style="margin:0 10px;">
+<!--tab menu -->
+<!--#include file="tab_menu_mid.asp"-->
+<!--tab menu end-->
+				</div>
+			   <div class="box-body table-responsive" style="margin:0 10px;">
+			<table>
+					<tr>
+						<th>
+							■ 귀속년도
+							<% 
+								'회사정보
+								sDef = ""
+								sDef = sDef & " Select 														"
+								sDef = sDef & "			IsNull(YearAcc_Open_Year,'') as YearAcc_Open_Year 	"
+								sDef = sDef & " From 	tbl_m_haab 									"
+								sDef = sDef & "	Where 	1=1													"
+								sDef = sDef & "	And		cmpCd = '" & cmpCd & "'						"
+								
+								Set Rs = Dbcon.Execute(sDef)
+								
+								YearAcc_Open_Year = Trim(Rs("YearAcc_Open_Year"))
+								
+								Set Rs = Nothing
+							
+							%>
+							<select class="select_s" style="width:100px;" name="bsyr"  OnChange="javascript:BaseyearChange();">
+								<option selected></option>
+								<%
+				
+								sDef = ""
+								sDef = sDef & " Select 	bsyr 										"
+								sDef = sDef & " From 	TB6002 													"
+								sDef = sDef & " Where 	1=1														"	
+								sDef = sDef & " And		cmpCd = '"& cmpCd &"' 							"
+								sDef = sDef & " And		empCd = '"& empCd &"' 							"								  		
+								sDef = sDef & " And		IsNull(bsyr,'') >= '"& YearAcc_Open_Year &"'		"		  		
+								sDef = sDef & " And 	Mid_Calcu_YN <> 'Y'										"
+								
+								sDef = sDef & "	Order by bsyr desc											"
+								
+								'Response.write sDef
+								'Response.End
+								
+								Set Rs1 = Dbcon.Execute(sDef)
+								
+								IF Not Rs1.Bof Or Not Rs1.Eof Then
+								
+									While Not Rs1.Eof
+								%>
+									<option value="<%=Rs1("bsyr")%>" <% IF bsyr = Rs1("bsyr") Then Response.Write "Selected" End IF %>><%=Rs1("bsyr")%></option>
+								<%
+									Rs1.MoveNext
+									Wend
+								End IF
+								
+								Rs1.Close
+								Set Rs1 = Nothing
+								%>
+
+							</select>&nbsp;
+							■ 사원번호 <input class="input_text" name="empCd" value="<%=empCd%>" ReadOnly>&nbsp;
+							■ 성명 <input class="input_text" name="nmKrn" value="<%=nmKrn%>" ReadOnly>&nbsp;
+							<button type="button" class="btn_blue ml5" onclick="javascript:ContensSearch();"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 조회</button>
+						</td>
+					</tr>
+				</table>
+			   </div>
+			   <div class="box-body table-bordered table-responsive">
+			<% 
+			
+	'/**** 정산 자료 구하기 ****/
+	sDef = ""
+	sDef = sDef & " 	SELECT "
+	sDef = sDef & " 				 A.cmpCd "
+	sDef = sDef & ",A.COM_REGI_NO AS REGI_NO "
+	sDef = sDef & ",CASE WHEN ISNULL(A.fctCd,'')=ISNULL(K.fctCd,'') THEN case when K.FCTFNM='' then a.CMPNM else K.FCTFNM end ELSE A.CMPNM END AS CMPNM "
+	sDef = sDef & " 				,A.empCd "
+	sDef = sDef & " 				,A.bsyr "
+	sDef = sDef & " 				,A.MID_CALCU_YN "
+	sDef = sDef & " 				,CASE WHEN LEFT(ISNULL(A.ENTER_DATE,''),4) <> LEFT('"& bsyr &"',4) THEN "
+	sDef = sDef & " 					CASE WHEN ISNULL(B.ReEnter_Date,'') <> '' AND LEFT(ISNULL(B.ReEnter_Date,''),4) = LEFT('"& bsyr &"',4) THEN "
+	sDef = sDef & " 						LEFT(B.ReEnter_Date,7)+'-01' "
+	sDef = sDef & " 					ELSE "
+	sDef = sDef & " 						LEFT('"& bsyr &"',4)+'-01-01'	 "
+	sDef = sDef & " 					END "
+	sDef = sDef & " 				 ELSE ISNULL(A.ENTER_DATE,'') "
+	sDef = sDef & " 				 END+' ~ <BR>' "
+	sDef = sDef & " 				 +CASE WHEN ISNULL(A.MID_CALCU_YN,'') = 'Y'  THEN ISNULL(A.RETIRE_DATE,'') "
+	sDef = sDef & " 				       WHEN ISNULL(A.MID_CALCU_YN,'') = 'N'  THEN CASE WHEN ISNULL(A.RETIRE_DATE,'') <> '' THEN CASE WHEN LEFT(ISNULL(A.RETIRE_DATE,''),4) > '2022' THEN '2022-12-31' ELSE ISNULL(A.RETIRE_DATE,'') END ELSE LEFT('"& bsyr &"',4) + '-12-31' END	"
+	sDef = sDef & " 				       ELSE ''	"
+	sDef = sDef & " 				 END						AS BASE_DATE	"
+
+		sDef = sDef & " 				 ,CASE WHEN ISNULL(D.TAX_REDUCE_AMT,0) > 0 THEN "
+		sDef = sDef & " 				 	CASE WHEN ISNULL(DA.REDUCE_SDATE,'') <= '"& bsyr &"' + '-01-01' THEN '"& bsyr &"' + '-01-01' ELSE LTRIM(IsNull(DA.REDUCE_SDATE,'')) END "
+		sDef = sDef & " 				 ELSE LTRIM(IsNull(D.Frgner_Offer_Date,'')) END 	+ ' ~ <BR>' "
+		sDef = sDef & " 				 + CASE WHEN ISNULL(D.TAX_REDUCE_AMT,0) > 0 THEN "
+		sDef = sDef & " 				 	CASE WHEN ISNULL(DA.REDUCE_EDATE,'') <> '' AND ISNULL(B.RETIRE_DATE,'') <= '"& bsyr &"' + '-12-31' THEN LTRIM(IsNull(DA.REDUCE_EDATE,'')) ELSE '"& bsyr &"' + '-12-31' END "
+		sDef = sDef & " 				 ELSE LTRIM(IsNull(D.RD_EndDate,'')) END			AS NOW_RD_DATE "
+
+
+	'주현소득
+	sDef = sDef & " 				,ISNULL(A.NOW_ALL_PAY,0)																				AS NOW_ALL_PAY "
+	sDef = sDef & " 				,ISNULL(A.NOW_ALL_BONUS,0)																			AS NOW_ALL_BONUS "
+	sDef = sDef & " 				,ISNULL(A.NOW_ALLOW_BONUS,0)																		AS NOW_ALLOW_BONUS "
+	sDef = sDef & " 				,ISNULL(A.NOW_STOCK_OPTION,0)																		AS NOW_STOCK_OPTION "
+	sDef = sDef & " 				,ISNULL(A.NOW_JIKMU_TF_AMT,0)																		AS NOW_JIKMU_TF_AMT "
+	sDef = sDef & " 				,ISNULL(A.NOW_ESOA_INCOME,0)																		AS NOW_ESOA_INCOME "
+	'(주현) 우리사주 저가취득이익 추가 2009-07-29
+	sDef = sDef & " 				,ISNULL(A.NOW_ESOA_LOWACQ_PROFIT,0)															AS NOW_ESOA_LOWACQ_PROFIT "
+	sDef = sDef & " 				,ISNULL(A.NOW_ALL_AMT,0)																				AS NOW_ALL_AMT "
+
+	'종전1 소득
+	sDef = sDef & " 				,ISNULL(E.CUST_NAME1,'')																					AS CUST_NAME1 "
+	sDef = sDef & " 				,ISNULL(E.CUST_CODE1,'')																					AS CUST_CODE1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_BASE_DATE1,'')																			AS OLD_BASE_DATE1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_DDATE1,'')																			AS OLD_RD_DDATE1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_PAY1,0)																				AS OLD_ALL_PAY1	"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_BONUS1,0)																			AS OLD_ALL_BONUS1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_ALLOW_BONUS1,0)																		AS OLD_ALLOW_BONUS1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_STOCK_OPTION1,0)																		AS OLD_STOCK_OPTION1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_INCOME1,0)																		AS OLD_ESOA_INCOME1 "
+
+
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_LOWACQ_PROFIT1,0)															AS OLD_ESOA_LOWACQ_PROFIT1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_AMT1,0)																				AS OLD_ALL_AMT1 "
+
+
+	sDef = sDef & " 				,ISNULL(E.CUST_NAME2,'')																					AS CUST_NAME2 "
+	sDef = sDef & " 				,ISNULL(E.CUST_CODE2,'')																					AS CUST_CODE2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_BASE_DATE2,'')																			AS OLD_BASE_DATE2"
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_DDATE2,'')																			AS OLD_RD_DDATE2"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_PAY2,0)																				AS OLD_ALL_PAY2"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_BONUS2,0)																			AS OLD_ALL_BONUS2"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALLOW_BONUS2,0)																		AS OLD_ALLOW_BONUS2"
+	sDef = sDef & " 				,ISNULL(E.OLD_STOCK_OPTION2,0)																		AS OLD_STOCK_OPTION2"
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_INCOME2,0)																		AS OLD_ESOA_INCOME2"
+
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_LOWACQ_PROFIT2,0)															AS OLD_ESOA_LOWACQ_PROFIT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_AMT2,0)																				AS OLD_ALL_AMT2"
+
+	'납세조합 소득
+	sDef = sDef & " 				,ISNULL(E.CUST_NAME5,'')																					AS CUST_NAME5"
+	sDef = sDef & " 				,ISNULL(E.CUST_CODE5,'')																					AS CUST_CODE5"
+	sDef = sDef & " 				,ISNULL(E.OLD_BASE_DATE5,'')																			AS OLD_BASE_DATE5"
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_DDATE5,'')																			AS OLD_RD_DDATE5"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_PAY5,0)																				AS OLD_ALL_PAY5"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_BONUS5,0)																			AS OLD_ALL_BONUS5"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALLOW_BONUS5,0)																		AS OLD_ALLOW_BONUS5"
+	sDef = sDef & " 				,ISNULL(E.OLD_STOCK_OPTION5,0)																		AS OLD_STOCK_OPTION5"
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_INCOME5,0)																		AS OLD_ESOA_INCOME5"
+
+	sDef = sDef & " 				,ISNULL(E.OLD_ESOA_LOWACQ_PROFIT5,0)															AS OLD_ESOA_LOWACQ_PROFIT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_ALL_AMT5,0)																				AS OLD_ALL_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_EXEC_EXCEED_AMT1,0)																		AS OLD_EXEC_EXCEED_AMT "
+	sDef = sDef & " 				,ISNULL(E.OLD_HOME_TRANS_AMT1,0)																		AS OLD_HOME_TRANS_AMT "
+	sDef = sDef & " 				,ISNULL(E.OLD_TRAINING_AMT1,0)																		AS OLD_TRAINING_AMT "
+
+	sDef = sDef & "					,ISNULL(E.OLD_TRAINING_AMT1,0)																		AS TOT_TRAINING_AMT "
+
+
+	sDef = sDef & "				,ISNULL(A.NOW_OFFICER_EXCEED,0)																	AS NOW_OFFICER_EXCEED "
+	'총합
+	sDef = sDef & "				,ISNULL(A.NOW_OFFICER_EXCEED,0)	+	ISNULL(E.OLD_EXEC_EXCEED_AMT1,0)								AS ALL_OFFICER_EXCEED "
+
+
+	'소득 총계
+	sDef = sDef & " 				,ISNULL(A.ALL_PAY,0)																						AS ALL_PAY"
+	sDef = sDef & " 				,ISNULL(A.ALL_BONUS,0)																					AS ALL_BONUS"
+	sDef = sDef & " 				,ISNULL(A.ALLOW_BONUS,0)																				AS ALLOW_BONUS"
+	sDef = sDef & " 				,ISNULL(A.ALL_STOCK_OPTION,0)																		AS ALL_STOCK_OPTION"
+	sDef = sDef & " 				,ISNULL(A.ALL_JIKMU_TF_AMT,0)																		AS ALL_JIKMU_TF_AMT"
+	sDef = sDef & " 				,ISNULL(A.ALL_ESOA_INCOME,0)																			AS ALL_ESOA_INCOME"
+
+	sDef = sDef & " 				,ISNULL(A.ALL_ESOA_LOWACQ_PROFIT,0)															AS ALL_ESOA_LOWACQ_PROFIT "
+	sDef = sDef & " 				,ISNULL(A.TOT_AMT,0)																						AS TOT_AMT"
+
+	'주현 비과세	
+	sDef = sDef & " 				,ISNULL(A.NOW_FRGN_TF_AMT_M01,0)																AS NOW_FRGN_TF_AMT_M01 "
+	sDef = sDef & " 				,ISNULL(A.NOW_FRGN_TF_AMT_M02,0)																AS NOW_FRGN_TF_AMT_M02 "
+	sDef = sDef & " 				,ISNULL(A.NOW_NGT_WRK_TF_AMT,0)																	AS NOW_NGT_WRK_TF_AMT "
+	sDef = sDef & " 				,ISNULL(A.NOW_UPBRING_TF_AMT,0)																	AS NOW_UPBRING_TF_AMT "
+	sDef = sDef & " 				,ISNULL(A.NOW_FRGN_WRK_TF_AMT,0)																AS NOW_FRGN_WRK_TF_AMT "
+
+	sDef = sDef & " 				,ISNULL(A.NOW_ETC_TF_AMT,0)																			AS NOW_ETC_TF_AMT"
+	sDef = sDef & " 				,ISNULL(A.NOW_RD_TF_AMT_H07,0)																	AS NOW_RD_TF_AMT_H07"
+	sDef = sDef & " 				,ISNULL(A.NOW_RD_TF_AMT_H10,0)																	AS NOW_RD_TF_AMT_H10"
+	'sDef = sDef & " 				,ISNULL(A.NOW_RD_TF_AMT,0)																	AS NOW_RD_TF_AMT_H10"
+	sDef = sDef & " 				,ISNULL(A.NOW_SCHOOL_TF_AMT,0)																	AS NOW_SCHOOL_TF_AMT"
+	sDef = sDef & " 				,ISNULL(A.NOW_FOOD_TF_AMT,0)																	AS NOW_FOOD_TF_AMT"
+	
+	sDef = sDef & " 				,ISNULL(A.NOW_TAX_FREE_Y01,0)																		AS NOW_TAX_FREE_Y01"
+	sDef = sDef & " 				,ISNULL(A.NOW_TAX_FREE_Y02,0)																		AS NOW_TAX_FREE_Y02"
+	sDef = sDef & " 				,ISNULL(A.NOW_TAX_FREE_Y03,0)																		AS NOW_TAX_FREE_Y03"
+	sDef = sDef & " 				,ISNULL(A.Frgn_SingleRate,'')																		AS Frgn_SingleRate"
+
+	'주현 비과세 총계	
+	sDef = sDef & " 				,ISNULL(A.NOW_FRGN_TF_AMT_M01,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_FRGN_TF_AMT_M02,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_NGT_WRK_TF_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_UPBRING_TF_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_FRGN_WRK_TF_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_ETC_TF_AMT,0) "
+
+	sDef = sDef & " 				+ISNULL(A.NOW_RD_TF_AMT_H07,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_RD_TF_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_SCHOOL_TF_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_FOOD_TF_AMT,0) "
+
+	sDef = sDef & " 				+ISNULL(A.NOW_TAX_FREE_Y01,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_TAX_FREE_Y02,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_TAX_FREE_Y03,0) "
+	sDef = sDef & " 				+ISNULL(A.NOW_TAX_FREE_S01,0)																	AS NOW_ALL_TF_AMT"
+
+	'종전1 비과세
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT1,0)																AS OLD_FRGN_TF_M01_AMT1"
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M02_AMT1,0)																AS OLD_FRGN_TF_M02_AMT1"
+	sDef = sDef & " 				,ISNULL(E.OLD_WRK_TF_AMT1,0)																		AS OLD_WRK_TF_AMT1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_UPBRING_TF_AMT1,0)																	AS OLD_UPBRING_TF_AMT1"
+	sDef = sDef & " 				,CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT1,0) END					AS OLD_FRGN_WRK_TF_AMT1 "
+
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_FREE1,0)																														AS OLD_TAX_FREE1 "
+	
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H07_AMT1,0)																	AS OLD_RD_TF_H07_AMT1"
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H10_AMT1,0)																	AS OLD_RD_TF_H10_AMT1"
+	sDef = sDef & " 				,ISNULL(E.OLD_SCHOOL_TF_AMT1,0)																	AS OLD_SCHOOL_TF_AMT1"
+
+
+	'종전2 비과세
+	sDef = sDef & " 				,ISNULL(E.OLD_WRK_TF_AMT2,0)																		AS OLD_WRK_TF_AMT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT2,0)																AS OLD_FRGN_TF_M01_AMT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M02_AMT2,0)																AS OLD_FRGN_TF_M02_AMT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_UPBRING_TF_AMT2,0)																	AS OLD_UPBRING_TF_AMT2"
+	sDef = sDef & " 				,CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT2,0) END					AS OLD_FRGN_WRK_TF_AMT2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_FREE2,0)																															AS OLD_TAX_FREE2 "
+
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H07_AMT2,0)																	AS OLD_RD_TF_H07_AMT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H10_AMT2,0)																	AS OLD_RD_TF_H10_AMT2"
+	sDef = sDef & " 				,ISNULL(E.OLD_SCHOOL_TF_AMT2,0)																	AS OLD_SCHOOL_TF_AMT2"
+
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT2,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_FRGN_TF_M02_AMT2,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_WRK_TF_AMT2,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_UPBRING_TF_AMT2,0) "
+	sDef = sDef & " 				+CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT2,0) END "
+
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H07_AMT2,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H10_AMT2,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_TAX_FREE2,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_SCHOOL_TF_AMT2,0)																	AS OLD_ALL_TF_AMT2"
+	'sDef = sDef & " 				+ISNULL(E.OLD_TAX_FREE2,0)																			AS OLD_ALL_TF_AMT2 "
+
+	'납세조합 비과세
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT5,0)																AS OLD_FRGN_TF_M01_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M02_AMT5,0)																AS OLD_FRGN_TF_M02_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_WRK_TF_AMT5,0)																		AS OLD_WRK_TF_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_UPBRING_TF_AMT5,0)																	AS OLD_UPBRING_TF_AMT5"
+	sDef = sDef & " 				,CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT5,0) END					AS OLD_FRGN_WRK_TF_AMT5 "
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_FREE5,0)																															AS OLD_TAX_FREE5"
+
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H07_AMT5,0)																	AS OLD_RD_TF_H07_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_RD_TF_H10_AMT5,0)																	AS OLD_RD_TF_H10_AMT5"
+	sDef = sDef & " 				,ISNULL(E.OLD_SCHOOL_TF_AMT5,0)																	AS OLD_SCHOOL_TF_AMT5"
+
+	'납세조합 비과세 총계
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT5,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_FRGN_TF_M02_AMT5,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_WRK_TF_AMT5,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_UPBRING_TF_AMT5,0) "
+	sDef = sDef & " 				+CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT5,0) END "
+
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H07_AMT5,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H10_AMT5,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_TAX_FREE5,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_SCHOOL_TF_AMT5,0)																	AS OLD_ALL_TF_AMT5"
+	sDef = sDef & " 				,ISNULL(A.D_FRGN_TF_AMT_M01,0)																	AS D_FRGN_TF_AMT_M01"
+	sDef = sDef & " 				,ISNULL(A.D_FRGN_TF_AMT_M02,0)																	AS D_FRGN_TF_AMT_M02"
+	sDef = sDef & " 				,ISNULL(A.D_NGT_WRK_TF_AMT,0)																		AS D_NGT_WRK_TF_AMT	 "
+	sDef = sDef & " 				,ISNULL(A.D_UPBRING_TF_AMT,0)																		AS D_UPBRING_TF_AMT	"
+	sDef = sDef & " 				,ISNULL(A.D_FRGN_WRK_TF_AMT,0)																	AS D_FRGN_WRK_TF_AMT"
+
+'	sDef = sDef & " 				,ISNULL(A.D_RD_TF_AMT_H07,0)																		AS D_RD_TF_AMT_H07"
+	sDef = sDef & "					,ISNULL(A.NOW_RD_TF_AMT_H07,0)																		AS	D_RD_TF_AMT_H07 "
+'	sDef = sDef & " 				,ISNULL(A.D_RD_TF_AMT_H10,0)																		AS D_RD_TF_AMT_H10"
+	sDef = sDef & " 				,ISNULL(A.NOW_RD_TF_AMT_H10,0) + ISNULL(E.OLD_RD_TF_H10_AMT1,0)										AS D_RD_TF_AMT_H10 "
+	sDef = sDef & " 				,ISNULL(A.D_SCHOOL_TF_AMT,0)																		AS D_SCHOOL_TF_AMT"
+	sDef = sDef & " 				,ISNULL(A.D_FOOD_TF_AMT,0)																		AS D_FOOD_TF_AMT"
+	sDef = sDef & " 				,ISNULL(A.D_NGT_WRK_TF_AMT,0) + ISNULL(A.D_FOOD_TF_AMT,0)										AS D_ALL_TF_AMT	 "
+
+	'sDef = sDef & " 				,ISNULL(A.D_ETC_TF_AMT,0) - ISNULL(E.OLD_TAX_FREE1,0) - ISNULL(E.OLD_TAX_FREE2,0) - ISNULL(E.OLD_TAX_FREE5,0)			AS D_ETC_TF_AMT "
+	sDef = sDef & " 				,ISNULL(A.D_ETC_TF_AMT,0)			AS D_ETC_TF_AMT "
+
+	sDef = sDef & " 				,ISNULL(A.D_TAX_FREE_Y01,0)																			AS D_TAX_FREE_Y01	"
+	sDef = sDef & " 				,ISNULL(A.D_TAX_FREE_Y02,0)																			AS D_TAX_FREE_Y02	"
+	sDef = sDef & " 				,ISNULL(A.D_TAX_FREE_Y03,0)																			AS D_TAX_FREE_Y03	"
+	
+	sDef = sDef & " 				,ISNULL(A.NOW_TAX_FREE_S01,0)																		AS NOW_TAX_FREE_S01"
+	sDef = sDef & " 				,ISNULL(A.D_TAX_FREE_S01,0)																			AS D_TAX_FREE_S01"
+
+	'sDef = sDef & " 				,ISNULL(A.ALL_TF_AMT,0)	 - ISNULL(E.OLD_TAX_FREE1,0) - ISNULL(E.OLD_TAX_FREE2,0) - ISNULL(E.OLD_TAX_FREE5,0)					AS ALL_TF_AMT "
+	sDef = sDef & " 				,ISNULL(A.ALL_TF_AMT,0)				AS ALL_TF_AMT "
+
+	sDef = sDef & " 				,ISNULL(A.DECI_INCOME,0)																				AS DECI_INCOME"
+	sDef = sDef & " 				,ISNULL(A.DECI_JUMIN,0)																					AS DECI_JUMIN"
+	sDef = sDef & " 				,ISNULL(A.DECI_AFDC,0)																					AS DECI_AFDC"
+	sDef = sDef & " 				,ISNULL(A.TOT_DECI_TAX,0)																				AS TOT_DECI_TAX"
+	sDef = sDef & " 				,ISNULL(E.OLD_INCOME_TAX1,0)																		AS OLD_INCOME_TAX1"
+	sDef = sDef & " 				,ISNULL(E.OLD_JUMIN_TAX1,0)																			AS OLD_JUMIN_TAX1"
+	sDef = sDef & " 				,ISNULL(E.OLD_AFDC1,0)																					AS OLD_AFDC1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_AMT1,0)																				AS OLD_TAX_AMT1 "
+	sDef = sDef & " 				,ISNULL(E.OLD_INCOME_TAX2,0)																		AS OLD_INCOME_TAX2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_JUMIN_TAX2,0)																			AS OLD_JUMIN_TAX2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_AFDC2,0)																					AS OLD_AFDC2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_AMT2,0)																				AS OLD_TAX_AMT2 "
+	sDef = sDef & " 				,ISNULL(E.OLD_INCOME_TAX5,0)																		AS OLD_INCOME_TAX5"
+	sDef = sDef & " 				,ISNULL(E.OLD_JUMIN_TAX5,0)																			AS OLD_JUMIN_TAX5 "
+	sDef = sDef & " 				,ISNULL(E.OLD_AFDC5,0)																					AS OLD_AFDC5 "
+	sDef = sDef & " 				,ISNULL(E.OLD_TAX_AMT5,0)																				AS OLD_TAX_AMT5"
+	sDef = sDef & " 				,ISNULL(A.PAID_INCOME,0)																				AS PAID_INCOME "
+	sDef = sDef & " 				,ISNULL(A.PAID_JUMIN,0)																					AS PAID_JUMIN "
+	sDef = sDef & " 				,ISNULL(A.PAID_AFDC,0)																					AS PAID_AFDC "
+	sDef = sDef & " 				,ISNULL(A.TOT_PAID_TAX,0)																				AS TOT_PAID_TAX "
+	sDef = sDef & " 				,ISNULL(A.BAL_INCOME,0)																					AS BAL_INCOME "
+	sDef = sDef & " 				,ISNULL(A.BAL_JUMIN,0)																						AS BAL_JUMIN "
+	sDef = sDef & " 				,ISNULL(A.BAL_AFDC,0)																						AS BAL_AFDC "
+	sDef = sDef & " 				,ISNULL(A.TOT_BAL_TAX,0)																				AS TOT_BAL_TAX "
+	sDef = sDef & " 				,IsNull(A.D_K_ANNUITY,0)																					AS RELA_NP_AMT"
+	sDef = sDef & " 				,IsNull(A.D_MEDI_INSUR,0)																					AS RELA_NHI_AMT"
+	sDef = sDef & " 				,IsNull(A.D_HIRE_INSUR,0)																					AS RELA_EI_AMT "
+	sDef = sDef & " 				,ISNULL(A.TAXA_PAY,0)  																					AS TAXA_PAY "
+	sDef = sDef & " 				,ISNULL(A.WORK_DEDU,0)  																				AS WORK_DEDU "
+	sDef = sDef & " 				,ISNULL(A.TAXA_WORK_AMT,0)  																			AS TAXA_WORK_AMT "
+	sDef = sDef & " 				,ISNULL(A.ME_DEDU,0)  																					AS ME_DEDU "
+	sDef = sDef & " 				,ISNULL(A.WIFE_DEDU,0)  																					AS WIFE_DEDU "
+	sDef = sDef & " 				,ISNULL(A.FAMILY_DEDU,0)  																				AS FAMILY_DEDU "
+	sDef = sDef & " 				,ISNULL(A.FAMILY_CNT,0)  																					AS FAMILY_CNT "
+	sDef = sDef & " 				,ISNULL(A.BASIC_DEDU,0)  																				AS BASIC_DEDU "
+	sDef = sDef & " 				,ISNULL(A.OLD_DEDU,0)	  																				AS OLD_DEDU "
+	sDef = sDef & " 				,ISNULL(A.OLD_CNT,0)	  																					AS OLD_CNT "
+	sDef = sDef & " 				,ISNULL(A.HANDICAP_DEDU,0)  																			AS HANDICAP_DEDU "
+	sDef = sDef & " 				,ISNULL(A.HANDICAP_CNT,0)  																			AS HANDICAP_CNT "
+	sDef = sDef & " 				,ISNULL(A.WOMAN_DEDU,0)							 													AS WOMAN_DEDU "
+
+	sDef = sDef & " 				,ISNULL(A.HANBUMO_DEDU,0)							 													AS HANBUMO_DEDU "
+	sDef = sDef & " 				,ISNULL(A.BRINGUP_DEDU,0)  																			AS BRINGUP_DEDU "
+	sDef = sDef & " 				,ISNULL(A.BRINGUP_CNT,0)  																				AS BRINGUP_CNT "
+	sDef = sDef & " 				,ISNULL(A.CHILDBIRTH_DEDU,0)																			AS CHILDBIRTH_DEDU"
+	sDef = sDef & " 				,ISNULL(CHILDREN_DEDU,0)																				AS CHILDREN_DEDU"
+	sDef = sDef & " 				,ISNULL(A.K_ANNUITY,0)																					AS K_ANNUITY"
+
+	sDef = sDef & " 				,ISNULL(A.E_ANNUITY,0)																					AS E_ANNUITY "
+	sDef = sDef & " 				,ISNULL(A.E_ANNUITY1,0)																					AS E_ANNUITY1"
+	sDef = sDef & " 				,ISNULL(A.E_ANNUITY2,0)																					AS E_ANNUITY2"
+	sDef = sDef & " 				,ISNULL(A.E_ANNUITY3,0)																					AS E_ANNUITY3"
+	sDef = sDef & " 				,ISNULL(A.RETIRE_ANNUITY_DEDU,0)																	AS RETIRE_ANNUITY_DEDU"
+	sDef = sDef & " 				,ISNULL(A.RETIRE_ANNUITY_DEDU1,0)																AS RETIRE_ANNUITY_DEDU1"
+	sDef = sDef & " 				,ISNULL(A.RETIRE_ANNUITY_DEDU2,0)																AS RETIRE_ANNUITY_DEDU2"
+
+	sDef = sDef & " 				,ISNULL(A.MEDI_INSUR,0)																					AS MEDI_INSUR"
+	sDef = sDef & " 				,ISNULL(A.HIRE_INSUR,0)																					AS HIRE_INSUR"
+	sDef = sDef & " 				,ISNULL(A.ETC_INSU_AMT,0)																				AS ETC_INSU_AMT"
+	sDef = sDef & " 				,ISNULL(A.HANDI_INSU_AMT,0)																			AS HANDI_INSU_AMT"
+	sDef = sDef & " 				,ISNULL(A.INSU_TOT,0)																						AS INSU_TOT"
+	sDef = sDef & " 				,ISNULL(A.MEDI_COST,0)																					AS MEDI_COST"
+	sDef = sDef & " 				,ISNULL(A.EDUC_COST,0)																					AS EDUC_COST"
+
+	sDef = sDef & " 				,ISNULL(A.MEDI_COST_HANDI,0)																					AS MEDI_COST_HANDI"
+	sDef = sDef & " 				,ISNULL(A.EDUC_COST_HANDI,0)																					AS EDUC_COST_HANDI"
+
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU1,0)																				AS HOUSE_DEDU1"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2,0)																				AS HOUSE_DEDU2"
+
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU3,0)																				AS HOUSE_DEDU3"
+
+	sDef = sDef & " 				,ISNULL(A.DONATION,0)																						AS DONATION "
+	sDef = sDef & " 				 				,ISNULL(HH.AMT_SUM1,0)																						AS AMT_SUM1		"'법정기부금
+	sDef = sDef & " 								,ISNULL(HH.AMT_SUM2,0)																							AS AMT_SUM2		"'정치기부금 총합	
+	sDef = sDef & " 								,ISNULL(HH.AMT_SUM3,0)																							AS AMT_SUM3		"'우리사주기부금 총합	
+	sDef = sDef & " 								,ISNULL(HH.AMT_SUM4,0)																							AS AMT_SUM4		"'지정기부금 총합	
+	sDef = sDef & " 								,ISNULL(HH.AMT_SUM40,0)																							AS AMT_SUM40		"'지정기부금 총합	
+	sDef = sDef & " 								,ISNULL(HH.AMT_SUM41,0)																							AS AMT_SUM41		"'지정기부금 총합	
+	
+	sDef = sDef & " 				,ISNULL(A.MARRYCOST,0)																					AS MARRYCOST "
+	sDef = sDef & " 				,ISNULL(A.SPEC_DEDU,0)																					AS SPEC_DEDU "
+	sDef = sDef & " 				,ISNULL(A.STAN_DEDU,0)																					AS STAN_DEDU "
+	sDef = sDef & " 				,ISNULL(A.CHAGAM_AMT,0)																				AS CHAGAM_AMT "
+
+	'그밖의 소득공제
+	sDef = sDef & " 				,ISNULL(A.P_ANNUITY,0)																					AS P_ANNUITY "
+	sDef = sDef & " 				,ISNULL(A.ANNUITY,0)																						AS ANNUITY "
+	sDef = sDef & " 				,ISNULL(A.SOHO_DEDU,0)																					AS SOHO_DEDU "
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU,0)																				AS HOUSE_DEDU "
+
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DETAIL2,0)																			AS HOUSE_DETAIL2 "
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DETAIL3,0)																			AS HOUSE_DETAIL3 "
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DETAIL4,0)																			AS HOUSE_DETAIL4 "
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DETAIL5,0)																			AS HOUSE_DETAIL5 "
+
+	sDef = sDef & " 				,ISNULL(A.INVEST_AMT,0)																					AS INVEST_AMT "
+	sDef = sDef & " 				,ISNULL(A.CREDIT_CARD,0)																				AS CREDIT_CARD"
+	sDef = sDef & " 				,ISNULL(A.MYCOM_STOCK_DEDU,0)																	AS MYCOM_STOCK_DEDU"
+	sDef = sDef & " 				,ISNULL(A.LONG_STOCKS_FUND_DEDU,0)															AS LONG_STOCKS_FUND_DEDU"
+	sDef = sDef & " 				,ISNULL(A.KEEP_EMPLOYMENT_DEDU,0)																AS KEEP_EMPLOYMENT_DEDU "
+
+	sDef = sDef & " 				,ISNULL(A.MOKDON_DEDU,0)																AS MOKDON_DEDU "
+
+	'그밖의 소득공제 총계
+	sDef = sDef & " 				,ISNULL(A.P_ANNUITY,0) "
+	'sDef = sDef & " 				+ISNULL(A.ANNUITY,0) "
+	sDef = sDef & " 				+ISNULL(A.SOHO_DEDU,0) "
+
+	sDef = sDef & " 				+ISNULL(A.HOUSE_DETAIL2,0) "
+	sDef = sDef & " 				+ISNULL(A.HOUSE_DETAIL3,0) "
+	sDef = sDef & " 				+ISNULL(A.HOUSE_DETAIL4,0) "
+	sDef = sDef & " 				+ISNULL(A.HOUSE_DETAIL5,0) "
+	sDef = sDef & " 				+ISNULL(A.INVEST_AMT,0) "
+	sDef = sDef & " 				+ISNULL(A.CREDIT_CARD,0) "
+	sDef = sDef & " 				+ISNULL(A.MYCOM_STOCK_DEDU,0) "
+	sDef = sDef & " 				+ISNULL(A.MOKDON_DEDU,0) "
+	sDef = sDef & " 				+ISNULL(A.KEEP_EMPLOYMENT_DEDU,0)  "
+	sDef = sDef & " 				+ISNULL(A.ZIPHAP,0)	AS JT_INCOME_DEDU_SUM "
+	'sDef = sDef & " 				+ISNULL(A.LONG_STOCKS_FUND_DEDU,0) 														AS JT_INCOME_DEDU_SUM "
+	
+	sDef = sDef & " 				,ISNULL(A.TAX_STANDARD,0)																				AS TAX_STANDARD"
+	sDef = sDef & " 				,ISNULL(A.CALCU_TAX,0)																					AS CALCU_TAX "
+	sDef = sDef & " 				,ISNULL(A.INCOME_LAW,0)																					AS INCOME_LAW "
+	sDef = sDef & " 				,ISNULL(A.JO_SPEC_LAW,0)																				AS JO_SPEC_LAW "
+	sDef = sDef & " 				,ISNULL(A.TOT_LAW_DEDU,0)																				AS TOT_LAW_DEDU "
+	sDef = sDef & " 				,ISNULL(A.WORK_TAX_DEDU,0)																			AS WORK_TAX_DEDU "
+	sDef = sDef & " 				,ISNULL(A.TAX_JOHAP_DEDU,0)																			AS TAX_JOHAP_DEDU"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_INTEREST,0)																			AS HOUSE_INTEREST"
+	sDef = sDef & " 				,ISNULL(A.POLI_DEDU,0)																					AS POLI_DEDU "
+	sDef = sDef & " 				,ISNULL(A.FOREIGN_PAID,0)																				AS FOREIGN_PAID"
+	sDef = sDef & " 				,ISNULL(A.TOT_TAX_DEDU,0)																				AS TOT_TAX_DEDU"
+	
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU1_1,0)																			AS HOUSE_DEDU1_1"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU1_2,0)																			AS HOUSE_DEDU1_2"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_1,0)																			AS HOUSE_DEDU2_1"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_2,0)																			AS HOUSE_DEDU2_2"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_3,0)																			AS HOUSE_DEDU2_3"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_4,0)																			AS HOUSE_DEDU2_4"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_5,0)																			AS HOUSE_DEDU2_5"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_8,0)																			AS HOUSE_DEDU2_8"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_9,0)																			AS HOUSE_DEDU2_9"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_10,0)																			AS HOUSE_DEDU2_10"
+	sDef = sDef & " 				,ISNULL(A.HOUSE_DEDU2_11,0)																			AS HOUSE_DEDU2_11"
+	sDef = sDef & " 				,ISNULL(A.YMANWORKER_LAW,0)																		AS YMANWORKER_LAW "
+	
+	sDef = sDef & " 				,CASE WHEN ISNULL(C.fstraYn,'') = 'A001' THEN ISNULL(A.NOW_ALL_AMT,0) * 0.5 "
+	sDef = sDef & " 							WHEN ISNULL(C.fstraYn,'') = 'A002' THEN ISNULL(A.NOW_ALL_AMT,0) * 1.0	ELSE 0 END	AS NOW_JO_SPEC_DEDU "
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=100 THEN D.TAX_REDUCE_AMT ELSE 0 END	AS NOW_YMANWORKER_DEDU	"
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=50 THEN D.TAX_REDUCE_AMT ELSE 0 END	AS NOW_YMANWORKER_DEDU_50	"
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=70 THEN D.TAX_REDUCE_AMT ELSE 0 END	AS NOW_YMANWORKER_DEDU_70	"
+	
+	sDef = sDef & " 				,isnull(D.TAX_REDUCE_AMT,0)	AS NOW_LAW_CALCU_DEDU "
+
+	sDef = sDef & " 				,ISNULL(E.OLD_JO_SPEC_DEDU1,0)																						AS OLD_JO_SPEC_DEDU1"
+	sDef = sDef & " 				,ISNULL(E.OLD_JO_SPEC_DEDU2,0)																						AS OLD_JO_SPEC_DEDU2"
+	sDef = sDef & " 				,ISNULL(E.OLD_JO_SPEC_DEDU5,0)																						AS OLD_JO_SPEC_DEDU5"
+	
+	sDef = sDef & " 				,ISNULL(E.OLD_YMANWORKER_DEDU2,0)																				AS OLD_YMANWORKER_DEDU2"
+	sDef = sDef & " 				,ISNULL(E.OLD_YMANWORKER_DEDU5,0)																				AS OLD_YMANWORKER_DEDU5"
+	
+	sDef = sDef & " 				,ISNULL(E.OLD_JO_SPEC_DEDU2,0) + ISNULL(E.OLD_YMANWORKER_DEDU2,0)						AS OLD_LAW_CALCU_DEDU2"
+	sDef = sDef & " 				,ISNULL(E.OLD_JO_SPEC_DEDU5,0) + ISNULL(E.OLD_YMANWORKER_DEDU5,0)						AS OLD_LAW_CALCU_DEDU5"
+	
+	sDef = sDef & " 				,CASE WHEN ISNULL(C.fstraYn,'') = 'A001' THEN ISNULL(A.NOW_ALL_AMT,0) * 0.5 "
+	sDef = sDef & " 							WHEN ISNULL(C.fstraYn,'') = 'A002' THEN ISNULL(A.NOW_ALL_AMT,0) * 1.0	ELSE 0 END "
+	sDef = sDef & " 				+ ISNULL(E.OLD_JO_SPEC_DEDU1,0) + ISNULL(E.OLD_JO_SPEC_DEDU2,0) + ISNULL(E.OLD_JO_SPEC_DEDU5,0)	AS TOT_JO_SPEC_DEDU	"
+	
+	
+	sDef = sDef & " 				,ISNULL(A.MAX_DEDU,0)																				AS MAX_DEDU"
+	sDef = sDef & " 				,ISNULL(A.MAX_DEDU_LMT,0)																				AS MAX_DEDU_LMT"
+	
+  sDef = sDef & "         ,ISNULL(A.NOW_EJU_TF_AMT     ,0)           AS NOW_EJU_TF_AMT "
+ ' sDef = sDef & "         ,ISNULL(A.NO_RETURN_TF_AMT     ,0)           AS NO_RETURN_TF_AMT "
+  '2017-02-07
+
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=100 THEN ISNULL(J.OLD_REDUCE_AMT,0)	ELSE 0 END																			AS OLD_YMANWORKER_DEDU1"
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=50 THEN ISNULL(J.OLD_REDUCE_AMT,0)	ELSE 0 END																			AS OLD_YMANWORKER_DEDU1_50"
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=70 THEN ISNULL(J.OLD_REDUCE_AMT,0)	ELSE 0 END																			AS OLD_YMANWORKER_DEDU1_70"
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=100 THEN ISNULL(D.TAX_REDUCE_AMT,0) + ISNULL(J.OLD_REDUCE_AMT,0) ELSE 0 END			AS TOT_YMANWORKER_DEDU "
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=50 THEN ISNULL(D.TAX_REDUCE_AMT,0) + ISNULL(J.OLD_REDUCE_AMT,0) ELSE 0 END			AS TOT_YMANWORKER_DEDU_50 "
+	sDef = sDef & " 				,CASE WHEN ISNULL(DA.TAXRATE,0)=70 THEN ISNULL(D.TAX_REDUCE_AMT,0) + ISNULL(J.OLD_REDUCE_AMT,0) ELSE 0 END			AS TOT_YMANWORKER_DEDU_70 "
+	sDef = sDef & "         ,ISNULL(J.OLD_HOME_TRANS_AMT    ,0)           AS OLD_EJU_TF_AMT1"
+	sDef = sDef & "         ,ISNULL(J.OLD_HOME_TRANS_AMT    ,0)+ISNULL(A.OLD_EJU_TF_AMT2    ,0)+ISNULL(A.OLD_EJU_TF_AMT5    ,0)+ISNULL(A.NOW_EJU_TF_AMT     ,0)           AS TOT_EJU_TF_AMT "
+	'종전1 비과세 총계
+	sDef = sDef & " 				,ISNULL(E.OLD_FRGN_TF_M01_AMT1,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_FRGN_TF_M02_AMT1,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_WRK_TF_AMT1,0) "
+	sDef = sDef & " 				+ISNULL(E.OLD_UPBRING_TF_AMT1,0) "
+	sDef = sDef & " 				+CASE WHEN ISNULL(A.FRGN_SINGLERATE,'') = '1' THEN 0 ELSE ISNULL(E.OLD_FRGN_WRK_TF_AMT1,0) END "
+
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H07_AMT1,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_RD_TF_H10_AMT1,0)	 "
+	sDef = sDef & "					+ISNULL(J.OLD_HOME_TRANS_AMT,0)	 "
+	sDef = sDef & "					+ISNULL(E.OLD_TRAINING_AMT1,0)	 "
+	sDef = sDef & "					+ISNULL(E.OLD_TAX_FREE1,0)	 "
+	sDef = sDef & " 				+ISNULL(E.OLD_SCHOOL_TF_AMT1,0)																	AS OLD_ALL_TF_AMT1"
+	sDef = sDef & " 				,ISNULL(J.OLD_REDUCE_AMT,0)						AS OLD_LAW_CALCU_DEDU1"
+	sDef = sDef & " 				,ISNULL(D.TAX_REDUCE_AMT,0) + ISNULL(J.OLD_REDUCE_AMT,0)					AS TOT_LAW_CALCU_DEDU "	
+
+  sDef = sDef & "         ,ISNULL(A.OLD_EJU_TF_AMT2    ,0)           AS OLD_EJU_TF_AMT2"
+  sDef = sDef & "         ,ISNULL(A.OLD_EJU_TF_AMT5    ,0)           AS OLD_EJU_TF_AMT5"
+  sDef = sDef & "		  ,ISNULL(A.CHILDREN_DEDU_S		,0)			AS	CHILDREN_DEDU_S "
+  sDef = sDef & "		  ,ISNULL(A.RETIREMENT_ANNUITY1_S,	0)		AS	RETIREMENT_ANNUITY1_S "
+  sDef = sDef & "		  ,ISNULL(A.RETIREMENT_ANNUITY_S,	0)		AS	RETIREMENT_ANNUITY_S "
+  sDef = sDef & "		  ,ISNULL(A.RETIREMENT_ANNUITY2_S,	0)		AS	RETIREMENT_ANNUITY2_S "	
+  sDef = sDef & "		  ,ISNULL(A.ETC_INSU_AMT_S,	0)			AS	ETC_INSU_AMT_S	"
+  sDef = sDef & "         ,ISNULL(A.HANDI_INSU_AMT_S     ,0)           AS HANDI_INSU_AMT_S "
+  sDef = sDef & " 		  ,ISNULL(A.MEDI_COST_HANDI,0)	+	ISNULL(A.MEDI_COST,0)														AS MEDI_COST_HAP"
+  sDef = sDef &	"		  ,ISNULL(A.MEDI_COST_S,	0)	AS	MEDI_COST_S "
+  sDef = sDef & " 		  ,ISNULL(A.EDUC_COST_HANDI,0)	+	ISNULL(A.EDUC_COST,0)														AS EDUC_COST_HAP"
+  sDef = sDef & "		  ,ISNULL(A.EDUC_COST_S,0)	AS	EDUC_COST_S "
+  sDef = sDef & "		  ,ISNULL(A.POLI_DEDU_10,0)	AS	POLI_DEDU_10 "	
+  sDef = sDef & "		  ,ISNULL(A.DONATION_OVER,0)	AS	DONATION_OVER	"
+  sDef = sDef & "		  ,ISNULL(A.DONATION5_DEDU_S,0)	AS	DONATION5_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.DONATION1_DEDU_S,0)	AS	DONATION1_DEDU_S	"
+  sDef = sDef & "         ,ISNULL(A.DONATION3_DEDU_S     ,0)           AS DONATION3_DEDU_S "
+  sDef = sDef & "		  ,ISNULL(A.DONATION4_DEDU_S,0)	AS	DONATION4_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.DONATION40_DEDU_S,0)	AS	DONATION40_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.DONATION41_DEDU_S,0)	AS	DONATION41_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.SPEC_DEDU_S,0) AS	SPEC_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.STAN_DEDU_S,0)	AS	STAN_DEDU_S	"
+  sDef = sDef & "		  ,ISNULL(A.ZIPHAP,0)	AS	ZIPHAP	"
+  sDef = sDef & " 		  ,ISNULL(A.HOUSE_DEDU3_S,0)																				AS HOUSE_DEDU3_S"
+
+  	sDef = sDef & "         ,ISNULL(A.BRINGUP_DEDU_S     ,0)           AS BRINGUP_DEDU_S "
+	sDef = sDef & "         ,ISNULL(A.CHILDBIRTH_DEDU_S     ,0)           AS CHILDBIRTH_DEDU_S "
+	sDef = sDef & " 				,ISNULL(A.CHILDREN_CNT,0)  																				AS CHILDREN_CNT "
+	sDef = sDef & " 				,ISNULL(A.CHILDBIRTH_CNT,0)  																				AS CHILDBIRTH_CNT "
+
+
+	sDef = sDef & " 		FROM	TB6002 A "
+	sDef = sDef & " 		LEFT OUTER JOIN tbl_t_baab B ON A.cmpCd = B.cmpCd AND A.empCd = B.empCd "
+	sDef = sDef & " 		LEFT OUTER JOIN tbl_t_caab C ON A.cmpCd = C.cmpCd AND A.empCd = C.empCd "
+	sDef = sDef & " 		LEFT OUTER JOIN TB6001 D ON A.cmpCd = D.cmpCd AND A.empCd = D.empCd AND A.bsyr = D.bsyr AND A.MID_CALCU_YN = D.MID_CALCU_YN "
+	sDef = sDef & "			LEFT OUTER JOIN TB9797 DA ON A.cmpCd = DA.cmpCd AND A.empCd = DA.empCd "
+	sDef = sDef & " 		Left Outer Join DBO.F_YEAR_TB9797('"&cmpCd &"','','','"&bsyr &"') DD On A.cmpCd = dd.cmpCd and A.empCd = dd.empCd AND LEFT(A.bsyr,4) = LEFT(DD.bsyr,4)"
+
+	sDef = sDef & " 		LEFT OUTER JOIN DBO.F_YEAR_CALCU_REPORT_2009('"&cmpCd &"','"& empCd &"','"& empCd &"','"& bsyr &"') E "
+	sDef = sDef & " 			ON A.cmpCd = E.cmpCd AND A.empCd = E.empCd AND A.bsyr = E.bsyr "
+	sDef = sDef & "			LEFT OUTER JOIN tbl_m_haac k ON A.cmpCd=K.cmpCd AND A.fctCd=K.fctCd "
+	
+	sDef = sDef & " LEFT OUTER JOIN DBO.F_YEAR_CALCU_ADDPRINT_2012('" & cmpCd & "','" & empCd & "','" & empCd & "','" & bsyr & "') G ON A.cmpCd = G.cmpCd AND A.empCd = G.empCd AND A.bsyr = G.bsyr "
+	sDef = sDef & " LEFT OUTER JOIN DBO.F_YEAR_CALCU_DONATIONPRINT_2012('" & cmpCd & "','" & empCd & "','" & empCd & "','" & bsyr & "') H ON A.cmpCd = H.cmpCd AND A.empCd = H.empCd AND A.bsyr = H.bsyr "
+	sDef = sDef & " LEFT OUTER JOIN DBO.F_YEAR_CALCU_DONATIONPRINT_2014('" & cmpCd & "','" & empCd & "','" & empCd & "','" & bsyr & "') HH ON A.cmpCd = HH.cmpCd AND A.empCd = HH.empCd AND A.bsyr = HH.bsyr "
+	sDef = sDef & " LEFT OUTER JOIN TB6035 J ON A.cmpCd = J.cmpCd AND A.empCd = J.empCd AND A.bsyr = J.bsyr "
+
+	'/********************* ********************* ********************* ********************* *********************/
+
+	sDef = sDef & " 		WHERE 	 A.cmpCd = '"&cmpCd &"' "
+	sDef = sDef & " 				AND A.empCd = '"& empCd &"'	"
+	sDef = sDef & " 				AND A.bsyr = '"& bsyr &"' "
+	sDef = sDef & " 				AND A.MID_CALCU_YN <> 'Y' "
+	If blank="Y" Then
+	sDef = sDef & " 				AND 1=2	"
+	Else
+	sDef = sDef & " 				AND 1=1	"
+	End if
+
+'RESPONSE.WRITE SDEF
+'RESPONSE.END
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not Rs.BOF Or not Rs.EOF Then 
+%>
+					<div class="tb_list">
+	<table>
+		<caption>급여내역</caption>
+	    <colgroup>
+	        <col style="width:15%">
+	        <col style="width:20%">
+			<col style="width:15%">
+			<col style="width:11%">
+			<col style="width:12%">
+			<col style="width:12%">
+			<col style="width:15%">
+		</colgroup>
+		<thead>
+		<tr>
+			<th rowspan="13"><b>근<br>무<br>처<br>별<br>소<br>득<br>명<br>세</b></td>
+			<th>구&nbsp; 분</td>
+			<th>주(현)</td>
+			<th>종(전)</td>
+			<th>종(전)</td>
+			<th>16)-1납세조합</td>
+			<th>합&nbsp; 계</td>
+		</tr>
+		<tr>
+			<th>&nbsp;9) 근&nbsp; 무&nbsp; 처&nbsp; 명</td>
+			<td><%=RS("CMPNM")%></td>
+			<td><%=RS("CUST_NAME1")%></td>
+			<td><%=RS("CUST_NAME2")%></td>
+			<td><%=RS("CUST_NAME5")%></td>
+			<td></td>
+		</tr>
+		<tr>
+			<th>&nbsp;10) 사업자등록번호</td>
+			<td><%=RS("REGI_NO")%></td>
+			<td><%=RS("CUST_CODE1")%></td>
+			<td><%=RS("CUST_CODE2")%></td>
+			<td><%=RS("CUST_CODE5")%></td>
+			<td></td>
+		</tr>
+		<tr>
+			<th>&nbsp;11) 근무기간</td>
+			<td><%=RS("BASE_DATE")%></td>
+			<td><%=RS("OLD_BASE_DATE1")%></td>
+			<td><%=RS("OLD_BASE_DATE2")%></td>
+			<td><%=RS("OLD_BASE_DATE5")%></td>
+			<td></td>
+		</tr>
+
+		<tr>
+			<th>&nbsp;12) 감면기간</td>
+			<td><%=RS("NOW_RD_DATE")%></td>
+			<td><%=RS("OLD_RD_DDATE1")%></td>
+			<td><%=RS("OLD_RD_DDATE2")%></td>
+			<td><%=RS("OLD_RD_DDATE5")%></td>
+			<td></td>
+		</tr>
+		
+		<tr>
+			<th>&nbsp;13) 급&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 여</td>
+			<td><%=FORMATNUMBER(RS("NOW_ALL_PAY"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_PAY1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_PAY2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_PAY5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALL_PAY"),0)%>&nbsp;</td>
+		</tr>
+		<tr>
+			<th>&nbsp;14) 상&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 여</td>
+			<td><%=FORMATNUMBER(RS("NOW_ALL_BONUS"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_BONUS1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_BONUS2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_BONUS5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALL_BONUS"),0)%>&nbsp;</td>
+		</tr>
+		<tr>
+			<th>&nbsp;15) 인&nbsp; 정&nbsp; 상&nbsp; 여</td>
+			<td><%=FORMATNUMBER(RS("NOW_ALLOW_BONUS"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALLOW_BONUS1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALLOW_BONUS2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALLOW_BONUS5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALLOW_BONUS"),0)%>&nbsp;</td>
+		</tr>
+		<!-- 2007 연말정산 추가분 -->
+		<tr>
+			<th>&nbsp;15)-1 주식매수선택권</td>
+			<td><%=FORMATNUMBER(RS("NOW_STOCK_OPTION"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_STOCK_OPTION1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_STOCK_OPTION2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_STOCK_OPTION5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALL_STOCK_OPTION"),0)%>&nbsp;</td>
+		</tr>
+
+		<tr>
+			<th>&nbsp;15)-2 우리사주조합인출금</td>
+			<td><%=FORMATNUMBER(RS("NOW_ESOA_INCOME"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ESOA_INCOME1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ESOA_INCOME2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ESOA_INCOME5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALL_ESOA_INCOME"),0)%>&nbsp;</td>
+		</tr>
+
+		<tr>
+			<th>&nbsp;15-3)임원퇴직소득금액한도초과액</td>
+			<td><%=FORMATNUMBER(RS("NOW_OFFICER_EXCEED"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_EXEC_EXCEED_AMT"),0)%>&nbsp;</td>
+			<td>0&nbsp;</td>
+			<td>0&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("ALL_OFFICER_EXCEED"),0)%><%'=FORMATNUMBER(cdbl(RS("NOW_OFFICER_EXCEED")) + cdbl(RS("OLD_EXEC_EXCEED_AMT")),0)%>&nbsp;</td>
+		</tr>
+
+
+		<tr>
+			<th>　</td>
+			<td></td>
+			<td></td>
+			<td></td>
+			<td></td>
+			<td></td>
+		</tr>
+
+
+		<tr>
+			<th>&nbsp;16) 계</td>
+			<td><%=FORMATNUMBER(RS("NOW_ALL_AMT"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_AMT1"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_AMT2"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("OLD_ALL_AMT5"),0)%>&nbsp;</td>
+			<td><%=FORMATNUMBER(RS("TOT_AMT"),0)%>&nbsp;</td>
+		</tr>
+	</table>
+
+					</div>
+					<div class="tb_list">
+	<table>
+		<caption>비과세내역</caption>
+	    <colgroup>
+	        <col style="width:15%">
+	        <col style="width:20%">
+			<col style="width:15%">
+			<col style="width:10%">
+			<col style="width:10%">
+			<col style="width:10%">
+			<col style="width:10%">
+			<col style="width:10%">
+		</colgroup>
+		<tbody>
+	<tr>
+		<th rowspan="22"><b>비<br>과<br>세<br>및<br>감<br>면<br>소<br>득<br>명<br>세</b>
+		<th>&nbsp;18)국외근로</td>
+		<th><b>M01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_FRGN_TF_AMT_M01"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M01_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M01_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M01_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_FRGN_TF_AMT_M01"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18)국외근로</td>
+		<th><b>M02</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_FRGN_TF_AMT_M02"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M02_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M02_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_TF_M02_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_FRGN_TF_AMT_M02"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-1)야간근로수당</td>
+		<th><b>O01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_NGT_WRK_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_WRK_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_WRK_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_WRK_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_NGT_WRK_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-2)출산보육수당</td>
+		<th><b>Q01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_UPBRING_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_UPBRING_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_UPBRING_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_UPBRING_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_UPBRING_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-3) 외국인근로자</td>
+		<th><b>X01</b></td>
+		<td><%'=FORMATNUMBER(RS("NOW_FRGN_WRK_TF_AMT"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("D_FRGN_WRK_TF_AMT"),0)%>0&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-4)가(연구보조)</td>
+		<th><b>H07</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_RD_TF_AMT_H07"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H07_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H07_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H07_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_RD_TF_AMT_H07"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-4)다(연구보조)</td>
+		<th><b>H10</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_RD_TF_AMT_H10"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H10_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H10_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_RD_TF_H10_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_RD_TF_AMT_H10"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-5)비과세학자금</td>
+		<th><b>G01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_SCHOOL_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_SCHOOL_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_SCHOOL_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_SCHOOL_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_SCHOOL_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-11)주식매수선택권</td>
+		<th><b>S01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_TAX_FREE_S01"),0)%>&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_TAX_FREE_S01"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-14)우리사주조합인출금50%</td>
+		<th><b>Y02</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_TAX_FREE_Y02"),0)%>&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_TAX_FREE_Y02"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-15)우리사주조합인출금75%</td>
+		<th><b>Y03</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_TAX_FREE_Y03"),0)%>&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_TAX_FREE_Y03"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-12)외국인기술자소득세면제</td>
+		<th><b>T01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_JO_SPEC_DEDU"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JO_SPEC_DEDU1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JO_SPEC_DEDU2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JO_SPEC_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_JO_SPEC_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-24)중소기업취업청년감면</td>
+		<th><b>T10</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_YMANWORKER_DEDU"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_YMANWORKER_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-24)중소기업취업청년감면 50%</td>
+		<th><b>T11</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_YMANWORKER_DEDU_50"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU1_50"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_YMANWORKER_DEDU_50"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-24)중소기업취업청년감면 70%</td>
+		<th><b>T12</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_YMANWORKER_DEDU_70"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU1_70"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_YMANWORKER_DEDU_70"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-32)중소기업취업청년감면 90%</td>
+		<th><b>T13</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_EJU_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_EJU_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_EJU_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_EJU_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_EJU_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;18-29)직무발명보상금</td>
+		<th><b>R11</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_JIKMU_TF_AMT"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU1_90"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU2"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("ALL_JIKMU_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	
+	<tr>
+		<th>&nbsp;18-40)식대비과세</td>
+		<th><b>P01</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_FOOD_TF_AMT"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU1_90"),0)%>0&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU2"),0)%>0&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_YMANWORKER_DEDU5"),0)%>0&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_FOOD_TF_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;19) 수련보조수당</td>
+		<th><b>Y22</b></td>
+		<td>&nbsp;</td>
+		<td><%=FormatNumber(RS("OLD_TRAINING_AMT"),0)%>&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td>0&nbsp;</td>
+		<td><%=FormatNumber(RS("TOT_TRAINING_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>&nbsp;19)그밖의비과세</td>
+		<th><b>H11</b></td>
+		<td><%=FORMATNUMBER(RS("NOW_ETC_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_FREE1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_FREE2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_FREE5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_ETC_TF_AMT"),0)%>&nbsp;</td>
+
+	</tr>
+	<tr>
+		<th colspan = "2">&nbsp;20) 비과세소득 계</td>
+		<td><%=FORMATNUMBER(RS("NOW_ALL_TF_AMT"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_FRGN_WRK_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("D_ALL_TF_AMT"),0)%>&nbsp;</td>
+
+		<!--<td><%'=FORMATNUMBER(RS("NOW_ALL_TF_AMT"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_ALL_TF_AMT1"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_ALL_TF_AMT2"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("OLD_ALL_TF_AMT5"),0)%>&nbsp;</td>
+		<td><%'=FORMATNUMBER(RS("ALL_TF_AMT"),0)%>&nbsp;</td>-->
+	</tr>
+	<tr>
+		<th colspan = "2">&nbsp;20-1) 감면소득 계</td>
+		<td><%=FORMATNUMBER(RS("NOW_LAW_CALCU_DEDU"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_LAW_CALCU_DEDU1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_LAW_CALCU_DEDU2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_LAW_CALCU_DEDU5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_LAW_CALCU_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	</tbody>
+</table>
+					</div>
+					<div class="tb_list">
+<table>
+		<caption>정산명세</caption>
+	    <colgroup>
+	        <col style="width:5%">
+	        <col style="width:5%">
+	        <col style="width:5%">
+	        <col style="width:5%">
+	        <col style="width:9%">
+	        <col style="width:9%">
+			<col style="width:5%">
+			<col style="width:9%">
+			<col style="width:9%">
+			<col style="width:5%">
+			<col style="width:5%">
+			<col style="width:5%">
+			<col style="width:5%">
+			<col style="width:5%">
+			<col style="width:5%">
+			<col style="width:9%">
+		</colgroup>
+		<tbody>
+	<tr>
+		<th rowspan=45 >정<br><br><br><br>산<br><br><br><br>명<br><br><br><br>세</td>
+		<th colspan="7" >21) 총급여(16),다만 외국인단일세율 <BR>&nbsp;&nbsp;&nbsp;적용시에는 연간 근로소득)</td>
+		<td><%=FORMATNUMBER(RS("TAXA_PAY"),0)%></td>
+		<th colspan="6">50) 종합소득 과세표준 </td>
+		<td><%=FORMATNUMBER(RS("TAX_STANDARD"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="7">22) 근로소득공제</td>
+		<td><%=FORMATNUMBER(RS("WORK_DEDU"),0)%>&nbsp;</td>
+		<th colspan="6" >51) 산 출 세 액</td>
+		<td><%=FORMATNUMBER(RS("CALCU_TAX"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="7">23) 근로소득금액</td>
+		<td><%=FORMATNUMBER(RS("TAXA_WORK_AMT"),0)%>&nbsp;</td>
+		<th rowspan="5" >세<br>액<br>감<br>면</td>
+		<th colspan="5">52) 「소득세법」</td>
+		<td><%=FORMATNUMBER(RS("INCOME_LAW"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=27>종<br><br>합<br><br>소<br><br>득<br><br>공<br><br>제</td>
+		<th rowspan="3">기<br> 본<br>공<br>제</td>
+		<th colspan="5" >&nbsp;24) 본&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 인</td>
+		<td><%=FORMATNUMBER(RS("ME_DEDU"),0)%>&nbsp;</td>
+		<th colspan="5" >53) 「조세특례제한법」 (54제외)</td>
+		<td><%=FORMATNUMBER(RS("JO_SPEC_LAW"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="5">&nbsp;25) 배&nbsp; 우&nbsp; 자</td>
+		<td><%=FORMATNUMBER(RS("WIFE_DEDU"),0)%>&nbsp;</td>
+		<th colspan="5" >54) 「조세특례제한법」 제30조</td>
+		<td><%=FORMATNUMBER(RS("YMANWORKER_LAW"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="5">&nbsp;26) 부 양 가 족</td>
+		<td><%=FORMATNUMBER(RS("FAMILY_DEDU"),0)%>&nbsp;</td>
+		<th colspan="5" >55) 조세조약</td>
+		<td>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan="4" height=22>추<br>가<br> 공<br> 제</td>
+		<th colspan="5">&nbsp;27) 경 로 우 대</td>
+		<td><%=FORMATNUMBER(RS("OLD_DEDU"),0)%>&nbsp;</td>
+		<th colspan="5" >56) 세액감면계</td>
+		<td><%=FORMATNUMBER(RS("TOT_LAW_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="5">&nbsp;28) 장&nbsp; 애&nbsp; 인</td>
+		<td><%=FORMATNUMBER(RS("HANDICAP_DEDU"),0)%>&nbsp;</td>
+		<th rowspan=36  >세<br> 액<br>공<br>제</td>
+		<th colspan="5" >57) 근로소득</td>
+		<td><%=FORMATNUMBER(RS("WORK_TAX_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="5">&nbsp;29) 부&nbsp; 녀&nbsp; 자</td>
+		<td><%=FORMATNUMBER(RS("WOMAN_DEDU"),0)%>&nbsp;</td>
+		<th colspan="2" rowspan="3" >58)<br>자녀</td>
+		<th colspan="3">공제대상자녀(<%=RS("CHILDREN_cnt")%>명)</td>
+		<td><%=FORMATNUMBER(RS("CHILDREN_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="5">&nbsp;30) 한&nbsp;부 &nbsp; 모 &nbsp; 가 &nbsp; 족</td>
+		<td><%=FORMATNUMBER(RS("HANBUMO_DEDU"),0)%>&nbsp;</td>
+		<th colspan="3" ><!--6세이하 (<%'=RS("bringup_cnt")%>명)--></td>
+		<td><%'=FORMATNUMBER(RS("BRINGUP_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan="5" height=22>연<br>금<br>보<br>험<br>료<br>공<br>제</td>
+		<th colspan="5" >31) 국민연금보험료</td>
+		<td><%=FORMATNUMBER(RS("K_ANNUITY"),0)%>&nbsp;</td>
+		<th colspan="3">출산자·입양자(<%=RS("childbirth_cnt")%>명)</td>
+		<td><%=FORMATNUMBER(RS("CHILDBIRTH_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan="4" >32)<br>공적연금보험료공제</td>
+		<th colspan="4" >㉮공무원연금</td>
+		<td><%=FORMATNUMBER(RS("E_ANNUITY1"),0)%>&nbsp;</td>
+		<th  rowspan=6 >연<br>금<br>계<br>좌</td>
+		<th colspan="3" rowspan="2" width="">59) 과학기술인공제</td>
+		<th width="75">공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("RETIRE_ANNUITY_DEDU1"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="4" >㉯군인연금</td>
+		<td><%=FORMATNUMBER(RS("E_ANNUITY2"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("RETIREMENT_ANNUITY1_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="4" >㉰사립학교교직원연금</td>
+		<td><%=FORMATNUMBER(RS("E_ANNUITY"),0)%>&nbsp;</td>
+		<th colspan="3" rowspan="2">60)「근로자퇴직급여<br> 보장법」 에 따른 <br> 퇴직연금</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("RETIRE_ANNUITY_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="4">㉱별정우체국연금</td>
+		<td><%=FORMATNUMBER(RS("E_ANNUITY3"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("RETIREMENT_ANNUITY_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=15 >특<br> 별<br>소<br>득<br>공<br>제</td>
+		<th rowspan="2" >33)<br>보험료</td>
+		<th colspan="4">㉮건강보험료(노인장기요양<br> 보험료포함)</td>
+		<td><%=FORMATNUMBER(RS("MEDI_INSUR"),0)%>&nbsp;</td>
+		<th colspan="3" rowspan="2">61)<br>연금저축</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("RETIRE_ANNUITY_DEDU2"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="4" >㉯고용보험료</td>
+		<td><%=FORMATNUMBER(RS("HIRE_INSUR"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("RETIREMENT_ANNUITY2_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=11 >34)<br>주택자금</td>
+		<th colspan="2" rowspan="2">㉮주택임차<br>&nbsp;&nbsp;&nbsp;차입금<br>&nbsp;&nbsp;&nbsp;원리금<br>&nbsp;&nbsp;&nbsp;상환액</td>
+		<th colspan="2" >대출기관</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU1_1"),0)%>&nbsp;</td>
+		<th rowspan=20>특<br>별<br>세<br>액<br>공<br>제</td>
+		<th colspan="2" rowspan="4" >62)<br>보험료</td>
+		<th colspan="" rowspan="2">보장성</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("ETC_INSU_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th height=32 colspan="2" >거주자</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU1_2"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("ETC_INSU_AMT_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=9 width="20">㉯장기주택<br> 저당차입금<br>이자상환액</td> 
+		<th rowspan="3">2011년<br> 이전 차입분</td>
+		<th colspan="2" >15년<br>미만</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_1"),0)%>&nbsp;</td>
+		<th colspan="" rowspan=2>장애인전용보장성</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("HANDI_INSU_AMT"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="2">15년~29년</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_2"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("HANDI_INSU_AMT_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="2">30년이상</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_3"),0)%>&nbsp;</td>
+		<th colspan="3" rowspan=2>63) 의료비</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("MEDI_COST_HAP"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=2 height=22>2012년<br> 이후 차입분<br>(15년이상)</td>
+		<th colspan="2" >고정금리이거나,<br>비거치상환대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_4"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("MEDI_COST_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="2">그  밖의 대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_5"),0)%>&nbsp;</td>
+		<th colspan="3" rowspan=2>64) 교육비</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("EDUC_COST_HAP"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=4>2015년 이후차입분</td>
+		<th rowspan=3>15년<br>이상</td>
+		<th>고정금리이면서,<br>비거치상환대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_8"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("EDUC_COST_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>고정금리이거나,<br> 비거치상환대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_9"),0)%>&nbsp;</td>
+		<th rowspan=10>65)<br> 기<br>부<br>금</td>
+		<th  rowspan=4>㉮정치<br>자금<br>기부금</td>
+		<th  rowspan=2 >10만원이하</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("POLI_DEDU_10"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>그 밖의 대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_10"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("POLI_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th>10년<br>~<br>15년</td>
+		<th>고정금리이거나,<br> 비거치상환대출</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU2_11"),0)%>&nbsp;</td>
+		<th rowspan=2 >10만원초과</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("AMT_SUM2"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=5>35) 기부금(이월분)</td>
+		<td><%=FORMATNUMBER(RS("DONATION_OVER"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("DONATION5_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=5>36) 계</td>
+		<td><%=FORMATNUMBER(RS("SPEC_DEDU"),0)%>&nbsp;</td>
+		<th colspan=2 rowspan=2>㉯법정기부금</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("AMT_SUM1"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=7>37) 차 감 소 득 금 액</td>
+		<td><%=FORMATNUMBER(RS("CHAGAM_AMT"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("DONATION1_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan=13 >그<br> 밖<br>의<br>소<br>득<br>공<br>제</td>
+		<th colspan=6 >38) 개인연금저축</td>
+		<td><%=FORMATNUMBER(RS("P_ANNUITY"),0)%>&nbsp;</td>
+		<th colspan=2 rowspan=2 style="font-size:7.8pt;">㉰우리사주조합기부금<br>(2015년이후 기부금)</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("AMT_SUM3"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">39) 소기업·소상공인 공제부금</td>
+		<td><%=FORMATNUMBER(RS("SOHO_DEDU"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("DONATION3_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="2" rowspan=3 height=22>40)<br>주택마련<br>저축소득공제</td>
+		<th colspan=4 >㉮청약저축</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DETAIL2"),0)%>&nbsp;</td>
+		<th colspan=2 rowspan=2>㉱지정기부금(종교단체외)<br>㉱지정기부금(종교단체)</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("AMT_SUM40"),0)%><br><%=FORMATNUMBER(RS("AMT_SUM41"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=4>㉯주택청약종합저축</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DETAIL5"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("DONATION40_DEDU_S"),0)%><br><%=FORMATNUMBER(RS("DONATION41_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=4 >㉰근로자주택마련저축</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DETAIL4"),0)%>&nbsp;</td>
+		<th colspan=4 >66) 계</td>
+		<td><%=FORMATNUMBER(RS("SPEC_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6" >41) 투자조합출자 등</td>
+		<td><%=FORMATNUMBER(RS("INVEST_AMT"),0)%>&nbsp;</td>
+		<th colspan=4 >67) 표준세액공제</td>
+		<td><%=FORMATNUMBER(RS("STAN_DEDU_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan=6>42) 신용카드 등 사용액</td>
+		<td><%=FORMATNUMBER(RS("CREDIT_CARD"),0)%>&nbsp;</td>
+		<th colspan=5 >68) 납세조합공제</td>
+		<td><%=FORMATNUMBER(RS("TAX_JOHAP_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">43) 우리사주조합 출연금</td>
+		<td><%=FORMATNUMBER(RS("MYCOM_STOCK_DEDU"),0)%>&nbsp;</td>
+		<th colspan=5 >69) 주택차입금</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_INTEREST"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">44) 우리사주조합 기부금(2014년이전 기부금)</td>
+		<td><%'=FORMATNUMBER(RS("AMT_SUM3"),0)%>&nbsp;</td>
+		<th colspan=5 >70) 외국납부</td>
+		<td><%=FORMATNUMBER(RS("FOREIGN_PAID"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">45) 고용유지 중소기업 근로자</td>
+		<td><%=FORMATNUMBER(RS("KEEP_EMPLOYMENT_DEDU"),0)%>&nbsp;</td>
+		<th colspan=4 rowspan="2">71) 월세액</td>
+		<th>공제대상금액</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU3"),0)%>&nbsp;</td>
+	</tr>
+<!--2017년 분 부터 목돈 삭제-->
+	<tr>
+		<th colspan="6">45) 고용유지 중소기업 근로자</td>
+		<td><%=FORMATNUMBER(RS("KEEP_EMPLOYMENT_DEDU"),0)%>&nbsp;</td>
+		<th>세액공제액</td>
+		<td><%=FORMATNUMBER(RS("HOUSE_DEDU3_S"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">47) 장기집합투자증권저축</td>
+		<td><%=FORMATNUMBER(RS("ZIPHAP"),0)%>&nbsp;</td>
+		<th colspan=5 >72) 세액공제계</td>
+		<td><%=FORMATNUMBER(RS("TOT_TAX_DEDU"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="6">48) 그 밖의 소득공제 계</td>
+		<td><%=FORMATNUMBER(RS("JT_INCOME_DEDU_SUM"),0)%>&nbsp;</td>
+
+		<th colspan="6" rowspan=2>73) 결 정 세 액(51-56-72)</td>
+		<td rowspan=2 ><%=FORMATNUMBER(RS("DECI_INCOME"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="7" >49) 소득공제 종합한도 초과액</td>
+		<td><%=FORMATNUMBER(DEDU_EXCEED_AMT,0)%>&nbsp;</td>
+	</tr>	
+</table>
+					</div>
+					<div class="tb_list">
+<table>
+		<caption>정산명세</caption>
+	    <colgroup>
+	        <col style="width:8%">
+	        <col style="width:8%">
+	        <col style="width:8%">
+	        <col style="width:8%">
+	        <col style="width:8%">
+	        <col style="width:15%">
+			<col style="width:15%">
+			<col style="width:15%">
+			<col style="width:15%">
+		</colgroup>
+		<tbody>
+	<tr>
+		<th rowspan="8">세<br>액<br>명<br>세</td>
+		<th colspan="4">구분</td>
+		<th>소&nbsp; 득&nbsp; 세</td>
+		<th>지&nbsp;방&nbsp;소&nbsp;득&nbsp;세</td>
+		<th>농어촌특별세</td>
+		<th>계　</td>
+	</tr>
+	<tr>
+		<th colspan="4">&nbsp;74) 결&nbsp;&nbsp; 정&nbsp;&nbsp; 세&nbsp;&nbsp; 액</td>
+		<td><%=FORMATNUMBER(RS("DECI_INCOME"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("DECI_JUMIN"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("DECI_AFDC"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_DECI_TAX"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th rowspan="4" width="34" style="font-size:8pt">기납부<br>세액</td>
+		<th  rowspan = "3">75)종(전)근무지<br>(결정세액란의<br>세액기재)</td>
+		<th  rowspan = "3">사업자<br>등록<br>번호</td>
+		<th><%=RS("CUST_CODE1")%></td>
+		<td><%=FORMATNUMBER(RS("OLD_INCOME_TAX1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JUMIN_TAX1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_AFDC1"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_AMT1"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th><%=RS("CUST_CODE2")%></td>
+		<td><%=FORMATNUMBER(RS("OLD_INCOME_TAX2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JUMIN_TAX2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_AFDC2"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_AMT2"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th><%=RS("CUST_CODE5")%></td>
+		<td><%=FORMATNUMBER(RS("OLD_INCOME_TAX5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_JUMIN_TAX5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_AFDC5"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("OLD_TAX_AMT5"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="3">&nbsp;76) 주(현)근무지</td>
+		<td><%=FORMATNUMBER(RS("PAID_INCOME"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("PAID_JUMIN"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("PAID_AFDC"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_PAID_TAX"),0)%>&nbsp;</td>
+	</tr>
+	<tr>
+		<th colspan="4">&nbsp;77) 납 부 특 례 세 액</td>
+		<td>&nbsp;</td>
+		<td>&nbsp;</td>
+		<td>&nbsp;</td>
+		<td>&nbsp;</td>
+	</tr>
+		<tr>
+		<th colspan="4">&nbsp;78) 차 감 징 수 세 액</td>
+		<td><%=FORMATNUMBER(RS("BAL_INCOME"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("BAL_JUMIN"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("BAL_AFDC"),0)%>&nbsp;</td>
+		<td><%=FORMATNUMBER(RS("TOT_BAL_TAX"),0)%>&nbsp;</td>
+	</tr>
+</table>
+					</div>
+				</div>
+<%else%>
+대상자 선택후 조회하시면 내역이 나타납니다.
+<%End if%>
+
+				<div class="box-footer" align="right">	   
+			
+				</div>
+
+			</div><!--//box-->
+
+
+
+
+
+
+		</div><!--//col-xs-12-->
+	</div><!--//row-->
+  </section>
+ </div><!--//content-wrapper-->
+</div><!--//right_side-->
+</form>

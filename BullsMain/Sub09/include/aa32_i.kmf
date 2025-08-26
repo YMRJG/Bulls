@@ -1,0 +1,281 @@
+
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	'fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	spsf=request("spsf")
+	spst=request("spst")
+	sofcRsp=request("sofcRsp")
+	idx=request("idx")
+
+	sDef=""
+	sDef=sDef&" select a.*,b.fctNm as fctNm "
+	sDef=sDef&" from tbl_d_contract a "
+	sDef=sDef&" inner join tbl_d_haac b on a.fctCd=b.fctCd "
+	sDef=sDef&" where a.idx = " & idx
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		fctCd=Rs("fctCd")
+		fctNm=Rs("fctNm")
+		contractNo=Rs("contractNo")
+		contractNum=Rs("contractNum")
+	End If
+	Rs.close
+	Set Rs = nothing
+ 
+%>
+<script language="javascript">
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa82.exp";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.Nform;
+		frm.action="aa82_excelDown.exp";
+		frm.submit();
+	}
+
+	function Row_New(fctCd) {
+		//alert(fctCd);
+		var frm = document.Nform;
+		frm.fctCd.value=fctCd;
+
+		frm.action="/sub09/aa75.kmf";
+		frm.submit();
+	}
+	function Row_New1(fctCd,idx) {
+		//alert(fctCd);
+		var frm = document.Nform;
+		frm.fctCd.value=fctCd;
+		frm.idx.value = idx;
+		frm.action="/sub09/aa32.kmf";
+		frm.submit();
+	}
+	// 선택 페이지
+	function goPage(url,idx,psf,pst,ofcRsp){
+		//form.where.value = 'page';
+		var frm = document.Nform;
+		//frm.idx.value = idx;
+		frm.psf.value = psf;
+		frm.pst.value = pst;
+		frm.ofcRsp.value = ofcRsp;
+		frm.process.value = "Save";
+		frm.action = url;
+		frm.submit();
+	}
+	// 선택 페이지
+	function goPrev(){
+		//form.where.value = 'page';
+		var frm = document.Nform;
+		
+		frm.action = "aa82.kmf";
+		frm.submit();
+	}
+function goAjax(url,idx,psf,pst,ofcrsp) {
+		
+	  param="idx="+idx+"&psf="+psf+"&pst="+pst+"&ofcRsp="+ofcrsp
+	 // alert(param);
+        $.ajax({
+            type : "GET",
+            url : url,
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+				alert("정상적용 되었습니다!!");
+				document.Nform.action="aa32.kmf";
+				document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여기초생성 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약예산관리</a></li>
+        <li class="active">급여기초생성</li>
+      </ol>
+   </section>
+
+   
+ 	<div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+			<!-- Main content -->
+          <div class="box box-info">
+
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="Nform" id="sform" action="" method="post" accept-charset="utf-8">
+					<input type="hidden" name="ccmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="fctCd" value="">
+					<input type="hidden" name="process" value="insert">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					<input type="hidden" name="psf" value="<%=psf%>">
+					<input type="hidden" name="pst" value="<%=pst%>">
+					<input type="hidden" name="ofcRsp" value="<%=ofcRsp%>">
+						<div class="tb_list">
+						<table>
+							<caption>검색</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+							<tr>
+								<th>사업장명</th>
+								<td><input type="hidden" name="fctCd" id="fctCd" value="<%=fctCd%>"><%=fctNm%></td>
+								<th>계약번호</th>
+								<td><input type="hidden" name="contractNo" id="contractNo" value="<%=contractNo%>"><%=contractNo%></td>
+								<th>회차</th>
+								<td><input type="hidden" name="contractNum" id="contractNum" value="<%=contractNum%>"><%=contractNum%></td>
+							</tr>
+
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div>
+				</div>
+			</div>
+			<div class="box-footer">
+			   <button type="button" class="btn btn-default" onclick="goPrev();">이전화면</button>
+				<button type="button" class="btn btn-warning pull-right" onclick="Row_New();">일괄적용</button>
+				<button type="button" class="btn btn-info pull-right" onclick="goPage('aa32.kmf','','','','');">신규</button>
+			 </div>
+            <div class="box-body">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub09aa32" class="table table-striped table-bordered">
+					<thead>
+						<tr>
+							<th class="text-center" rowspan="2">직종</th>					
+							<th class="text-center" rowspan="2">직위</th>
+							<th class="text-center" rowspan="2">순번</th>
+							<th class="text-center" rowspan="2">매칭성명</th>
+							<th class="text-center" colspan="2">계약예산</th>
+							<th class="text-center" colspan="2">현재급여설정</th>
+							<th class="text-center" rowspan="2">적용</th>					
+						</tr>
+						<tr>
+							<th>지급</th>					
+							<th>공제</th>
+							<th>지급</th>
+							<th>공제</th>
+						</tr>
+					</thead>
+					</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">
+				   <button type="button" class="btn btn-default" onclick="goPrev();">이전화면</button>
+                    <button type="button" class="btn btn-primary pull-right" onclick="Row_New();">일괄적용</button>
+				 </div>
+
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+  $(function () {
+    $('#sub09aa32').DataTable({
+        "ajax": "/data/sub09aa32_query.kmf?idx=<%=idx%>&fctCd=<%=fctCd%>&contractNo=<%=contractNo%>&contractNum=<%=contractNum%>&spsf=<%=spsf%>&spst=<%=spst%>&sofcRsp=<%=sofcRsp%>",
+		  "dom": 'Bfrtip',
+		  "displayLength": 200,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ],
+		"columnDefs": [
+			   {"className": "dt-center", "targets": "_all"}
+		]
+    })
+  })
+</script>

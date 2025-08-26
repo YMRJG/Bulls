@@ -1,0 +1,71 @@
+<%
+'Select Case fieldGu
+'Case "1"
+'fieldName="Health_Amt"
+'Case "2"
+'fieldName="Nhi_Month_Amt"
+'Case "3"
+'fieldName="Nhi_Amt"
+'Case "4"
+'fieldName="Np_Month_Amt"
+'End Select
+
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+ 
+	If ExtOnly = ".xlsx" Then
+		strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Path2 &";Extended Properties=""Excel 12.0 Xml;HDR=Yes;"""
+	Else
+		strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Path2 & ";Extended Properties=""Excel 8.0;HDR=Yes;"""
+	End If
+ 'Response.write strExcCon
+ 'Response.end
+	ExcelCon.Open strExcCon
+
+'========================================================================데이터가져오기
+	sDef = ""
+	sDef = sDef & " SELECT *  FROM [sheet$] "
+'Response.write "aa" & sDef
+'Response.end
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+	vLoop=0
+
+	Do until rs.BOF Or rs.eof
+	'당월분 기준소득월액
+If Len(Rs(3))=14 then
+	sDef=""
+	sDef=sDef&"select * from tbl_t_baab where cmpCd='"&session("cmpCd")&"' and idNmb1+'-'+idNmb2='"&rs(3)&"' "'and work_state='A005'"
+	Set iRs=dbcon.execute(sDef)
+	If Not(iRs.eof And iRs.bof) Then
+		empCd=iRs("empCd")
+		If Not IsNull(rs(6)) then
+		sDef="update a set Np_Month_Amt="&rs(6)&" from tbl_t_caab a where cmpCd='"&iRs("cmpCd")&"' and empCd='"&iRs("empCd")&"'"
+		'Response.write sDef & len(rs(6)) & "<br>"
+		dbcon.execute(sDef)
+		End If
+
+		'cbaf예외처리에 업데이트 하기
+		sDef=""
+		sDef=sDef&" Exec sp_tbltcbaf_np '"&cmpCd&"', '"&rs(0)&"', 'A001', '"&empCd&"', '"&rs(19)&"', '"&session("userId")&"', 'Save'"
+		'Response.write sDef & "<br>"
+		'Response.end
+		dbcon.execute(sDef)
+
+	End If
+	iRs.close
+	Set iRs = Nothing
+End If
+
+'소급분 예외 등록
+
+
+		vLoop=vLoop+1
+		rs.movenext
+	Loop
+'Response.end
+'sDef=""
+'sDef=sDef&" Exec sp_tbltcaab_upload '"&bufcmpCd&"', '"&fieldGu&"', 'Save'"
+
+'dbcon.execute(sDef)
+%>

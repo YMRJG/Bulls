@@ -1,0 +1,251 @@
+<%
+cmpCd = session("cmpCd")
+scmpCd = request("scmpCd")
+arscmpCd = Split(scmpCd,"/")
+If scmpCd<>"" then
+	scmpCd=Trim(arscmpCd(0))
+	dprlatitude=Trim(arscmpCd(1))'매장에 등록된 좌표
+	dprlongitude=Trim(arscmpCd(2))
+End if
+empCd= session("empCd")
+strNm = session("userNm")
+gngHour = request("gnghr")
+gngOut = request("gngOu")
+qtngTime = request("qtngTi")
+rtrn = request("rtr")
+gngOut2 = request("gngOu2")
+rtrn2 = request("rtr2")
+process = request("process")
+'위치
+latitude = request("latitude")'현재 위치 좌표
+'경도
+longitude = request("longitude")'위치
+
+'정확도 
+accuracy = request("accuracy")
+idx = request("idx")
+bigo = request("bigo")
+seq = request("seq")
+workPatten = request("workPatten")
+workPattenbuf = request("workPattenbuf")
+homestart = request("homestart")
+xCoordi = request("xCoordi")'집좌표
+yCoordi = request("yCoordi")'집좌표
+'위치
+beflatitude = request("beflatitude")'현재 위치 좌표
+'경도
+beflongitude = request("beflongitude")
+iswork = request("iswork")
+goMethod = request("goMethod")
+
+dist="0"
+If homestart="Y" And iswork="" Then'맨처음
+		If scmpCd="" Then'방문지 미지정
+											'출발지                   도착지
+			'sDef=" select dbo.F_DISTANCE('"&beflatitude&"','"&beflongitude&"','"&latitude&"','"&longitude&"') as dist "
+			sDef=" select dbo.F_DISTANCE('"&yCoordi&"','"&xCoordi&"','"&latitude&"','"&longitude&"') as dist "
+			'Response.write "bb1" & sDef
+			'Response.end
+
+			Set dRs = dbcon.execute(sDef)
+
+			dist=round(dRs(0),0)
+
+			dRs.close
+			Set dRs=Nothing
+		Else
+												'출발지                   도착지
+			'sDef=" select dbo.F_DISTANCE('"&yCoordi&"','"&xCoordi&"','"&latitude&"','"&longitude&"') as dist " '현재위치와의 거리
+			sDef=" select dbo.F_DISTANCE('"&yCoordi&"','"&xCoordi&"','"&dprlatitude&"','"&dprlongitude&"') as dist "'실매장 위치와의 거리
+
+			'Response.write "aa" & sDef
+			'Response.end
+
+			Set dRs = dbcon.execute(sDef)
+
+			dist=round(dRs(0),0)
+			dRs.close
+			Set dRs=Nothing
+		End if
+End If
+If homestart="" And iswork="" Then'집출발 아니면서 첫출근
+									'출발지                   도착지
+	dist="0"
+End If
+If iswork="1" Then'두번째 출근
+	If beflatitude = "0"  Or beflatitude = ""  Then
+	'Response.write "bef:" & beflatitude & "/dpr:" & dprlatitude
+		dist=0
+	Else
+		If scmpCd="" Then
+											'출발지                   도착지
+			'sDef=" select dbo.F_DISTANCE('"&beflatitude&"','"&beflongitude&"','"&latitude&"','"&longitude&"') as dist "
+			sDef=" select dbo.F_DISTANCE('"&beflatitude&"','"&beflongitude&"','"&latitude&"','"&longitude&"') as dist "
+			'Response.write "bb1" & sDef
+			'Response.end
+
+			Set dRs = dbcon.execute(sDef)
+
+			dist=round(dRs(0),0)
+
+			dRs.close
+			Set dRs=Nothing
+		Else
+		
+											'출발지                   도착지
+			'sDef=" select dbo.F_DISTANCE('"&beflatitude&"','"&beflongitude&"','"&latitude&"','"&longitude&"') as dist "
+			sDef=" select dbo.F_DISTANCE('"&beflatitude&"','"&beflongitude&"','"&dprlatitude&"','"&dprlongitude&"') as dist "
+			'Response.write "bb1" & sDef
+			'Response.end
+
+			Set dRs = dbcon.execute(sDef)
+
+			dist=round(dRs(0),0)
+
+			dRs.close
+			Set dRs=Nothing
+		End if
+	End if
+End if
+	sDef = ""
+	sDef = sDef & " select * " 
+	sDef = sDef & " from absnAndTrdn "
+	sDef = sDef & " where 1=1 "
+	sDef = sDef & " and cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "	And empCd = '"& empCd &"'"
+	sDef = sDef & "	And wrkToday = '"& date &"'"
+	sDef = sDef & "	And seq = '"& seq &"'"
+
+'Response.write "aa" & sDef
+'Response.end
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+	'If   process = "gngHour"  Then 
+		sDef = ""
+		sDef = sDef & " insert into absnAndTrdn ("
+		sDef = sDef & "								strNm"
+		If process="gngHour" then
+			sDef = sDef & "								,gngHour"
+		Else
+			sDef = sDef & "								,gngHour"
+			sDef = sDef & "								,qtngTime"
+		End if
+		sDef = sDef & "								,empCd"
+		sDef = sDef & "								,cmpCd"
+		sDef = sDef & "								,scmpCd"
+		sDef = sDef & "								,wrkToday"
+		sDef = sDef & "								,latitude"
+		sDef = sDef & "								,longitude"
+		sDef = sDef & "								,accuracy"
+		sDef = sDef & "								,crtMng"
+		sDef = sDef & "								,bigo"
+		sDef = sDef & "								,seq"
+		sDef = sDef & "								,workPatten"
+		sDef = sDef & "								,workPattenbuf"
+		sDef = sDef & "								,homestart"
+		sDef = sDef & "								,dist"
+		sDef = sDef & "								,goMethod"
+		sDef = sDef & "								,mdfer"
+		sDef = sDef & "								,mdfDt"
+		sDef = sDef & "								,dprCd"
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& strNm &"'"
+		'sDef = sDef & " 				    , (select " 
+		'sDef = sDef & " 				     case when  convert(varchar(5), getdate(), 24) < cmpGngHour then cmpGngHour " 
+		'sDef = sDef & " 				     else  convert(varchar(5), getdate(), 24)"
+		'sDef = sDef & " 				     end "
+		'sDef = sDef & " 				     from tbl_m_haab where cmpCd = '"& cmpCd &"')"
+		If process="gngHour" then
+			sDef = sDef & " 				    , convert(varchar(5), getdate(), 24)"
+		else
+			sDef = sDef & " 				    , '0'"
+			sDef = sDef & " 				    , convert(varchar(5), getdate(), 24)"
+		End if
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& scmpCd &"'"
+		sDef = sDef & " 				    , convert(varchar(10), getdate(), 120)"
+		sDef = sDef & " 				    ,'"& latitude &"'"
+		sDef = sDef & " 				    ,'"& longitude &"'"
+		sDef = sDef & " 				    ,'"& accuracy &"'"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,'"& bigo &"'"
+		sDef = sDef & " 				    ,'"& seq &"'"
+		sDef = sDef & " 				    ,'"& workPatten &"'"
+		sDef = sDef & " 				    ,'"& workPattenbuf &"'"
+		sDef = sDef & " 				    ,'"& homestart &"'"
+		sDef = sDef & " 				    ,'"& dist &"'"
+		sDef = sDef & " 				    ,'"& goMethod &"'"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,'"& session("dprCd") &"'"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		'If cmpCd="C018" Then
+	    'Response.write sDef
+		'response.end 
+		'End If
+		DbCon.Execute (sDef)
+	 'End If
+Else
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+
+		If process="qtngTime" then
+			sDef = sDef & "	 qtngTime  =  case when isnull(qtngTime,'')  =  '' then  convert(varchar(5), getdate(), 24) else  isnull(qtngTime,'') end "
+		else
+			sDef = sDef & "	 gngHour  =  case when isnull(gngHour,'')  =  '' then  convert(varchar(5), getdate(), 24) else  isnull(gngHour,'') end "
+		End if
+	sDef = sDef & "	 , crtMng  =  case when isnull(crtMng,'')  =  'Y' then '' else crtMng end, wrkToday2='"&Date()&"',bigo1='"&bigo&"' "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "	And seq = '"& seq &"'"
+	sDef = sDef & "		And empCd = '"& empCd &"'"
+	sDef = sDef & "		And wrkToday = '"& date &"'"
+'Response.write sDef
+'Response.end
+	DbCon.Execute (sDef)
+End If
+'Response.write sDef
+'Response.end
+'If process="qtngTime" then
+'	sDef = ""
+'	sDef = sDef & " Update absnAndTrdn Set "
+'	sDef = sDef & "	 qtngTime  =  convert(varchar(5), getdate(), 24), edate = getdate() "
+'	sDef = sDef & "	 ,qtnglatitude  =  '"&latitude&"'"
+'	sDef = sDef & "	 ,qtnglongitude  =  '"&longitude&"'"
+'	sDef = sDef & "	 ,qtngaccuracy  =  '"&accuracy&"'"
+''	sDef = sDef & "	 ,wrkToday2  =  '"& Date() &"'"
+'	sDef = sDef & " Where"
+'	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+'	If session("dprLevel")="3" Then
+'		sDef = sDef & "		and seq = '"& seq &"'"
+'	else
+'		sDef = sDef & "		and scmpCd = '"& scmpCd &"'"
+'	End if
+'	sDef = sDef & "		And empCd = '"& empCd &"'"
+'	sDef = sDef & "		And wrkToday = '"& Date() &"'"
+
+'	DbCon.Execute (sDef)
+	
+
+'End If
+'Response.end
+
+%>
+<form name="eform" action="aa10.exp" method="POST">
+<input type="hidden" name="workPatten" value="<%=workPatten%>">
+<input type="hidden" name="workPattenbuf" value="<%=workPattenbuf%>">
+<input type="hidden" name="homestart" value="<%=homestart%>">
+<input type="hidden" name="scmpCd" value="<%=scmpCd%>">
+</form>
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+document.eform.submit();
+</script>

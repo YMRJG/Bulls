@@ -1,0 +1,52 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+schfctNm=request("schfctNm")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.fctCd, A.fctNm,A.fctRegi_No, A.fctBoss_Name,A.chrgName,A.chrgDprNM,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_m_haac A "
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+If schfctNm<>"" Then
+	sDef = sDef & " and  (A.fctCd like '%" & fctCd & "%' or A.fctNm like '%" & fctCd & "%')"
+End if
+sDef = sDef & " Order by A.fctCd asc "
+
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					fctCd="<a href='#' onclick=javascript:Item_Select('"&Rs("fctCd")&"');>"&Rs("fctCd")&"</a>"
+					fctNm=Rs("fctNm")
+					fctRegiNo=Rs("fctRegi_No")
+					fctbossNm=Rs("fctBoss_Name")
+					chrgName=Rs("chrgName")
+					chrgDprNM=Rs("chrgDprNM")
+%>
+    [
+      "<%=fctCd%>",
+      "<%=fctNm%>",
+      "<%=fctRegiNo%>",
+      "<%=fctbossNm%>",
+      "<%=chrgName%>",
+      "<%=chrgDprNM%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

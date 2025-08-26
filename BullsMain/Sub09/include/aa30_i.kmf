@@ -1,0 +1,949 @@
+<%
+	idx = chkRequest(Request("idx"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	sDef=""
+	sDef=sDef&"select * from tbl_d_haac where fctCd='"&fctCd&"'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		fctNm=Rs("fctNm")
+		danjiNm=Rs("danjiNm")
+		houseZone=Rs("houseZone")
+		houseHold=Rs("houseHold")
+		houseBlock=Rs("houseBlock")
+		houseArea=Rs("houseArea")
+	Else
+		fctNm="오류"
+	End If
+	Rs.close
+	Set Rs = Nothing
+
+
+	sDef=""
+	sDef=sDef&"select a.* ,b.fctNm as fctNm"
+	sDef=sDef&"	from tbl_d_contract a "
+	sDef=sDef&" inner join tbl_d_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd "
+	sDef=sDef&"	where a.idx='"&idx&"'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+		 cmpCd=Rs("cmpCd")
+		 fctCd=Rs("fctCd")
+		 fctNm=Rs("fctNm")
+		 bsYr=Rs("bsYr")
+		 contractNo=Rs("contractNo")
+		 contractNum=Rs("contractNum")
+		 contractkind=Rs("contractkind")
+		 contractDiv=Rs("contractDiv")
+		 contractGubun=Rs("contractGubun")
+		 contractOrder=Rs("contractOrder")
+		 contractNm=Rs("contractNm")
+		 contractMoney=Rs("contractMoney")
+		 stake=Rs("stake")
+		 contractFrom=Rs("contractFrom")
+		 contractTo=Rs("contractTo")
+		 contractYear=Rs("contractYear")
+		 vacation=Rs("vacation")
+		 retirement_grants=Rs("retirement_grants")
+		 supervisior_type=Rs("supervisior_type")
+		 supervisior=Rs("supervisior")
+		 special_div1=Rs("special_div1")
+		 special_div_content1=Rs("special_div_content1")
+		 special_div2=Rs("special_div2")
+		 special_div_content2=Rs("special_div_content2")
+		 ip=Rs("ip")
+		 base_day=Rs("base_day")
+		 retire_base_money=Rs("retire_base_money")
+		danjiNm=Rs("danjiNm")
+		houseZone=Rs("houseZone")
+		houseHold=Rs("houseHold")
+		houseBlock=Rs("houseBlock")
+		houseArea=Rs("houseArea")
+	End If
+	Rs.close
+	Set Rs = Nothing  
+%>
+ 
+<script language="javascript">
+var class_select=[];
+function goClass(val,val1){
+console.log(val,val1);
+class_select=[];
+	//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+	//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+   //var param = $("form[name=form]").serialize();
+  
+	   val2=$('#'+val1).val();
+	   //alert(val2);
+
+   //이전에 선택 되어 등록 된 값 배열에 push 210305 이고은 수정
+   exmcd = $('#'+val).val();
+   arr_exmCd = exmcd.split(',');
+   arr_exmNm = val2.split(',');
+   console.log(arr_exmCd.length);
+   var r_exmCd = ""
+	if (arr_exmCd.length>0)
+	{
+		for (i = 0;i<arr_exmCd.length ;i++ )
+		   {
+				var item = {
+					exmCd :arr_exmCd[i].trim(),
+					exmNm :arr_exmNm[i].trim()
+				};
+				if (r_exmCd == "" )
+				{
+					r_exmCd = '/'+arr_exmCd[i]+'/';
+				}else
+				{
+					r_exmCd = r_exmCd + ',' + '/'+arr_exmCd[i]+'/';
+				}
+			class_select.push(item);
+			console.table(class_select);
+		   }
+	}
+   //이전에 선택 되어 등록 된 값 배열에 push 210305 이고은 수정
+
+   param="cntid="+val+"&cntnm="+val1+"&exmcd="+r_exmCd;
+	
+	$.ajax({
+		type : "POST",
+		url : "/include/choiceClass_list.kmf",
+		data : param,
+		//dataType : "json",오류남
+		async: false,
+		cache: false,
+		success : function(data){
+			$("#content").html(data) ;
+		},
+		error : function(){
+			alert('통신실패!!');
+		}
+	});
+
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header_view">
+      <h1>직급별산출내역등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약관리</a></li>
+        <li class="active">직급별산출내역등록</li>
+      </ol>
+   </section>
+<form name="Nform" action="aa30.kmf" method="post">
+<input type="hidden" name='Empdd' value="only">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+				<!--<div class="box-head table-responsive" style="margin:0 10px;">
+					<ul class="tab">
+						<li class=""><span><a class="tab" href="aa75.kmf?idx=<%=idx%>&fctCd=<%=fctCd%>">사업계약등록</a></span></li>
+						<li class="current"><span><a class="tab" href="aa30.kmf?idx=<%=idx%>&fctCd=<%=fctCd%>">직급별산출내역등록</a></span></li>
+					</ul>  
+				</div>-->
+				<div class="box-body">
+					<div class="table-responsive">
+						<div class="tb_list">
+								<table class="table table-bordered">
+									<caption></caption>
+									<colgroup>
+										<col style="width:10%;">
+										<col style="width:15%;">
+										<col style="width:10%;">
+										<col style="width:15%;">
+										<col style="width:10%;">
+										<col style="width:15%;">
+										<col style="width:10%;">
+										<col style="width:15%;">
+										<col style="*">
+									</colgroup>
+									<tbody>
+
+									<tr align="center">
+									  <th>사업장명</th>
+									  <td><%=fctNm%></td>
+									  <th>기준년도</th>
+									  <td><input type="text" class="form-control" name="bsYr" value="<%=bsYr%>"> 	</td>
+									  <th>계약번호</th>
+									  <td>
+										  <input type="text" class="form-control" name="contractNo" value="<%=contractNo%>"> 					  
+									  </td>
+									  <th>회차</th>
+									  <td>
+														<select name="contractNum" class="form-control"  onchange="Hdiv_OnClick(this.value);"> 
+															<option value=""></option>
+					<%
+															sDef = ""
+															sDef = sDef & " Select "
+															sDef = sDef & "			smlCd,smlNm "
+															sDef = sDef & " From "
+															sDef = sDef & "			tbl_m_hada "
+															sDef = sDef & " Where "
+															sDef = sDef & "			lrgCd='Handicap_div' "
+															sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+															
+															Set Rs1 = Dbcon.Execute (sDef)
+															
+															If Not (Rs1.EOF or Rs1.BOF) Then
+															
+																While Not Rs1.EOF
+					%>
+																	<option value="<%=Trim(Rs1("smlCd"))%>" <%If contractNum = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+																Rs1.MoveNext
+																Wend
+												
+															End If
+												
+															Set Rs1 = Nothing
+					%>
+														</select>   
+										</td>
+
+									 <!--<th colspan="2" rowspan="2"> <a href="javascript:void(0)" class="btn btn-default btn-flat pull-right" onclick="goClear();">초기화</a><a href="javascript:void(0)" class="btn btn-info btn-flat pull-left" onclick="goPage('<%=request.servervariables("script_name")%>');">조회</a>
+									</th>-->
+
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+
+            <!--<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa75.kmf">계약등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">관리직산출내역</a></span></li>
+					<li class="current"><span><a class="tab" href="aa76.kmf">보안관리원산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa77.kmf">청소용역비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa78.kmf">대청소비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa79.kmf">저수조청소산출내역</a></span></li>
+				</ul>  
+				</div>-->
+		      <!-- /.box-header -->
+				<div class="box-body table-responsive">
+					<div class="tb_list">
+						<table class="table table-bordered">
+							<caption>가입자</caption>
+							<colgroup>
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>사번</th>
+									<th>성명</th>
+									<th>직종</th>
+									<th>직위</th>
+									<th>직책</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr> 
+									<td><input type="text" class="form-control" name="empCd"  value="<%'=empCd%>"/></td>
+									<td><input type="text" class="form-control" name="nmKrn"  value="<%'=nmKrn%>"/></td>
+								    <td>
+										<select name="psf" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where "
+												sDef = sDef & "			lrgCd='psf' "
+												sDef = sDef & "		and cmpCd = 'C200'"
+												
+												Set Rs1 = Dbcon.Execute (sDef)
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If psf = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												
+												End If
+												
+												Set Rs1 = Nothing
+					%>
+										</select>              
+									</td>
+									<td>
+										<select name="pst" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where  lrgCd='pst' "
+												sdef = sDef & "		and cmpCd = 'C200' "
+												sDef = sDef & " order by  medium_code asc " 
+											
+												Set Rs1 = Dbcon.Execute (sDef)
+											
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If pst = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+
+												Set Rs1 = Nothing
+					%>
+										</select>    
+									</td> 			
+						
+									<td>
+										<select name="ofcRsp" class="form-control select2">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,"
+												sDef = sDef & "			smlNm "
+												sDef = sDef & " From "
+												sDef = sDef & "			tbl_m_hada "
+												sDef = sDef & " Where lrgCd='ofcRsp' "
+												sDef = sDef & "		and cmpCd = 'C200'"
+												sDef = sDef & " order by medium_code asc "
+
+												Set Rs1 = Dbcon.Execute(sDef)							
+												
+												If Not (Rs1.EOF or Rs1.BOF) Then
+												
+													While Not Rs1.EOF
+					%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <% If ofcRsp = Trim(Rs1("smlCd")) Then Response.Write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+											
+												End If
+											
+												Set Rs1 = Nothing
+											%>
+										</select>        
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="left">
+						 <button type="button" onclick="addLine();" class="btn btn-primary" id="plus_btn">  행추가</button>
+						 <button type="button" onclick="removeLine();" class="btn btn-primary" id="minus_btn">  행삭제</button>
+					</div>
+					<div class="left_list mt20" style="width:100%;" >
+					<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			isnull(max(isnull(Num,0)),0) as Num "
+									sDef = sDef & "	From"
+									sDef = sDef & "			tbl_t_plan a "
+									sDef = sDef & " Where "
+									sDef = sDef & "			a.cmpCd = '" & cmpCd & "'"
+									sDef = sDef & "		and	a.empCd = '" & empCd & "'"
+									sDef = sDef & " 	and a.fctCd = '"&saupjang&"'"
+					'Response.write sDef
+									Set mRs = Dbcon.Execute(sDef)
+									Num=mRs("Num")
+									mRs.close
+									Set mRs = nothing
+
+					%>
+						<table id="myTable" class="table table-striped">
+							<caption>활동계획</caption>
+							<colgroup>
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+								<col style="width:20%;">
+								<col style="width:20%;">
+							</colgroup>
+							<thead>
+								<tr>
+								<th>대분류</th>
+								<th>중분류</th>
+								<th>소분류</th>
+								<th>금액</th>
+								<th>산출내역</th>
+								<th>비고</th>
+								</tr>
+							</thead>
+
+							   <tbody>
+
+							   <tr class="tr_<%=Num+1%>" style="width:100%;">
+									<td><input type="text" class="form-control" name="lrgClass1" readonly value=""></td>
+									<td><input type="text" class="form-control" name="midClass1" readonly value=""></td>
+									<td><div class="input-group margin">
+											<input type='text' name="smlClass1" id="smlClass1" class="form-control" data-toggle='modal' data-target='#myModal' onclick="goClass('smlClass1','smlClass1','<%=smlNm1%>');" value="<%=oosmlNm1%>" readonly style="background-color:#fff;!important;">
+												<span class="input-group-btn">
+												  <button type="button" class="btn btn-info btn-flat"  data-toggle='modal' data-target='#myModal' onclick="goClass('smlClass1','smlClass1','<%=smlNm1%>');"><span class="glyphicon glyphicon-search"></span></button>
+												</span>
+									   </div></td>
+									<td>
+									<input type="text" class="form-control" name="amt1"  value="" />
+									</td>
+									<td><input type="text" class="form-control" name="memo1" value=""/></td>
+									<td><input type="text" class="form-control" name="bigo1" value=""/></td>
+								</tr>
+							   <tr class="tr_<%=Num+2%>" style="width:100%;">
+									<td><input type="text" class="form-control" name="lrgClass2" readonly value=""></td>
+									<td><input type="text" class="form-control" name="midClass2" readonly value=""></td>
+									<td><input type="text" class="form-control" name="smlClass2" id="smlClass2" value="<%'=Num+1%>"></td>
+									<td><input type="text" class="form-control" name="amt2"  value="" /></td>
+									<td><input type="text" class="form-control" name="memo2" value=""/></td>
+									<td><input type="text" class="form-control" name="bigo2" value=""/></td>
+								</tr>
+							   <tr class="tr_<%=Num+3%>" style="width:100%;">
+									<td><input type="text" class="form-control" name="lrgClass3" readonly value=""></td>
+									<td><input type="text" class="form-control" name="midClass3" readonly value=""></td>
+									<td><input type="text" class="form-control" name="smlClass3" id="smlClass3" value="<%'=Num+3%>"></td>
+									<td><input type="text" class="form-control" name="amt3"  value="" /></td>
+									<td><input type="text" class="form-control" name="memo3" value=""/></td>
+									<td><input type="text" class="form-control" name="bigo3" value=""/></td>
+								</tr>
+							   <tr class="tr_<%=Num+4%>" style="width:100%;">
+									<td><input type="text" class="form-control" name="lrgClass4" readonly value=""></td>
+									<td><input type="text" class="form-control" name="midClass4" readonly value=""></td>
+									<td><input type="text" class="form-control" name="smlClass4" id="smlClass4" value="<%'=Num+4%>"></td>
+									<td><input type="text" class="form-control" name="amt4"  value="" /></td>
+									<td><input type="text" class="form-control" name="memo4" value=""/></td>
+									<td><input type="text" class="form-control" name="bigo4" value=""/></td>
+								</tr>
+							   <tr class="tr_<%=Num+5%>" style="width:100%;">
+									<td><input type="text" class="form-control" name="lrgClass5" readonly value=""></td>
+									<td><input type="text" class="form-control" name="midClass5" readonly value=""></td>
+									<td><input type="text" class="form-control" name="smlClass5" id="smlClass5" value="<%'=Num+5%>"></td>
+									<td><input type="text" class="form-control" name="amt5"  value="" /></td>
+									<td><input type="text" class="form-control" name="memo5" value=""/></td>
+									<td><input type="text" class="form-control" name="bigo5" value=""/></td>
+								</tr>
+
+					<!-- 
+						입력라인 자동생성 : 차시는 maxidx 입력순서는 newidx
+					-->
+					<input type = "hidden" name="maxidx" id="maxidx" value="<%=Num+6%>">
+					<input type = "hidden" name="newidx" id="newidx" value="6">
+					<!-- 입력라인 자동생성 -->
+
+							</table>
+						</div>
+					<div class="right">
+						 <button type="button" onclick="addLine();" class="btn btn-primary" id="plus_btn"> 행추가</button>
+						 <button type="button" onclick="removeLine();" class="btn btn-primary" id="minus_btn"> 행삭제</button>
+						<button type="button" class="btn btn-info" id="listBtn">  목록가기</button>
+						<button type="button" class="btn btn-warning" id="selectBtn"> 저장</button>
+						<!--<button type="button" class="btn_orange ml5" id="deleteBtn"> <i class="icon-remove4" style="vertical-align:-2px; color:#fff"> 삭제</i></button>-->
+					</div>
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</form>
+</div>
+<!-- Modal -->
+
+  <div class="modal fade" id="myModal" role="dialog">
+
+    <div class="modal-dialog"  style="max-width: 100%; width: auto; display: table;">
+
+    
+
+      <!-- Modal content-->
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+
+          <h3 class="modal-title" id="title">항목리스트(마우스 누른 상태로 이동 가능 합니다)</h3>
+
+        </div>
+
+        <div class="modal-body">
+
+          <p id="content"></p>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+          <button type="button" class="btn btn-primary" id="examok" data-dismiss="modal">확인</button>
+
+        </div>
+
+      </div>
+
+      
+
+    </div>
+
+  </div>  
+  <!-- Modal -->
+  <!-- Modal -->
+  <!-- Modal -->
+  <!-- Modal -->
+  <!-- Modal -->
+<script>
+/*--------행 추가 삭제 제이쿼리 시작--------*/
+
+function addLine() {
+
+	var maxidxj = $('#maxidx').val();
+	var newidxj = $('#newidx').val();
+
+    var tbl = $('#mytable tbody');
+	 var tbladd = "<tr class='tr_'"&newidxj&"' style='width:100%;'><td><input type='text' class='form-control' name='lrgClass"&newidxj&"' readonly value=''></td><td><input type='text' class='form-control' name='midClass"&newidxj&"' readonly value=''></td><td><input type='text' class='form-control' name='smlClass"&newidxj&"' id='smlClass"&newidxj&"' value=''></td><td><input type='text' class='form-control' name='amt"&newidxj&"'  value='' /></td><td><input type='text' class='form-control' name='memo"&newidxj&"' value=''/></td><td><input type='text' class='form-control' name='bigo"&newidxj&"' value=''/></td></tr>"
+
+	$('#mytable').append(tbladd);
+	$('#maxidx').val(parseInt(maxidxj)+1);
+	$('#newidx').val(parseInt(newidxj)+1);	
+	//$('[data-mask]').inputmask();
+}
+
+function removeLine(){
+	var maxidxi = parseInt($('#maxidx').val());
+	var newidxi = parseInt($('#newidx').val());
+
+	if(newidxi < 7){
+		alert("마지막 5행은 삭제할 수 없습니다.");
+		return;
+	}
+	$('#maxidx').val(maxidxi-1);
+	$('#newidx').val(newidxi-1);	
+
+	$('#mytable > tbody:last > tr:last').remove();
+
+}
+/*--------행 추가 삭제 제이쿼리 끝--------*/
+
+
+
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#listBtn").click(function(){ 
+	$("#form").attr("action","aa23_list.exp");
+					form.submit();
+});
+$("#listBtn1").click(function(){ 
+	$("#listBtn").click();
+});
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn").click(function(){ 
+	$("#form").attr("action","aa23_ok.exp");
+	var i=0;
+	var newidxii = $('#newidx').val();
+
+		if ($("input[name='scmpCd']").eq(i).val()=="")
+		{
+			// alert("학습지원수요처을 입력해 주세요.");
+			alert("수요처코드을 입력해 주세요.");
+			$("input[name='scmpCd']").eq(i).focus();
+			return;
+		}
+
+		if($("#fstWish").val()=="")
+		{
+			alert("교육분야을 선택해 주세요.");
+			return;
+		}
+
+		if($("#sndWish").val()=="")
+		{
+			alert("수요처유형을 선택해 주세요.");
+			return;
+		}
+
+		if ($("input[name='schYM']").eq(i).val()=="")
+		{
+			alert("계획년월을 입력해 주세요.");
+			$("input[name='schYM']").eq(i).focus();
+			return;
+		}
+		if ($("input[name='km']").eq(i).val()=="")
+		{
+			alert("거리를 입력해 주세요.");
+			$("input[name='km']").eq(i).focus();
+			return;
+		}
+//alert($("input[name='totHour']").eq(i).val());
+//alert($("input[name='nowHour']").eq(i).val());
+//1 모든항목 필수
+
+			if ($("input[name='seq1']").eq(i).val()=="")
+			{
+				alert("회차를 입력해 주세요.");
+				$("input[name='seq1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='chasi1']").eq(i).val()=="")
+			{
+				alert("차시를 입력해 주세요.");
+				$("input[name='chasi1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='eduDate1']").eq(i).val()=="")
+			{
+				alert("교육일자를 입력해 주세요.");
+				$("input[name='eduDate1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='schYM']").eq(i).val()!=$("input[name='eduDate1']").eq(i).val().substring(0,7))
+			{
+				alert("계획년월과 교육일자가 다릅니다.\n교육일자를 확인해 주세요.");
+				$("input[name='eduDate1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='sTime1']").eq(i).val()=="")
+			{
+				alert("시작시간을 입력해 주세요.");
+				$("input[name='sTime1']").eq(i).focus();
+				return;
+			}
+			if ( parseInt($("input[name='sTime1']").eq(i).val().substring(0,2)) > 24)
+			{
+				alert("시작시간을 정확히 입력하세요!!");
+				$("input[name='sTime1']").eq(i).focus();
+			return;
+			}
+			if ($("input[name='sTime1']").eq(i).val().indexOf('_') != -1)
+			{
+			alert("시작시간을 정확히 입력하세요!!");
+			return;
+			}
+			if ($("input[name='sTime1']").eq(i).val().length != 5)
+			{
+			alert("시작시간을 정확히 입력하세요!!");
+			return;
+			}
+			if ($("input[name='eTime1']").eq(i).val()=="")
+			{
+				alert("종료시간을 입력해 주세요.");
+				$("input[name='eTime1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='eTime1']").eq(i).val().indexOf('_') != -1)
+			{
+			alert("종료시간을 정확히 입력하세요!!");
+			return;
+			}
+			if ($("input[name='eTime1']").eq(i).val().length != 5)
+			{
+			alert("종료시간을 정확히 입력하세요!!");
+			return;
+			}
+			if ( parseInt($("input[name='eTime1']").eq(i).val().substring(0,2)) > 24)
+			{
+				alert("종료시간을 정확히 입력하세요!!");
+				$("input[name='eTime1']").eq(i).focus();
+			return;
+			}
+			if ($("input[name='sTime1']").eq(i).val() >= $("input[name='eTime1']").eq(i).val()){
+				alert("종료시간이 시작시간보다 같거나 빠릅니다.")
+				$("input[name='sTime1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='eduCourse1']").eq(i).val()=="")
+			{
+				alert("프로그램명을 입력해 주세요.");
+				$("input[name='eduCourse1']").eq(i).focus();
+				return;
+			}
+			if ($("input[name='totPerson1']").eq(i).val()=="")
+			{
+				alert("총인원을 입력해 주세요.");
+				$("input[name='totPerson1']").eq(i).focus();
+				return;
+			}
+
+		for (var ii=2; ii < parseInt(newidxii); ii++)
+		{
+			if ($("input[name='eduDate"+ii+"']").eq(i).val()!="")
+			{
+				if ($("input[name='schYM']").eq(i).val()!=$("input[name='eduDate"+ii+"']").eq(i).val().substring(0,7))
+				{
+					alert("계획년월과 교육일자가 다릅니다.\n교육일자를 확인해 주세요.");
+					$("input[name='eduDate"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='seq"+ii+"']").eq(i).val()=="")
+				{
+					alert("회차을 입력해 주세요.");
+					$("input[name='seq"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='chasi"+ii+"']").eq(i).val()=="")
+				{
+					alert("차시를 입력해 주세요.");
+					$("input[name='chasi"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='sTime"+ii+"']").eq(i).val()=="")
+				{
+					alert("시작시간을 입력해 주세요.");
+					$("input[name='sTime"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='eTime"+ii+"']").eq(i).val()=="")
+				{
+					alert("종료시간을 입력해 주세요.");
+					$("input[name='eTime"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='sTime"+ii+"']").eq(i).val().indexOf('_') != -1)
+				{
+				alert("시작시간을 정확히 입력하세요!!");
+				return;
+				}
+				if ($("input[name='eTime"+ii+"']").eq(i).val().indexOf('_') != -1)
+				{
+				alert("종료시간을 정확히 입력하세요!!");
+				return;
+				}
+				if ($("input[name='sTime"+ii+"']").eq(i).val().length != 5)
+				{
+				alert("시작시간을 정확히 입력하세요!!");
+				return;
+				}
+				if ($("input[name='eTime"+ii+"']").eq(i).val().length != 5)
+				{
+				alert("종료시간을 정확히 입력하세요!!");
+				return;
+				}
+				if ($("input[name='sTime"+ii+"']").eq(i).val() >= $("input[name='eTime"+ii+"']").eq(i).val()){
+					alert("종료시간이 시작시간보다 같거나 빠릅니다.")
+					$("input[name='sTime"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='eduCourse"+ii+"']").eq(i).val()=="")
+				{
+					alert("프로그램명을 입력해 주세요.");
+					$("input[name='eduCourse"+ii+"']").eq(i).focus();
+					return;
+				}
+				if ($("input[name='totPerson"+ii+"']").eq(i).val()=="")
+				{
+					alert("총인원을 입력해 주세요.");
+					$("input[name='totPerson"+ii+"']").eq(i).focus();
+					return;
+				}
+			}
+		}
+
+		$.ajaxSettings.traditional = true;
+		$.ajax({
+			type:"POST",
+			url: "aa23_ok.exp",
+			data: encodeURI(),
+			success:function() {
+				form.submit();
+				//alert("저장을 완료했습니다");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});	
+});
+
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn1").click(function(){ 
+
+	$("#selectBtn").click();
+});
+
+/*------저장 삭제버튼제이쿼리 끝------*/
+</script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#schYM').monthpicker(options);
+
+	$('#btn_schYM').bind('click', function () {
+		$('#schYM').monthpicker('show');
+	});
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_schYM {
+	background: url('/image/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+<!--하단 푸터 인클루드 -->
+<!-- jQuery 3 -->
+<!-- Bootstrap 3.3.7 -->
+<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- InputMask -->
+<script src="/AL/plugins/input-mask/jquery.inputmask.js"></script>
+<script src="/AL/plugins/input-mask/jquery.inputmask.date.extensions.js"></script>
+<script src="/AL/plugins/input-mask/jquery.inputmask.extensions.js"></script>
+
+<!-- Bootstrap WYSIHTML5 -->
+<script src="/AL/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
+
+<script>
+  $(function () {
+    $('[data-mask]').inputmask();
+  });
+
+</script>
+<script language="javascript">
+
+function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 
+		
+document.getElementById(address_name).value = roadFullAddr; 		
+document.getElementById(zip_name).value = zipNo; 
+} 
+ 
+function goPopup(zip_name, address_name){ 
+	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#eduDate1" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'    
+    });
+
+});
+
+$( function() {
+
+    $( "#eduDate2" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+
+});
+$( function() {
+
+    $( "#eduDate3" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+});
+$( function() {
+
+    $( "#eduDate4" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+    });
+
+});
+$( function() {
+
+    $( "#eduDate5" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+});
+
+  $(function() {
+    $( "#ReEnter_Date" ).datepicker({
+	autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+  });
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<SCRIPT language=Javascript>
+ <!--
+
+	$(document).ready(function() { 
+		//소수점포함 
+		$('.num_only3').css('imeMode','disabled').keypress(function(event) { 
+			if(event.which && ( event.which < 45 || event.which > 57) ) { 
+				event.preventDefault(); 
+			} 
+		}).keyup(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^\.0-9]/g, '') ); 
+			} 
+		}).mouseleave(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^\.0-9]/g, '') ); 
+			} 
+		}); 
+	});
+
+ //-->
+</SCRIPT>

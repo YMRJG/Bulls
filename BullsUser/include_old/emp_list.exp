@@ -1,0 +1,398 @@
+<!--#include virtual="/include/fctCommon.html" -->
+
+
+<script language="javascript">
+// 사원선택
+function Select_EMP(empCd,nmKrn) {
+
+
+	//if (document.Nform == null && excel == null) {
+	if (document.Nform == null) {
+
+
+		if (form == null && document.S1_empCd == null) {
+			alert("본 화면에서는 사용하실수 없습니다");
+			return;
+//			return false;			
+		}else {
+
+			if (document.S1_empCd == null){		
+
+					if(form.empCd != null){
+						form.empCd.value = empCd;
+					}
+					if(form.nmKrn != null){
+						form.nmKrn.value = nmKrn;
+					}
+					if(form.S1_TROW1_empCd != null){
+						form.S1_TROW1_empCd.value = empCd;
+					}
+					if(form.S1_TROW1_nmKrn != null){
+						form.S1_TROW1_nmKrn.value = nmKrn;
+					}
+					
+					if(form.SEARCH_BTN != null){						
+						form.SEARCH_BTN.click();
+					}else{						
+						if (form.S1_TROW1_empCd != null){
+							//alert("aa");
+							return;
+						} else {
+
+							//form.blank.value = "Y";
+							//alert(form.blank.value);
+							var S1_Location = location.pathname;
+							
+							
+							if ( S1_Location.indexOf("/Mnu08/Pay_0184.html") > -1)
+							{
+								form.Search_Yn.value = "N";
+							}
+							//alert('cc');
+							form.submit();
+						}
+					}
+					//form.FixempCd.value = empCd;			
+			} else {
+
+				
+				var jumpUrl = location;
+				document.S1_empCd.value = empCd;
+//				S1_nmKrn.value = nmKrn;
+				if(SEARCH_BTN != null){
+					SearchData();
+				}
+			} 
+		}
+	//} else if (document.Nform != null && excel == null) {
+	} else if (document.Nform != null) {
+
+		// Empdd Text 객체는  한페이지에 1명 이상의 사번/성명 입력이 필요할 때 쓰인다. 
+		// 최초에는 Value 는 Only 한명씩 증가시 Value 증가 (연계 스크립트 : sysPubScript.js의 Emp_More  function )
+		// 2명 이상이면 입력이 필요한 갯수
+	
+		if (document.Nform.Empdd.value == "only" ){
+			document.Nform.empCd.value = empCd;
+			document.Nform.nmKrn.value = nmKrn;
+		}else{
+			if (document.Nform.Empdd.value == "1"){
+				document.Nform.empCd1.value = empCd;
+				document.Nform.nmKrn1.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "2"){
+				document.Nform.empCd2.value = empCd;
+				document.Nform.nmKrn2.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "3"){
+				document.Nform.empCd3.value = empCd;
+				document.Nform.nmKrn3.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "4"){
+				document.Nform.empCd4.value = empCd;
+				document.Nform.nmKrn4.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "5"){
+				document.Nform.empCd5.value = empCd;
+				document.Nform.nmKrn5.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "6"){
+				document.Nform.empCd6.value = empCd;
+				document.Nform.nmKrn6.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "7"){
+				document.Nform.empCd7.value = empCd;
+				document.Nform.nmKrn7.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "8"){
+				document.Nform.empCd8.value = empCd;
+				document.Nform.nmKrn8.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "9"){
+				document.Nform.empCd9.value = empCd;
+				document.Nform.nmKrn9.value = nmKrn;
+			}else if(document.Nform.Empdd.value == "10"){
+				document.Nform.empCd10.value = empCd;
+				document.Nform.nmKrn10.value = nmKrn;
+			}else{
+				 alert ("입력할 곳을 클릭해 주세요");
+			}
+				document.Nform.submit();
+		}
+	//} else if (document.Nform == null && excel != null) {
+/*	} else if (document.Nform == null) {
+		// Empdd Text 객체는  한페이지에 1명 이상의 사번/성명 입력이 필요할 때 쓰인다. 
+		// 최초에는 Value 는 Only 한명씩 증가시 Value 증가 (연계 스크립트 : sysPubScript.js의 Emp_More  function )
+		// 2명 이상이면 입력이 필요한 갯수
+	
+		if (excel.empCd.value == "" ){
+			excel.empCd.value = empCd;
+			excel.nmKrn.value = nmKrn;
+			
+		}else if(excel.empCd.value != ""){
+			excel.empCd.value = empCd;
+			excel.nmKrn.value = nmKrn;
+
+		}*/
+	}
+	return;
+}
+
+function Name_Search() {
+	if(event.keyCode == 13) {
+		Init_page_Submit();
+	}
+	return;
+}
+
+// 이전 페이지
+function Prev_page(page){
+	if (page < 1) {
+		xform.page.value = 1;
+	} else {
+		xform.page.value = page;
+	}
+	xform.submit();
+}
+
+// 다음 페이지
+function Next_page(page) {
+	if (parseInt(page) > parseInt(xform.Totalpage.value)){
+		xform.page.value = xform.Totalpage.value;
+	} else {
+		xform.page.value = page;
+	}
+	xform.submit();
+}
+
+// 선택 페이지
+function Go_page(page){
+	xform.where.value = 'page';
+	xform.page.value = page;
+	xform.submit();
+}
+
+// 페이지 초기화 재귀 Submit
+function Init_page_Submit() {
+	xform.page.value = "";
+	xform.wrkState_S.checked = false;
+	xform.submit();
+}
+
+// 사원리스트 정렬
+function Row_Sort(Type) {
+	if(Type == "empCd") {
+		if(xform.empCd_Sort.value == "Asc") {
+			xform.empCd_Sort.value = "Desc";
+		} else {
+			xform.empCd_Sort.value = "Asc";
+		}
+		xform.nmKrn_Sort.value = "";
+	}
+	
+	if(Type == "nmKrn") {
+		if(xform.nmKrn_Sort.value == "Asc") {
+			xform.nmKrn_Sort.value = "Desc";
+		} else {
+			xform.nmKrn_Sort.value = "Asc";
+		}
+		xform.empCd_Sort.value = "";
+	}
+	xform.submit();
+}
+</script><%
+'Response.write "**" & session("cmpCd")
+		Dim empCd,		sDef,			Rs,			cmpCd,		page
+		Dim i,			Totalpage,		page_Limit,	Rs1,			dprCd_S
+		Dim nmKrn,		wrkState_S,		empCd_Sort,nmKrn_Sort,	cmpNm
+
+		
+		page = chkRequest(MyIf(Request("page"),"","1",Request("page")),"9")
+
+		dprCd_S = chkRequest(Request("dprCd_S"),"x")
+		nmKrn_S = chkRequest(Request("nmKrn_S"),"x")
+
+		wrkState_S = chkRequest(MyIf(Request("wrkState_S"),"","Conti",Request("wrkState_S")),"x")
+		
+		empCd_Sort = chkRequest(Request("empCd_Sort"),"x")
+		nmKrn_Sort = chkRequest(Request("nmKrn_Sort"),"x")
+		
+		Serv_Type = chkRequest(Request("Serv_Type"),"x")
+
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & " 		cmpNm"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_m_haab"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+		
+		Set Rs = Dbcon.execute(sdef)
+		
+		If Not (Rs.Eof or Rs.Bof) Then
+			cmpNm = Rs("cmpNm")
+		End If
+		
+		Set Rs = Nothing
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 A.empCd"
+		sDef = sDef & "			,A.nmKrn"
+		sDef = sDef & "			,A.idNmb1"
+		sDef = sDef & "			,ISNULL(A.Retire_Date,'') AS Retire_Date "
+		sDef = sDef & "			,B.dprNm"
+		sDef = sDef & "			,A.idNmb"
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_t_baab A"
+		sDef = sDef & "			Left Outer Join tbl_m_haad B"
+		sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+		sDef = sDef & "		and	A.dprCd = B.dprCd"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.cmpCd = '"&cmpCd&"'"
+
+		If nmKrn_S <> "" Then
+			sDef = sDef & " and	(A.nmKrn Like '%" & nmKrn_S & "%'"
+			sDef = sDef & " or	A.empCd Like '%" & nmKrn_S & "%')" 
+		End If
+		
+		If Serv_Type = "A009" Then
+
+			If wrkState_S <> "All" Then
+				If wrkState_S = "Conti" Then
+					sDef = sDef & "	and	A.Work_State <> 'A002'"
+				ElseIf wrkState_S = "Retire" Then
+					sDef = sDef & "	and	A.Work_State = 'A002'"
+				End If
+			End If
+
+		ElseIf  Serv_Type = "A010" Then 
+			If wrkState_S = "Conti" Then
+				sDef = sDef & "	and	A.Retire_Date = ''"
+			ElseIf wrkState_S = "Retire" Then
+				sDef = sDef & "	and	A.Retire_Date <> ''"
+			End If
+
+		Else		
+			If wrkState_S <> "All" Then
+				If wrkState_s = "Conti" Then
+					sDef = sDef & "	and	A.Work_State <> 'A005'"
+				ElseIf wrkState_S = "Retire" Then
+					sDef = sDef & "	and	A.Work_State = 'A005'"
+				End If
+			End If
+		End If
+
+		If dprCd_S <> "" Then
+			sDef = sDef & " and	A.dprCd = '" & dprCd_S & "'"
+		End If
+		
+		If empCd_Sort <> "" and nmKrn_Sort = "" Then
+			sDef = sDef & " Order By"
+			sDef = sDef & "			A.empCd " & empCd_Sort
+		ElseIf empCd_Sort = "" and nmKrn_Sort <> "" Then
+			sDef = sDef & " Order By"		
+			sDef = sDef & "		   	A.nmKrn " & nmKrn_Sort
+		Else
+			sDef = sDef & " Order By"		
+			sDef = sDef & "		   	A.empCd "
+		End If
+
+		'Response.write sDef
+		'Response.end
+		
+		Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+		Rs.pageSize = 10000
+		Rs.Open sDef,Dbcon,1
+		%>		
+		<div class="modal fade" id="modal-default">
+          <div class="modal-dialog">
+            <div class="modal-content">
+			<form name="xform" action="<%=request.servervariables("script_name")%>" method="post">
+              <div class="modal-body">
+				<section class="content">
+				  <div class="row">
+					<div class="col-xs-12">
+						<div class="box">
+						  <div class="box-body">
+							<table id="emplist" class="table table-bordered table-striped">
+								<colgroup>
+									<col style="width:23%;">
+									<col style="width:21%;">
+									<col style="width:39%;">
+									<col style="width:17%;">
+								</colgroup>
+							<thead>
+								<tr>
+									<th>사번</th>
+									<th>성명</th>
+									<th>부서</th>
+									<th>생년월일</th>
+								</tr>
+							</thead>
+							<tbody>
+								<%
+								If Not (Rs.EOF or Rs.BOF) Then
+									Totalpage = Rs.pageCount
+									Rs.absolutepage = page
+									i = 1
+
+									While Not Rs.EOF and i <= Rs.pageSize
+								%>
+								<tr>
+									<td class="text-center"><a href="javascript:Select_EMP('<%=Rs("empCd")%>','<%=Rs("nmKrn")%>')" title="<%=Rs("dprNm")%>"><%=Rs("empCd")%></a></td>
+									<td class="text-center" <%If TRim(Rs("Retire_Date")) = "" Then Response.Write "class='blue'" Else Response.Write "class='red'" End If%>><%=Rs("nmKrn")%></td>
+									<td class="text-center"><%=Rs("dprNm")%></td>
+									<td class="text-center"><%=Rs("idNmb1")%></td>
+								</tr>
+								<%
+										Rs.MoveNext
+										i = i + 1
+									Wend
+								Else
+								%>
+								<tr>
+									<td colspan="4" class="text-center">해당자료가 없습니다</td>
+								</tr>
+								<%
+								End If
+								%>
+							</tbody>
+							</table>                
+
+<%
+Print_No = Request("Print_No")
+Submit_Place = Request("Submit_Place")
+Use = Request("Use")
+prvYymm = Request("prvYymm")
+prvDt = Request("prvDt")
+sqnNmb = Request("sqnNmb")
+empCd = Request("empCd")
+nmKrn = Request("nmKrn")
+%>
+<input type="hidden" name="Totalpage" value="<%=Totalpage%>">
+<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+<input type="hidden" name="page" value="<%=page%>">
+<input type="hidden" name="empCd_Sort" value="<%=empCd_Sort%>">
+<input type="hidden" name="nmKrn_Sort" value="<%=nmKrn_Sort%>">
+<input type="hidden" name="empCd" value = "<%=empCd%>">
+<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="Print_no" value="<%=Print_No%>">
+<input type="hidden" name="Submit_Place" value="<%=Submit_Place%>">
+<input type="hidden" name="Use" value="<%=Use%>">
+<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+<input type="hidden" name="prvDt" value="<%=prvDt%>">
+<input type="hidden" name="sqnNmb" value="<%=sqnNmb%>">
+<input type="hidden" name="where" value="page">
+<input type="hidden" name="no" value="<%=request("no")%>">
+
+
+						  </div>
+						</div>          
+					  </div>
+					 </div> 
+					</section>
+			  </div><!-- /.modal-body-->
+              <div class="modal-footer">
+                <button type="button" class="btn btn-default pull-right" data-dismiss="modal">닫기</button>
+              </div>
+            </div>
+</form>
+
+            <!-- /.modal-content -->
+          </div>
+          <!-- /.modal-dialog -->
+        </div>
+        <!-- /.modal -->

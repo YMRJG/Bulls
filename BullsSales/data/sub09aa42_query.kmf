@@ -1,0 +1,52 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+ref_key1=request("ref_key1")
+	sDef = " select "
+	sDef = sDef & "		d.smlCd,d.smlNm,d.ref_key1,d.ref_key2,d.ref_key3 as item_sqnNmb,h.smlCd as lrgClassCd, h.smlNm as lrgClassNm,hh.smlCd as midClassCd, hh.smlNm as midClassNm, h.use_yn " 
+	sDef = sDef & "		, case when h.use_yn = 'Y' then '예' else '아니오' end as use_nm,i.item_name ,count(*) over() as cnt"
+	sDef = sDef & "		from tbl_m_hada d "
+	sDef = sDef & "		left outer join tbl_m_hada h on d.cmpCd = h.cmpCd and isnull(d.Ref_Key1,'') = h.smlCd and h.lrgCd='contract_lrg'"'대분류
+	sDef = sDef & "		left outer join tbl_m_hada hh on d.cmpCd = hh.cmpCd and isnull(d.Ref_Key2,'') = hh.smlCd and hh.lrgCd='contract_mid' "'대분류
+	sDef = sDef & "		left outer join tbl_m_habb i on d.cmpCd = i.cmpCd and isnull(d.Ref_Key3,'') = i.item_sqnNmb and i.sqnNmb='A001' "'지급항목
+	sDef = sDef & " where d.cmpCd = '" & session("cmpCd") & "'  "						
+	sDef = sDef & " and d.use_yn = 'Y' "
+	'sDef = sDef & " and d.lrgCd in ('contract_lrg','contract_mid','contract_sml') "
+	sDef = sDef & " and d.lrgCd in ('contract_mid') "
+	If Ref_Key1<>"" Then
+	sDef = sDef & " and d.Ref_Key1='"&Ref_Key1&"'"
+	End if
+	sDef = sDef & " order by d.Ref_key1,d.smlCd"
+'Response.write sDef
+	Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+a="<a href='aa40.kmf?lrgCd=contract_sml&smlCd="&Rs("smlCd")&"'>"&Rs("lrgClassNm")&"</a>"
+c="<a href='aa42.kmf?lrgCd=contract_mid&smlCd="&Rs("smlCd")&"'>"&Rs("smlCd")&"</a>"
+d="<a href='aa42.kmf?lrgCd=contract_mid&smlCd="&Rs("smlCd")&"'>"&Rs("smlNm")&"</a>"
+f="<a href='aa42.kmf?lrgCd=contract_mid&smlCd="&Rs("smlCd")&"'>"&Rs("use_nm")&"</a>"
+%>
+    [
+      "<%=c%>",
+      "<%=d%>",
+      "<%=a%>",
+      "<%=f%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

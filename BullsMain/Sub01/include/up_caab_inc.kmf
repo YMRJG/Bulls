@@ -1,0 +1,129 @@
+<%
+'Select Case fieldGu
+'Case "1"
+'fieldName="Health_Amt"
+'Case "2"
+'fieldName="Nhi_Month_Amt"
+'Case "3"
+'fieldName="Nhi_Amt"
+'Case "4"
+'fieldName="Np_Month_Amt"
+'End Select
+
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+ 
+	If ExtOnly = ".xlsx" Then
+		strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Path2 &";Extended Properties=""Excel 12.0 Xml;HDR=Yes;"""
+	Else
+		strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Path2 & ";Extended Properties=""Excel 8.0;HDR=Yes;"""
+	End If
+ 'Response.write strExcCon
+ 'Response.end
+	ExcelCon.Open strExcCon
+ 
+	sDef = ""
+	If fieldGu="1" then
+	sDef = sDef & " SELECT *  FROM [sheet$A1:ZZ2] "
+	Else
+	sDef = sDef & " SELECT *  FROM [Sheet1$A1:ZZ2] "
+	End if
+
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+
+'========================================================================제목만 가져오기
+	If Not(Rs.eof And Rs.bof) then
+		For i=0 To 8
+			If Not IsNull(trim(rs(i))) then
+				arHead(i)=Trim(rs(i))
+			'Response.write Rs(i) & "<br>"
+			Else
+			k=i
+			Exit for
+			End if
+		Next
+		'Response.end
+	End If
+	Rs.close
+	Set Rs = Nothing
+	
+'========================================================================데이터가져오기
+	sDef = ""
+	If fieldGu="1" then
+	sDef = sDef & " SELECT *  FROM [sheet$A2:ZZ10000] "
+	Else
+	sDef = sDef & " SELECT *  FROM [Sheet1$A2:ZZ10000] "
+	End if
+
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+	vLoop=0
+
+	Do until rs.BOF Or rs.eof
+
+
+	For i=0 To k-1
+		'If rs(i)<>"wrker" then
+		arValue(i)=rs(i)
+		'Else
+		'k=i
+		'Exit for
+		'End if
+	Next
+	If vLoop = 0 Then
+		sDef=""
+		sDef=sDef&" delete from tbl_t_caab_temp "
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+
+		bufcmpCd=Rs(0)
+		bufprvYymm=Rs(1)
+		bufsqnNmb=Rs(2)
+	End if
+'Response.write "k" & k
+'Response.end
+	If Rs(0) <> "" Then
+		sDef = ""
+		sDef = sDef & " INSERT INTO tbl_t_caab_temp ( "
+		sDef = sDef & " cmpCd, "
+		sDef = sDef & " empCd, " 
+		sDef = sDef & " nmKrn, " 
+For j=3 to k-1'4는 변수
+		sDef = sDef & " "&arHead(j)&", " 
+next
+		sDef = sDef & " wrker, " 
+		sDef = sDef & " wrkTime  "
+		sDef = sDef & " ) VALUES ('"
+
+		sDef = sDef & rs(0) & "', '"	
+		sDef = sDef & rs(1) & "', '"	
+		sDef = sDef & rs(2) & "', '"
+
+For h=3 to k-1
+		If arValue(h)<>"" Then
+			sDef = sDef & arValue(h)&"', '" 
+		Else
+			sDef = sDef & "0', '" 
+		End if
+next
+
+		sDef = sDef & session("userId") & "', "
+		sDef = sDef & "convert(varchar(20),getdate(),121)"			
+		sDef = sDef & ")"
+ 'Response.write sDef & "<br>"
+ 'Response.end
+
+		Dbcon.Execute(sDef)	
+	End if		
+
+		vLoop=vLoop+1
+		rs.movenext
+	Loop
+'Response.end
+sDef=""
+sDef=sDef&" Exec sp_tbltcaab_upload '"&bufcmpCd&"', '"&fieldGu&"', 'Save'"
+
+dbcon.execute(sDef)
+%>

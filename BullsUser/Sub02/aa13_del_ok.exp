@@ -1,0 +1,44 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+cmpCd = session("cmpCd")
+
+empCd= request("empCd")
+
+feeDate=request("feeDate")
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from tbl_t_fee "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and cmpCd = '"& cmpCd &"'"
+sDef = sDef & "	And empCd = '"& empCd &"'"
+sDef = sDef & "	And feeDate = '"& feeDate &"'"
+
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Not(Rs.eof And Rs.bof) then
+
+
+		sDef = ""
+		sDef = sDef & " delete from tbl_t_fee "
+	sDef = sDef & " Where"
+	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		And empCd = '"& empCd &"'"
+	sDef = sDef & "		And feeDate = '"& feeDate &"'"
+
+		'If cmpCd="C018" Then
+		'Response.write sDef
+		'response.end 
+		'End If
+		DbCon.Execute (sDef)
+
+End if
+
+
+%>
+
+<script type="text/javascript">
+alert("삭제를 완료하였습니다.");
+location.href="aa13.exp";
+</script>

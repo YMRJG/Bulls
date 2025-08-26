@@ -1,0 +1,37 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+channel=request("channel")
+scmpCd=request("scmpCd")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 a.scmpCd,a.scmpNm "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_m_haah a"
+sDef = sDef & "	Where "
+sDef = sDef & "			a.cmpCd = 'C107' "
+If channel<>"" then
+sDef = sDef & "			and	a.channel = '"&channel&"'"
+End if
+If scmpCd<>"" then
+sDef = sDef & "			and	a.scmpNm like '%"&scmpCd&"%'"
+End if
+sDef = sDef & "	order by scmpNm asc;"
+
+								Set Rs1 = Dbcon.Execute (sDef)
+							
+								If Not (Rs1.EOF or Rs1.BOF) Then
+							
+									While Not Rs1.EOF
+	%>
+										<option value="<%=Trim(Rs1("scmpCd"))%>" <%If scmpCd = Trim(Rs1("scmpCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("scmpNm"))%></option>
+	<%
+									Rs1.MoveNext
+									Wend
+								End If
+
+								Set Rs1 = Nothing
+	%>
+	

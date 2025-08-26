@@ -1,0 +1,490 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+yCoordi=request("latitude")
+xCoordi=request("longitude")
+iswork=request("iswork")
+If xCoordi="" then
+xCoordi = "126.9221368"
+yCoordi = "37.5288467"
+End if
+%>
+<link rel="stylesheet" href="/css/absn_modal.css">
+<link href="/css/jquery-ui.css" type="text/css" rel="stylesheet" />
+<!-- google icons-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script type="text/javascript" src="/js/jquery-1.9.1.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script type="text/javascript" src="/js/sctCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+
+
+<script language="javascript">
+// 사원선택
+function Choice_Map(empCd,nmKrn,idx) {
+						//document.form.MapCd.value = MapCd;
+						
+						$('#modal-upload').modal("hide");
+}
+</script>
+<script type="text/javascript">
+//<![CDATA[
+ 
+    bind(window, 'load', function () {
+        geolocationInit();
+		//searchscmpCdToCoordinate('<%=yCoordi%>','<%=xCoordi%>','서울특별시 영등포구 은행로 29');
+    });
+ 
+    // 이벤트 할당
+    function bind(elem, type, handler, capture) {
+        type = typeof type === 'string' && type || '';
+        handler = handler || function () { ; };
+ 
+        if (elem.addEventListener) {
+            elem.addEventListener(type, handler, capture);
+        }
+        else if (elem.attachEvent) {
+            elem.attachEvent('on' + type, handler);
+        }
+ 
+        return elem;
+    };
+ 
+/// <//////script>
+///var x = document.getElementById("demo");
+///function getLocation() {
+///    if (navigator.geolocation) {
+///        navigator.geolocation.getCurrentPosition(showPosition);
+///    } else {
+///        x.innerHTML = "Geolocation is not supported by this browser.";
+///    }
+////}
+///function showPosition(position) {
+////    x.innerHTML = "Latitude: " + position.coords.latitude + 
+///    "<br>Longitude: " + position.coords.longitude; 
+///}
+///<////script>
+ 
+    function geolocationInit() {
+        if (navigator.geolocation) {
+            var geo = navigator.geolocation;
+//alert(geo);
+			geo.getCurrentPosition(function (pos) {
+                // 위도
+                //alert("위도"+pos.coords.latitude);
+                // 경도
+               // alert("경도"+pos.coords.longitude);
+                // 정확도
+                //alert("정확도"+pos.coords.accuracy);
+                // 마지막 업데이트 시간(초)
+                //alert(pos.timestamp);
+				//document.form.latitude.value=<%=yCoordi%>;
+				//document.form.longitude.value=<%=xCoordi%>;
+				//document.form.accuracy.value=pos.coords.accuracy;
+				//initialize(document.form.latitude.value,document.form.longitude.value);
+				searchscmpCdToCoordinate('<%=yCoordi%>','<%=xCoordi%>','서울특별시 영등포구 은행로 29');
+ 
+            }, function (e) {
+                msg({
+                    0: '위치 정보 검색에 문제가 있습니다.(msg:' + e.message + ')',
+                    1: '현재 페이지에서 사용자가 위치 정보 검색을 거부했습니다.',
+                    2: '브라우저가 위치정보를 검색하지 못했습니다.(msg:' + e.message + ')',
+                    3: '브라우저의 위치 정보 검색 시간이 초과됐습니다.'
+                }[e.code]);
+ 
+            }, {
+                enableHeighAccuracy: true ,
+                timeout: 100000,
+                maximumAge: 0
+            });
+ 
+            /*
+ 
+            var watchid = geo.watchCurrentPosition(updatecallback, errorcallback, opt): 위치정보검색을 반복한다.
+            geo.clearWatch(watchid): 위치정보검색 반복을 중지한다.
+ 
+            enableHeighAccuracy: HTML5 지오로케이션 서비스가 고도 정확도 감지모드를 사용할 수 있는지 여부를 브라우저에게 알려준다.
+            하지만 이 기능을 활성화하면 위치를 파악하느라 더 많은 시간과 전력이 소모된다.(기본값: false)
+ 
+            timeout: 위치 정보를 계산하는 시간을 의미하며, 정의된 시간이 넘어가면 에러를 발생시킨다.
+ 
+            maximumAge: 현 위치 정보에 대한 만료시간을 정의합니다.
+ 
+ 
+ 
+ 
+            */
+        }
+        else {
+            alert('HTML 5 지오로케이션을 지원하지 않는 브라우저입니다.');
+        }
+    }
+ 
+    function msg(msg) {
+        alert(msg);
+    }
+
+	//도로명 주소 Api 사용하기
+	function jusoCallBack_old(roadFullAddr, zipNo){ 
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+	} 
+
+	function jusoCallBack(roadFullAddr, zipNo,addrDetail,siNm,sggNm,zip,addr1,addr2){ 
+
+		searchAddressToCoordinate(roadFullAddr);
+				$("#"+addr1).val(roadFullAddr);
+				$("#"+addr2).val(addrDetail);
+				//$("#area1").val(siNm);
+				//$("#area2").val(sggNm);
+				$("#"+zip).val(zipNo);
+	}  
+//function goPopup(){
+//	var pop = window.open("zipcode.html","pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+//}
+	function goPopup(val, val1,val2){ 
+		//var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	var pop = window.open("/searchapi/jusoPopup.html?zip="+val+"&addr1="+val1+"&addr2="+val2,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	} 
+//]]>
+/*주소로 좌표 얻기 */
+function searchAddressToCoordinate(address) {
+  naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],
+      point = new naver.maps.Point(item.x, item.y);
+	  $('#xCoordi').val(item.x);
+	  $('#yCoordi').val(item.y);
+	//alert(item.x+':'+item.y);
+	
+    if (item.roadAddress) {
+      htmlAddresses.push('[도로명 주소] ' + item.roadAddress);
+    }
+
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      '<h4 style="margin-top:5px;">검색 주소 : '+ address +'</h4><br />',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+    map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+
+function searchscmpCdToCoordinate(x,y,address) {
+ naver.maps.Service.geocode({
+    query: address
+  }, function(status, response) {
+  
+    if (status === naver.maps.Service.Status.ERROR) {
+      if (!address) {
+        return alert('Geocode Error, Please check address');
+      }
+      return alert('Geocode Error, address:' + address);
+    }
+
+    if (response.v2.meta.totalCount === 0) {
+      return alert('No result.');
+    }
+  
+    var htmlAddresses = [],
+      item = response.v2.addresses[0],    
+      point = new naver.maps.Point(y, x);
+	  $('#xCoordi').val(y);
+	  $('#yCoordi').val(x);
+
+	  document.form.cmplatitude.value=x;
+	  document.form.cmplongitude.value=y;
+	
+    if (item.roadAddress) {
+      htmlAddresses.push('<%=scmpNm%>');
+    }
+/*
+    if (item.jibunAddress) {
+      htmlAddresses.push('[지번 주소] ' + item.jibunAddress);
+    }
+
+    if (item.englishAddress) {
+      htmlAddresses.push('[영문명 주소] ' + item.englishAddress);
+    }
+*/
+    infoWindow.setContent([
+      '<div style="padding:10px;min-width:200px;line-height:150%;">',
+      htmlAddresses.join('<br />'),
+      '</div>'
+    ].join('\n'));
+
+	map.setCenter(point);
+    infoWindow.open(map, point);
+  });
+}
+function atnd(iswork){
+
+//alert('aa');
+		
+//alert('bb');
+
+
+	var filter = "win16|win32|win64|mac|macintel";
+	var goMethod = "";
+
+	if (navigator.platform ) {
+		if (filter.indexOf(navigator.platform.toLowerCase()) < 0) {
+			goMethod = "MOBILE";
+		} else {
+			goMethod = "PC";
+		}
+	}
+	else{
+		//혹시나 예외상황시 모바일로 설정
+		goMethod = "MOBILE";
+	}
+	document.form.goMethod.value=goMethod;
+
+if ($("#workPattenbuf").val()=="일반")
+{
+		if (!confirm("당일직무가 맞으신가요?"))
+		{
+			return false;
+		}
+}
+if ($("#scmpCd1").val()=="")
+{
+		if (!confirm("매장정보가 빠졌습니다. 그래도 계속 하시겠습니까?"))
+		{
+			return false;
+		}
+}
+if (iswork=="1")
+{
+var msg = "이동지 도착 등록하시겠습니까?";
+} else {
+var msg = "출근 등록하시겠습니까?";
+}
+if (confirm(msg))
+{
+
+//alert(document.form.cmplatitude.value);
+//alert(document.form.cmplongitude.value);
+//alert(document.form.latitude.value);
+//alert(document.form.longitude.value);
+//alert(calcDist(128.7235694,35.874192,128.6316032,35.8668065));
+//alert(calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value));
+//alert('<%=cmplatitude%>');
+//alert('<%=cmplongitude%>');
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();//현재 내위치 좌표
+
+//alert("gpslat:"+document.form.latitude.value);
+//alert("cmplat:"+document.form.cmplatitude.value);
+//alert("gpslon:"+document.form.longitude.value);
+//alert("cmplon:"+document.form.cmplongitude.value);
+//alert("거리"+calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value));
+//
+//alert(document.form.qtngTi.value);
+//alert(seq);
+			////if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+			////{
+				//if (document.form.qtngTi.value == "" && seq > 1)
+				//{
+				//	alert('전출근지 퇴근처리가 안되어 있습니다.');
+				//	return;
+				//} else {
+//alert(document.form.latitude.value);
+					form.action = "aa10_bulls_ok.exp";
+					document.form.process.value="gngHour";
+					document.form.iswork.value=iswork;//첫출근지 거리산출용
+					form.submit();
+					alert('GPS로 처리 되었습니다.');
+					return;	
+				//}
+
+			////} else {
+				//alert(document.form.latitude.value);
+				//alert(document.form.cmplatitude.value-0.007);
+				//alert(document.form.cmplatitude.value+0.007);
+
+				////	alert('출근 위치가 등록범위 밖 입니다. \n문의) 02-761-5800');
+				////location.href = 'aa10.exp';
+				////return;
+			////}
+
+	<%else%>
+		if (document.form.gnghr.value == "")
+		{ 
+			form.action = "aa10_bulls_ok.exp";
+			document.form.process.value="gngHour";
+			form.submit();
+			alert('출근 처리 되었습니다.');
+			return;	
+		} else {
+			alert('이미 출근처리 되었습니다.');
+			return;
+		}
+
+	<%end if%>
+}
+	}
+
+function lvWork(val,seq){
+	if (confirm("등록하시겠습니까?...."))
+	{
+	<%if cmplatitude <> "1" then%>
+	
+		// GPS 재확인
+		geolocationInit();
+
+		////if (calcDist(document.form.cmplatitude.value,document.form.cmplongitude.value,document.form.latitude.value,document.form.longitude.value) < val)
+			////{
+				if (document.form.gnghr.value=="")
+				{
+					alert("출근시간이 등록되지 않았습니다.");
+					return;
+				}
+				//if (document.form.qtngTi.value !== "" && document.form.rtr.value=="" && document.form.rtr2.value=="" && document.form.rtr3.value=="")
+				//{
+				//	alert("아직 복귀하지 않아 퇴근 처리를 할 수 없습니다")
+				//	return;
+				//}
+				if (document.form.qtngTi.value == "")
+				{ 
+					form.action = "aa10_bulls_ok.exp";
+					document.form.process.value="qtngTime";
+					document.form.seq.value=seq;
+					form.submit();
+
+					alert('GPS로 퇴근 처리 되었습니다.');
+					return;	
+				} 
+				else
+				{
+					alert('이미 퇴근처리 되었습니다.');
+					return;
+				}
+	////}	else {
+
+		////	alert('퇴근 위치가 등록범위 밖 입니다.\n문의) 02-761-5800');
+		////	location.href = 'aa10.exp';
+		////	return;
+	////}
+	<%else%>
+			if (document.form.qtngTi.value == "")
+			{ 
+				form.action = "aa10_bulls_ok.exp";
+				document.form.process.value="qtngTime";
+				form.submit();
+				alert('퇴근 처리 되었습니다.');
+				return;	
+			} else {
+				alert('이미 퇴근처리 되었습니다.');
+				return;
+			}
+
+	<%end if%>
+
+	}
+}
+
+</script>
+
+
+</head>
+<body>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper11">
+	
+<%'===================================================================================================================%>
+<%
+
+If gotoNm <>"" Then
+Else
+gotoNm=scmpNm
+End if
+%>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+<!--table first begin -->
+<div class="absn_wrapper11">
+<div class= "btn_wrapper">
+	<!-- 지도 시작-->
+
+
+			<div id="map" style="width:550px; height:62vh;top:0; left:0; position:absolute;"></div>
+
+
+</div>
+</div>
+
+<!--내용-->
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<!--<script type="text/javascript" src="https://openapi.map.naver.com/openapi/v3/maps.js?ncpClientId=gve6valrt7&submodules=geocoder"></script>-->
+<script type="text/javascript" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=2o3lh728ue"></script>
+<script>
+//alert('<%=yCoordi%>'+':'+'<%=xCoordi%>');
+var map = new naver.maps.Map('map', {
+    center: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    zoom: 15
+});
+
+var marker = new naver.maps.Marker({
+    position: new naver.maps.LatLng('<%=yCoordi%>', '<%=xCoordi%>'),
+    map: map
+});
+
+
+var infoWindow = new naver.maps.InfoWindow({
+  anchorSkew: true
+});
+
+map.setCursor('pointer');
+
+</script>

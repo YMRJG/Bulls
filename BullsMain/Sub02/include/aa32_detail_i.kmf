@@ -1,0 +1,732 @@
+<%
+sqnNmb = chkRequest(Request("sqnNmb"),"x")
+Pay_Item_sqnNmb = chkRequest(Request("Pay_Item_sqnNmb"),"9")
+lrgCd = chkRequest(Request("lrgCd"),"x")
+smlCd = chkRequest(Request("smlCd"),"x")
+scope = chkRequest(Request("scope"),"x")
+%>
+<script language="javascript">
+function input_txt(in_txt){
+	if (in_txt == "<-") {
+		in_str = document.sform.Cal_Expr.value;
+		in_str = in_str.substring(0,in_str.length - 1);
+		document.sform.Cal_Expr.value = in_str;
+	} else if (in_txt == "Del"){
+		document.sform.Cal_Expr.value = "";
+	} else {		
+		in_str = document.sform.Cal_Expr.value;
+		in_str = in_str + in_txt;
+		document.sform.Cal_Expr.value = in_str;
+	}
+return;
+}
+
+function Row_Save() {
+	if(sform.sqnNmb.value == "") {
+		alert("급여구분은 필수선택 항목입니다.");
+		sform.sqnNmb.focus();
+		return;
+	}
+	
+	if(sform.Pay_Item_sqnNmb.value == "") {
+		alert("순번는 필수선택 항목입니다.");
+		sform.Pay_Item_sqnNmb.focus();
+		return;
+	}
+
+	if(sform.lrgCd.value == "") {
+		alert("대구분은 필수선택 항목입니다.");
+		sform.lrgCd.focus();
+		return;
+	}
+
+	if(sform.smlCd.value == "") {
+		alert("소구분은 필수선택 항목입니다.");
+		sform.smlCd.focus();
+		return;
+	}
+	
+	if(sform.Cal_Expr.value == "") {
+		alert("수식은 필수입력 항목입니다.");
+		sform.Cal_Expr.focus();
+		return;
+	}
+
+	if(confirm("순번 " + sform.Pay_Item_sqnNmb.value + "번을 저장 하시겠습니까?")) {
+		sform.sqnNmb.disabled = false;
+		sform.Pay_Item_sqnNmb.disabled = false;
+		sform.lrgCd.disabled = false;
+		sform.smlCd.disabled = false;
+		sform.action = "aa32_ok.kmf";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Row_Delete() {
+	if(confirm("삭제 하시겠습니까?")){
+		sform.sqnNmb.disabled = false;
+		sform.Pay_Item_sqnNmb.disabled = false;
+		sform.lrgCd.disabled = false;
+		sform.smlCd.disabled = false;
+		sform.Process.value = "Delete";
+		sform.action = "aa32_ok.kmf";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Go_List(){
+	sform.action = "aa32.kmf";
+	sform.submit();
+}
+
+function Item_Change() {
+
+	if (document.sform.lrgCd.options[1].selected) {
+
+	<%
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			smlCd,smlNm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_hada"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	lrgCd = 'pst'"
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	i = 0
+	While Not Rs1.EOF
+	%>    
+    document.sform.smlCd.options[<%=i%>] = new Option("<%=Rs1("smlNm")%>", "<%=Rs1("smlCd")%>");
+	<%
+	i = i + 1
+		Rs1.MoveNext
+	Wend
+
+	Set Rs1 = Nothing
+	%>                 
+    document.sform.smlCd.length=<%=i%>;
+    }
+
+	if (document.sform.lrgCd.options[2].selected) {
+	<%
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			smlCd,smlNm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_hada"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	lrgCd = 'ofcRsp'"
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	i = 0
+	While Not Rs1.EOF
+	%>    
+    document.sform.smlCd.options[<%=i%>] = new Option("<%=Rs1("smlNm")%>", "<%=Rs1("smlCd")%>");
+	<%
+	i = i + 1
+		Rs1.MoveNext
+	Wend
+
+	Set Rs1 = Nothing
+	%>                 
+    document.sform.smlCd.length=<%=i%>;
+    }
+
+
+	if (document.sform.lrgCd.options[3].selected) {
+
+	<%
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			smlCd,smlNm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_hada"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	lrgCd = 'psf'"
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	i = 0
+	While Not Rs1.EOF
+	%>    
+    document.sform.smlCd.options[<%=i%>] = new Option("<%=Rs1("smlNm")%>", "<%=Rs1("smlCd")%>");
+	<%
+	i = i + 1
+		Rs1.MoveNext
+	Wend
+
+	Set Rs1 = Nothing
+	%>                 
+    document.sform.smlCd.length=<%=i%>;
+    }
+
+
+	if (document.sform.lrgCd.options[4].selected) {
+
+
+	<%
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			fctCd as smlCd,fctNm as smlNm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_m_haac"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	'sDef = sDef & "		and	lrgCd = 'ofcRsp'"
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	i = 0
+	%>
+    document.sform.smlCd.options[<%=i%>] = new Option("전체", "all");
+	<%
+	i=1
+	While Not Rs1.EOF
+	%>    
+    document.sform.smlCd.options[<%=i%>] = new Option("<%=Rs1("smlNm")%>", "<%=Rs1("smlCd")%>");
+	<%
+	i = i + 1
+		Rs1.MoveNext
+	Wend
+
+	Set Rs1 = Nothing
+	%>                 
+    document.sform.smlCd.length=<%=i%>;
+    }
+
+
+//    if (document.sform.lrgCd.options[5].selected) {
+
+
+	<%
+'	sDef = ""
+'	sDef = sDef & " Select"
+'	sDef = sDef & "			smlCd,smlNm"
+'	sDef = sDef & "	From"
+'	sDef = sDef & "			tbl_m_hada"
+'	sDef = sDef & "	Where"
+'	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+'	sDef = sDef & "		and	lrgCd = 'job'"
+
+'	Set Rs1 = Dbcon.Execute (sDef)
+
+'	i = 0
+'	While Not Rs1.EOF
+	%>    
+ //   document.sform.smlCd.options[<%=i%>] = new Option("<%'=Rs1("smlNm")%>", "<%'=Rs1("smlCd")%>");
+	<%
+'	i = i + 1
+'		Rs1.MoveNext
+'	Wend
+
+'	Set Rs1 = Nothing
+	%>                 
+ //   document.sform.smlCd.length=<%=i%>;
+ //   }
+
+
+//    if (document.sform.lrgCd.options[6].selected) {
+
+
+	<%
+'	sDef = ""
+'	sDef = sDef & " Select"
+'	sDef = sDef & "			smlCd,smlNm"
+'	sDef = sDef & "	From"
+'	sDef = sDef & "			tbl_m_hada"
+'	sDef = sDef & "	Where"
+'	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+'	sDef = sDef & "		and	lrgCd = 'psf'"
+'
+'	Set Rs1 = Dbcon.Execute (sDef)
+
+'	i = 0
+'	While Not Rs1.EOF
+	%>    
+ //   document.sform.smlCd.options[<%=i%>] = new Option("<%'=Rs1("smlNm")%>", "<%'=Rs1("smlCd")%>");
+	<%
+'	i = i + 1
+'		Rs1.MoveNext
+'	Wend
+
+'	Set Rs1 = Nothing
+	%>                 
+ //   document.sform.smlCd.length=<%=i%>;
+ //   }
+   
+    return true;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>지급항목설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">지급항목설정</li>
+      </ol>
+    </section>
+
+	 <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+        <!-- nav-tabs-custom -->
+	     <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa10.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">연봉등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa40.kmf">변동급여등록</a></span></li>
+					<li class="current"><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa41.kmf">공제항목설정</a></span></li>
+				</ul>  
+				</div>
+				
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa31.kmf">지급항목설정</a></span></li>
+					<li class=""><span><a class="tab" href="aa34.kmf">월별지급항목</a></span></li>
+					<li class="current"><span><a class="tab" href="aa32.kmf">과업수당</a></span></li>
+					<li class=""><span><a class="tab" href="aa33.kmf">수습율설정</a></span></li>
+				</ul>  
+				</div>
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<form name="sform" action="aa32_detail.kmf" method="post">
+				<br>	
+				<h2 class="page-header">*프로그램수당</h2>
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:8%">
+							<col style="width:11%">
+							<col style="width:14%">
+							<col style="width:10%">
+							<col style="width:15%">
+							<col style="width:15%">
+							<col style="width:27%">
+						</colgroup>
+						<thead>
+						  <tr>
+							 <th>급여구분</td>
+							 <th>순번</td>
+							 <th>지급항목</td>
+							 <th>적용범위</td>
+							 <th>대구분</td>
+							 <th>소구분</td>
+							 <th>금액 or 산식</td>
+						  </tr>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			Top 1"
+						sDef = sDef & "			A.sqnNmb,"
+						sDef = sDef & "			A.Pay_Item_sqnNmb,"
+						sDef = sDef & "			B.Item_Name,"
+						sDef = sDef & "			A.lrgCd,"
+						sDef = sDef & "			A.smlCd,"
+						sDef = sDef & "			A.Cal_Expr,"
+						sDef = sDef & "			A.scope"
+						sDef = sDef & " From"
+						sDef = sDef & "			tbl_m_hafd A"
+						sDef = sDef & "			Left Outer Join tbl_m_habb B"
+						sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+						sDef = sDef & "		and	A.sqnNmb = B.sqnNmb"
+						sDef = sDef & "		and	A.Pay_Item_sqnNmb = B.Item_sqnNmb"
+						sDef = sDef & " Where"
+						sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "	and	A.sqnNmb = '" & sqnNmb & "'"
+						sDef = sDef & "	and	A.Pay_Item_sqnNmb = '" & Pay_Item_sqnNmb & "'"
+						sDef = sDef & "	and	A.lrgCd = '" & lrgCd & "'"
+						sDef = sDef & "	and	A.smlCd = '" & smlCd & "'"
+						sDef = sDef & "	and	A.scope = '" & scope & "'"
+
+						Set Rs = Dbcon.Execute (sDef)		
+
+						If Not (Rs.EOF or Rs.BOF) Then
+							sqnNmb = Rs("sqnNmb")
+							Pay_Item_sqnNmb = Rs("Pay_Item_sqnNmb")
+							Item_Name = Rs("Item_Name")
+							lrgCd = Rs("lrgCd")
+							smlCd = Rs("smlCd")
+							Cal_Expr = Rs("Cal_Expr")
+							scope = Rs("scope")
+							Process = "Save"
+						Else
+							lrgCd = ""
+							smlCd = ""
+							Cal_Expr = ""
+							scope = ""
+							Process = "Insert"
+						End If
+						
+						Set Rs = Nothing
+						%>
+						<tr> 
+						  <td> 
+						  <select class="form-control" name="sqnNmb" <%'If lrgCd <> "" Then Response.Write "disabled" End If%> onchange="javascript:sform.submit();">
+						  <option value=""></option>
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		smlCd,"
+						sDef = sDef & " 		smlNm"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hada"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+						sDef = sDef & " 	and	lrgCd = 'sqnNmb'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("smlCd")%>" <%If Rs1("smlCd") = sqnNmb Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+						<%
+							  Rs1.Movenext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select></td>
+
+						  <td> 
+						  <select class="form-control" name="Pay_Item_sqnNmb"  <%'If lrgCd <> "" Then Response.Write "disabled" End If%> onchange="javascript:sform.submit();">
+						  <option value=""></option>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			Item_sqnNmb,item_name"
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_habb"
+						sDef = sDef & " Where"
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+						If Process = "Insert" Then
+							sDef = sDef & "		and	prv_Type = 'A003'"
+						End If
+
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						<option value="<%=Rs1("Item_sqnNmb")%>" <%If Pay_Item_sqnNmb = Rs1("Item_sqnNmb") Then Response.Write "selected" End If %>><%=Rs1("Item_sqnNmb")%>(<%=Rs1("Item_Name")%>)</option>
+						<%
+							  Rs1.MoveNext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select></td>
+						  <td>
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			Item_Name"
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_habb"
+						sDef = sDef & " Where"
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and	sqnNmb = '" & sqnNmb & "'"
+						sDef = sDef & "		and	Item_sqnNmb = '" & Pay_Item_sqnNmb & "'"
+
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Not (Rs1.EOF or Rs1.BOF) Then
+							Item_Name = Rs1("Item_Name")
+						End If        
+
+						Set Rs1 = Nothing
+						  %> 
+						  <input class="form-control" name="Item_Name" value="<%=Item_Name%>" size="14" readonly></td>
+						  <td>
+						  <select name="scope" class="form-control" <%'If scope <> "" Then Response.Write "disabled" End If%>>
+						<option value="all">전체</option>
+						  <%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & " 		smlCd,"
+						sDef = sDef & " 		smlNm"
+						sDef = sDef & " From"
+						sDef = sDef & " 		tbl_m_hada"
+						sDef = sDef & " Where"
+						sDef = sDef & " 		cmpCd = '"&cmpCd&"'"
+						sDef = sDef & " 	and	lrgCd = 'scope'"
+						
+						Set Rs1 = Dbcon.Execute(sDef)
+						
+						If Rs1.EOF or Rs1.BOF Then
+						%>
+						<option value=""></option>
+						<%
+						Else
+							While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("smlCd")%>" <%If Rs1("smlCd") = scope Then Response.Write "selected" End If%>><%=Rs1("smlNm")%></option>
+						<%
+							  Rs1.Movenext
+							 Wend
+						End If
+
+						  Set Rs1 = Nothing
+						  %>
+						  </select></td>
+						  <td>
+						  <select name="lrgCd" class="form-control" onchange="javascript:Item_Change();" <%'If lrgCd <> "" Then Response.Write "disabled" End If%>>
+						<option value=""></option>
+						<!--<option <%'if lrgCd = "rank" then response.write "selected" end if%> value="rank">직급(rank)</option>
+						<option <%if lrgCd = "jobGrp" then response.write "selected" end if%> value="jobGrp">직군(jobGrp)</option>-->
+						<option <%if lrgCd = "pst" then response.write "selected" end if%> value="pst">직위(pst)</option>
+						<option <%if lrgCd = "ofcRsp" then response.write "selected" end if%> value="ofcRsp">직책(ofcRsp)</option>
+						<!--<option <%if lrgCd = "job" then response.write "selected" end if%> value="job">직무(job)</option>-->
+						<option <%if lrgCd = "psf" then response.write "selected" end if%> value="psf">직종(psf)</option>
+						<option <%if lrgCd = "upche" then response.write "selected" end if%> value="upche">업체</option>
+						</select></td>
+						  <td> 
+						  <select name="smlCd" class="form-control" <%'If smlCd <> "" Then Response.Write "disabled" End If%>>
+						  <option value="all">전체</option>
+						<%
+						If lrgCd="upche" Then
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			fctCd as smlCd,fctNm as smlNm"
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_haac"
+						sDef = sDef & "	Where"
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						'sDef = sDef & "		and	fctCd = '" & smlCd & "'"
+						else
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			smlCd,smlNm"
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_hada"
+						sDef = sDef & "	Where"
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						sDef = sDef & "		and	lrgCd = '" & lrgCd & "'"
+						End if
+						Set Rs1 = Dbcon.Execute (sDef)
+
+						While Not Rs1.EOF
+						%>
+						<option <%if Rs1("smlCd") = smlCd Then Response.Write "selected" End If%> value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>
+						<%
+						Rs1.MoveNext
+						Wend
+
+						Rs1.Close
+						Set Rs1 = Nothing
+						%>
+						</select></td>
+						  <td><input class="form-control" name="Cal_Expr" value="<%=Cal_Expr%>" size="35" style="color: #000000; background-color: #ffffff" autocomplete="off"></td>
+						  </tr>
+						</table>
+					 </div>
+<div class="tb_list">
+<table>
+	<caption>인사정보</caption>
+	<colgroup>
+		<col style="width:2%;">
+		<col style="width:8%;">
+		<col style="width:90%;">
+	</colgroup>
+	<tbody>
+		<!--<tr>
+          <th colspan="2">산 식 입 력</td>
+          <td>
+          <input class="input_s" name="Cal_Expr" value="<%'=Cal_Expr%>" size="97"></td>
+        </tr>-->
+        <tr> 
+          <th rowspan="5"> 입<br>력<br>구<br>분</td>
+          <th>숫&nbsp; 자</td>
+          <td>
+		  &nbsp;
+		  <a href="javascript:input_txt('1')">[ 1 ]</a>&nbsp;
+		  <a href="javascript:input_txt('2')">[ 2 ]</a>&nbsp;
+		  <a href="javascript:input_txt('3')">[ 3 ]</a>&nbsp;
+		  <a href="javascript:input_txt('4')">[ 4 ]</a>&nbsp;
+		  <a href="javascript:input_txt('5')">[ 5 ]</a>&nbsp;
+		  <a href="javascript:input_txt('6')">[ 6 ]</a>&nbsp;
+		  <a href="javascript:input_txt('7')">[ 7 ]</a>&nbsp;
+		  <a href="javascript:input_txt('8')">[ 8 ]</a>&nbsp;
+		  <a href="javascript:input_txt('9')">[ 9 ]</a>&nbsp;
+		  <a href="javascript:input_txt('0')">[ 0 ]</a>&nbsp;
+		  <a href="javascript:input_txt('.')">[ . ]</a>
+        </tr>
+        <tr> 
+          <th>지급액</td>
+          <td>
+          &nbsp;
+          <a href="javascript:input_txt('지급1')">[지급1]</a>
+          <a href="javascript:input_txt('지급2')">[지급2]</a>
+          <a href="javascript:input_txt('지급3')">[지급3]</a>
+          <a href="javascript:input_txt('지급4')">[지급4]</a>
+          <a href="javascript:input_txt('지급5')">[지급5]</a>
+          <a href="javascript:input_txt('지급6')">[지급6]</a>
+          <a href="javascript:input_txt('지급7')">[지급7]</a>
+          <a href="javascript:input_txt('지급8')">[지급8]</a>
+          <a href="javascript:input_txt('지급9')">[지급9]</a>
+          <a href="javascript:input_txt('지급10')">[지급10]</a>
+          <a href="javascript:input_txt('지급11')">[지급11]</a>
+          <a href="javascript:input_txt('지급12')">[지급12]</a><br>
+          &nbsp;
+          <a href="javascript:input_txt('지급13')">[지급13]</a>
+          <a href="javascript:input_txt('지급14')">[지급14]</a>
+          <a href="javascript:input_txt('지급15')">[지급15]</a>
+          <a href="javascript:input_txt('지급16')">[지급16]</a>
+          <a href="javascript:input_txt('지급17')">[지급17]</a>
+          <a href="javascript:input_txt('지급18')">[지급18]</a>
+          <a href="javascript:input_txt('지급19')">[지급19]</a>
+          <a href="javascript:input_txt('지급20')">[지급20]</a>
+          <a href="javascript:input_txt('지급21')">[지급21]</a>
+          <a href="javascript:input_txt('지급22')">[지급22]</a>
+          <a href="javascript:input_txt('지급23')">[지급23]</a><br>
+          &nbsp;
+          <a href="javascript:input_txt('지급24')">[지급24]</a>
+          <a href="javascript:input_txt('지급25')">[지급25]</a>
+          <a href="javascript:input_txt('지급26')">[지급26]</a>
+          <a href="javascript:input_txt('지급27')">[지급27]</a>
+          <a href="javascript:input_txt('지급28')">[지급28]</a>
+          <a href="javascript:input_txt('지급29')">[지급29]</a>
+          <a href="javascript:input_txt('지급30')">[지급30]</a><br>
+		  &nbsp;
+          <a href="javascript:input_txt('{기본급_월}')">[{기본급_월}]</a>
+          <a href="javascript:input_txt('{기본급_일}')">[{기본급_일}]</a>
+          <a href="javascript:input_txt('{기본급_시}')">[{기본급_시}]</a>
+          <a href="javascript:input_txt('통상시급')">[통상시급]</a></td>  
+        </tr>
+        <tr> 
+          <th>연봉자료</td>
+          <td>
+          &nbsp;
+          <a href="javascript:input_txt('연봉1')">[연봉1]</a>
+          <a href="javascript:input_txt('연봉2')">[연봉2]</a>
+          <a href="javascript:input_txt('연봉3')">[연봉3]</a>
+          <a href="javascript:input_txt('연봉4')">[연봉4]</a>
+          <a href="javascript:input_txt('연봉5')">[연봉5]</a>
+          <a href="javascript:input_txt('연봉6')">[연봉6]</a>
+          <a href="javascript:input_txt('연봉7')">[연봉7]</a>
+          <a href="javascript:input_txt('연봉8')">[연봉8]</a>
+          <a href="javascript:input_txt('연봉9')">[연봉9]</a>
+          <a href="javascript:input_txt('연봉10')">[연봉10]</a>
+          <a href="javascript:input_txt('연봉11')">[연봉11]</a>
+          <a href="javascript:input_txt('연봉12')">[연봉12]</a><br>
+          &nbsp;
+          <a href="javascript:input_txt('연봉13')">[연봉13]</a>
+          <a href="javascript:input_txt('연봉14')">[연봉14]</a>
+          <a href="javascript:input_txt('연봉15')">[연봉15]</a>
+          <a href="javascript:input_txt('연봉16')">[연봉16]</a>
+          <a href="javascript:input_txt('연봉17')">[연봉17]</a>
+          <a href="javascript:input_txt('연봉18')">[연봉18]</a>
+          <a href="javascript:input_txt('연봉19')">[연봉19]</a>
+          <a href="javascript:input_txt('연봉20')">[연봉20]</a>
+          <a href="javascript:input_txt('연봉21')">[연봉21]</a>
+          <a href="javascript:input_txt('연봉22')">[연봉22]</a>
+          <a href="javascript:input_txt('연봉23')">[연봉23]</a><br>
+          &nbsp;
+          <a href="javascript:input_txt('연봉24')">[연봉24]</a>
+          <a href="javascript:input_txt('연봉25')">[연봉25]</a>
+          <a href="javascript:input_txt('연봉26')">[연봉26]</a>
+          <a href="javascript:input_txt('연봉27')">[연봉27]</a>
+          <a href="javascript:input_txt('연봉28')">[연봉28]</a>
+          <a href="javascript:input_txt('연봉29')">[연봉29]</a>
+          <a href="javascript:input_txt('연봉30')">[연봉30]</a><br>
+        </tr>
+        <tr> 
+          <th>근&nbsp; 태</td>
+          <td>
+		  &nbsp;
+		  <a href="javascript:input_txt('연장')">[연장]</a>
+		  <a href="javascript:input_txt('심야')">[심야]</a>
+		  <a href="javascript:input_txt('휴일근로')">[휴일근로]</a>
+		  <a href="javascript:input_txt('휴일연장')">[휴일연장]</a>
+		  <a href="javascript:input_txt('주휴')">[주휴]</a>
+		  <a href="javascript:input_txt('감조퇴')">[감조퇴]</a>
+		  <a href="javascript:input_txt('결근')">[결근]</a>
+		  <a href="javascript:input_txt('월차')">[월차]</a>
+		  <a href="javascript:input_txt('연차')">[연차]</a>
+		  <a href="javascript:input_txt('생리')">[생리]</a>
+		  <a href="javascript:input_txt('기타')">[기타]</a>
+		  <a href="javascript:input_txt('지급연차')">[지급연차]</a><br>
+		  &nbsp;
+  		  <a href="javascript:input_txt('지급월차')">[지급월차]</a>
+		  </td>
+		</tr>
+        <tr>
+          <th>연산자</td>
+          <td>
+	 	  &nbsp;
+	 	  <a href="javascript:input_txt('(')">[ ( ]</a>
+	 	  <a href="javascript:input_txt(')')">[ ) ]</a>
+	 	  <a href="javascript:input_txt('+')">[ + ]</a>
+	 	  <a href="javascript:input_txt('-')">[ - ]</a>
+	 	  <a href="javascript:input_txt('*')">[ * ]</a>
+	 	  <a href="javascript:input_txt('/')">[ / ]</a>
+	 	  <a href="javascript:input_txt('Del')">[Del]</a>
+	 	  <a href="javascript:input_txt('<-')">[Back]</a>
+         </td>
+        </tr>
+        </table>
+	</div>
+					<input type="hidden" name="Process" value="<%=Process%>">
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-success" onclick="javascript:Go_List();">목록</button>
+					</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+<script>
+
+  $(function () {
+  
+    $('#sub01aa30list').DataTable({
+
+        "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+
+  
+</script>

@@ -1,0 +1,274 @@
+<%
+empCd	= Request("empCd")
+nmKrn		= Request("nmKrn")
+Date_From		= Request("Date_From")
+Date_To		= Request("Date_To")
+Set Rs = Server.CreateObject("ADODB.Recordset")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 			 fctCd "
+sDef = sDef & " 			,fctNm "
+sDef = sDef & " From "
+sDef = sDef & " 			tbl_m_haac"
+sDef = sDef & " Where "
+sDef = sDef & " 			cmpCd = '" & cmpCd & "'"
+
+Rs.Open sDef, Dbcon, 1, 1
+		
+fctCNT = Rs.RecordCount
+	
+If fctCNT > 0 Then
+	ReDim fctData(2, fctCNT)
+	
+	For i = 0 To fctCNT - 1
+		fctData(0, i) = Rs("fctCd")
+		fctData(1, i) = Rs("fctNm")
+		Rs.MoveNext
+	Next
+End If
+
+Rs.Close
+Set Rs = Nothing
+	
+
+Set Rs = Server.CreateObject("ADODB.Recordset")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 			 smlCd "
+sDef = sDef & " 			,smlNm "
+sDef = sDef & " From "
+sDef = sDef & " 			tbl_m_hada"
+sDef = sDef & " Where "
+sDef = sDef & " 			lrgCd = 'sqnNmb'"
+sDef = sDef & " 		and (smlCd < 'A011' or smlCd >= 'A020') "
+sDef = sDef & "			and cmpCd = 'Pubc'"
+	
+Rs.Open sDef, DbCon, 1, 1
+		
+payCNT = Rs.RecordCount
+		
+If payCNT > 0 Then
+	ReDim payDATA(2, payCNT)
+		
+	For i = 0 To payCNT - 1
+		payDATA(0, i) = Rs("smlCd")
+		payDATA(1, i) = Rs("smlNm")
+		Rs.MoveNext
+	Next
+End If
+	
+Set Rs = Nothing		
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(Total_Excel,'N') "
+sDef = sDef & "	From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+	Total_Excel = Rs(0)
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+function send9() {
+	
+		var HbsYr = document.excel.HbsYr.value;
+		var HsqnNmb = document.excel.HsqnNmb.value;
+		
+		if (HbsYr == "") {
+			alert("지급년도은 필수입력 사항입니다.");
+			document.excel.HbsYr.focus();
+			return;
+		}
+		if (HsqnNmb == "") {
+			alert("급상여구분은 필수입력 사항입니다.");
+			document.excel.HsqnNmb.focus();
+			return;
+		}
+		ur = "http://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub02/Excel/aa12.exp?User_ID=<%=User_ID%>&cmpCd=<%=cmpCd%>&User_Gubun=A001&bsYr="+ HbsYr + "&sqnNmb="+ HsqnNmb + "&Ref=" + window.location;
+
+		open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전월이전급여 엑셀받기 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">전월이전급여 엑셀받기</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="ab10_1.kmf">급여자료 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_2.kmf">급여기초자료 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_3.kmf">은행이체내역 엑셀받기</a></span></li>
+					<li class=""><span><a class="tab" href="ab10_4.kmf">예외처리 엑셀받기</a></span></li>
+					<li class="current"><span><a class="tab" href="ab10_5.kmf">전월이전급여 엑셀받기</a></span></li>
+				</ul>  
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form  name="excel" method="post">
+
+					<h2 class="page-header">*전월이전급여 엑셀받기</h2>	
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody> 
+							<tr>
+							  <th>시작년월</th>
+						  <td>
+							 <input type="text" id="Date_From" name="HbsYr" value="<%=Date_From%>" size="7" onKeyPress="IsNumber();" onKeyUp="return Convert_Yymm(this)" class=input_s_80> <input type="button" id="btn_Date_From" value="" />
+						  </td>
+							  <th>종료년월</th>
+						  <td>
+							 <input type="text" id="Date_To" name="Date_To" value="<%=Date_To%>" size="7" onKeyPress="IsNumber();" onKeyUp="return Convert_Yymm(this)" class=input_s_80> <input type="button" id="btn_Date_To" value="" /></td>
+						</tr>
+							<tr>
+							  <th>사원번호</th>
+						  <td>
+							 <input type="text" name="empCd" value="<%=empCd%>" size="8" maxlength="20" class=input_s>
+						  </td>
+							  <th>성명</th>
+						  <td>
+							 <input type="text" name="nmKrn" value="<%=nmKrn%>" size="8" maxlength="20" class=input_s></td>
+						</tr>
+						
+						<tr>
+						  <th >급상여구분</th>
+						  <td>
+				<%
+						If fctCNT > 0 Then
+				%>
+							<select name="HsqnNmb" style="width:100;" class=select_s>
+								<option value="">전체</option>
+				<%
+							If payCNT > 0 Then
+								For i = 0 To payCNT - 1
+									If SeqNo = payDATA(0, i) Then
+				%>
+								<option value="<%=payDATA(0, i)%>" selected><%=payDATA(1, i)%></option>
+				<%
+									Else
+				%>
+								<option value="<%=payDATA(0, i)%>"><%=payDATA(1, i)%></option>
+				<%
+									End If
+								Next
+							End If
+				%>
+							</select>
+						</td>
+						<th>사업장</th>
+						<td>
+							<select name="fct_gubun2" class=select_s>
+								<option value ="">전체 사업장</option>	
+				<%
+							For i = 0 To fctCNT - 1
+								If fct_Gubun = fctData(0, i) Then
+				%>
+								<option value="<%=fctData(0, i)%>" Selected><%=fctData(1, i)%></option>
+				<%
+								Else
+				%>
+								<option value="<%=fctData(0, i)%>"><%=fctData(1, i)%></option>
+				<%
+								End If
+							Next
+				%>	
+							</select>
+				<%
+						Else
+				%>
+							<input type="hidden" name="fct_gubun2" value="">
+				<%
+						End if
+				%>
+						</td>
+							</tr>
+					  </table>
+					  </div>
+					  <%If Display_Yn="Y" then%>
+					  <div class="list_header mt20">
+						  <span class="pull-right">
+							 <button type="submit" class="btn btn-primary" onclick="javascript:send9();">엑셀받기</button>
+						  </span>   
+					  </div>
+					  <%End if%>
+				</form>
+				</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#Date_From').monthpicker(options);
+
+	$('#btn_Date_From').bind('click', function () {
+		$('#Date_From').monthpicker('show');
+	});
+    $('#Date_To').monthpicker(options);
+
+	$('#btn_Date_To').bind('click', function () {
+		$('#Date_To').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_Date_To,#btn_Date_From {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

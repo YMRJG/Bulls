@@ -1,0 +1,768 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--상단 인클루드 -->
+<script language="javascript">
+function SendIt(Jiguk,empCd) {
+
+	document.location="01payslip_detail.html?lmenu=1&Jiguk_Yymm="+Jiguk+"&empCd="+empCd
+	
+}
+	function SetChecked()
+	{
+		frm=document.form ;
+		len = frm.elements.length;
+		var i=0;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked==true)
+				{
+					frm.elements[i].checked=false;
+				} else {
+					frm.elements[i].checked=true;
+				}
+			}
+		}document.form.elements
+	}
+	function goDel() {
+		var frm = document.form;
+		len = frm.elements.length;
+		var i=0;
+		var aa;
+		for( i=0 ; i<len ; i++) {
+			if (frm.elements[i].name=='chk') {
+				if (frm.elements[i].checked == true) {
+					aa = true;
+				  }
+			  }
+		}
+
+		if (aa !== true){
+			alert("적어도 한건 이상은 체크 해야 됩니다.");
+			return false;
+		}
+		
+		//alert(frm.chk.value);
+		//frm.empCd.value="";
+		//frm.all.value="";
+		 if (confirm("선택한 보고서 삭제 하시겠습니까?")){
+			//frm.action="aa7_sendKakao.exp";
+			frm.action="aa64_del_ok.kmf";
+			frm.submit();
+		}
+	}
+</script>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     //alert($(this).attr("src"));
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+        </style>
+<Script Language = "Javascript">
+function goClear() {
+location.href="aaF64.kmf";
+}
+function GoSend()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "OK1";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll()
+{
+	document.form.All.value = "OK";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSend1()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "NOOK1";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll1()
+{
+	document.form.All.value = "NOOK";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSend2()
+{
+	dml=document.form ;
+    len = dml.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (dml.elements[i].name=='chk') {
+			if (dml.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한개이상은 체크 해야 됩니다.");
+	return false;
+	}
+	document.form.All.value = "NOOK3";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+function GoSendAll2()
+{
+	document.form.All.value = "NOOK2";
+	document.form.action = "up.asp?ForumID=<%=intForumID%>";
+	document.form.submit();
+}
+
+function srefresh(cnt){
+	document.frm.action = "formmail.asp"
+	document.frm.submit();
+}
+
+</script>
+<script LANGUAGE="javascript">
+<!--
+function goPage() {
+form.action="aaF64.kmf";
+form.submit();
+}
+function check_val() {
+	var form = document.form2;
+
+	if (form.SearchKey.value == "") {
+		alert("검색어를 반드시 입력해야 합니다.");
+		form.SearchKey.focus();
+		return;
+	}
+   form.submit();
+}
+//-->
+function ExcelDown(val) {
+
+	//alert(val);
+	//document.sform.Table_Name.value=val;
+	document.form.gubun.value=val;
+	if (val=="all")
+	{
+	document.form.action="aa64_excel_ok.kmf";
+	} else {
+	document.form.action="aa64_excel_part_ok.kmf";
+	}
+	//document.form.encoding="";
+	document.form.submit();
+}
+function WordDown(val) {
+
+	//alert(val);
+	//document.sform.Table_Name.value=val;
+	document.form.gubun.value=val;
+	if (val=="all")
+	{
+	document.form.action="aa64_word_ok.kmf";
+	} else {
+	document.form.action="aa64_work_part_ok.kmf";
+	}
+	//document.form.encoding="";
+	document.form.submit();
+}
+
+/*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+function ChgToday(){
+form.action="aaF64.kmf";
+form.submit();
+	}
+	
+$( function() {
+
+    $( "#FromDate" ).datepicker({
+autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+
+	$( "#ToDate" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+});
+
+</script>
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<style>
+
+.left_side1::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side1::-webkit-scrollbar-thumb {
+	background-color: red; /*스크롤바의 색상*/
+}
+
+.left_side1::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+</style>
+ <% 
+SearchType = request("SearchType")
+SearchKey = request("SearchKey")
+BoardCd=request("BoardCd")
+pcity=request("pcity")
+sempCd=request("empCd")
+snmKrn=request("nmKrn")
+FromDate=request("FromDate")
+If FromDate="" Then
+FromDate=Date()
+End if
+ToDate=request("ToDate")
+If ToDate="" Then
+ToDate=Date()
+End if
+sscmpCd=request("sscmpCd")
+channel=request("channel")
+
+''If cmpcd = "C107" then
+''	sDef = ""
+''	sDef = sDef & " Select boardname from tbl_t_boardAdmin_C107 where cmpCd='"&session("cmpCd")&"' and BoardCd = '"& BoardCd &"' "
+'''Response.write "--------------------------------------------------------------------------------------------->" & sDef &"<br>"
+''	Set Rs = Dbcon.Execute (sDef)
+
+''	If Rs.eof then
+''		boardName = ""
+''	Else
+''		boardName = Rs("boardName")
+''	End if
+''	Rs.close
+''end if
+
+'Response.write "--------------------------------------------------------------------------------------------->" & boardName & "<--"
+'Response.End 
+sDef = ""
+sDef = sDef & " SELECT "
+sDef = sDef & " '' AS COM_NAME	"
+sDef = sDef & " ,A.bogoDate	,A.scmpNm,d.dprNm									"
+
+If cmpcd = "C107" then
+	sDef = sDef & " ,'주간보고서' as BoardName "
+End if
+
+sDef = sDef & " 			,A.*,ROW_NUMBER() OVER(ORDER BY a.bogoDate desc) AS rownum,count(*) over() as cnt"
+sDef = sDef & " FROM	"
+sDef = sDef & " tbl_t_board A											"
+'sDef = sDef & " left outer join tbl_t_board B ON ( A.cmpCd = B.cmpCd AND B.IDX = A.REF )"
+sDef = sDef & " left outer join tbl_m_haad d ON ( A.cmpCd = d.cmpCd AND a.dprCd=d.dprCd )"
+
+sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' "
+
+If session("idLev")="A003" Then'매니져권한
+
+	If session("dprCd")<>"" then
+	sDef = sDef & " and A.dprCd='"&session("dprCd")&"' "
+	End if
+Else
+	If session("userId")="C107001" Then
+		sDef = sDef & " and	A.dprCd in ('A037','A033','A055','A061')"
+	'elseIf session("userId")="C107033" Then
+	'	sDef = sDef & " and	A.dprCd in ('A039','A033')"
+	elseIf session("userId")="C107061" Then
+		sDef = sDef & " and	A.dprCd in ('A055','A061')"
+	elseIf session("userId")="C107002" Then
+		sDef = sDef & " and	A.fctCd='A011'"
+	elseIf session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and A.fctCd in ('A008','A003')"
+
+	elseIf session("userId")="C107000" Then
+	sDef = sDef & " and A.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+
+	else
+	End if
+
+End if	
+
+If sempCd<>"" Then
+sDef = sDef & " and (A.empCd='"&sempCd&"' or A.nmKrn='"&snmKrn&"' ) "
+End If
+
+If sscmpCd<>"" Then
+sDef = sDef & " and (A.scmpCd='"&sscmpCd&"' or A.scmpNm like '%"&sscmpCd&"%' ) "
+End if
+'If channel<>"" Then
+'sDef = sDef & " and c.channel='"&channel&"' "
+'End if
+If FromDate<>"" And ToDate="" Then
+sDef = sDef & " and A.bogoDate='"&FromDate&"' "
+End if
+If FromDate<>"" And ToDate<>"" Then
+sDef = sDef & " and A.bogoDate between '"&FromDate&"' and '"&ToDate&"'"
+End If
+If session("userId")="C107000" Or session("userId")="C107001" Or session("userId")="C107002" Or session("userId")="C107003" Or session("userId")="C107061" then 
+	If emp_sdprCd<>"" Then
+		sDef = sDef & " and A.dprCd='"&emp_sdprCd&"'"
+	End If
+End If
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by A.bogoDate desc"
+
+If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+'response.write sDef
+'response.end
+End If
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 200000
+   oRs.cursorlocation = 3
+   oRs.Open sDef, dbcon, 1
+
+'response.write oRs.BOF
+%> 
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper11">
+<%
+if Not oRs.BOF and Not oRs.EOF then	
+cnt=oRs("cnt")
+%>
+	<section class="content-header">
+      <h1><%=BoardName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+				<li><a href="#">보고서</a></li>
+        
+	        <li class="active"><%=oRs("BoardName")%></li>
+      </ol>
+    </section>
+    <section class="content">
+<%
+Else	
+%>	
+	<section class="content-header">
+      <h1><%=BoardName%></h1>
+	   <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+				<li><a href="#">보고서</a></li>
+				<li class="active"><%=BoardName%></li>
+	   </ol>
+    </section>
+<%
+End if
+%>	
+<%'===================================================================================================================%>
+    <section class="content">
+
+	  <form class="form-horizontal" action="aaF64.kmf" Method="POST" id="form" name="form">
+	  <input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+	  <input type="hidden" name="ForumID" value="<%=intForumID%>">
+	  <input type="hidden" name="gubun">
+				<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+				<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+				<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+
+					<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th><label for="channel">채널</label></th>
+							  <td>
+						<%If channel="" then%>
+								  <select class="form-control pull-right select2" id="channel" name="channel" style="width:200px;" onchange="goPage();">
+
+								  </select>
+						<%else%>
+								  <select class="form-control pull-right select2" id="channel" name="channel" style="width:200px;" onchange="goPage();">
+									  <%
+									  sDef="select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='channel'"
+									  Set sRs = Dbcon.execute(sDef)
+									  If Not(sRs.eof And sRs.bof) Then
+									  Do Until sRs.eof
+									  %>
+									  <option <%If channel=sRs("smlCd") then%>selected<%End if%> value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+									  <%
+									  sRs.movenext
+									  Loop
+									  End If
+									  sRs.close
+									  Set sRs = nothing		  
+									  %>				
+								  </select>
+						<%End if%>
+							  </td>
+							  <th>기준일자</th>
+							  <td>
+									<input class='input_s_30' id="FromDate" name='FromDate' onchange="javascript:ChgToday()" value="<%=FromDate%>" autocomplete="off"/> ~ <input class='input_s_30' id="ToDate" name='ToDate' onchange="javascript:ChgToday()" value="<%=ToDate%>" autocomplete="off"/>
+							  </td>
+							 </tr>
+							 <tr>
+							  <th>매장명</th>
+							  <td><input type='text' name='sscmpCd' id='sscmpCd' class='input_s_50'  value="<%=sscmpCd%>"/></td>
+							  <th>사번/성명</th>
+							  <td><input type='text' name='empCd' id='empCd' class='input_s_30' value="<%=sempCd%>"/>&nbsp;&nbsp;<input type='text' name='nmKrn' id='nmKrn' value="<%=snmKrn%>" class='input_s_30' /></td>
+							</tr>
+
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage();">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+            <div class="box-body">
+			
+				<table class="table table-bordered">
+				  <tr>
+<td rowspan="2">
+ <input type="checkbox" name="onlypic" value="Y">사진만 
+</td>
+<td>
+<button type="button" class="btn btn-success btn-sm pull-left"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('all');"> 전체엑셀다운</button>
+<button type="button" class="btn btn-danger btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('claim');"> 클레임다운</button>
+<button type="button" class="btn btn-warning btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('jean');"> 제안/건의다운</button>
+<button type="button" class="btn btn-primary btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('sobija');"> 소비자반응다운</button>
+<button type="button" class="btn bg-orange btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('tasa');"> 타사현황다운</button>
+<button type="button" class="btn btn-info btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:ExcelDown('jasa');"> 자사현황다운</button>
+</td>
+					<td>  
+					  <!--<button type="button"  class="btn btn-block btn-primary btn-sm pull-right" style="width:100px;" onclick="javascript:window.location.href='aa23_write.kmf?boardCd=<%=boardCd%>&BoardName=<%=BoardName%>'">글쓰기</button>-->
+					</td>
+				  </tr>				  
+				  <tr>
+<td>
+<button type="button" class="btn bg-navy btn-sm pull-left"  style="width:100px; float:right;"  onclick="javascript:WordDown('all');"> 전체워드다운</button>
+<button type="button" class="btn btn-danger btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:WordDown('claim');"> 클레임다운</button>
+<button type="button" class="btn btn-warning btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:WordDown('jean');"> 제안/건의다운</button>
+<button type="button" class="btn btn-primary btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:WordDown('sobija');"> 소비자반응다운</button>
+<button type="button" class="btn bg-orange btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:WordDown('tasa');"> 타사현황다운</button>
+<button type="button" class="btn btn-info btn-sm pull-right"  style="width:100px; float:right;"  onclick="javascript:WordDown('jasa');"> 자사현황다운</button>
+</td>
+					<td>  
+					  <!--<button type="button"  class="btn btn-block btn-primary btn-sm pull-right" style="width:100px;" onclick="javascript:window.location.href='aa23_write.kmf?boardCd=<%=boardCd%>&BoardName=<%=BoardName%>'">글쓰기</button>-->
+					</td>
+				  </tr>
+				</table>
+			</div>
+            <div class="box-body">
+               <table class="table table-bordered table-striped">
+	<colgroup>
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:20%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:*;">
+    </colgroup>
+			   <thead>
+					<tr>
+						<th>총 <%=cnt%> 건<input type="checkbox" name="All" onClick="javascript:SetChecked();"></th> 
+						<th>근무자</th>
+						<th>보고날짜</th>
+						<th>매장명</th>
+						<th>자사현황</th>
+						<th>타사현황</th>
+						<th>소비자반응</th>
+						<th>제안/건의</th>
+						<th>클레임</th>
+					</tr>
+					</thead>
+				</table>
+			</div>
+            <div class="box-body left_side1" style="height:50%;overflow:scroll;">
+               <table class="table table-bordered table-striped">
+	<colgroup>
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:20%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:10%;">
+        <col style="width:*;">
+    </colgroup>
+					<tbody>
+
+					<%         
+				  if Not oRs.BOF and Not oRs.EOF then
+				 ' oRs.absolutepage = intGoToPage
+				 ' session("pagecount") = oRs.pagecount
+
+					   vLoop = 1
+			   
+					   Do until (oRs.EOF)
+						  vName = (oRs("nmKrn"))
+						  dprNm = (oRs("dprNm"))
+						  scmpNm = (oRs("scmpNm"))
+						  scmpCd = (oRs("scmpCd"))
+						  bogoDate = (oRs("bogoDate"))
+						  vDate = Left(oRs("bogoDate"), 10)
+						  vSubj = Replace(oRs("Subject"), "&quot;", "'")
+						  vDate = Left(Replace(oRs("bogoDate"),"-",""),6)
+						  If Len(vSubj) > 30 Then
+							 vSubj = Mid(vSubj, 1, 30) & "..."
+						  End If
+						  jFilename = (oRs("jFilename"))
+						  jFilename1 = (oRs("jFilename1"))
+						  jFilename2 = (oRs("jFilename2"))
+						  jFilename3 = (oRs("jFilename3"))
+						  jFilename4 = (oRs("jFilename4"))
+						  If Len(oRs("jasa")) > 1 Then
+						  jasaYn="Y"
+						  Else
+						  jasaYn="N"
+						  End if
+						  tFilename = (oRs("tFilename"))
+						  tFilename1 = (oRs("tFilename1"))
+						  tFilename2 = (oRs("tFilename2"))
+						  tFilename3 = (oRs("tFilename3"))
+						  tFilename4 = (oRs("tFilename4"))
+						  If Len(oRs("tasa")) > 1 Then
+						  tasaYn="Y"
+						  Else
+						  tasaYn="N"
+						  End if
+						  sFilename = (oRs("sFilename"))
+						  sFilename1 = (oRs("sFilename1"))
+						  sFilename2 = (oRs("sFilename2"))
+						  sFilename3 = (oRs("sFilename3"))
+						  sFilename4 = (oRs("sFilename4"))
+						  If Len(oRs("sobija")) > 1 Then
+						  sobijaYn="Y"
+						  Else
+						  sobijaYn="N"
+						  End if
+						  pFilename = (oRs("pFilename"))
+						  pFilename1 = (oRs("pFilename1"))
+						  pFilename2 = (oRs("pFilename2"))
+						  pFilename3 = (oRs("pFilename3"))
+						  pFilename4 = (oRs("pFilename4"))
+						  If Len(oRs("jean")) > 1 Then
+						  jeanYn="Y"
+						  Else
+						  jeanYn="N"
+						  End if
+						  cFilename = (oRs("cFilename"))
+						  cFilename1 = (oRs("cFilename1"))
+						  cFilename2 = (oRs("cFilename2"))
+						  cFilename3 = (oRs("cFilename3"))
+						  cFilename4 = (oRs("cFilename4"))
+						  If Len(oRs("claim")) > 1 Then
+						  claimYn="Y"
+						  Else
+						  claimYn="N"
+						  End if
+					%> 
+<tr>
+  <td><%=oRs("rownum")%>&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="chk" value="<%=oRs("idx")%>"></td>
+  <td><a href="aaF64_view.kmf?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>&BoardCd=<%=Trim(oRs("BoardCd"))%> &BoardName=<%=oRs("BoardName")%>"><%=vName%></a></td>  
+  <td><a href="aaF64_view.kmf?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>&BoardCd=<%=Trim(oRs("BoardCd"))%> &BoardName=<%=oRs("BoardName")%>"><%=bogoDate%></a></td>  
+  <td>
+	<a href="aaF64_view.kmf?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;GoTopage=<%=intGoToPage%>&ForumID=<%=oRs("qForumID")%>&BoardCd=<%=Trim(oRs("BoardCd"))%> &BoardName=<%=oRs("BoardName")%>"><%=dprNm%><br><%=scmpNm%></a>
+  </td>
+  <td><%=jasaYn%>
+  <%if jFilename <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=jFilename%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=jFilename%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if jFilename1 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=jFilename1%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=jFilename1%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if jFilename2 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=jFilename2%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=jFilename2%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if jFilename3 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=jFilename3%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=jFilename3%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if jFilename4 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=jFilename4%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=jFilename4%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  </td>
+  <td><%=tasaYn%>
+
+  <%if tFilename <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=tFilename%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=tFilename%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if tFilename1 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=tFilename1%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=tFilename1%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if tFilename2 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=tFilename2%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=tFilename2%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if tFilename3 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=tFilename3%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=tFilename3%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if tFilename4 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=tFilename4%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=tFilename4%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  </td>
+  <td><%=sobijaYn%>
+  <%if sFilename <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=sFilename%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=sFilename%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if sFilename1 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=sFilename1%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=sFilename1%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if sFilename2 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=sFilename2%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=sFilename2%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if sFilename3 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=sFilename3%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=sFilename3%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if sFilename4 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=sFilename4%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=sFilename4%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+	
+  </td>
+  <td><%=jeanYn%>
+  <%if pFilename <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=pFilename%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=pFilename%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if pFilename1 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=pFilename1%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=pFilename1%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if pFilename2 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=pFilename2%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=pFilename2%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if pFilename3 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=pFilename3%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=pFilename3%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if pFilename4 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=pFilename4%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=pFilename4%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+	
+  </td>
+  <td><%=claimYn%>
+  <%if cFilename <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=cFilename%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=cFilename%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if cFilename1 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=cFilename1%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=cFilename1%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if cFilename2 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=cFilename2%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=cFilename2%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if cFilename3 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=cFilename3%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=cFilename3%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+  <%if cFilename4 <> "" then%><a href="https://mbulls.paybell.kr/down/down_bogo.asp?empCd=<%=oRs("empCd")%>&file=<%=cFilename4%>"><i src="https://mbulls.paybell.kr/upload/bogo/<%=oRs("empCd")%>/<%=cFilename4%>" class='fa fa-fw fa-save thumbnail'></i></a><%end if%>
+	
+  </td>
+</tr>
+					<%
+						 ' BoardName = Trim(oRs("BoardName"))
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+						  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End if
+					%>
+				</tbody>
+				</table>
+<!--- 처음,이전,다음,끝,글쓰기 --->
+
+				</div><!--box-body-->
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-danger btn-flat pull-right" onclick="goDel();">선택삭제</a>
+            </div>
+				</form>
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->
+<script>
+	$("#channel").select2({
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널을 먼저 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

@@ -1,0 +1,141 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+Dim upd_clone, FileNameTemp_clone, AddFileNameTemp_clone
+
+
+'upd="F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd_clone ="D:\My_App\Custom\FD08\NewFiles\"&cmpCd&"\"
+'Path1 = "F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd="F:\Dong_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+'Path1 = "F:\New_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+
+Path1 = SERVER.MapPath("\test\")'사번폴더
+Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+'Response.write Path1
+'Response.end
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+   Set theFields = File ' UploadForm("afile")(1)
+
+	qFileName = theFields.RawFileName
+
+   FileSize = theFields.Length / 1024
+
+	if InStrRev(qFileName, ".") <> 0 then
+		FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+		ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+	else
+		FileOnly = qFileName
+		ExtOnly  = ""
+	end If
+
+  Path2 = Path1 & "\" & qFileName
+
+'Response.write Path2&"^"&qFileName & "<br>"
+'Response.End 
+
+  if theFields.FileExists then
+    afile = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(afile, ".") <> 0 then
+      FileOnly = Left(afile, InStrRev(afile, ".") - 1)
+      ExtOnly  = Mid(afile, InStrRev(afile, "."))
+    else
+      FileOnly = afile
+      ExtOnly  = ""
+    end If
+
+	If Ucase(Process) <> "DELETE" Then
+		If afile <> "" Then
+			If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".ppt" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".csv" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".psd" or Lcase(ExtOnly) = ".zip" or Lcase(ExtOnly) = ".rar" or Lcase(ExtOnly) = ".alz" or Lcase(ExtOnly) = ".pst" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".txt" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".pptx" or Lcase(ExtOnly) = ".docx" or Lcase(ExtOnly) = ".xlsb" or Lcase(ExtOnly) = ".xlt") Then
+				response.write "<script language='javascript'>"
+				response.write "alert('등록할 수 없는 확장자명입니다.');"
+	'			response.write "history.back();"
+				response.write "</script>"
+				response.end
+			End If
+		End If  
+	End If
+
+    Path2 = Path1 & "\" & afile
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  afile = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+      'Response.Write Path2 & " 저장완료"
+	  'response.end
+    end if
+  end If
+
+	If UploadForm("mode") = "0" Then'문의 처음 쓸때
+		'idx=iMaxidx
+		email=session("Email")
+		empCd=session("empCd")
+	 else'답변달때
+		email=UploadForm("email")
+		empCd=UploadForm("empCd")
+	 End if
+	'파일끝
+
+	FileAdd = qFileName
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+
+
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+	Path1 = SERVER.MapPath("\test")
+
+
+	Filedata = UploadForm("Filedata")(1)
+	file_name = UploadForm("file_name")(1)
+
+	jFile = FileAdd(UploadForm("Filedata")(1))
+
+'Response.write "jFile" & jFile
+'Response.end
+
+
+%>
+		<script language="javascript">
+			alert("게시물을 등록하였습니다.");
+			document.location="/test/thumb2.html"
+		</script>
+
+<html>
+<head>
+<title>::급여센터::</title>
+</head>
+<body oncontextmenu='return false' ondragstart='return false' onselectstart='return false' >
+</body>
+</html>

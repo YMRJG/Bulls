@@ -1,0 +1,377 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = -1
+Response.Buffer = true 
+
+
+cmpCd = session("cmpCd")
+empCd = session("empCd")
+docno = "F018"
+docid = Trim(request("docid"))
+
+sDef = ""
+sDef = sDef & " Select top 1 a.idNmb1, a.scmpNm, len(b.signImg) as signImg, b.docid "
+sDef = sDef & " from tbl_t_baab a "
+sDef = sDef & " left outer join tbl_t_contract b on a.empCd = b.empCd and b.cmpCd='"& cmpCd &"' "
+sDef = sDef & " Where b.docno='E018' and isnull(b.finishGu,'N') <> 'Y' and a.empCd='"& empCd &"' and a.cmpCd='"& cmpCd &"' "
+sDef = sDef & " Order By b.regdate desc"
+'Response.write sDef
+'Response.end
+
+Set Rs_chk = Dbcon.Execute(sDef)
+If Not (Rs_chk.EOF and Rs_chk.BOF) Then
+	signchk = Rs_chk("signImg")
+	docid_e018 = Rs_chk("docid")
+	idNmb1 = Rs_chk("idNmb1")
+	scmpNm = Rs_chk("scmpNm")
+Else
+	signchk = 0
+	docid_e018 = ""
+End If
+Rs_chk.close
+Set Rs_chk = Nothing
+
+If docid_e018 = "" Then
+%>
+<script>
+	alert("전자근로계약 신규계약서에서\n 물품반납확인서를 작성하신 후 \n사직서 작성이 가능합니다.");
+	//location.href = "/Sub10/contract_list.exp?gubun=New";
+</script>
+<%
+End If
+
+sDef = ""
+sDef = sDef & " Select top 1 a.swYY,a.swMM,a.swDD,a.ewYY,a.ewMM,a.ewDD,b.nmKrn,b.idNmb1,a.docid "
+sDef = sDef & " From tbl_t_baab b "
+sDef = sDef & " left outer join tbl_t_contract a on b.cmpCd=a.cmpCd and b.empcd=a.empcd "
+sDef = sDef & " Where 	"
+sDef = sDef & "		a.cmpCd = '"& cmpCd &"'"
+sDef = sDef & "	and	a.empCd = '"& empCd &"'"
+sDef = sDef & "	and	a.docno = '"& docno &"'"
+sDef = sDef & "	and	len(a.signImg2) < 100 "
+sDef = sDef & "	Order by a.regdate desc "
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+If Not (Rs.EOF and Rs.BOF) Then
+	'If Len(Rs("signImg")) < 50 Or Len(Rs("signImg1")) < 50 then
+
+	Process = "Update"
+
+	swYY = Rs("swYY")
+	swMM = Rs("swMM")
+	swDD = Rs("swDD")
+	If swYY <> "" Then
+		Print_Date_Write = swYY&"-"&swMM&"-"&swDD
+	End If
+	If Pring_Date_Write = "" Then
+		Pring_Date_Write = Date()
+	End If
+	ewYY = Rs("ewYY")
+	ewMM = Rs("ewMM")
+	ewDD = Rs("ewDD")
+	If ewYY <> "" Then
+		Print_Date_Req = ewYY&"-"&ewMM&"-"&ewDD
+	End If
+	nmKrn = Rs("nmKrn")
+	idNmb1 = Rs("idNmb1")
+	docid = Rs("docid")
+Else
+	Process = "Insert"
+End If
+
+Set Rs = Nothing
+
+%>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+
+<script language="javascript">
+function SendIt(val,val1) {
+
+	var Retire_Yn = "<%=Retire_Yn%>";
+
+	if (document.form.Print_Gubun.value == "") {
+		alert("신청증명서 선택은 필수입력 사항입니다.")
+		document.form.Print_Gubun.focus();
+		return;
+	}
+
+	if (document.form.idNmb1.value == "") {
+		alert("생년월일6자리는 필수입력 사항입니다.")
+		document.form.idNmb1.focus();
+		return;
+	}
+
+	if (document.form.idNmb1.value.length != 6) {
+		alert("생년월일6자리를 바르게 입력해주세요.")
+		document.form.idNmb1.focus();
+		return;
+	}
+
+	if (document.form.Print_Date_Req.value == "") {
+		alert("퇴직희망일자는 필수입력 사항입니다.")
+		document.form.Print_Date_Req.focus();
+		return;
+	}
+
+	if (document.form.Print_Date_Write.value == "") {
+		alert("제출일자는 필수입력 사항입니다.")
+		document.form.Print_Date_Write.focus();
+		return;
+	}
+
+	if (confirm("사직서를 제출하시겠습니까?")) {
+		//form.target="_blank";
+		form.submit();
+
+	}
+}
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodedocid);
+	var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/UView5/index_demo.jsp";
+    var d = new Date();
+    var n = d.getTime();
+    
+    var name = "UBF_" + n;
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", name); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			//alert(param.value);
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("",name,"width=1100,height=800");
+
+		form.submit();
+		document.body.removeChild(form);
+
+}
+function Print(val,val1,gubun){
+	if (gubun=="3")
+	{
+		if(confirm("사직서를 확인하시겠습니까?")){
+				var _params_enc = {projectName:"DEMO_V2_ALL",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+				//alert(_params_enc);
+				var _paramStr= JSON.stringify(_params_enc);
+				fncCommon(_paramStr);
+		}
+	}else{
+		if(confirm("사직서에 서명하시겠습니까?")){
+				var _params_enc = {projectName:"DEMO_V2_ALL",formName:"contractID"+val,cmpCd:"<%=session("cmpCd")%>",empCd:"<%=session("empCd")%>",docno:val,docid:val1}; 
+				//alert(_params_enc);
+				var _paramStr= JSON.stringify(_params_enc);
+				fncCommon(_paramStr);
+		}
+	}
+	return;
+}
+</script>
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+      <h1>사직서제출 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">신청서제출</a></li>
+        <li class="active">사직서신청</li>
+      </ol>
+    </section>
+    <section class="content">
+<form name="form" action="aa31_ok.exp" method="post">
+<input type="hidden" name = "Process" value="<%=Process%>">
+<input type="hidden" name = "empCd" value="<%=empCd%>">
+<input type="hidden" name = "cmpCd" value="<%=cmpCd%>">
+<input type="hidden" Name = "nmKrn" value="<%=nmKrn%>" >				
+<input type="hidden" name = "docno" value="<%=docno%>">
+<input type="hidden" name = "docid" value="<%=docid%>">
+
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+			  <table class="table table-bordered table-striped">
+				<tr>
+					<td colspan="2">
+
+						<select id="Print_Gubun" name="Print_Gubun" class="form-control">
+								<option value="A005">사직서</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td><input type="text" class="form-control" Name="workPlace"  id="workPlace" value="<%=scmpNm%>" placeholder="소속"></td>
+					<td><input type="text" class="form-control" Name="jobContent"  id="jobContent" value="<%=jobContent%>" placeholder="직위"></td>
+				</tr>
+				<tr>
+					<td><input type="text" class="form-control" Name="nmKrn"  id="nmKrn" value="<%=nmKrn%>" placeholder="성명" readonly></td>
+					<td><input type="text" class="form-control" Name="idNmb1"  id="idNmb1" value="<%=idNmb1%>" placeholder="주민번호앞자리" maxlength="6"></td>
+				</tr>
+				<!--<tr>
+					<td colspan="2"><input type="text" class="form-control" Name="memo1"  id="memo1" placeholder="퇴직사유를 입력하세요" value="<%'=memo1%>"></td>
+				</tr>
+				-->
+				<tr><td>퇴직예정일</td>
+					<td class="input-group date"> 
+					<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+					<input type="text" class="form-control" Name="Print_Date_Req"  id="Print_Date_Req" value="<%=Print_Date_Req%>" placeholder="퇴직예정일을 입력하세요."></td>
+				</tr>
+				<tr><td>제출일</td>
+					<td class="input-group date"> 
+					<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+					<input type="text" class="form-control" Name="Print_Date_Write"  id="Print_Date_Write" value="<%=Print_Date_Write%>" placeholder="제출일을 입력하세요."></td>
+				</tr>
+			</table>
+			<div class="box-footer">
+				<button type="button" class="btn btn-primary" onclick="javascript:SendIt('<%=docno%>','<%=docid%>');"> <%If docid="" then%>등록<%else%>수정<%End if%></button>
+				<!--<button type="button" class="btn btn-warning" onclick="javascript:SendIt('<%=docno%>','<%=docid%>');"> 승인요청 보내기</button>-->
+			</div>
+		</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+
+
+</form>
+<br><br>
+<!--table second begin -->
+<%
+sDef = ""
+sDef = sDef & " SELECT   a.*, len(a.signImg) as signlen, len(a.signImg1) as signlen1, len(a.signImg2) as signlen2, b.nmKrn "
+sDef = sDef & " FROM 	tbl_t_contract a "
+sDef = sDef & " inner join tbl_t_baab b on a.cmpCd = b.cmpCd and a.empCd = b.empCd "
+sDef = sDef & " WHERE 	a.cmpCd = '"& cmpCd & "' "
+sDef = sDef & "		AND a.empCd = '"& empCd & "' "
+sDef = sDef & "		AND a.docno = '"&docno&"' "
+sDef = sDef & " ORDER BY "
+sDef = sDef & " 		a.IDX DESC"
+
+'Response.write sDef
+'Response.end
+
+
+Set Rs = Server.CreateObject("Adodb.Recordset")
+
+Rs.Open sDef,Dbcon,1
+
+'신청현황 리스트 시작
+%>
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+			  <table id="example1" class="table table-bordered table-striped">
+     	    <tr>
+           		<th>문서번호</th>
+           		<th>제출일자</th>
+           		<th>퇴직희망일자</th>
+				<th>진행</th>
+				<th>기능</th>
+	    	</tr>
+			<%
+
+			if Not (Rs.Bof and Rs.Eof) Then
+
+				While Not Rs.Eof
+
+				cmpCd=Rs("cmpCd")
+				empCd=Rs("empCd")
+				docid=Rs("docid")
+
+				signlen = rs("signlen")
+				If IsNull(signlen) Then
+					signlen = 1
+				Else
+					signlen = CInt(signlen)
+				End If
+
+				signlen1 = rs("signlen1")
+				If IsNull(signlen1) Then
+					signlen1 = 1
+				Else
+					signlen1 = CInt(signlen1)
+				End If
+
+				signlen2 = rs("signlen2")
+				If IsNull(signlen2) Then
+					signlen2 = 1
+				Else
+					signlen2 = CInt(signlen2)
+				End If
+
+'Response.write signlen&"||"&signlen1&"||"&signlen2
+
+				If signlen < 100 Or signlen1 < 100 Then
+					ACT_GUBUN = "본인 서명전"
+				Elseif signlen2 < 100 Then
+					ACT_GUBUN = "부서장 서명전"
+				Elseif signlen2 > 100 Then
+					ACT_GUBUN = "사직서 수리완료"
+				Else
+					ACT_GUBUN = ""
+				End If
+			%>
+			<tr>
+				<td><%=docid%></td>
+				<td><%=Rs("swYY")&"-"&Rs("swMM")&"-"&Rs("swDD")%></td>
+				<td><%=Rs("ewYY")&"-"&Rs("ewMM")&"-"&Rs("ewDD")%></td>
+				<td><%=ACT_GUBUN%></td>
+				<td>
+					<% If ACT_GUBUN = "본인 서명전" Then %>
+					<button type="button" class="btn btn-primary" onclick="javascript:Print('<%=docno%>','<%=docid%>','1');">서명</button>
+					<% Elseif ACT_GUBUN = "부서장 서명전" Then %>
+					<button type="button" class="btn btn-primary" onclick="javascript:Print('<%=docno%>','<%=docid%>','2');">서명수정</button>
+					<% Elseif ACT_GUBUN = "사직서 수리완료" Then %>
+					<button type="button" class="btn btn-primary" onclick="javascript:Print('<%=docno%>','<%=docid%>','3');">문서열기</button>
+					<% End If %>
+				</td>
+			</tr>
+			<%
+				Rs.MoveNext
+				Wend
+
+			Else
+			%>
+			<tr>
+				<td align="center" colspan="5">귀하의 노고에 감사드립니다.</td>
+			</tr>
+			<%
+			End If
+
+			Rs.Close
+			Set Rs = Nothing
+			%>
+    	</tbody>
+	</table>
+		</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+</div>
+</section>

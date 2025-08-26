@@ -1,0 +1,116 @@
+<%
+'******************메일보내기*****************************************************
+				myHTML = "<html>"
+				myHTML = myHTML & "<head>"
+				myHTML = myHTML & "<title>KOMEF 문의</title>"
+				myHTML = myHTML & "<STYLE TYPE='text/css'>" & Chr(13)
+				myHTML = myHTML & "<!--" & Chr(13)
+				myHTML = myHTML & "BODY {font-size: 9pt;font-family: 굴림;font-weight: bold;}" & Chr(13)
+				myHTML = myHTML & "th	{font-size: 9pt;font-weight: bold;font-family: 굴림;}" & Chr(13)
+				myHTML = myHTML & "A:link {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "A:visited {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "A:active {text-decoration:none}" & Chr(13)
+				myHTML = myHTML & "TD  {font-size: 9pt;font-family: 돋움;}" & Chr(13)
+				myHTML = myHTML & "font {font-size:9pt}" & Chr(13)
+				myHTML = myHTML & ".head {font-size:12pt;color:darkred;font-weight:bold}" & Chr(13)
+				myHTML = myHTML & ".bold {font-family: 굴림,돋움,tahoma,verdana; font-size: 9pt; line-height: 14pt; font-weight:bold}" & Chr(13)
+				myHTML = myHTML & "-->" & Chr(13)
+				myHTML = myHTML & "</STYLE>" & Chr(13)
+				myHTML = myHTML & "</head>"
+				myHTML = myHTML & "<body leftmargin='0' topmargin='0' marginwidth='0' marginheight='0'>"
+				myHTML = myHTML & "<table width='100%'>"
+				myHTML = myHTML & "<tr bgcolor='ffffff'>"
+				myHTML = myHTML & "<td valign=middle class=bold bgcolor=ffffff>고객문의</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td height=1 bgcolor=bbbbbb></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr bgcolor='ffffff'>"
+				myHTML = myHTML & "<td valign=middle class=bold bgcolor=EBEBEB>&nbsp;제목 :  " & Subject & "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"	
+				myHTML = myHTML & "<td height=1 bgcolor=CFCFCF></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td valign=top bgcolor='ffffff'><br>" & cmpCd &" 질문자 이름 " & nmKrn & "/"& empCd &  "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<td valign=top bgcolor='ffffff'><br>" & Content & "</td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "<tr>"
+				myHTML = myHTML & "<td height=4></td>"
+				myHTML = myHTML & "</tr>"
+				myHTML = myHTML & "</table>"
+				myHTML = myHTML & "</body>"
+				myHTML = myHTML & "</html>"
+		
+				'/**********************************메일관련소스************************************/
+	femail = "KOMEF<jsyoo@jsyskorea.com>;"'보내는 사람
+	temail = "altoma@naver.com;"  ' 받는사람
+'
+Const cdoSendUsingMethod = "http://schemas.microsoft.com/cdo/configuration/sendusing" 
+Const cdoSendUsingPort = 2 
+Const cdoSMTPServer = "http://schemas.microsoft.com/cdo/configuration/smtpserver" 
+Const cdoSMTPServerPort = "http://schemas.microsoft.com/cdo/configuration/smtpserverport" 
+Const cdoSMTPConnectionTimeout = "http://schemas.microsoft.com/cdo/configuration/smtpconnectiontimeout" 
+Const cdoSMTPAccountName = "http://schemas.microsoft.com/cdo/configuration/smtpaccountname" 
+Const cdoSMTPAuthenticate = "http://schemas.microsoft.com/cdo/configuration/smtpauthenticate" 
+Const cdoBasic = 1 
+Const cdoSendUserName = "http://schemas.microsoft.com/cdo/configuration/sendusername" 
+Const cdoSendPassword = "http://schemas.microsoft.com/cdo/configuration/sendpassword" 
+Const cdoSendUsingPickup = "http://schemas.microsoft.com/cdo/configuration/smtpserverpickupdirectory"
+
+ 
+
+Dim objConfig ' As CDO.Configuration 
+Dim objMessage ' As CDO.Message 
+Dim Fields ' As ADODB.Fields ' Get a handle on the config object and it's fields 
+
+
+Set objConfig = Server.CreateObject("CDO.Configuration") 
+
+Set Fields = objConfig.Fields ' Set config fields we care about 
+
+
+With Fields 
+  .Item(cdoSendUsingMethod) = cdoSendUsingPort 
+  .Item(cdoSMTPServer) = "smtp.cafe24.com"
+  .Item(cdoSMTPServerPort) = 587 
+  .Item(cdoSMTPAuthenticate) = cdoBasic 
+  .Item(cdoSendUserName) = "jsyoo@jsyskorea.com"
+  .Item(cdoSendPassword) = "ymr2628!@"
+  .Item(cdoSendUsingPickup) = Path1
+.Update 
+End With 
+
+ 
+
+Set objMessage = Server.CreateObject("CDO.Message") 
+
+Set objMessage.Configuration = objConfig 
+
+ 
+
+With objMessage 
+.To = temail'"batman@gotham.com" 
+.From = femail'"superman@crypton.net" 
+.Subject = "고객문의가 등록되었습니다"
+.HTMLBody = myHTML
+'If AttachFile <> "" Then
+'  .AddAttachment Uploadform.DefaultPath & "/" & AttachFile
+'End If
+'If UploadForm("mode") = "0" Then
+.Send 
+'End if
+End With 
+
+ 
+
+''Response.Write "Success"
+
+ 
+
+Set Fields = Nothing 
+Set objMessage = Nothing 
+Set objConfig = Nothing 
+'***********************************메일 보내기 끝***********************************************
+%>

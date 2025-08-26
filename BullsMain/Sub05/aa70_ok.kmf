@@ -1,0 +1,73 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+'/****************** 입력할 데이터 ******************/
+Process			= MyRequest(Request("Process"),"x")
+Emp_No         	= MyRequest(Request("Emp_No"),"x")
+Income_Type    	= MyRequest(Request("Income_Type"),"x")
+Tax_Amt        	= MyRequest(Request("Tax_Amt"),"9")
+Tax_Tf_Amt      = MyRequest(Request("Tax_Tf_Amt"),"9")
+No_Return_Tf_Amt = MyRequest(Request("No_Return_Tf_Amt"),"9")
+Reflect_Gubun  	= MyRequest(Request("Reflect_Gubun"),"x")
+Tax_Yymm       	= MyRequest(Request("Tax_Yymm"),"x")
+Jiguk_Yymm		= MyRequest(Request("Jiguk_Yymm"),"x")
+Seq_No         	= MyRequest(Request("Seq_No"),"x")
+Note           	= MyRequest(Request("Note"),"x")
+
+'/****************** 데이타 중복확인 ******************/
+
+If Process = "Insert" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		Emp_No "
+	sDef = sDef & " From "
+	sDef = sDef & " 		TB2031 "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		Com_Code = '"& Com_Code &"'"
+	sDef = sDef & " 	And Emp_No = '"& Emp_No &"'"
+	sDef = sDef & " 	And Tax_Yymm = '"& Tax_Yymm &"'"
+	sDef = sDef & " 	And Jiguk_Yymm = '"& Jiguk_Yymm &"'"
+	sDef = sDef & " 	And Income_Type = '"& Income_Type &"'"
+	sDef = sDef & " 	And Reflect_Gubun = '"& Reflect_Gubun &"'"
+	sDef = sDef & " 	And Seq_No = '"& Seq_No &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+%>
+	<script langauge="javascript">
+		alert("중복된 데이터는 입력하실수 없습니다.");
+		history.back();
+	</script>	
+<%
+	End If
+End If
+
+'/****************** 수정인 경우는 이전데이타 삭제후 재입력 ******************/
+sDef =""
+sDef = sDef & " Exec Pr_TB2031  "
+sDef = sDef & " 			 '"& Process &"'"
+sDef = sDef & " 			,'"& Com_Code &"'"
+sDef = sDef & " 			,'"& Emp_No	 &"'"
+sDef = sDef & " 			,'"& Income_Type &"'"
+sDef = sDef & " 			, "& Tax_Amt
+sDef = sDef & " 			, "& Tax_Tf_Amt
+sDef = sDef & " 			, "& No_Return_Tf_Amt
+sDef = sDef & " 			,'"& Reflect_Gubun &"'"
+sDef = sDef & " 			,'"& Tax_Yymm &"'"
+sDef = sDef & " 			,'"& Jiguk_Yymm &"'"
+sDef = sDef & " 			,'"& Seq_No	&"'"
+sDef = sDef & " 			,'"& Note	&"'"
+sDef = sDef & " 			,'"& Session("User_ID")	&"'"
+			
+Dbcon.Execute(sDef)
+%>
+<script langauge="javascript">
+	location.href="aa70.kmf";
+</script>
+<%
+Set Rs = Nothing
+%>

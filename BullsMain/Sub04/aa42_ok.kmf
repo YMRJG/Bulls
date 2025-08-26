@@ -1,0 +1,61 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+
+
+Retire_Date = chkRequest(Request("Retire_Date"),"Date")
+
+
+Gpay= chkRequest(Request("Gpay"),"9")
+
+
+Retire_Convert_Amt= chkRequest(Request("Retire_Convert_Amt"),"9")
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		empCd "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_t_faab "
+sDef = sDef & " Where "
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+sDef = sDef & " 	And	empCd = '"& empCd &"'"
+sDef = sDef & " 	And bsYymm = '"& Left(Retire_Date,7) &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not(Rs.EOF and Rs.BOF) Then
+%>
+	<script language="javascript">
+		alert("중간정산월이 중복되었습니다.");
+		history.go(-1);
+	</script>
+<%
+Else
+	sDef = ""
+	sDef = sDef & " sp_tbltfaab_mid "
+	sDef = sDef & " 			'Insert'"
+	sDef = sDef & " 			,'"& cmpCd &"'"
+	sDef = sDef & " 			,'"& empCd &"'"
+	sDef = sDef & " 			,'"& Left(Retire_Date,7) &"'"
+	sDef = sDef & " 			,'"& Retire_Date &"'"
+	sDef = sDef & " 			, "& Gpay 
+	sDef = sDef & " 			, "& Retire_Convert_Amt 
+	sDef = sDef & " 			,'"& User_ID &"'"
+
+	Dbcon.Execute(sDef)	
+%>
+	<script language="javascript">
+		location.href="aa42.kmf?bsYymm=<%=bsYymm%>&empCd=<%=empCd%>";
+	</script>
+
+<%
+End If
+Rs.Close
+Set Rs = Nothing
+%>

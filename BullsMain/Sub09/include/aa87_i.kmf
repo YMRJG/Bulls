@@ -1,0 +1,186 @@
+
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	gubun = chkRequest(Request("gubun"),"x")
+	contract_No = chkRequest(Request("contract_No"),"x")
+ 
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	pst=request("pst")
+	Handicap_div=request("Handicap_div") 
+
+	If gubun <>"" Then
+		sDef = ""
+		sDef = sDef & " Select 	idx, cmpcd, empcd, fctcd, dprcd, seq, pst "
+		sDef = sDef & "	From tbl_d_manage "
+		sDef = sDef & "	Where cmpCd = '"& cmpCd & "'"
+		sDef = sDef & "	  and contract_No = '"& contract_No & "'"
+'Response.write sdef 
+		Set Rs = Dbcon.Execute (sDef)
+
+		If rs.eof Then
+			fctCd = ""
+			Search_Dept = ""
+		Else	
+			fctCd = Rs("fctCd")
+			Search_Dept = Rs("dprcd")
+			Handicap_div = Rs("seq")
+			pst = Rs("pst")
+		End if
+
+		Rs.Close
+		Set Rs = Nothing
+	End if
+
+ 
+%>
+<script language="javascript">
+	function Name_Search1() {
+		if(event.keyCode == 13) {
+			search1();
+		}
+		return;
+	}
+
+	// 이전 페이지
+	function Prev_page1(page){
+		if (page < 1) {
+			form.page.value = 1;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 다음 페이지
+	function Next_page1(page) {
+		if (parseInt(page) > parseInt(form.Totalpage.value)){
+			form.page.value = form.Totalpage.value;
+		} else {
+			form.page.value = page;
+		}
+		form.submit();
+	}
+
+	// 선택 페이지
+	function Go_page1(page){
+		//form.where.value = 'page';
+		form.page.value = page;
+		form.submit();
+	}
+
+	function search1() {
+		frm=document.form;
+		frm.page.value=1;
+		frm.submit();
+		return;
+	}
+
+	function check_Convert_Yymm(frm) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (frm.Keyword_Date1.value.length == 7) {
+				frm.Keyword_Date2.focus();
+				frm.Keyword_Date2.select();
+			}
+			if (frm.Keyword_Date1.value.length == 4) {
+				frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+			} 
+		}
+		return;
+	}
+
+	function fnchange() {
+		form.action = "aa87.exp";
+		form.strGubun.value = "T";
+		form.submit();
+		return;
+	}
+
+
+	function ExcelDown(cmpCd) {
+		var frm = document.form;
+		frm.action="aa87_excelDown.exp";
+		frm.submit();
+	}
+
+	 function fnchange2() {
+	   form.gubun.value = '1';
+		form.action = "aa87.exp";
+		form.submit();
+		return;
+  }
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>저수조청소산출내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약관리</a></li>
+        <li class="active">저수조청소산출내역</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa82.kmf">계약현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa83.kmf">관리직산출내역현황</a></span></li>
+					<li class=""><span><a class="tab" href="aa84.kmf">보안관리원산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa85.kmf">청소용역비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa86.kmf">대청소비산출내역</a></span></li>
+					<li class="current"><span><a class="tab" href="aa87.kmf">저수조청소산출내역</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub09aa87" class="table table-striped">
+					<thead>
+						<tr>
+							<th>법인</th>
+							<th>사업장</th>
+							<th>회차</th>
+							<th>구분</th>
+							<th>금액</th>
+							<th>산출내역</th>
+							<th>비고</th>
+						</tr>
+					</thead>
+					</table>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+<script>
+  $(function () {
+    $('#sub09aa87').DataTable({
+        "ajax": "/data/sub09aa87_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

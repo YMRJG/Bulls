@@ -1,0 +1,249 @@
+<%
+bsDt = chkRequest(MyIf(Request("bsDt"),"",Left(Now(),7),Request("bsDt")),"x")
+dprCd = chkRequest(Request("dprCd"),"x")
+Pay_Code = chkRequest(Request("Pay_Code"),"x")
+Page = chkRequest(Request("Page"),"9")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & " 		A.empCd,"
+sDef = sDef & "			B.nmKrn,"
+sDef = sDef & " 		A.Normal_Work,"
+sDef = sDef & " 		A.Rest_Day,"
+sDef = sDef & " 		A.Week_Time,"
+sDef = sDef & " 		A.Absence,"
+sDef = sDef & " 		A.Late,"
+sDef = sDef & " 		A.Leave_Early,"
+sDef = sDef & " 		A.Exten_Time,"
+sDef = sDef & " 		A.Midngt_Time,"
+sDef = sDef & " 		A.Holi_Time,"
+sDef = sDef & " 		A.Holi_Exten,"
+sDef = sDef & "			A.Etc"
+sDef = sDef & " From"
+sDef = sDef & " 		tbl_t_eaab A"
+sDef = sDef & "			Left Outer Join tbl_t_baab B"
+sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+sDef = sDef & "		and	A.empCd = B.empCd"
+sDef = sDef & "			Left Outer Join tbl_t_caab C"
+sDef = sDef & "		On	A.cmpCd = C.cmpCd"
+sDef = sDef & "		and	A.empCd = C.empCd"
+sDef = sDef & " Where"
+sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and	A.bsDt = '" & bsDt & "'"
+If empCd <> "" Then
+	sDef = sDef & "	and	A.empCd = '" & empCd & "'"
+End If
+If dprCd <> "" Then
+	sDef = sDef & "	and	B.dprCd = '" & dprCd & "'"
+End If
+If Pay_Code <> "" Then
+	sDef = sDef & "	and	C.Pay_Code = '" & Pay_Code & "'"
+End If
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not (Rs.EOF or Rs.BOF) Then
+	nmKrn = Rs("nmKrn")
+	Normal_Work = Rs("Normal_Work")
+	Week_Time = Rs("Week_Time")
+	Rest_Day = Rs("Rest_Day")
+	Absence = Rs("Absence")
+	Late = Rs("Late")
+	Leave_Early = Rs("Leave_Early")
+	Exten_Time = Rs("Exten_Time")
+	Midngt_Time = Rs("Midngt_Time")
+	Holi_Time = Rs("Holi_Time")
+	Holi_Exten = Rs("Holi_Exten")
+	Etc = Rs("Etc")
+	Process = "Save"
+Else
+	nmKrn = ""
+	Normal_Work = ""
+	Week_Time = ""
+	Rest_Day = ""
+	Absence = ""
+	Late = ""
+	Leave_Early = ""
+	Exten_Time = ""
+	Midngt_Time = ""
+	Holi_Time = ""
+	Holi_Exten = ""
+	Etc = ""
+	Process = "Error"
+End If
+
+Set Rs = Nothing
+%>
+<script language="javascript">
+function Check_Select(){
+	if(sform.All_Update.checked) {
+		if(confirm("전원의 근태정보가 현재 사원의 근태정보와 동일하게 변경 됩니다\n\n계속하시겠습니까?")) {
+			sform.Dept_Update.checked = false;
+		} else {
+			sform.All_Update.checked = false;
+		}
+	}
+	return;
+}
+
+function Go_List(){
+	sform.empCd.value = "";
+	sform.action = "aa26.exp";
+	sform.submit();
+}
+
+function Row_Save(){
+	if(sform.Absence.value != "0") {
+		alert("결근이 있을 경우 나머지 모든 항목은 0 처리 됩니다.")
+	}
+
+	if(confirm("저장 하시겠습니까?")) {
+		sform.Process.value = "Save";
+		sform.action = "aa26_ok.exp";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Row_Delete(){
+	if(confirm("삭제 하시겠습니까?")){
+		sform.Process.value = "Delete";
+		sform.action = "aa26_ok.exp";
+		sform.submit();
+	} else {
+		return;
+	}
+	return;
+}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>일 근태생성 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">일 근태생성</li>
+      </ol>
+   </section>
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa26.kmf">일 근태생성</a></span></li>
+					<li class=""><span><a class="tab" href="aa30.kmf">월 근태생성</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+					<form name="sform" action="aa26.exp" method="post">
+					<div class="list_header mt20">
+						<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+						<span class="s2 text_bold text_blue f15" style="margin-top:5px">일근태관리</span>   
+					</div>
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사번</span>  <input class=input_s_30 name="empCd" value="<%=empCd%>" readonly>&nbsp;&nbsp;
+							<span>■ 성명</span>  <input class=input_s_30 name="nmKrn" value="<%=nmKrn%>" readonly>&nbsp;</li> 
+					</ul><br>
+					<ul>
+						<li> <input type="checkbox" name="Dept_Update" value="Y" onclick="javascript:Check_Select()"> <span>부서전체 동일변경</span>&nbsp;&nbsp;
+							<input type="checkbox" name="All_Update" value="Y" onclick="javascript:Check_Select()"> <span> 전사원 동일변경</span>&nbsp;</li> 
+					</ul>
+					</div>
+					  
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+						</colgroup>
+						<tbody>
+						 <tr bgcolor="ffffff"> 
+							<th>정상근로</td>
+							<td class="text-center"><input size="9" class=input_s name="Normal_Work" value="<%=Normal_Work%>"></td>
+							<th>유급휴일</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Rest_Day" value="<%=Rest_Day%>"></td>
+							<th>주휴</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Week_Time" value="<%=Week_Time%>"></td>
+							<th>결근</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Absence" value="<%=Absence%>"></td>
+							<th>지각</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Late" value="<%=Late%>"></td>
+						 </tr>
+						 <tr bgcolor="ffffff"> 
+							<th>조퇴</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Leave_Early" value="<%=Leave_Early%>"></td>
+							<th>연장</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Exten_Time" value="<%=Exten_Time%>"></td>
+							<th>심야</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Midngt_Time" value="<%=Midngt_Time%>"></td>
+							<th>휴일근로</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Holi_Time" value="<%=Holi_Time%>"></td>
+							<th>휴일연장</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Holi_Exten" value="<%=Holi_Exten%>"></td>
+						 </tr>
+						 <tr bgcolor="ffffff"> 
+							<th>기타</td>
+							<td class="text-center">
+							<input size="9" class=input_s name="Etc" value="<%=Etc%>"></td>
+							<th>　</td>
+							<td class="text-center">
+							　</td>
+							<th>　</td>
+							<td class="text-center">
+							　</td>
+							<th>　</td>
+							<td class="text-center">
+							　</td>
+							<th>　</td>
+							<td class="text-center">
+							　</td>
+						 </tr>
+						 </table>
+						</div>
+						<div class="box-footer" align="right">	   
+							<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+						</div>
+					</form>
+
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

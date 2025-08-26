@@ -1,0 +1,133 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+dprCd=request("dprCd")
+nmKrn=request("nmKrn")
+anda005=request("anda005")
+onlya005=request("onlya005")
+startDay=request("startDay")
+endDay=request("endDay")
+nomake=request("nomake")
+bsYr=request("bsYr")
+'Response.write "aa" & onlya005
+sDef = ""
+sDef=sDef&" select a.dprCd,a.empCd,a.nmKrn,a.enter_date,a.retire_date,'"&bsYr&"-01-01' as base_date,convert(varchar(10),getdate(),121) as calcu_date"
+sDef=sDef&" ,isnull(b.iwolCnt,0) as iwolCnt"
+sDef=sDef&" ,isnull(b.takeCnt,0) as takeCnt"
+sDef=sDef&" ,isnull(b.useCnt,0) as useCnt"
+sDef=sDef&" ,isnull(b.remainCnt,0) as remainCnt "
+sDef=sDef&" ,'' as usepromoteYn "
+sDef=sDef&" ,datediff(m,a.enter_date,getdate()) as wday "
+sDef=sDef&" ,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_baab a "
+sDef=sDef&" left outer join (select cmpCd,empCd,bsYr "
+sDef=sDef&" ,sum(case when gubun='iwol' then calcnt else 0 end) as iwolCnt "
+sDef=sDef&" ,max(case when gubun='start' then calcnt+calcnt1 else 0 end) as takeCnt "
+sDef=sDef&" ,sum(case when gubun='use' then calcnt else 0 end) as useCnt "
+sDef=sDef&" ,max(case when gubun='start' then calcnt+calcnt1 else 0 end)+sum(case when gubun='iwol' then calcnt else 0 end)-sum(case when gubun='use' then calcnt else 0 end) as remainCnt "
+sDef=sDef&" from tbl_t_annual where cmpCd='C107' and bsYr='"&bsYr&"'"
+
+sDef=sDef&" group by cmpCd,empCd,bsYr "
+
+sDef=sDef&" ) b on a.cmpCd=b.cmpCd and a.empCd=b.empCd "
+
+
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+
+If onlya005="Y" Then
+	sDef=sDef&" and a.work_state='A005'"
+
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+If anda005="Y" then
+sDef=sDef&" and (a.work_state='A001' or a.work_state='A005')"
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+sDef=sDef&" and a.work_state='A001'"
+End if
+End If
+'sDef=sDef&" and datediff(m,a.enter_date,getdate()) < 12"
+If dprCd<>"" then
+	sDef=sDef&" and a.dprCd='"&dprCd&"'"
+End if
+If nmKrn<>"" then
+	sDef=sDef&" and (a.nmKrn like '%"&nmKrn&"%' or a.empCd like '%"&nmKrn&"%')"
+End If
+If nomake="Y" then
+sDef=sDef&" and b.takeCnt=0 "
+End if
+'Response.write  sDef
+'Response.end
+Set Rs = Dbcon.Execute (sDef)
+
+				  vLoop=1
+
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					dprCd=Rs("dprCd")
+					empCd=Rs("empCd")
+					nmKrn=Rs("nmKrn")
+					enter_date=Rs("enter_date")
+					retire_date=Rs("retire_date")
+					base_date=Rs("base_date")
+					iwolcnt=Rs("iwolcnt")
+					takeCnt=Rs("takeCnt")
+					useCnt=Rs("useCnt")
+					remainCnt=Rs("remainCnt")
+					usepromoteYn=Rs("usepromoteYn")
+					calcu_date=Rs("calcu_date")
+					wday=Rs("wday")
+					If wday < 12  then
+					bufbtn="<button class='btn btn-info' type='button' onclick=makeCnt('"&dprCd&"','"&empCd&"',);>생성</button>"
+					else
+					bufbtn=""
+					End if
+%>
+    [
+      "<%=empCd%>",
+      "<%=nmKrn%>",
+      "<%=enter_date%><br><%=retire_date%>",
+      "<%=base_date%>",
+      "<%=iwolcnt%>",
+      "<%=takeCnt%>",
+      "<%=useCnt%>",
+      "<%=remainCnt%>",
+      "<%=usepromoteYn%>",
+      "<%=calcu_date%>",
+      "<%=wday%>",
+      "<%=bufbtn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

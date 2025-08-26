@@ -1,0 +1,70 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "results": [
+<%
+q=request("q")
+
+smlCd=request("smlCd")
+
+sDef = ""
+sDef = sDef & "	Select "
+sDef = sDef & "			 smlCd"
+sDef = sDef & "			,smlNm,count(*) over() as cnt "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_m_hada "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = 'C107' and lrgCd='channel'"
+'sDef = sDef & "		and Expire_Date = ''"
+'sDef = sDef & "		and	smlCd Not Like '% %'"
+If q<>"" then
+sDef=sDef&" and smlNm like '%"&q&"%'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+If smlCd<>"" then
+sDef=sDef&" and smlCd = '"&smlCd&"'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End if
+
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+
+			      tcnt=oRs("cnt")
+
+				  Do until (oRs.EOF)
+
+
+
+					   smlCd=oRs("smlCd")
+					   smlNm=oRs("smlNm")
+
+					%>
+
+	{
+
+      "id": "<%=smlCd%>",
+      "text":"<%=smlNm%>"
+    } <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+
+					   Loop
+		   
+					   oRs.Close
+					   Set oRs = Nothing
+
+
+					 End If
+%>
+ 
+  ],
+"pagination": {
+    "more": true
+  }
+}

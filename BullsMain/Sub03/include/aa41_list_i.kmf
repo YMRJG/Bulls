@@ -1,0 +1,220 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+
+<%
+empCd = Request("empCd")
+nmKrn = Request("nmKrn")
+Retire_Date = Request("Retire_Date")
+If Request("Page") = "" Then
+	Page = 1
+Else
+	Page = Request("Page")
+End IF
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+%>
+<script language="javascript">
+
+function Row_Select(Getform,empCd,nmKrn,bsYr) {
+	parent.Detail.location.href = "aa41_detail_i.kmf?bsYr=" + bsYr + "&empCd=" + empCd;
+}
+
+</script>
+
+<link href="/css/reset.css" type="text/css" rel="stylesheet" />
+<link href="/css/common.css" type="text/css" rel="stylesheet" />
+<link href="/css_inno/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/form.css" type="text/css" rel="stylesheet" />
+<link href="/css/icons.css" type="text/css" rel="stylesheet" />
+<link href="/css/yong.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/pubCommon.js"></script>
+<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script src="/js/pbkdf2.js" ></script>
+<link href="/css/xls.css" type="text/css" rel="stylesheet" />
+
+<link rel="stylesheet" href="/css/jquery-ui.css">
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<div class="right_content"> 
+
+<form  action = "aa41_list_i.exp" name = "form">
+<input type='hidden' name='Retire_Date' value='<%=Retire_Date%>'/>
+<input type = "hidden" name="Empdd" value="only">
+		<%
+
+		rDef = ""
+		rDef = rDef & "( Select "
+		rDef = rDef & " 		  A.cmpCd "
+		rDef = rDef & " 		, A.empCd "
+		rDef = rDef & " 		, B.nmKrn "
+		rDef = rDef & " 		, Substring(A.bsYymm,1,4) as bsYr "
+		rDef = rDef & " 		, ''총계'' as bsYymm "
+		rDef = rDef & " 		, Sum(IsNull(A.Nhi_Month_Amt,0)) as Nhi_Month_Amt "
+		rDef = rDef & " 		, Sum(IsNull(A.Nhi_Bef_Amt,0)) as Nhi_Bef_Amt "
+		rDef = rDef & " 		, Sum(IsNull(A.Nhi_Deci_Amt,0)) as Nhi_Deci_Amt "
+		rDef = rDef & " 		, Sum(Convert(Decimal,IsNull(A.Nhi_Deci_Amt,0)-IsNull(A.Nhi_Bef_Amt,0)))  as Nhi_Diff_Amt "
+		rDef = rDef & " From "
+		rDef = rDef & " 		tbl_t_dbdd A"
+
+		rDef = rDef & " 		Left Outer Join tbl_t_baab B "
+		rDef = rDef & " 	On 	A.cmpCd = B.cmpCd "
+		rDef = rDef & " 	And A.empCd = B.empCd "
+		rDef = rDef & " Where "
+		rDef = rDef & " 		A.cmpCd = ''"& cmpCd &"''"
+		If empCd <> "" Then
+		rDef = rDef & " And A.empCd = ''"& empCd &"''"
+		End If
+		If Retire_Date <> "" Then
+		rDef = rDef & " And B.Retire_Date like ''"&Retire_Date&"%''"
+		End If
+
+
+		rDef = rDef & "	Group by "
+		rDef = rDef & "			A.cmpCd		,A.empCd			,B.nmKrn		,Substring(A.bsYymm,1,4) "
+		'rDef = rDef & "			A.cmpCd		,A.empCd			,B.nmKrn		,A.bsYymm "
+		rDef = rDef & " ) A "
+		'Response.write rDef
+		'Response.end
+		PageSize = 10
+
+
+		sDef = ""
+		sDef = sDef & " Exec sp_paging  "
+		sDef = sDef & "				 'A.*'"					
+		sDef = sDef & "				,'empCd'"				
+		sDef = sDef & "				,'"& rDef & "'"			
+		sDef = sDef & "				," & Page 				
+		sDef = sDef & "				," & PageSize			
+		sDef = sDef & "				,1"						
+		sDef = sDef & "				,1"						
+		sDef = sDef & "				,''"					
+		sDef = sDef & "				,'A.bsYr'"			
+		sDef = sDef & "				,''"					
+'Response.write sDef
+'Response.end
+		Set Rs = Dbcon.Execute (sDef)
+
+		%>
+				<div class="tb_list">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:9.756%">
+							<col style="width:14.634%">
+							<col style="width:12.195%">
+							<col style="width:17%">
+							<col style="width:17%">
+							<col style="width:17%">
+							<col style="width:12.195%">
+						</colgroup>
+						<thead>
+						<tr>
+							<td height="27" bgcolor="#e4e4e4" align="center" class="bold" colspan="7">건강보험 정산</td>
+						</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<th>년도</th>
+							<th>사원번호</th>
+							<th>성명</th>
+							<th>보수총액</th>
+							<th>납부총액</th>
+							<th>확정<br>보험료</th>
+							<th>차액</th>
+						</tr>
+						
+						<%
+						If (Rs.EOF and Rs.BOF) Then
+						%>
+							<tr align="center" height="27">
+								<td colspan="7">해당 조건에 대한 데이터가 없습니다.</td>
+							</tr>
+						<%
+						Else
+							i = 0
+							While Not Rs.EOF
+						%>
+						<tr align="center" height="27" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Row_Select(document.form<%=i%>,'<%=Rs("empCd")%>','<%=Rs("nmKrn")%>','<%=Rs("bsYr")%>');">
+							<td  class="text-center"><%=Rs("bsYr")%></td>
+							<td  class="text-center"><%=Rs("empCd")%></td>
+							<td  class="text-center"><%=Rs("nmKrn")%></td>
+							<td  class="text-right"><%=FormatNumber(Rs("Nhi_Month_Amt"),0)%></td>
+							<td  class="text-right"><%=FormatNumber(Rs("Nhi_Bef_Amt"),0)%></td>
+							<td  class="text-right"><%=FormatNumber(Rs("Nhi_Deci_Amt"),0)%></td>
+							<td  class="text-right"><%=FormatNumber(Rs("Nhi_Diff_Amt"),0)%></td>
+						</tr>
+						<%
+								Rs.MoveNext
+								i= i + 1
+							wEnd
+
+							Set Rs = Rs.NextRecordSet
+
+							TotalPage = Rs("PageCount")				
+
+							Rs.Close
+							Set Rs = Nothing
+						End If
+						%>
+						</tbody>
+					</table>
+
+<div class="pagination mt30" title="페이지 수 매기기">
+	<span class="control">
+		<% If Cint(Page) > 1 Then %>
+			<span class="m prev" title="이전 페이지"><a href="aa41_list_i.exp?Page=<%=Page-1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>&Retire_Date=<%=Retire_Date%>"><i class="ic">‹</i></a></span>
+		<% End if%>
+	</span>
+
+	<span class="pages">
+		<% If TotalPage > 0 Then %>
+				<span class="m on"><a href="#"><%=Page%></a></span> /
+				<span class="m"><a href="#"><%=TotalPage%></a></span>
+		<% End if%>
+	</span>
+
+	<span class="control">
+		 <% If Cint(Page) < TotalPage Then %>
+			<span class="m next" title="다음 페이지"><a href="aa41_list_i.exp?Page=<%=Page+1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>&Retire_Date=<%=Retire_Date%>"><i class="ic">›</i></a></span>
+		<% End if%>
+	</span>
+</div>
+
+
+</form>
+
+</div>
+
+</div>
+
+</div>

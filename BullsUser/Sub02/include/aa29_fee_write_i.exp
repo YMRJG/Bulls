@@ -1,0 +1,761 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+	matchNum = request("matchNum")
+	BoardName =  "제스프리 체크리스트 사진등록"
+
+
+'Response.write pcity &"<--" 
+%>
+<Script Language = "Javascript">
+function imgDel(field,bogodate,idx) {
+	if (!confirm("정말 파일을 삭제 하시겠습니까?"))
+	{
+		return false;
+	} else {
+		location.href="aa29_imgdel_ok.exp?field="+field+"&workDate="+bogodate+"&matchnum="+idx;
+	}
+}
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<script>
+function check_val() {
+	var form = document.sform;
+
+	form.submit();
+}
+</script>
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+			img {float:left;}
+        </style>
+<style>
+img {float:left;
+margin:2px;
+}
+</style>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+			<h1><%=BoardName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+				<li class="active"><%=BoardName%></li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+          <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+              <li><a href="aa29_write.exp?matchNum=<%=matchNum%>">정보등록</a></li>
+              <li class="active"><a href="aa29_fee_write.exp?matchNum=<%=matchNum%>">사진등록</a></li>
+            </ul>
+		  </div>
+
+            <div class="box-body">
+<!--내용-->
+ <% 
+workDate=request("workDate")
+If workDate="" Then
+workDate=Date()
+End if
+
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_planbulls a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+'gngHour=Rs("wrkToday") & " " & Rs("gngHour")
+weekCnt="43"
+arDate=Rs("arDate")
+team="1"
+scmpNm=Rs("scmpNm")
+scmpCd=Rs("scmpCd")
+'Else
+'workDate=""
+
+End If
+Rs.close
+Set Rs = Nothing
+
+sDef=""
+sDef=sDef&" select a.*,h.scmpNm "
+sDef=sDef&" from tbl_t_workbulls a "
+sDef=sDef&" left outer join tbl_m_haah h on a.cmpCd=h.cmpCd and a.scmpCd=h.scmpCd"
+sDef=sDef&" where a.matchNum='"&matchNum&"'"
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+	workDate=Rs("workDate")
+	JUNfilename1=Rs("JUNfilename1")
+	JUNfilename2=Rs("JUNfilename2")
+	JUNfilename3=Rs("JUNfilename3")
+	PJSfilename1=Rs("PJSfilename1")
+	PJSfilename2=Rs("PJSfilename2")
+	PJSfilename3=Rs("PJSfilename3")
+	PJSfilename4=Rs("PJSfilename4")
+	PTSfilename1=Rs("PTSfilename1")
+	PTSfilename2=Rs("PTSfilename2")
+	Cfilename1=Rs("Cfilename1")
+	Cfilename2=Rs("Cfilename2")
+	Mfilename1=Rs("Mfilename1")
+Else
+	JUNfilename1=""
+	JUNfilename2=""
+	JUNfilename3=""
+	PJSfilename1=""
+	PJSfilename2=""
+	PJSfilename3=""
+	PJSfilename4=""
+	PTSfilename1=""
+	PTSfilename2=""
+	Cfilename1=""
+	Cfilename2=""
+	Mfilename1=""
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+			<form action="aa29_fee_write.exp" method="post" name="sform"  id="sform" accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="matchNum" value="<%=matchNum%>">
+			<input type="hidden" name="arDate" value="<%=arDate%>">
+			<input type="hidden" name="scmpCd" value="<%=scmpCd%>">
+			<input type="hidden" name="Process" value="INSERT">
+
+				<!--<p class="notice"> 필수 입력사항</p>-->
+					<table  class="table table-bordered table-responsive">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:15%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:*;">
+							
+						</colgroup>
+						<tr>
+							<th>주차</td>
+							<th>방문일자</td>
+							<th>팀</td>
+							<th>매장명</td>
+							<th>매장주소</td>
+							<th>매장연락처</td>
+							<th>도매시장</td>
+							<th>청과시장</td>
+							<th>청과점포명</td>
+						</tr>
+						<tr>
+							<td><%=weekCnt%></td>
+							<td><%=arDate%></td>
+							<td><%=team%></td>
+							<td><%=scmpNm%></td>
+							<td><%=scmpAddr%></td>
+							<td><%=scmpHp%></td>
+							<td><%=domae%></td>
+							<td><%=chungwa%></td>
+							<td><%=chungwaNm%></td>
+						</tr>
+					</table>
+					<table  class="table table-bordered">
+						<caption>문의등록</caption>
+						<colgroup>
+							<col style="width:30%;">
+							<col style="width:70%;">
+							
+						</colgroup>
+						<tbody>
+						<tr>
+							<th><label for="workDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="workDate" name="workDate" class="form-control"  autocomplete="off" value="<%=workDate%>">
+								</div>
+							</td>
+						</tr>
+<tr style="background-color:#f4f4f4;"> <th colspan="2"><b>전단지현황</b></th></tr>
+						<tr>
+	
+	
+							<th><label for="fee1"> 전단지사진1</label></th>
+							<td>
+			<%If JUNfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('JUNfilename1','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=JUNfilename1%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="JUNfilename1" id="JUNfilename1">
+			<%else%>
+							<input type="file" name="JUNfilename1" id="JUNfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee2"> 전단지사진2</label></th>
+							<td>
+			<%If JUNfilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('JUNfilename2','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=JUNfilename2%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="JUNfilename2" id="JUNfilename2">
+			<%else%>
+							<input type="file" name="JUNfilename2" id="JUNfilename2">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee3"> 전단지사진3</label></th>
+							<td>
+			<%If JUNfilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('JUNfilename3','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=JUNfilename3%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="JUNfilename3" id="JUNfilename3">
+			<%else%>
+							<input type="file" name="JUNfilename3" id="JUNfilename3">
+			<%End if%> 
+							</td>
+						  </tr>
+<tr style="background-color:#f4f4f4;"> <th colspan="2"><b>POSM설치현황</b></th></tr>
+						<tr>
+							<th><label for="fee4"> 자사사진(전)</label></th>
+							<td>
+			<%If PJSfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('PJSfilename1','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PJSfilename1%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PJSfilename1" id="PJSfilename1">
+			<%else%>
+							<input type="file" name="PJSfilename1" id="PJSfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee5"> 자사사진(전)</label></th>
+							<td>
+			<%If PJSfilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('PJSfilename2','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PJSfilename2%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PJSfilename2" id="PJSfilename2">
+			<%else%>
+							<input type="file" name="PJSfilename2" id="PJSfilename2">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee4"> 자사사진(후)</label></th>
+							<td>
+			<%If PJSfilename3 <> "" Then%>
+							<a href="#" onClick="imgDel('PJSfilename3','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PJSfilename3%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PJSfilename3" id="PJSfilename3">
+			<%else%>
+							<input type="file" name="PJSfilename3" id="PJSfilename3">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee5"> 자사사진(후)</label></th>
+							<td>
+			<%If PJSfilename4 <> "" Then%>
+							<a href="#" onClick="imgDel('PJSfilename4','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PJSfilename4%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PJSfilename4" id="PJSfilename4">
+			<%else%>
+							<input type="file" name="PJSfilename4" id="PJSfilename4">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee4"> 타사사진</label></th>
+							<td>
+			<%If PTSfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('PTSfilename1','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PTSfilename1%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PTSfilename1" id="PTSfilename1">
+			<%else%>
+							<input type="file" name="PTSfilename1" id="PTSfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee5"> 타사사진</label></th>
+							<td>
+			<%If PTSfilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('PTSfilename2','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=PTSfilename2%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="PTSfilename2" id="PTSfilename2">
+			<%else%>
+							<input type="file" name="PTSfilename2" id="PTSfilename2">
+			<%End if%> 
+							</td>
+						</tr>
+<tr style="background-color:#f4f4f4;"> <th colspan="2"><b>클레임 / 매출 현황</b></th></tr>
+						<tr>
+							<th><label for="fee4"> 클레임 사진1</label></th>
+							<td>
+			<%If Cfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('Cfilename1','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=Cfilename1%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="Cfilename1" id="Cfilename1">
+			<%else%>
+							<input type="file" name="Cfilename1" id="Cfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee5"> 클레임 사진2</label></th>
+							<td>
+			<%If Cfilename2 <> "" Then%>
+							<a href="#" onClick="imgDel('Cfilename2','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=Cfilename2%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="Cfilename2" id="Cfilename2">
+			<%else%>
+							<input type="file" name="Cfilename2" id="Cfilename2">
+			<%End if%> 
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fee5"> 매출 사진</label></th>
+							<td>
+			<%If Mfilename1 <> "" Then%>
+							<a href="#" onClick="imgDel('Mfilename1','<%=workDate%>','<%=matchNum%>');""><img src="/upload/bogo/<%=session("empCd")%>/<%=Mfilename1%>" class="thumbnail" width="50" height="50"></a> <!--<small class="label pull-right bg-green" onclick="alert('aa');" >삭제</small>-->
+							<input type="file" name="Mfilename1" id="Mfilename1">
+			<%else%>
+							<input type="file" name="Mfilename1" id="Mfilename1">
+			<%End if%> 
+							</td>
+						</tr>
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn1">등록하기</button>
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="history.go(-1);">취소하기</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+
+
+<!--내용-================================================================================================================================================->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script language="javascript">
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+$(function() {
+
+	function showLoadingBar() { 
+		var maskHeight = $(document).height(); 
+		var maskWidth = window.document.body.clientWidth; 
+		var mask = "<div id='mask' style='position:absolute; z-index:9000; background-color:#000000; display:none; left:0; top:0;'></div>"; 
+		var loadingImg = ''; 
+		loadingImg += "<div id='loadingImg' style='position:absolute; left:50%; top:40%; display:none; z-index:10000;'>"; 
+		loadingImg += " <img src='/img/loading.gif'/>"; 
+		loadingImg += "</div>"; $('body').append(mask).append(loadingImg); 
+		$('#mask').css({ 'width' : maskWidth , 'height': maskHeight , 'opacity' : '0.3' }); 
+		$('#mask').show(); 
+		$('#loadingImg').show(); 
+	}
+
+	function hideLoadingBar() { 
+		$('#mask, #loadingImg').hide(); 
+		$('#mask, #loadingImg').remove(); 
+	}
+
+	function rand(min, max) {
+	  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// fileInput Object에 값이 변경될 때
+		// fileInput Object에 값이 변경될 때
+		$("#selectBtn1").click(function(){
+			// 이미지 리사이즈 가능한 브라우져가 아니라면 일반적인 업로드로...
+				//1번 자사현황
+				var jnoimg ="";
+				var tnoimg ="";
+				var pnoimg ="";
+				var snoimg ="";
+				var cnoimg ="";
+				//alert($("#jfilename").val());
+				if ($("#JUNfilename1").val() == "" && $("#JUNfilename2").val() == "" && $("#JUNfilename3").val() == "")
+				{
+					jnoimg ="y";
+				} else {
+					jnoimg="";
+				}
+				if ($("#PJSfilename1").val() == "" && $("#PJSfilename2").val() == "" && $("#PJSfilename3").val() == "" && $("#PJSfilename4").val() == "")
+				{
+					tnoimg ="y";
+				} else {
+					tnoimg="";
+				}
+				if ($("#PTSfilename1").val() == "" && $("#PTSfilename2").val() == "")
+				{
+					pnoimg ="y";
+				} else {
+					pnoimg="";
+				}
+				if ($("#Cfilename1").val() == "" && $("#Cfilename2").val() == "")
+				{
+					snoimg ="y";
+				} else {
+					snoimg="";
+				}
+				if ($("#Mfilename1").val() == "")
+				{
+					cnoimg ="y";
+				} else {
+					cnoimg="";
+				}
+
+				if ( jnoimg == "" || tnoimg == "" || pnoimg == "" || snoimg == "" || cnoimg == "")
+				{
+						if ($("#JUNfilename1").val() != "")
+						{
+							var file1 = $("#JUNfilename1").prop('files')[0];	// file Object get... 
+							resizeImg(file1,"JUNfilename1");
+						}
+						if ($("#JUNfilename2").val() != "")
+						{
+							var file2 = $("#JUNfilename2").prop('files')[0];	// file Object get... 
+							resizeImg(file2,"JUNfilename2");
+						}
+						if ($("#JUNfilename3").val() != "")
+						{
+							var file3 = $("#JUNfilename3").prop('files')[0];	// file Object get... 
+							resizeImg(file3,"JUNfilename3");
+						}
+						
+						if ($("#PJSfilename1").val() != "")
+						{
+							var file1 = $("#PJSfilename1").prop('files')[0];	// file Object get... 
+							resizeImg(file1,"PJSfilename1");
+						}
+
+						if ($("#PJSfilename2").val() != "")
+						{
+							var file2 = $("#PJSfilename2").prop('files')[0];	// file Object get... 
+							resizeImg(file2,"PJSfilename2");
+						}
+
+						if ($("#PJSfilename3").val() != "")
+						{
+							var file3 = $("#PJSfilename3").prop('files')[0];	// file Object get... 
+							resizeImg(file3,"PJSfilename3");
+						}
+
+						if ($("#PJSfilename4").val() != "")
+						{
+							var file4 = $("#PJSfilename4").prop('files')[0];	// file Object get... 
+							resizeImg(file4,"PJSfilename4");
+						}
+
+						if ($("#PTSfilename1").val() != "")
+						{
+							var file1 = $("#PTSfilename1").prop('files')[0];	// file Object get... 
+							resizeImg(file1,"PTSfilename1");
+						}
+
+						if ($("#PTSfilename2").val() != "")
+						{
+							var file2 = $("#PTSfilename2").prop('files')[0];	// file Object get... 
+							resizeImg(file2,"PTSfilename2");
+						}
+
+						if ($("#Cfilename1").val() != "")
+						{
+							var file1 = $("#Cfilename1").prop('files')[0];	// file Object get... 
+							resizeImg(file1,"Cfilename1");
+						}
+						if ($("#Cfilename2").val() != "")
+						{
+							var file2 = $("#Cfilename2").prop('files')[0];	// file Object get... 
+							resizeImg(file2,"Cfilename2");
+						}
+						if ($("#Mfilename1").val() != "")
+						{
+							var file1 = $("#Mfilename1").prop('files')[0];	// file Object get... 
+							resizeImg(file1,"Mfilename1");
+						}
+				//showLoadingBar();
+						
+						//writeinform.submit();
+						alert("저장완료");
+				} else {
+					alert("저장할 이미지를 선택해주세요!!");
+					return false;
+				}
+		//sform.submit();
+		//hideLoadingBar();
+		});//$("#selectBtn1").click(function(){
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	function resizeImg(file,nm) {
+					if(file.type.match(/image.*/)) {
+						// Load the image
+						var reader = new FileReader();
+						
+						reader.onload = function (readerEvent) {
+							var image = new Image();
+							image.onload = function (imageEvent) {
+
+								// Resize the image
+								var canvas = document.createElement('canvas'),
+								max_size = 1280,
+								width = image.width,
+								height = image.height;
+
+								if (width > height) {
+									if (width > max_size) {
+										height *= max_size / width;
+										width = max_size;
+									}
+								} else {
+									if (height > max_size) {
+										width *= max_size / height;
+										height = max_size;
+									}
+								}
+								canvas.width = width;
+								canvas.height = height;
+								canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+								var dataUrl = canvas.toDataURL('image/jpeg');
+								//var dataUrl = canvas.toDataURL('image/jpeg', 0.90);	// 이미지 퀄리티 조절도 가능...
+								var resizedImage = dataURLToBlob(dataUrl);	// 이미지를 바이너리 형태로 변환?
+									// 이미지가 리사이즈 되었으면 파일 업로드하는 메소드 호출
+									$.event.trigger({
+										type: "imageResized",
+										blob: resizedImage,
+										url: dataUrl,
+										nm: nm
+									});
+								return false;
+							}//image.onload = function (imageEvent) 
+							image.src = readerEvent.target.result;
+						}//reader.onload = function (readerEvent) 
+						reader.readAsDataURL(file);
+				}//if(file.type.match(/image.*/))
+	}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		// String to Binary 메소드 같은데 구글링으로 얻어온 것이라 자세한 내용은 모름 ㅎㅎ
+		var dataURLToBlob = function(dataURL) {
+			var BASE64_MARKER = ';base64,';
+			if (dataURL.indexOf(BASE64_MARKER) == -1) {
+				var parts = dataURL.split(',');
+				var contentType = parts[0].split(':')[1];
+				var raw = parts[1];
+
+				return new Blob([raw], {type: contentType});
+			}
+
+			var parts = dataURL.split(BASE64_MARKER);
+			var contentType = parts[0].split(':')[1];
+			var raw = window.atob(parts[1]);
+			var rawLength = raw.length;
+
+			var uInt8Array = new Uint8Array(rawLength);
+
+			for (var i = 0; i < rawLength; ++i) {
+				uInt8Array[i] = raw.charCodeAt(i);
+			}
+
+			return new Blob([uInt8Array], {type: contentType});
+		}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+		$(document).on("imageResized", function (event) {
+			var today = new Date();   
+			var year = today.getFullYear();
+			var month = ('0' + (today.getMonth() + 1)).slice(-2);
+			var day = ('0' + today.getDate()).slice(-2);
+			var dateString = year + month + day;
+
+			var hours = ('0' + today.getHours()).slice(-2); 
+			var minutes = ('0' + today.getMinutes()).slice(-2);
+			var seconds = ('0' + today.getSeconds()).slice(-2); 
+
+			var timeString = hours+ minutes+ seconds;
+			var i = rand(1, 100);
+			var data = new FormData($("form[id*='sform']")[0]);
+//alert('aa');
+
+			if (event.blob && event.url) {
+				// 리사이즈 된 이미지 첨부, 파일명은 실제 선택한 파일명을 넘겨 서버단에서 처리하도록...
+				data.append('Filedata', event.blob, dateString+'_'+timeString+'_'+i+'.png');
+				data.append('file_name', event.nm);
+		//alert(data.file_name);
+				$.ajax({
+					url: "/Sub02/up_ok1.exp",
+					enctype: 'multipart/form-data', 
+					data: data,
+					cache: false,
+					contentType: false,
+					processData: false,
+					type: 'POST',
+					success:function() {
+						//form.submit();
+						//alert("저장완료1.");
+						//alert(data.newidx);
+						},
+					error : function(err){
+						alert(err);//+"파일 업로드를 할 수 없습니다. 잠시 후 다시 시도해 주세요."
+					}
+				});
+			}
+		});
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    $("#workDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	 //$('#workDate').datepicker('setDate', 'today');
+
+
+	$("#selectBtn").click(function(){ 
+				
+		var form = $('#sform')[0];
+        var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "aa29_fee_write_ok.exp",
+			enctype: 'multipart/form-data',
+			data: formData,
+			processData: false,
+			contentType: false,
+			cache: false,
+			timeout: 600000,       
+			success:function() {
+				//sform.submit();
+				alert("저장완료.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

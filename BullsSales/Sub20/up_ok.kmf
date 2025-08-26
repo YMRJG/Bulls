@@ -1,0 +1,191 @@
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+
+<%
+
+Dim UniqueDBTYPE, ServerID, UID ,PWD
+'Dim Connection_Session
+Dim SERV_TYPE, bsYr, sqnNmb
+
+Response.CharSet="utf-8" 
+Session.codepage="65001" 
+Response.codepage="65001" 
+Response.ContentType="text/html;charset=utf-8" 
+
+Ref = Request.ServerVariables("HTTP_REFERER")
+Host = Request.ServerVariables("HTTP_HOST")
+Client = Request.ServerVariables("REMOTE_HOST")
+Client_Ip = Request.ServerVariables("REMOTE_ADDR")
+Url = Request.ServerVariables("PATH_INFO")
+
+
+Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+UploadForm.MaxUploadSize= 1024 * 1024 * 100
+UploadForm.AbsolutePath = True 
+UploadForm.Overwrite = True 
+
+
+UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+cmpCd = session("cmpCd")
+
+'userId = UploadForm("UserId")
+
+'Response.write "aa" & UploadForm("filename1")(1)
+'Response.end
+Dim SMS_NoSend
+Process = UploadForm("Process")(1)
+agree = UploadForm("agree")(1)
+empCd = UploadForm("empCd")(1)
+nmKrn = UploadForm("nmKrn")(1)
+'Response.write "aa" & Process
+'Response.end
+If Process = "Insert" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			empCd "
+
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+
+	sDef = sDef & " From  tbl_t_baab "
+	
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and empCd = '" & empCd & "'"
+
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.Eof Or Rs.Bof) Then
+	%>
+		<script language="javascript">
+			alert("동일 사원번호가 있습니다.");
+			history.back();
+		</script>	
+	<%
+		Response.End
+	Else
+		Process = "Save"
+	End If
+End If
+
+'============================================================================================================================================
+If  cmpCd = "" or empCd = "" Then
+	Session.Abandon
+%>
+	<script language="javascript">
+	alert("정상적인 경로로 접근하지 않으셨습니다.\n클라이언트 주소 :<%=Client%>\n클라이언트 IP Address : <%=Client_Ip%>\n접속시도 시간 : <%=Now()%>");
+	parent.location.href = "/";
+	</script>
+<%
+	sDef = ""
+	sDef = sDef & " Insert Into tbl_m_jdaa ("
+	sDef = sDef & "						Host_Name,"
+	sDef = sDef & "						Client_Ip,"
+	sDef = sDef & "						Connect_Time,"
+	sDef = sDef & "						Connect_Page"
+	sDef = sDef & "						)"
+	sDef = sDef & "					Values"
+	sDef = sDef & "						("
+	sDef = sDef & "					'" & Host & "',"
+	sDef = sDef & "					'" & Client_Ip & "',"
+	sDef = sDef & "					Convert(Varchar(20),GetDate(),120),"
+	sDef = sDef & "					'" & Host & Url & "'"
+	sDef = sDef & "						)"
+
+	Dbcon.Execute (sDef)
+	Response.End
+End If
+'============================================================================================================================================
+
+
+%>
+<!--#include virtual="/include/upload1.kmf"-->
+<!--#include virtual="/include/upload2.kmf"-->
+<!--#include virtual="/include/upload3.kmf"-->
+<%
+result=0
+'Response.write "aa1" & filename1 & "<br>"
+'Response.write "aa2" & filename2 & "<br>"
+'Response.write "aa3" & filename3 & "<br>"
+'Response.end
+If filename1<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realName"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename1 & "'"
+	vSql = vSql & ",'통장사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename2<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realName"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename2 & "'"
+	vSql = vSql & ",'신분증사본')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+If filename3<>"" then
+	vSql = "INSERT INTO tbl_t_contract_file "
+	vSql = vSql & "( cmpCd,empCd, regID,regDate,filename,realName"
+	vSql = vSql & ") VALUES "
+	vSql = vSql & "('" & cmpCd & "'"
+	vSql = vSql & ",'" & empCd & "'"
+	vSql = vSql & ",'" & session("User_Id") & "'"
+	vSql = vSql & ",Convert(Varchar(20),GetDate(),120)"
+
+	vSql = vSql & ",'" & filename3 & "'"
+	vSql = vSql & ",'본인사진')"
+
+	Dbcon.Execute vSql
+result=1
+End if
+
+Set Fso = Nothing
+Set Rs = Nothing
+Set Up_Load = Nothing
+%>
+<form name="sform" action="aaF7_attach_write.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="pcity" value="<%=pcity%>">
+</form>
+<%
+If result=1 then
+%>
+	<script language='javascript'>
+		alert("정상적으로 처리되었습니다");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%Else %>
+	<script language='javascript'>
+		alert("자료가 업로드 되지 않았습니다.");
+		document.sform.submit();
+		form.submit();
+	</script>
+<%
+End If
+%>
+
+<!--#include virtual="/include/dbClose.html" -->
+<body>
+</body>

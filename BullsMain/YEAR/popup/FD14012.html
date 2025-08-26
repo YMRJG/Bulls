@@ -1,0 +1,277 @@
+<html>
+<head>
+<title>기본인적대상자등록</title>
+<link href="/common/basic.css" rel="stylesheet" type="text/css">
+<meta http-equiv="Content-Type" content="text/html; charset=euc-kr">
+	
+
+
+
+
+<body oncontextmenu='return false' ondragstart='return false' BGCOLOR="#FFFFFF" onload="initializeScreen();" oncontextmenu='return false' ondragstart='return false'>
+<form name="sForm" method="post">
+<input type="hidden" name="indi" value="">
+</form>
+<table align="center" width="100%" border = "1">
+	<tr>
+		<td align="right">
+
+			<!--<div CLASS="BUTTON_DIV">-->
+			<table class="BORABUTTONTABLE">
+				<TR>
+					<TD align="right">
+					
+						<Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="조회" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:SearchData();">
+						<Input type="button" HIDEFOCUS="true" tabindex=9999 value="행추가" id=ADDROW_BTN class="ADDROW_BTN" name=ADDROW_BTN ACCESSKEY="A" Onclick="BoraTable.RowInsert(2);">
+						<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick='javascript:SendData();'>
+						<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick='javascript:DeleteData();'>
+						<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+					</TD>
+				</TR>				
+				<TR>
+					<TD align="left">
+						<font color="blue">※삭제 시에는 항목의 맨 앞에 "V" 체크 표기 되어야만 합니다.<br>
+					
+						※경로우대 추가공제는 주민등록번호로 자동 반영 됩니다.-->
+						<!--※주택관련 공제를 받으실 분은 반드시 세대주에 체크해 주시기 바랍니다.-->
+						</font><br>
+						<font color="red">※본인 및 부양가족을 추가 입력 하신 경우 각 공제항목명세서를 재 저장 하셔야 합니다.<br>
+						※등록된 부양가족을 삭제하시면 관련된 세부명세서(의료비,교육비...)의 해당하는 데이타도 같이 삭제됩니다.<br></font>
+
+					</td>
+				</TR>			
+			</TABLE>
+			<!--</div>-->
+		</td>
+	</tr>
+	<tr>
+		<td>
+		<div align="center" ID="S1">
+			<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_BORA_CONFIRM' name='S1_BORA_CONFIRM'     size='4'     tabIndex=-1  meta_id='S1_column_info_0'  >
+			<script>document.getElementById('S1_TROW1_BORA_CONFIRM').style.display="none";</script>
+		
+		<!--<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_BORA_CONFIRM' name='S1_BORA_CONFIRM'     size='4'     tabIndex=-1  meta_id='S1_column_info_0'  style='{display:"";}'>-->
+	<!--	<INPUT type='text' id='S1_TROW1_BORA_MODE' name='S1_BORA_MODE'  value=''  size='4'  style='{display:none;}'   style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='10'  meta_id='S1_column_info_1'  >
+		<INPUT type='text' id='S1_TROW1_BORA_SER' name='S1_BORA_SER'  value='1'  size='4'  style='{display:none;}'   style={text-align:left;}  readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='6'  meta_id='S1_column_info_2'  >
+		<INPUT type='text' id='S1_TROW1_COM_CODE' name='S1_COM_CODE'  value='P903'  size='17'  style='{display:none;}'   style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='40'  meta_id='S1_column_info_3'  >
+		<INPUT type='text' id='S1_TROW1_BASE_YEAR' name='S1_BASE_YEAR'  value='2014'  size='17'  style='{display:none;}'   style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='40'  meta_id='S1_column_info_6'  >
+		<INPUT type='text' id='S1_TROW1_EMP_NO' name='S1_EMP_NO'  value='008'  size='17'  style='{display:none;}'   style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='40'  meta_id='S1_column_info_5'  >
+		<INPUT type='text' id='S1_TROW1_SELF_RELATION' name='S1_SELF_RELATION'  value='본인'  size='11'  style='{display:none;}'   style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='10'  meta_id='S1_column_info_4'  >
+		<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_BASIC_DEDU_CHANGE_NO' name='S1_BASIC_DEDU_CHANGE_NO'     size='3'  style='{display:none;}'   disabled='true' tabIndex=-1  meta_id='S1_column_info_13'  >
+		<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_BASIC_DEDU_CHANGE_YES' name='S1_BASIC_DEDU_CHANGE_YES'     size='3'  style='{display:none;}'   disabled='true' tabIndex=-1  meta_id='S1_column_info_14'  >
+		<SELECT  style='{border:0;}' id='S1_TROW1_HOUSE_TAKE_YN' name='S1_HOUSE_TAKE_YN'  style='{ width:100;}'  style='{display:none;}'   readonly='y' tabIndex=-1 style='{background-color:transparent;}' meta_id='S1_column_info_15'  >
+			<OPTION VALUE='' ></OPTION>
+			<OPTION VALUE='Y' >주택소유</OPTION>
+			<OPTION VALUE='N' >무주택자</OPTION>
+		</SELECT>
+		<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_WOMAN' name='S1_WOMAN'     size='3'  style='{display:none;}'    onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S1_column_info_9'  >
+		<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HANBUMO' name='S1_HANBUMO'     size='3'  style='{display:none;}'    onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S1_column_info_21'  >
+		<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HOUSEHOLDER' name='S1_HOUSEHOLDER'     size='3'  style='{display:none;}'    onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S1_column_info_11'  > -->
+
+			<TABLE CLASS="BORAWRITETABLE">
+				<TR>
+					<TD ALIGN="RIGHT" style="PADDING-LEFT: 3px;FONT-SIZE: 9pt;COLOR: #666746;FONT-FAMILY: Verdana;BACKGROUND-COLOR: #C6D9ED;WIDTH:2%;HEIGHT: 20px;BORDER-RIGHT:1PX SOLID #C3C3C3;TEXT-ALIGN:CENTER;" rowspan="4">근로자본인</TD>
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:14%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >성명</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%;TEXT-ALIGN:CENTER;"><INPUT type='text' id='S1_TROW1_SELF_K_NAME' name='S1_SELF_K_NAME'  value='박용성'  size='7'  style={text-align:left;}  readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='10'  meta_id='S1_column_info_7'  ></TD>	
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:8%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >주민번호</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:11%"><INPUT type='text' id='S1_TROW1_SELF_JUMIN_NO' name='S1_SELF_JUMIN_NO'  value='721027-1830512'  size='13'  style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='14'  meta_id='S1_column_info_8'  ></TD>
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:8%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >부녀자</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:10%;TEXT-ALIGN:LEFT;">Y<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_WOMAN_YES' name='S1_WOMAN_YES'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:WOMAN_YES();'   meta_id='S1_column_info_16'  >&nbsp;&nbsp;&nbsp;&nbsp;N<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_WOMAN_NO' name='S1_WOMAN_NO'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:WOMAN_NO();'   meta_id='S1_column_info_17'  ></TD>
+			<!--'20131104유준상 추가 s-->
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:8%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >한부모</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:10%;TEXT-ALIGN:LEFT;">Y<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HANBUMO_YES' name='S1_HANBUMO_YES'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:HANBUMO_YES();'   meta_id='S1_column_info_22'  >&nbsp;&nbsp;&nbsp;&nbsp;N<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HANBUMO_NO' name='S1_HANBUMO_NO'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:HANBUMO_NO();'   meta_id='S1_column_info_23'  ></TD>
+			<!--'20131104유준상 추가 e-->
+
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:8%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >결혼여부</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%;TEXT-ALIGN:LEFT;">&nbsp;<SELECT  style='{border:0;}' id='S1_TROW1_MARRIAGE_YN' name='S1_MARRIAGE_YN'  style='{ width:50;}'   onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  ONCHANGE='JAVASCRIPT:CHK_HANBUMO();'   meta_id='S1_column_info_12'  ><OPTION VALUE='' ></OPTION><OPTION VALUE='N' >미혼</OPTION><OPTION VALUE='Y' >기혼</OPTION></SELECT></TD>
+				</TR>
+				</TR>
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:14%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >장애인공제여부</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:8%;TEXT-ALIGN:LEFT;" colspan="3">
+						<SELECT  style='{border:0;}' id='S1_TROW1_HANDI_CODE' name='S1_HANDI_CODE'  style='{ width:220;}'   onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'   meta_id='S1_column_info_20'  >
+							<OPTION VALUE='' SELECTED ></OPTION>
+							<OPTION VALUE='A001' >해당없음</OPTION>
+							<OPTION VALUE='A002' >장애인복지법에 따른 장애인</OPTION>
+							<OPTION VALUE='A003' >국가유공자등 상이자 및 근로능력없는자</OPTION>
+							<OPTION VALUE='A004' >항시치료를 요하는 중증환자 </OPTION>
+						</SELECT></TD>
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:8%" colspan="3">
+						<SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >연말(12/31) 현재 세대주 여부</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:5%;TEXT-ALIGN:LEFT;" colspan="3">
+						Y<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HOUSEHOLDER_YES' name='S1_HOUSEHOLDER_YES'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:HOUSEHOLDER_YES();'   meta_id='S1_column_info_18'  >&nbsp;&nbsp;&nbsp;&nbsp;
+						N<INPUT type='checkbox' style='{border:0;}' id='S1_TROW1_HOUSEHOLDER_NO' name='S1_HOUSEHOLDER_NO'     size='3'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:HOUSEHOLDER_NO();'   meta_id='S1_column_info_19'  ></TD>
+				<TR>
+
+				<TR>
+					<TD ALIGN="RIGHT" CLASS="BORAWRITELABEL" STYLE="WIDTH:14%"><SPAN style={text-align:right;}  readonly='y' tabIndex=-1 style='{border:0; padding-right:5px;}'  >주소</SPAN></TD>
+					<TD CLASS="BORAWRITEDETAIL" STYLE="WIDTH:86%" colspan="13"><INPUT type='text' id='S1_TROW1_ADDRESS' name='S1_ADDRESS'  value='충북 음성군 금왕읍 삼봉리'  size='80'  style={text-align:left;}  readonly='y' tabIndex=-1 style='{border:0;background-color:transparent;}'  maxlength='250'  meta_id='S1_column_info_10'  ></TD>
+				</TR>	
+			</TABLE>
+		</div>
+		<br>
+
+		<font color="blue">※ 부양가족</font><br>
+		<div align="center" ID="S2">
+			<table border='1' style= 'border-collapse:collapse;' id='S2_TABLE'  width='%' bordercolor='#C3C3C3' cellpadding='0' cellspacing='0'>
+				<tr id='S2_TROW0'>
+					<TD class = 'BORASHEET'  width='30'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TABLE_CHECK_ALL'   tabIndex=-1  onclick='BoraSheet.selectAll()'></td>
+					<TD class = 'BORASHEET'  width='30'  style='{display:none;   TEXT-ALIGN:center ; }'  id = 'aaaaa' >구분</td>
+					<script>document.getElementById('aaaaa').style.display="none";</script>
+					<TD class = 'BORASHEET'  width='30'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >번호</td>
+					<TD class = 'BORASHEET'  width='100'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >관계</td>
+					<TD class = 'BORASHEET'  width='80'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >성명</td>
+					<TD class = 'BORASHEET'  width='150'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >주민번호</td>
+					<TD class = 'BORASHEET'  width='200'  style='{display:none;   TEXT-ALIGN:center ; }'  >주소</td>
+					<TD class = 'BORASHEET'  width='220'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >장애인공제여부</td>
+					<TD class = 'BORASHEET'  width='60'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >외국인</td>
+					<TD class = 'BORASHEET'  width='50'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >기본공제</td>
+					<TD class = 'BORASHEET'  width='60'  style='{visibility:visible;  TEXT-ALIGN:center ; }'  >취학전아동</td>
+					<TD class = 'BORASHEET'  width='25'  style='{display:none;   TEXT-ALIGN:center ; }'  >보험료</td>
+					<TD class = 'BORASHEET'  width='25'  style='{display:none;   TEXT-ALIGN:center ; }'  >신용카드</td>
+					<TD class = 'BORASHEET'  width='25'  style='{display:none;   TEXT-ALIGN:center ; }'  >일련번호</td>
+					<TD class = 'BORASHEET'  width='50'  style='{display:none;   TEXT-ALIGN:center ; }'  >노령연금</td>
+				</tr>
+				<tr class = 'BORASHEETDETAIL' onMouseOver="javascript:this.className = 'BORASHEETDETAIL_OVER';"onMouseOut="javascript:this.className = 'BORASHEETDETAIL'" id='S2_TROW1'  >
+					<TD  id='S2_TROW1_TD_BORA_CONFIRM'  name='S2_TROW1_TD_BORA_CONFIRM'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_BORA_CONFIRM' name='S2_BORA_CONFIRM'  value='N'     size='30'  tabIndex=-1  meta_id='S2_column_info_0'  ></TD>
+					<TD  id='S2_TROW1_TD_BORA_MODE'  name='S2_TROW1_TD_BORA_MODE'  style='{display:none;   TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_BORA_MODE' name='S2_BORA_MODE'  value=''  size='3'  style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent; }'    maxlength='10'  meta_id='S2_column_info_1'  ></TD>
+					<TD  id='S2_TROW1_TD_BORA_SER'  name='S2_TROW1_TD_BORA_SER'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_BORA_SER' name='S2_BORA_SER'  value='1'  size='3'  style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent; }'    maxlength='10'  meta_id='S2_column_info_2'  ></TD>
+					<TD  id='S2_TROW1_TD_RELATION'  name='S2_TROW1_TD_RELATION'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<SELECT size='1' style='{border:0;}' id='S2_TROW1_RELATION' name='S2_RELATION'  style='{ width:100;}  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'   meta_id='S2_column_info_3'  >
+							<OPTION VALUE='' SELECTED ></OPTION>
+							<OPTION VALUE='A001' >배우자</OPTION>
+							<OPTION VALUE='A005' >부</OPTION>
+							<OPTION VALUE='A006' >계부</OPTION>
+							<OPTION VALUE='A009' >모</OPTION>
+						</SELECT></TD>
+					<TD  id='S2_TROW1_TD_K_NAME'  name='S2_TROW1_TD_K_NAME'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_K_NAME' name='S2_K_NAME'  value=''  size='11'  style={text-align:left;}   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   maxlength='10'  meta_id='S2_column_info_4'  ></TD>
+					<TD  id='S2_TROW1_TD_JUMIN_NO'  name='S2_TROW1_TD_JUMIN_NO'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_JUMIN_NO' name='S2_JUMIN_NO'  value=''  size='20'  style={text-align:center;}  onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask();ADDHYPEN(this)'  onpaste='fnPaste()'  ONKEYUP='AUTOHYPEN(this)'   maxlength='14'  meta_id='S2_column_info_5'  ></TD>
+					<TD  id='S2_TROW1_TD_ADDRESS'  name='S2_TROW1_TD_ADDRESS'  style='{display:none;   TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_ADDRESS' name='S2_ADDRESS'  value=''  size='27'  style={text-align:left;}   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   maxlength='250'  meta_id='S2_column_info_6'  ></TD>
+					<TD  id='S2_TROW1_TD_HANDI_CODE'  name='S2_TROW1_TD_HANDI_CODE'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<SELECT size='1' style='{border:0;}' id='S2_TROW1_HANDI_CODE' name='S2_HANDI_CODE'  style='{ width:220;}  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'   meta_id='S2_column_info_7'  >
+							<OPTION VALUE='' SELECTED ></OPTION>
+							<OPTION VALUE='A001' >해당없음</OPTION>
+							<OPTION VALUE='A002' >장애인복지법에 따른 장애인</OPTION>
+							<OPTION VALUE='A003' >국가유공자등 상이자 및 근로능력없는자</OPTION>
+							<OPTION VALUE='A004' >항시치료를 요하는 중증환자 </OPTION>
+						</SELECT></TD>
+					<TD  id='S2_TROW1_TD_FOREIGNER'  name='S2_TROW1_TD_FOREIGNER'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_FOREIGNER' name='S2_FOREIGNER'  value='N'     size='60'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S2_column_info_8'  ></TD>
+					<TD  id='S2_TROW1_TD_BASIC'  name='S2_TROW1_TD_BASIC'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_BASIC' name='S2_BASIC'  value='N'     size='50'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'  ONCLICK='JAVASCRIPT:BASIC_CHECK();'   meta_id='S2_column_info_9'  ></TD>
+					<TD  id='S2_TROW1_TD_NOSCH_CHILD_YN'  name='S2_TROW1_TD_NOSCH_CHILD_YN'  style='{visibility:visible;  TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_NOSCH_CHILD_YN' name='S2_NOSCH_CHILD_YN'  value='N'     size='60'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S2_column_info_10'  ></TD>
+					<TD  id='S2_TROW1_TD_INSURANCE_YN'  name='S2_TROW1_TD_INSURANCE_YN'  style='{display:none;   TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_INSURANCE_YN' name='S2_INSURANCE_YN'  value='N'     size='25'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S2_column_info_11'  ></TD>
+					<TD  id='S2_TROW1_TD_CREDIT_YN'  name='S2_TROW1_TD_CREDIT_YN'  style='{display:none;   TEXT-ALIGN:center ; }'>
+						<INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_CREDIT_YN' name='S2_CREDIT_YN'  value='N'     size='25'   onkeypress='CharNotAllowed()'  onfocus='ActivateCell()'  onpropertychange='CheckValueChanged()'  onblur='CheckMask()'  onpaste='fnPaste()'   meta_id='S2_column_info_12'  ></TD>
+					<TD  id='S2_TROW1_TD_NUM'  name='S2_TROW1_TD_NUM'  style='{display:none;   TEXT-ALIGN:center ; }'>
+						<INPUT type='text' id='S2_TROW1_NUM' name='S2_NUM'  value=''  size='3'  style={text-align:center;} readonly='y' tabIndex=-1 style='{border:0;background-color:transparent; }'    maxlength='10'  meta_id='S2_column_info_13'  ></TD>
+					<TD  id='S2_TROW1_TD_OLD_PENSION_YN'  name='S2_TROW1_TD_OLD_PENSION_YN'  style='{display:none;   TEXT-ALIGN:center ; }'><INPUT type='checkbox' style='{border:0;}' id='S2_TROW1_OLD_PENSION_YN' name='S2_OLD_PENSION_YN'  value='N'     size='50'  disabled='true' tabIndex=-1  meta_id='S2_column_info_14'  ></TD>
+				</tr>
+			</table>
+
+			<DIV id='meta_info_S2' style='display:none'>
+			<screen id='screen_2'  column_counter='15'  record_counter='1'   current_page='1'   editable_end='CREDIT_YN'>  
+				<column_info  id='S2_column_info_0'  name='BORA_CONFIRM'  input_type='checkbox'  DBFIELD_NAME='BORA_CONFIRM'  isPK='n'  isSearchKey='n'  DATA_TYPE='94'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='　'  >
+				<column_info  id='S2_column_info_1'  name='BORA_MODE'  input_type='text'  DBFIELD_NAME='BORA_MODE'  isPK='n'  isSearchKey='n'  DATA_TYPE='91'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='구분'  >
+				<column_info  id='S2_column_info_2'  name='BORA_SER'  input_type='text'  DBFIELD_NAME='BORA_SER'  isPK='n'  isSearchKey='n'  DATA_TYPE='90'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='y'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='번호'  >
+				<column_info  id='S2_column_info_3'  name='RELATION'  input_type='select'  DBFIELD_NAME='RELATION'  isPK='n'  isSearchKey='n'  DATA_TYPE='2'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='관계'  >
+				<column_info  id='S2_column_info_4'  name='K_NAME'  input_type='text'  DBFIELD_NAME='K_NAME'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='성명'  >
+				<column_info  id='S2_column_info_5'  name='JUMIN_NO'  input_type='text'  DBFIELD_NAME='JUMIN_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='y'  isVisible='y'  max_length='14'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='주민번호'  >
+				<column_info  id='S2_column_info_6'  name='ADDRESS'  input_type='text'  DBFIELD_NAME='ADDRESS'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='250'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='주소'  >
+				<column_info  id='S2_column_info_7'  name='HANDI_CODE'  input_type='select'  DBFIELD_NAME='HANDI_CODE'  isPK='n'  isSearchKey='n'  DATA_TYPE='2'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='장애인공제여부'  >
+				<column_info  id='S2_column_info_8'  name='FOREIGNER'  input_type='checkbox'  DBFIELD_NAME='FOREIGNER'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='외국인'  >
+				<column_info  id='S2_column_info_9'  name='BASIC'  input_type='checkbox'  DBFIELD_NAME='BASIC'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='기본공제'  >
+				<column_info  id='S2_column_info_10'  name='NOSCH_CHILD_YN'  input_type='checkbox'  DBFIELD_NAME='NOSCH_CHILD_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='취학전아동'  >
+				<column_info  id='S2_column_info_11'  name='INSURANCE_YN'  input_type='checkbox'  DBFIELD_NAME='INSURANCE_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='보험료'  >
+				<column_info  id='S2_column_info_12'  name='CREDIT_YN'  input_type='checkbox'  DBFIELD_NAME='CREDIT_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='신용카드'  >
+				<column_info  id='S2_column_info_13'  name='NUM'  input_type='amount'  DBFIELD_NAME='NUM'  isPK='y'  isSearchKey='n'  DATA_TYPE='22'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='y'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='y'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='일련번호'  >
+				<column_info  id='S2_column_info_14'  name='OLD_PENSION_YN'  input_type='checkbox'  DBFIELD_NAME='OLD_PENSION_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='n'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='노령연금'  > 
+			</screen> 
+			</DIV>
+		</div>
+		</td>
+	</tr>
+
+	<tr>
+		<td>
+			<br>
+			<table class="BORABUTTONTABLE" width="100%">
+				<TR>
+					<TD align="right">						
+							<Input type="button" HIDEFOCUS="true" TABINDEX=9999 value="조회" id=SEARCH_BTN	class="SEARCH_BTN" name=SEARCH_BTN ACCESSKEY="Q" Onclick="javascript:SearchData();">
+							<Input type="button" HIDEFOCUS="true" tabindex=9999 value="행추가" id=ADDROW_BTN class="ADDROW_BTN" name=ADDROW_BTN ACCESSKEY="A" Onclick="BoraTable.RowInsert(2);">
+							<Input type="button" HIDEFOCUS="true" tabindex=9999 value="저장" id=SAVE_BTN class="SAVE_BTN" name=SAVE_BTN ACCESSKEY="S" Onclick='javascript:SendData();'>
+							<Input type="button" HIDEFOCUS="true" tabindex=9999 value="삭제" id=DEL_BTN class="DEL_BTN" name=DEL_BTN ACCESSKEY="D" Onclick='javascript:DeleteData();'>
+							<Input type="button" HIDEFOCUS="true" tabindex=9999 value="닫기" class=CLOSE_BTN  id=CLOSE_BTN name=CLOSE_BTN ACCESSKEY="E" Onclick='javascript:self.close();' >
+					</TD>
+				</TR>			
+			</TABLE>		
+		</td>
+	</tr>			
+</table>
+		
+		<DIV id='meta_info_S1' style='display:none'>
+			<screen id='screen_1'  column_counter='24'  record_counter='1'   current_page='1'   editable_end='HANBUMO_NO'>  
+				<column_info  id='S1_column_info_0'  name='BORA_CONFIRM'  input_type='checkbox'  DBFIELD_NAME='BORA_CONFIRM'  isPK='n'  isSearchKey='n'  DATA_TYPE='94'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='　'  >
+				<column_info  id='S1_column_info_1'  name='BORA_MODE'  input_type='text'  DBFIELD_NAME='BORA_MODE'  isPK='n'  isSearchKey='n'  DATA_TYPE='91'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='구분'  >
+				<column_info  id='S1_column_info_2'  name='BORA_SER'  input_type='text'  DBFIELD_NAME='BORA_SER'  isPK='n'  isSearchKey='n'  DATA_TYPE='90'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='y'  isVisible='n'  max_length='6'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='번호'  >
+				<column_info  id='S1_column_info_3'  name='COM_CODE'  input_type='text'  DBFIELD_NAME='COM_CODE'  isPK='y'  isSearchKey='y'  DATA_TYPE='1'  DEFAULT_VALUE='P903'  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='40'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='회사코드'  >
+				<column_info  id='S1_column_info_4'  name='SELF_RELATION'  input_type='text'  DBFIELD_NAME='RELATION'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='관계'  >
+				<column_info  id='S1_column_info_5'  name='EMP_NO'  input_type='text'  DBFIELD_NAME='EMP_NO'  isPK='y'  isSearchKey='y'  DATA_TYPE='1'  DEFAULT_VALUE='008'  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='40'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='사번'  >
+				<column_info  id='S1_column_info_6'  name='BASE_YEAR'  input_type='date'  DBFIELD_NAME='BASE_YEAR'  isPK='y'  isSearchKey='y'  DATA_TYPE='23'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='40'  isMandatory='y'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='기준년'  >
+				<column_info  id='S1_column_info_7'  name='SELF_K_NAME'  input_type='text'  DBFIELD_NAME='SELF_K_NAME'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='성명'  >
+				<column_info  id='S1_column_info_8'  name='SELF_JUMIN_NO'  input_type='text'  DBFIELD_NAME='SELF_JUMIN_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='y'  max_length='14'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='주민번호'  >
+				<column_info  id='S1_column_info_9'  name='WOMAN'  input_type='checkbox'  DBFIELD_NAME='WOMAN'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='부녀자'  >
+				<column_info  id='S1_column_info_10'  name='ADDRESS'  input_type='text'  DBFIELD_NAME='ADDRESS'  isPK='n'  isSearchKey='n'  DATA_TYPE='1'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='y'  max_length='250'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='주소'  >
+				<column_info  id='S1_column_info_11'  name='HOUSEHOLDER'  input_type='checkbox'  DBFIELD_NAME='HOUSEHOLDER'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='연말(12/31) 현재 세대주 여부'  >
+				<column_info  id='S1_column_info_12'  name='MARRIAGE_YN'  input_type='select'  DBFIELD_NAME='MARRIAGE_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='2'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='결혼여부'  >
+				<column_info  id='S1_column_info_13'  name='BASIC_DEDU_CHANGE_NO'  input_type='checkbox'  DBFIELD_NAME='BASIC_DEDU_CHANGE_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='인적공제항목<BR>변동여부'  >
+				<column_info  id='S1_column_info_14'  name='BASIC_DEDU_CHANGE_YES'  input_type='checkbox'  DBFIELD_NAME='BASIC_DEDU_CHANGE_YES'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='(인적공제변동)변동'  >
+				<column_info  id='S1_column_info_15'  name='HOUSE_TAKE_YN'  input_type='select'  DBFIELD_NAME='HOUSE_TAKE_YN'  isPK='n'  isSearchKey='n'  DATA_TYPE='2'  DEFAULT_VALUE=''  isReadOnly='y'  isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='주택소유여부'  >
+				<column_info  id='S1_column_info_16'  name='WOMAN_YES'  input_type='checkbox'  DBFIELD_NAME='WOMAN_YES'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='부녀자'  >
+				<column_info  id='S1_column_info_17'  name='WOMAN_NO'  input_type='checkbox'  DBFIELD_NAME='WOMAN_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='부녀자아님'  >
+				<column_info  id='S1_column_info_18'  name='HOUSEHOLDER_YES'  input_type='checkbox'  DBFIELD_NAME='HOUSEHOLDER_YES'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='연말(12/31) 현재 세대주 여부'  >
+				<column_info  id='S1_column_info_19'  name='HOUSEHOLDER_NO'  input_type='checkbox'  DBFIELD_NAME='HOUSEHOLDER_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='연말(12/31) 현재 세대주 여부'  >
+				<column_info  id='S1_column_info_20'  name='HANDI_CODE'  input_type='select'  DBFIELD_NAME='HANDI_CODE'  isPK='n'  isSearchKey='n'  DATA_TYPE='2'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='y'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='장애인공제여부'  >
+				<column_info  id='S1_column_info_21'  name='HANBUMO'  input_type='checkbox'  DBFIELD_NAME='HANBUMO'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='n'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='한부모'  >
+				<column_info  id='S1_column_info_22'  name='HANBUMO_YES'  input_type='checkbox'  DBFIELD_NAME='HANBUMO_YES'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='한부모임'  >
+				<column_info  id='S1_column_info_23'  name='HANBUMO_NO'  input_type='checkbox'  DBFIELD_NAME='HANBUMO_NO'  isPK='n'  isSearchKey='n'  DATA_TYPE='4'  DEFAULT_VALUE=''  isReadOnly='n' isNull='n'  isNumber='n'  isVisible='y'  max_length='10'  isMandatory='n'  DECIMAL_POINT=''  MASK_TYPE=''  DATE_TYPE=''  isSave='n'  isFix='n'  isAutoKey='n'  isMaster='y'  ComBoValue=''  validateType='1'  Jump=''  MASTER_SHEET_NO='0'  tooltip='한부모아님'  > 
+			</screen> 
+		</DIV>
+		<form id="sender" action="" target="" method="post" style="display:none">
+			<input type="hidden" name="screenSeq" value="1">
+			<input type="hidden" name="func" value="" Onclick="TableCheckAll();">
+			<input type="hidden" name="command" value="">
+			<input type="hidden" name="masterData" value="">
+			<input type="hidden" name="initCondition" value="">
+			<input type="hidden" name="event" value="">
+			<input type="hidden" name="BoraSDef" value="">
+			<input type="hidden" name="BoraFunc" value="">
+			<input type="hidden" name="BoraPgm" value="">
+			<input type="hidden" name="BoraCurrentPage" value="">
+			<input type="hidden" name="BoraBeforePgm" value="">
+			<input type="hidden" name="BoraBeforeCondition" value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+			<input type="hidden" id="j_hiddenField" name="j_hidden" disabled value="">
+		</form>
+		
+
+		<iframe name="result" width=0 height=0 style="display:none" ></iframe>
+
+</BODY>
+</html>

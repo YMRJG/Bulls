@@ -1,0 +1,117 @@
+<%
+'########################################################################################
+'// 급여 > 급/상여계산&명세 > 급여예외처리
+'// 2020-10-12 이활성
+'// aa63_ok_i.exp
+'// 지에이 계열사우회비 처리
+'// 사우회비G, 사우회비K, 사우회비YS, 사우회비Y를 가져와서 그대로 이번달에 입력한다.
+'########################################################################################
+
+	prvYymm = chkRequest(Request("prvYymm"),"x")
+	prv_Yymm = prvYymm
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+	sqnnmb = chkRequest(Request("sqnnmb"),"x")
+	prv_Yymm = prvYymm & "-01"  
+	prv_Yymm1 = DateAdd("M",-1,prv_Yymm)
+
+	'지에이 그룹사일경우만 해당
+	If cmpCd = "C133" or cmpCd = "C134" or cmpCd = "C135" or cmpCd = "C136" or cmpCd = "C137" or cmpCd = "C138" or cmpCd = "C139" or cmpCd = "C140" then
+
+		'사우회비G, 사우회비K, 사우회비YS, 사우회비Y 
+		sDef = " select cmpcd, empcd, prvYymm, isnull(deduAmt12,1) as deduAmt12, isnull(deduAmt13,1) as deduAmt13, isnull(deduAmt14,1) as deduAmt14, isnull(deduAmt15,1) as deduAmt15 "
+		sDef = sDef & " from tbl_t_cbaf "
+		sDef = sDef & " where cmpcd in ('C133','C134','C135','C136','C137','C138','C139','C140') "
+		sDef = sDef & "   and prvyymm = '" & Left(prv_Yymm1,7) & "' AND sqnnmb = '"& sqnnmb &"' and empcd = '201309001' "
+
+		Set Rs = dbCon.Execute (sDef)
+'Response.write prv_Yymm &"^"& prv_Yymm1  &"<br>"& sDef &"^"& Rs.recordcount & "<br><br>"
+'Response.end
+
+		'전달자료가 없다면
+		'If Rs.eof Or Rs.recordcount < 30 then
+		If Rs.eof then
+	%>
+				<script language="javascript">
+					alert("해당월의 자료가 존재하지 않습니다.");
+				</script>
+	<%		
+
+		'전달사우회의자료가 있다면 처리
+		Else
+				
+			Do While Not Rs.eof 
+				
+				sDef = " "
+				sDef = sDef & " select isnull(deduAmt12,1) as deduAmt12, isnull(deduAmt13,1) as deduAmt13, isnull(deduAmt14,1) as deduAmt14, isnull(deduAmt15,1) as deduAmt15 "
+				sDef = sDef & " from tbl_t_cbaf "
+				sDef = sDef & " where cmpCd = '"& Rs("cmpCd") &"' and empCd = '"& Rs("empCd") &"' and prvyymm = '" & Left(prv_Yymm,7) & "' AND sqnnmb = '"& sqnnmb &"'  and empcd = '201309001' "
+'response.write sDef & "<br>"
+'Response.End 
+
+				Set Rs1 = dbCon.Execute (sDef)
+				
+				'해당달에 자료가 없다면
+				If Rs1.eof Then
+					sDef = " "
+					sDef = sDef & " Insert into tbl_t_cbaf (cmpCd, prvYymm, sqnNmb, empCd, prvAmt1, prvAmt2, prvAmt3, prvAmt4, prvAmt5, prvAmt6, prvAmt7,"
+					sDef = sDef & " prvAmt8, prvAmt9, prvAmt10, prvAmt11, prvAmt12, prvAmt13, prvAmt14, prvAmt15, prvAmt16, prvAmt17, prvAmt18,"
+					sDef = sDef & " prvAmt19, prvAmt20, prvAmt21, prvAmt22, prvAmt23, prvAmt24, prvAmt25, prvAmt26, prvAmt27, prvAmt28, prvAmt29, prvAmt30,"
+					sDef = sDef & " deduAmt1, deduAmt2, deduAmt3, deduAmt4, deduAmt5, deduAmt6, deduAmt7, deduAmt8, deduAmt9, deduAmt10,"
+					sDef = sDef & " deduAmt11, deduAmt12, deduAmt13, deduAmt14, deduAmt15, deduAmt16, deduAmt17, deduAmt18, deduAmt19, deduAmt20,"
+					sDef = sDef & " deduAmt21, deduAmt22, deduAmt23, deduAmt24, deduAmt25, deduAmt26, deduAmt27, deduAmt28, deduAmt29, deduAmt30," 
+					sDef = sDef & " prv_Detail, dedu_Detail, Etc_TF_Amt, Ngt_Wrk_TF_Amt, Frgn_TF_Amt, No_Pay_Amt, No_Stan_Amt, NO_RETURN_TF_AMT,"
+					sDef = sDef & " UPBRING_TF_AMT, prvDtType, RD_TF_AMT, SCHOOL_TF_AMT, wrker, wrkTime) "
+	
+					sDef = sDef & " values ('"& Rs("cmpCd") &"','"& Left(prv_Yymm,7) &"','"& sqnnmb &"','"& Rs("empCd") &"',1, 1, 1, 1, 1, 1, 1,"
+					sDef = sDef & " 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,"
+					sDef = sDef & " 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,"
+					sDef = sDef & " 1, 1, 1, 1, 1, 1, 1, 1, 1, 1," 
+					sDef = sDef & " 1,"& Rs("deduAmt12") & ","& Rs("deduAmt13") & ","& Rs("deduAmt14") & ","& Rs("deduAmt15") & ", 1, 1, 1, 1, 1," 
+					sDef = sDef & " 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,"
+					sDef = sDef & " '', '', 1, 1, 1, 1, 1, 1," 
+					sDef = sDef & " 1, '', 1, 1, '', getdate() )"
+
+				'해당월에 자료가 있다면  
+				Else
+					sDef = " "
+					sDef = sDef & " UPDATE tbl_t_cbaf "
+					sDef = sDef & "    SET deduAmt12 = '"& Rs("deduAmt12") &"', deduAmt13 = '"& Rs("deduAmt13") &"', "
+					sDef = sDef & "        deduAmt14 = '"& Rs("deduAmt14") &"', deduAmt15 = '"& Rs("deduAmt15") &"' "
+					sDef = sDef & " WHERE cmpCd = '"& Rs("cmpCd") &"' and empCd = '"& Rs("empCd") &"' and prvYymm = '"& Left(prv_Yymm,7) &"' "
+				End If
+
+				'Response.write sDef & "<br><br><br>"
+				Dbcon.Execute (sDef)
+	
+				Set Rs1 = Nothing
+				Rs.MoveNext
+			loop
+'Response.End 
+		%>
+			<script language="javascript">
+				alert("사우회비가 저장되었습니다.");
+			</script>
+		<%			
+		End If
+
+		Set Rs = Nothing
+
+	'지에이그룹사가 아니면 해당없음	
+	Else
+		%>
+			<script language="javascript">
+				alert("사우회비 저장은 지에이계열회사만 사용할수 있습니다.");
+			</script>
+		<%		
+	End If 
+%>
+<form name="form" action="aa60.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="prvYymm" value="<%=prvYymm%>">
+<input type="hidden" name="sqnnmb" value="<%=sqnnmb%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

@@ -1,0 +1,182 @@
+<%
+'###########################################################################
+'// 화면명 : 기본설정 > 기초코드중분류
+'// 최초작성일자 : 2020-11-16
+'// 화면번호 : aa74_i.kmf
+'// 설명 : 기초코드 중분류 등록화면
+'// 작성자 : 박태준
+'###########################################################################
+if page = "" then
+	page =1
+end if
+%>
+<!--#include virtual="/include/lgCommon.html" -->
+
+<script language="javascript">
+	function Row_Save(){
+		if(sform.lrgCd.value == "") {
+			alert("코드는 필수입력 항목입니다.");
+			sform.lrgCd.focus();
+			return;
+		}
+
+		if(sform.lrgNm.value == "") {
+			alert("코드명은 필수입력 항목입니다.");
+			sform.lrgNm.focus();
+			return;
+		}
+
+		if(confirm("중분류를 저장 하시겠습니까?")) {
+			sform.Process.value = "Save";
+			sform.action = "aa74_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			sform.Process.value = "Delete";
+			sform.action = "aa74_ok.kmf";
+			sform.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		sform.action = "aa74.kmf";
+		sform.submit();
+	}
+ 
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기초코드중분류 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">기초코드중분류</li>
+      </ol>
+   </section>
+
+	<form name="sform" name="aa74.kmf" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa74.kmf">기초코드중분류</a></span></li>
+					<li class=""><span><a class="tab" href="aa75.kmf">기초코등록</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<h2 class="page-header">*중분류관리</h2>
+				<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;"> 
+						</colgroup>
+						<tbody>
+						<tr align="center">
+							<th><span style="font-weight: 400">중분류 코드</span></th>
+							<td class="text-left">
+								<b>&nbsp;<input size="4" class=input_s name="lrgCd" value="<%=lrgCd%>"></b>
+							</td>
+							<th><span style="font-weight: 400">중분류 코드명</span></th>
+							<td class="text-left">
+								<b>&nbsp;<input size="16" class=input_s name="lrgNm" value="<%=lrgNm%>" ></b>
+							</td>				
+						</tr>
+						
+					</table>
+				</div>
+				<br>
+				<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;"> 
+						</colgroup>
+						<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400">코드</span></th>						
+								<th><span style="font-weight: 400">코드명</span></th>						
+							</tr>
+	<%
+							sDef = " select "
+							sDef = sDef & "		lrgCd, lrgNm " 
+							sDef = sDef & " from tbl_m_hada_div "
+							sDef = sDef & " where ( cmpCd = '" & cmpCd & "' or cmpCd = 'pubc' ) "
+							sDef = sDef & " and use_yn = 'Y' "
+							sDef = sDef & " order by lrgNm asc "
+
+							Set Rs1 = Dbcon.Execute (sDef)
+	 
+							If Rs1.EOF and Rs1.BOF Then
+	%>
+								<tr>
+									<td class="text-center" colspan="12">자료가 없습니다.</td>
+								</tr>
+	<% 
+							Else
+
+								Totalpage = Rs1.pageCount
+								Rs1.absolutepage = page
+
+								i = 1
+
+								While Not Rs1.EOF and i <= Rs1.pageSize
+													
+	%>
+									<tr>
+										<td class="text-center"><%=Rs1("lrgCd")%></td>
+										<td class="text-center"><%=Rs1("lrgNm")%></td>									 
+									</tr>
+			<%
+									Rs1.MoveNext
+
+									i = i + 1
+
+								Wend
+							End If
+				
+							'Set Rs = Rs.NextRecordSet
+							'TotalPage = Rs("PageCount")				
+							
+							Rs1.Close
+							Set Rs1 = Nothing
+
+			%>
+						</tbody>
+					</table>
+				</div> 
+				<input type="hidden" name="Process" value="<%=Process%>">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>	
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

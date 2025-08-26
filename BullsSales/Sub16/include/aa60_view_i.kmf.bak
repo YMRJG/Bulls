@@ -1,0 +1,407 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+yymm=request("yymm")
+If yymm="" Then
+	yymm=Left(Date(),7)
+End If
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<script type="text/javascript" src="https://openapi.map.naver.com/openapi/v3/maps.js?ncpClientId=gve6valrt7&submodules=geocoder"></script>
+<Script Language = "Javascript">
+function goPage(url) {
+form.action=url;
+form.submit();
+}
+function goClear(url) {
+form.empCd.value="";
+form.action=url;
+form.submit();
+}
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<%
+startDay = Request("startDay")
+If startDay = "" Then
+startDay = Date()
+End If
+endDay = Request("endDay")
+If endDay = "" Then
+endDay = Date()
+End If
+dept = Request("dept")
+empCd=request("empCd1")
+'If empCd="" Then
+'empCd=request("empCd")
+'End if
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa22_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>출퇴근 이력 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">출퇴근관리</a></li>
+        <li class="active">출퇴근 현황</li>
+      </ol>
+    </section>
+
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-danger">
+<!--내용-->
+				<form name='form' action = "aaF60_view.kmf" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+
+   <!--###############################################################################################################################-->
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+					<form name="sform" id="sform" action="" method="post" accept-charset="utf-8">
+					<input type="hidden" name="Process" id="Process" value="Save">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="empCd" value="<%=empCd%>">
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td>
+<input size="12" name="yymm" id="yymm" value="<%=yymm%>" maxlength="7" >&nbsp;<input type="button" id="btn_yymm" value="" />							  
+							  </td>
+							   </td>
+							   <th>성명</th>
+							   <td><input type="text" name="nmKrn" value="<%=nmKrn%>"></td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF60_list.kmf');">이전목록</a>
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF60_view.kmf');">조회</a>
+            </div>
+
+<!--###############################################################################################################################-->
+            <div class="box-body table-responsive no-padding">
+	
+	<table  class="table table-bordered table-striped">
+		<tr>
+			<th align="center">일자</th>
+			<th align="center">차수</th>
+			<th align="center">매장</th>
+			<th align="center">지도</th>
+			<th align="center">출근</th>
+			<th align="center">퇴근</th>
+			<!--<th align="center">근무시간</th>-->
+			<th style="text-align:center;">입력방법</th>
+		</tr>
+<%
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " a.empCd									as	empCd1 "
+		sDef = sDef & " ,a.cmpCd								as	cmpCd "
+		sDef = sDef & " ,max(a.nmKrn)							as	strNm "
+		sDef = sDef & " ,max(c.latitude)						as	latitude "
+		sDef = sDef & " ,max(c.longitude)						as	longitude "
+		sDef = sDef & " ,min(isnull(c.gngHour,''))				as	gngHour "
+		sDef = sDef & " ,max(isnull(c.qtngTime,''))				as	qtngTime "
+		sDef = sDef & " ,max(isnull(c.gngOut,''))				as	gngOut "
+		sDef = sDef & " ,max(isnull(c.rtrn,''))					as	rtrn "
+		sDef = sDef & " ,isnull(c.wrkToday,'')					as	wrkToday "
+		sDef = sDef & " ,isnull(c.seq,'')						as	seq "
+		sDef = sDef & " ,max(b.cmpGngHour)						as	cmpGngHour "
+		sDef = sDef & " ,max(b.cmpQtngHour)						as	cmpQtngHour "
+		'sDef = sDef & " , max(Case When datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) >='4' then datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) -1 else datediff(MINUTE,isnull(gnghour,''),isnull(qtngTime,'')) end) as	wrkTime "
+		sDef = sDef & " ,max(C.crtMng)							as	crtMng "
+		sDef = sDef & " ,max(e.scmpNm)							as	scmpNm "
+		sDef = sDef & " From tbl_t_baab a "
+		sDef = sDef & " Left Outer Join absnAndTrdn c on a.cmpCd = c.cmpCd and a.empCd = c.empCd "
+		sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+		sDef = sDef & " Left Outer Join tbl_m_haah e on a.cmpCd = e.cmpCd and c.scmpCd=e.scmpCd "
+		sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+
+	
+	sDef = sDef & " And left(c.wrkToday,7) = '"& yymm &"'"
+	'If dept <> "" Then
+	'sDef = sDef & " And A.dprCd = '"& dept &"'"
+	'End If
+	sDef = sDef & " And a.empCd = '"& empCd &"'"
+	sDef = sDef & " group by a.cmpCd,a.empCd,c.wrkToday,c.seq"
+	sDef = sDef & " order by wrkToday desc "
+	'If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+	'Response.write sDef
+	'Response.end
+	'End if
+	Set Rs = Dbcon.Execute(sDef)
+	
+
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="12">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		RowCnt=1
+			While Not Rs.EOF
+			 If Rs("crtMng") = "Y" Then
+			 emethod="자동생성"
+			 Else
+			 emethod="센싱"
+			 End If
+
+			'wrkTime=Rs("wrkTime")
+			If wrkTime < 0 then
+			wrkTime = 0
+			wrkHour = 0
+			wrkMin = 0
+			else
+			wrkHour = Fix(wrkTime / 60)
+				If CInt(wrkHour) >= 4 Then
+					wrkHour = CInt(wrkHour) -1
+				End if
+			wrkMin = CInt(wrkTime Mod 60)
+				If wrkMin > 30 Then
+					wrkHour = CInt(wrkHour) + 1
+				End if
+			End If
+
+%>
+		<tr >
+			<input type="hidden" name = 'RowCnt' value=<%=rowCnt%>/>
+			<input type='hidden' name='empCd1' value="<%=Rs("empCd1")%>"/>
+			<input type='hidden' name='cmpCd' value="<%=Rs("cmpCd")%>"/>
+			<input type='hidden' name ='wrkToday2' value="<%=Rs("wrkToday")%>"/>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("wrkToday")%>');">
+			<%=Rs("wrkToday")%></td>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("wrkToday")%>');">
+			<%=Rs("seq")%></td>
+			<%If Rs("scmpNm")<>"" then%>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("scmpNm")%></td>
+			<%else%>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("longitude")%>/<%=Rs("latitude")%></td>
+			<%End if%>
+			<td>
+			<input type="button" class="btn bg-purple"  data-toggle="modal" data-target="#modal-upload" onclick="goMap('<%=Rs("latitude")%>','<%=Rs("longitude")%>');" value="지도보기">
+			</td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("gngHour")%>
+				</div>
+			  </div>
+			</td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("qtngTime")%>
+				</div>
+			  </div>
+			</td>
+			<!--
+			<td align="center">
+              <div class="form-group">
+                <div class="input-group"><%=wrkHour%></div>
+			  </div>
+			</td>
+			-->
+			<td align="center">
+              <div class="form-group">
+                <div class="input-group"><%=emethod%></div>
+			  </div>
+			</td>
+		</tr>
+
+<%
+				
+				Rs.MoveNext
+				RowCnt = RowCnt + 1
+	
+			Wend
+		End If
+		
+		Rs.Close
+		Set Rs = Nothing
+%>
+</table>
+</form>
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+
+
+<!-- jQuery 3 -->
+<script src="/AL/bower_components/jquery/dist/jquery.min.js"></script>
+<!-- Bootstrap 3.3.7 -->
+<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- FastClick -->
+<script src="/AL/bower_components/fastclick/lib/fastclick.js"></script>
+<!-- AdminLTE App -->
+<script src="/AL/dist/js/adminlte.min.js"></script>
+<!-- AdminLTE for demo purposes -->
+<script src="/AL/dist/js/demo.js"></script>
+
+<div class="modal fade" id="modal-upload" style="margin-top:100px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">지도보기</h4>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+		  <span id="mapContent"></span>
+		  </div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-right" data-dismiss="modal">닫기</button>
+		<!--<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>-->
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#yymm').monthpicker(options);
+
+   $('#btn_yymm').bind('click', function () {
+      $('#yymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_yymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+
+ <script type="text/javascript">
+
+	function goMap(lati,longi){
+
+	   //var param = $("form[name=form]").serialize();
+	   param="latitude="+lati+"&longitude="+longi;
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/common_Files/mapView.html",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#mapContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+
+	  
+
+	}
+
+</script>

@@ -1,0 +1,167 @@
+<script language="javascript">
+function goPage(val){
+	sform.action=val;
+	sform.submit();
+}
+function Row_New(f) {
+	if(confirm("사업장을 신규 입력하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = "";
+		//sform.divCd.value = f;
+		sform.action = "aa20_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//sform.tbubCd.value = bubCd;
+	sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.kmf";
+	sform.submit();
+}
+</script>
+<%
+bubCd=request("bubCd")
+schfctNm=request("schfctNm")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업장관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">사업장관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa20.kmf" method="post">
+   <input type="hidden" name="fctCd"  value="">
+   <section class="content">
+  	<!--<div class="row">
+        <div class="col-xs-12">
+
+    
+          <div class="box box-info">
+            <div class="box-header with-border">
+              
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+            </div>
+            <div class="box-body">
+              <div class="table-responsive">
+
+						<table class="table table-bordered">
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:34%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사업장명</th>
+							  <td><input type="text" class="form-control" id="tfctCd" name="fctCd" value="<%=fctCd%>"></td>
+							  <th colspan="2"> <a href="javascript:void(0)" class="btn btn-default btn-flat pull-right" onclick="goClear();">초기화</a><a href="javascript:void(0)" class="btn btn-info btn-flat pull-left" onclick="goPage('aa20.kmf');">조회</a>
+							</th>
+							 
+							</tr>
+							</tbody>
+						</table>
+				</div>
+			</div>
+            <div class="box-footer clearfix">
+             
+            </div>
+		  </div>
+		</div>
+	  </div>-->
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub09aa20" class="table table-bordered">
+							
+							<thead>
+								<tr>
+									<th>사업장코드</th>
+									<th>사업장명</th>
+									<th>사업자등록번호</th>
+									<th>대표자</th>
+									<th>아파트형태</th>
+									<th>법인명</th>
+								</tr>
+							</thead>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+ 
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>
+<script>
+  $(function () {
+    $('#sub09aa20').DataTable({
+        "ajax": "/data/sub09aa20_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

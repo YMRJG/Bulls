@@ -1,0 +1,710 @@
+
+<%
+	If Request("Page") = "" Then 
+		Page = 1  '넘어온 페이지 값이 없으면 현재 페이지에 1을 넣어준다
+	Else
+		Page = CInt(Request("Page")) '넘어온 페이지 값이 있으면 현재 페이지에 그 값을 사용
+	End If
+%>
+<script language="javascript">
+
+ // 이전 페이지
+function Prev_Page(Page){
+	if (Page < 1) {
+		sform.Page.value = 1;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+// 다음 페이지
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(sform.TotalPage.value)){
+		sform.Page.value = sform.TotalPage.value;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+// 선택 페이지
+function Go_Page(Page){
+	sform.Page.value = Page;
+	sform.submit();
+}
+
+// 페이지 초기화 재귀 Submit
+function Init_Page_Submit() {
+//alert('bb');
+	 
+	sform.Page.value = "";
+	sform.Work_State.checked = false;
+	//sform.fctCd.value = '';
+	sform.submit();
+}
+function Init_Page_Submit1(val) {
+
+	 
+	sform.Page.value = "";
+	sform.Work_State.checked = false;
+	//sform.fctCd.value = '';
+	//setCookie("fctCd", val, 30);
+	sform.submit();
+}
+
+function goPage(val){
+	//sform.fctCd.value=val1;
+	sform.action=val;
+	sform.submit();
+}
+function goClear(val){
+	sform.fctCd.value="";
+	sform.action=val;
+	sform.submit();
+}
+function Row_New1(event) {
+alert(event.KeyCode);
+if (e.KeyCode==13)
+{
+	if (sform.arDate.value=="")
+	{
+	alert("일자를 등록하세요!!");
+	sform.arDate.focus();
+	return false;
+	}
+	if (sform.scmpCd.value=="")
+	{
+	alert("담당매장을 등록하세요!!");
+	sform.scmpCd.focus();
+	return false;
+	}
+
+	if(confirm("Call계획을 등록하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = f;
+		//sform.divCd.value = f;
+		sform.action = "aa11_write_ok.exp";
+		sform.submit();
+	}
+	return;
+}
+}
+function Row_New() {
+if (sform.arDate.value=="")
+{
+alert("일자를 등록하세요!!");
+sform.arDate.focus();
+return false;
+}
+if (sform.scmpCd.value=="")
+{
+alert("담당매장을 등록하세요!!");
+sform.scmpCd.focus();
+return false;
+}
+
+	if(confirm("Call계획을 등록하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = f;
+		//sform.divCd.value = f;
+		sform.action = "aa11_write_ok.exp";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//sform.tbubCd.value = bubCd;
+	sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.exp";
+	sform.submit();
+}
+function go_edit(psf,pst,rank,tc) {
+	//alert('aa');
+	//sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.Process.value="Save";
+	sform.ppsf.value=psf;
+	sform.ppst.value=pst;
+	sform.rrank.value=rank;
+	sform.totCnt.value=tc;
+	sform.action = "aa11.exp";
+	sform.submit();
+}
+function go_del(psf,pst,rank,psfNm,pstNm,rankNm,totcnt) {
+	//alert(psf);
+	//sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	if (confirm(psfNm+"/"+pstNm+"/"+rankNm+"을 정말 삭제 하시겠습니까?"))
+	{
+		sform.Process.value="Delete";
+		sform.ppsf.value=psf;
+		sform.ppst.value=pst;
+		sform.rrank.value=rank;
+		sform.totCnt.value=totcnt;
+		sform.action = "aa11_ok.exp";
+		sform.submit();
+	} else {
+		return false;
+	}
+}
+function goNext(val) {
+if (val=='1')
+{
+sform.scmpCd.focus();
+}
+if (val=='2')
+{
+sform.memo.focus();
+}
+}
+function Row_upload(idx,vloop) {
+var fileCheck = $('#file').val();
+if(!fileCheck){
+        alert("파일을 첨부해 주세요");
+        return false;
+}
+
+	var msg="파일을 업로드 하시겠습니까?";
+	if (!confirm(msg))
+	{
+		return false;
+	} else {
+		//alert($("#file"+vloop).val());
+		document.sform.encoding = "multipart/form-data";
+		document.sform.action="callplan_up_ok.exp";
+		document.sform.submit();
+	}
+}
+function chgChannel(val) {
+		
+	   param="channel="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/scmpInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#scmpInc").html(data) ;
+				//document.Nform.action="aa31.kmf";
+				//document.Nform.submit();
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+</script>
+<%
+arDate=request("arDate")
+If arDate="" Then
+arDate=Date()
+End If
+
+fDate=request("fDate")
+tDate=request("tDate")
+If fDate="" Then
+fDate=Date()
+End if
+If tDate="" Then
+tDate=Date()
+End if
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>Call 계획 등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">call 계획 등록</li>
+      </ol>
+   </section>
+
+<form name="sform" method="post" id="form" action = "aa11.exp">
+<input type="hidden" name="Process" value="Save">
+<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+<input type="hidden" name="Page" value="<%=Page%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+							<table class="table table-striped">
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td>
+<input size="12" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off"> ~ <input size="12" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">
+</td>
+							  <th>매니저명</th>
+							  <td><input id="manager1" name="manager1" value="<%=manager1%>" readonly class="form-control"></td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa11.exp');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa11.exp');">초기화</a>&nbsp;&nbsp;&nbsp;&nbsp;
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+							<table class="table table-borderd table-striped">
+							<thead>
+								<tr align="center">
+									<th>방문일자&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>채널&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>방문매장&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>근무상태&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>특이사항&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td >
+										<div class="form-group" style="margin: auto 0;">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="arDate" id="arDate" maxlength="10" value="<%=arDate%>" autocomplete="off"  onKeypress="javascript:goNext('1');">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+									</td>
+									<td >
+										  <select class="form-control pull-right select2" id="channel" name="channel" onchange="chgChannel(this.value)">
+
+										  </select>
+									</td>
+									<td>
+									<%If scmpCd="" then%>
+													  <select multiple="multiple" class="form-control" name="scmpCd" id="scmpInc">
+													  </select>
+									<%else%>
+													<%
+													sDef = ""
+													sDef = sDef & "	Select "
+													sDef = sDef & "			 a.scmpCd,b.scmpNm "
+													sDef = sDef & "	From "
+													sDef = sDef & " 		tbl_t_damdang a left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+													sDef = sDef & "	Where "
+													sDef = sDef & "			a.cmpCd = 'C107' and	a.empCd = '"&session("empCd")&"'"
+													Set Rs = dbcon.execute(sDef)
+													%>
+													  <select multiple="multiple" class="form-control" name="scmpCd" id="scmpInc">
+														 <option value="">매장을 선택 하세요</option>
+														 <%
+														 Do Until Rs.eof
+														 %>
+														  <option value="<%=Rs("scmpCd")%>"><%=Rs("scmpNm")%></option>
+														<%
+														Rs.movenext
+														Loop
+														Rs.close
+														Set Rs = nothing
+														%>
+													  </select>
+									<%End if%>
+									</td>
+									<td>
+										<select name="workPatten" class="form-control">
+											<option value="근무" >근무</option>
+											<option value="연차" >연차</option>
+											<option value="경조" >경조</option>
+											<option value="결근" >결근</option>
+											<option value="비번" >비번</option>
+											<option value="조퇴" >조퇴</option>
+											<option value="휴무" >휴무</option>
+										</select>
+									</td>
+									<td><input type="text" class="form-control" name="memo" id="memo" value=""></td>
+
+								</tr>
+								</tbody>
+							</table>
+						</div>
+		  <div class="box-footer">
+<button type="button" class="btn btn-primary pull-left" onclick="javascript:Row_New();">Call 등록</button>
+		  </div>
+          <div class="box-body table-responsive">
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+
+sDef=""
+sDef=sDef&" select a.*,b.scmpNm "
+sDef=sDef&" from tbl_t_planbulls a "
+sDef=sDef&" left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+sDef=sDef&" and a.empCd='"&session("empCd")&"' "
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+If fDate<>"" And tDate<>"" Then
+	sDef = sDef & " And a.arDate between '"&fDate&"' and '"&tDate&"'"
+End if
+sDef=sDef&" order by a.arDate desc,a.seq desc;"
+'Response.write sDef
+		Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+		Rs.PageSize = 100
+		Rs.Open sDef,Dbcon,1
+
+%>
+							<table class="table table-borderd table-striped">
+								<tr align="center">
+									<th>일자&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>방문매장&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>순번&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>근무상태&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>특이사항&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+								</tr>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+		TotalPage = Rs.PageCount
+		Rs.absolutepage = Page
+		j = 0
+
+While Not Rs.EOF and j < Rs.PageSize
+%>
+								<tr>
+									<td><%=Rs("arDate")%></td>
+									<td><%=Rs("scmpNm")%></td>
+									<td><%=Rs("seq")%></td>
+									<td><%=Rs("workPatten")%></td>
+									<td><%=Rs("memo")%></td>
+								</tr>
+<%
+
+	j = j + 1
+	Rs.MoveNext
+wEnd 
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+							</table>
+
+
+				</div>
+					
+<!--paging begin --> 
+<div class="pagination mt20" title="페이지 수 매기기">
+	<span class="control">
+		<!--<span class="m first" title="맨앞 페이지"><a href="#"><i class="ic">«</i></a></span>-->
+		<span class="m prev" title="이전 페이지">
+			<% If CInt(Page) > 1 Then %>
+				<a href="javascript:Prev_Page('<%=Page-1%>');"><i class="ic">‹</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">‹</i></a>
+			<% End If %>
+		</span>
+	</span>
+
+	<span class="pages">
+		<%
+		If CInt(Page) / 5 < 1 Then
+			i = 1
+			Page_Limit = 5
+		Else
+			i = (CInt(Page) \ 5) * 5
+			Page_Limit = ((CInt(Page) \ 5) + 1) * 5
+		End If	
+
+		While i <= TotalPage and i <= Page_Limit
+			If i = CInt(Page) Then
+		%>
+			<span class="m on"><a href="#"><%Response.write i %></a></span>
+		<%
+			Else
+		%>
+			<span class="m"><%Response.write "<a href=javascript:Go_Page('" & i & "');>"&i&"</a>"%></span>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+		
+		<!--<span class="m on"><a title="현재 1 페이지">1</a></span>
+		<span class="m"><a href="#" title="2 페이지">2</a></span>-->
+		
+	</span>
+
+	<span class="control">
+		<span class="m next" title="다음 페이지">
+			<%If CInt(Page) < CInt(TotalPage) Then %>
+				<a href="javascript:Next_Page('<%=Page+1%>');"><i class="ic">›</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">›</i></a>
+			<% End if%>
+		</span>
+		<!--<span class="m last" title="맨끝 페이지"><a href="#"><i class="ic">»</i></a></span>-->
+	</span>
+<!--paging end --> 
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-default pull-left" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<!--<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>-->
+				</div>
+			</div><!--<div class="box">-->
+
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include file="modals.html"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script src="/AL/bower_components/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#yymm').monthpicker(options);
+
+   $('#btn_yymm').bind('click', function () {
+      $('#yymm').monthpicker('show');
+   });
+
+</script>
+<script type="text/javascript">	 
+  /*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#arDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  autoclose: true,
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  autoclose: true,
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  autoclose: true,
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_tyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+<script>
+$( function() {
+/*script function*/
+$("#memo").keyup(function(event){
+    if(event.keyCode == 13){
+       Row_New();
+    }
+});
+
+});
+</script>
+
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>
+
+<script>
+	$("#channel").select2({
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널을 먼저 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

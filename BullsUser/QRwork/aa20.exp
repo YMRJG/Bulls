@@ -1,0 +1,263 @@
+<!--#include file="head.exp"-->
+
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+
+<!--header===========================================================================================================================================-->
+<!--#include file="header.exp"-->
+<!--header===========================================================================================================================================-->
+
+<!--leftmenu===========================================================================================================================================-->
+<!--#include file="aside.exp"-->
+<!--leftmenu===========================================================================================================================================-->
+
+<%'#######################내용 시작###########################%>
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<%
+wrkToday = Request("wrkToday")
+If wrkToday = "" Then
+wrkToday = Date()
+End If
+dept = Request("dept")
+empCd=session("empCd")
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa20_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>출퇴근 이력 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">출퇴근</a></li>
+        <li class="active">출퇴근 현황</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-danger">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+				<form name='form' action = "aa20.exp" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+	
+	<table  class="table table-bordered table-striped">
+		<tr>
+			<th align="center">일자</th>
+			<th align="center">업장</th>
+			<th align="center">출근</th>
+			<th align="center">퇴근</th>
+			<th align="center">근무시간</th>
+		</tr>
+<%
+
+	sDef = ""
+	sDef = sDef & " Select top 10 "
+	sDef = sDef & " a.hand_phone								as	empCd1 "
+	sDef = sDef & " ,a.nmKrn							as	strNm "
+	sDef = sDef & " ,isnull(c.gngHour,'')				as	gngHour "
+	sDef = sDef & " ,isnull(c.qtngTime,'')				as	qtngTime "
+	sDef = sDef & " ,isnull(c.gngOut,'')				as	gngOut "
+	sDef = sDef & " ,isnull(c.rtrn,'')					as	rtrn "
+	sDef = sDef & " ,isnull(c.wrkToday,'')				as	wrkToday "
+	sDef = sDef & " ,b.cmpGngHour						as	cmpGngHour "
+	sDef = sDef & " ,b.cmpQtngHour						as	cmpQtngHour "
+	'-- 휴게시간 단위
+	sDef = sDef & " , Case When Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >='540' then '60' "
+	sDef = sDef & " When Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >='270' then '30' "
+	sDef = sDef & "  else '0' end as breaktime_M "
+	'-- 총근로시간 날바뀔때 체크
+	sDef = sDef & " , Case When Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >='540' then Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) - 60 End When Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) End >= '270' then Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) - 30 End When isnull(gnghour,'') = '' then 0 else Case When c.wrkToday = c.wrkToday2 Then datediff(MINUTE,gngHour,qtngTime) Else datediff(MINUTE,gngHour,'23:59') + datediff(MINUTE, '00:00', qtngTime) end end as wrkTime "
+	sDef = sDef & " ,C.crtMng							as	crtMng "
+	sDef = sDef & " ,e.scmpNm							as	scmpNm "
+	sDef = sDef & " FROM tbl_t_imsi a"
+	sDef = sDef & " Left Outer Join absnAndTrdn_imsi c on a.hand_phone = c.empCd "
+	sDef = sDef & " Left Outer Join tbl_m_haab b on c.cmpCd = b.cmpCd "
+	sDef = sDef & " Left Outer Join tbl_m_haae e on c.cmpCd = e.cmpCd and c.scmpCd=e.scmpCd "
+	sDef = sDef & " Where c.cmpCd = '" & session("cmpCd") & "'"
+	sDef = sDef & " And a.idNmb1 = '" & session("idNmb1") & "'"
+	sDef = sDef & " And a.hand_phone = '"& session("empCd") &"'"
+	sDef = sDef & " order by wrkToday desc "
+
+	If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+	'Response.write "aa" & sDef
+	'Response.end
+	End if
+	Set Rs = Dbcon.Execute(sDef)
+	
+
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="5">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		RowCnt=1
+			While Not Rs.EOF
+			If Rs("qtngTime") <> "" And Not(IsNull(Rs("qtngTime"))) Then
+			ttwt_m = Rs("wrkTime") - Rs("breaktime_M")
+			ttwt_h = FormatNumber(ttwt_m/60,0)
+			Else
+			ttwt_h = ""
+			End If 
+%>
+		<tr >
+			<input type="hidden" name = 'RowCnt' value=<%=rowCnt%>/>
+			<input type='hidden' name='empCd1' value="<%=Rs("empCd1")%>"/>
+			<input type='hidden' name ='wrkToday2' value="<%=Rs("wrkToday")%>"/>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("wrkToday")%>');">
+			<%=Rs("wrkToday")%></td>
+			<td style='cursor:pointer;<%If Rs("crtMng") = "Y" Then Response.write "color:#58AA52;font-weight:900" End If%>' 1onclick = "javascript:golist('<%=Rs("empCd1")%>');"><%=Rs("scmpNm")%></td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("gngHour")%>
+				</div>
+			  </div>
+			</td>
+			<td>
+              <div class="form-group">
+                <div class="input-group">
+			<%=Rs("qtngTime")%>
+				</div>
+			  </div>
+			</td>
+			<td align="center">
+              <div class="form-group">
+                <div class="input-group"><%=ttwt_h%></div>
+			  </div>
+			</td>
+		</tr>
+<%
+				Rs.MoveNext
+				RowCnt = RowCnt + 1
+	
+			Wend
+		End If
+		
+		Rs.Close
+		Set Rs = Nothing
+%>
+</table>
+</form>
+			</div><!--box-body-->
+			<div class="box-body text-center">
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+
+<%
+'#######################내용 끝###########################
+%>
+
+<!--#include file="footer.exp"-->
+
+</div> <!--leftmenu /wrap -->
+
+<!--#include file="tail.exp"-->

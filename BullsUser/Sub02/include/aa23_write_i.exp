@@ -1,0 +1,761 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim Mode
+   If Request("Mode") <> "" then
+       Mode = Request("Mode")
+   else
+       Mode = "0"
+   end if    
+   
+   Dim intForumID 
+   if Trim(Request("ForumID")) <> "" then
+       intForumID = Request("ForumID")
+   else
+	   intForumID = "0" '대분류
+   end If
+	boardCd = request("boardCd")
+	BoardName =  Request("BoardName")
+
+
+'Response.write pcity &"<--" 
+%>
+<script>
+// html5의 Canvas를 사용해서 이미지 리사이징이 가능한지 판별하는 메소드
+//function isImageResizable() {
+//	var isCanvasUsable = !!document.createElement('canvas').getContext;
+//	var isLowerIE = false;
+//
+//	if($.browser.msie) {
+//		if($.browser.version < 10) {	// IE9은 Canvas는 쓸 수 있지만 file input에서 file Object를 가져오지 못해 제외
+//			isLowerIE = true;
+//		}
+//	}
+//
+//	return isCanvasUsable && !isLowerIE;
+//}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//시작
+function goPage(url) {
+	if (confirm("목록으로 나가시겠습니까?"))
+	{
+		location.href=url;
+	} else {
+		return false;
+	}
+}
+$(function() {
+
+	function showLoadingBar() { 
+		var maskHeight = $(document).height(); 
+		var maskWidth = window.document.body.clientWidth; 
+		var mask = "<div id='mask' style='position:absolute; z-index:9000; background-color:#000000; display:none; left:0; top:0;'></div>"; 
+		var loadingImg = ''; 
+		loadingImg += "<div id='loadingImg' style='position:absolute; left:50%; top:40%; display:none; z-index:10000;'>"; 
+		loadingImg += " <img src='/img/loading.gif'/>"; 
+		loadingImg += "</div>"; $('body').append(mask).append(loadingImg); 
+		$('#mask').css({ 'width' : maskWidth , 'height': maskHeight , 'opacity' : '0.3' }); 
+		$('#mask').show(); 
+		$('#loadingImg').show(); 
+	}
+
+	function hideLoadingBar() { 
+		$('#mask, #loadingImg').hide(); 
+		$('#mask, #loadingImg').remove(); 
+	}
+
+	function rand(min, max) {
+	  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// fileInput Object에 값이 변경될 때
+		$("#selectBtn1").click(function(){
+
+	//alert($("#tscmpNm").val());
+	
+			// 이미지 리사이즈 가능한 브라우져가 아니라면 일반적인 업로드로...
+		//1번 자사현황
+		if ($("#tscmpCd").val()== null && $("#tscmpNm").val()=="")
+		{
+			alert("매장정보를 입력 하셔야 합니다.");
+			return false;
+		}
+		var jnoimg ="";
+		var tnoimg ="";
+		var pnoimg ="";
+		var snoimg ="";
+		var cnoimg ="";
+		//alert($("#jfilename").val());
+		if ($("#jfilename").val() == "" && $("#jfilename1").val() == "" && $("#jfilename2").val() == "" && $("#jfilename3").val() == "" && $("#jfilename4").val() == "")
+		{
+			jnoimg ="y";
+		} else {
+			jnoimg="";
+		}
+		if ($("#tfilename").val() == "" && $("#tfilename1").val() == "" && $("#tfilename2").val() == "" && $("#tfilename3").val() == "" && $("#tfilename4").val() == "")
+		{
+			tnoimg ="y";
+		} else {
+			tnoimg="";
+		}
+		if ($("#pfilename").val() == "" && $("#pfilename1").val() == "" && $("#pfilename2").val() == "" && $("#pfilename3").val() == "" && $("#pfilename4").val() == "")
+		{
+			pnoimg ="y";
+		} else {
+			pnoimg="";
+		}
+		if ($("#sfilename").val() == "" && $("#sfilename1").val() == "" && $("#sfilename2").val() == "" && $("#sfilename3").val() == "" && $("#sfilename4").val() == "")
+		{
+			snoimg ="y";
+		} else {
+			snoimg="";
+		}
+		if ($("#cfilename").val() == "" && $("#cfilename1").val() == "" && $("#cfilename2").val() == "" && $("#cfilename3").val() == "" && $("#cfilename4").val() == "")
+		{
+			cnoimg ="y";
+		} else {
+			cnoimg="";
+		}
+
+		if ( jnoimg == "" || tnoimg == "" || pnoimg == "" || snoimg == "" || cnoimg == "")
+		{
+				if ($("#jfilename").val() != "")
+				{
+					var file = $("#jfilename").prop('files')[0];	// file Object get... 
+					resizeImg(file,"jfilename");
+				}
+				if ($("#jfilename1").val() != "")
+				{
+					var file1 = $("#jfilename1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"jfilename1");
+				}
+				if ($("#jfilename2").val() != "")
+				{
+					var file2 = $("#jfilename2").prop('files')[0];	// file Object get... 
+					resizeImg(file2,"jfilename2");
+				}
+				if ($("#jfilename3").val() != "")
+				{
+					var file3 = $("#jfilename3").prop('files')[0];	// file Object get... 
+					resizeImg(file3,"jfilename3");
+				}
+				if ($("#jfilename4").val() != "")
+				{
+					var file4 = $("#jfilename4").prop('files')[0];	// file Object get... 
+					resizeImg(file4,"jfilename4");
+				}
+				
+		//2번 타사현황
+				if ($("#tfilename").val() != "")
+				{
+					var file = $("#tfilename").prop('files')[0];	// file Object get... 
+					resizeImg(file,"tfilename");
+				}
+				if ($("#tfilename1").val() != "")
+				{
+					var file1 = $("#tfilename1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"tfilename1");
+				}
+				if ($("#tfilename2").val() != "")
+				{
+					var file2 = $("#tfilename2").prop('files')[0];	// file Object get... 
+					resizeImg(file2,"tfilename2");
+				}
+				if ($("#tfilename3").val() != "")
+				{
+					var file3 = $("#tfilename3").prop('files')[0];	// file Object get... 
+					resizeImg(file3,"tfilename3");
+				}
+				if ($("#tfilename4").val() != "")
+				{
+					var file4 = $("#tfilename4").prop('files')[0];	// file Object get... 
+					resizeImg(file4,"tfilename4");
+				}
+				
+		//3번 소비자동향
+				if ($("#sfilename").val() != "")
+				{
+					var file = $("#sfilename").prop('files')[0];	// file Object get... 
+					resizeImg(file,"sfilename");
+				}
+				if ($("#sfilename1").val() != "")
+				{
+					var file1 = $("#sfilename1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"sfilename1");
+				}
+				if ($("#sfilename2").val() != "")
+				{
+					var file2 = $("#sfilename2").prop('files')[0];	// file Object get... 
+					resizeImg(file2,"sfilename2");
+				}
+				if ($("#sfilename3").val() != "")
+				{
+					var file3 = $("#sfilename3").prop('files')[0];	// file Object get... 
+					resizeImg(file3,"sfilename3");
+				}
+				if ($("#sfilename4").val() != "")
+				{
+					var file4 = $("#sfilename4").prop('files')[0];	// file Object get... 
+					resizeImg(file4,"sfilename4");
+				}
+				
+		//4번 제안건의
+				if ($("#pfilename").val() != "")
+				{
+					var file = $("#pfilename").prop('files')[0];	// file Object get... 
+					resizeImg(file,"pfilename");
+				}
+				if ($("#pfilename1").val() != "")
+				{
+					var file1 = $("#pfilename1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"pfilename1");
+				}
+				if ($("#pfilename2").val() != "")
+				{
+					var file2 = $("#pfilename2").prop('files')[0];	// file Object get... 
+					resizeImg(file2,"pfilename2");
+				}
+				if ($("#pfilename3").val() != "")
+				{
+					var file3 = $("#pfilename3").prop('files')[0];	// file Object get... 
+					resizeImg(file3,"pfilename3");
+				}
+				if ($("#pfilename4").val() != "")
+				{
+					var file4 = $("#pfilename4").prop('files')[0];	// file Object get... 
+					resizeImg(file4,"pfilename4");
+				}
+				
+		//5번 클레임
+				if ($("#cfilename").val() != "")
+				{
+					var file = $("#cfilename").prop('files')[0];	// file Object get... 
+					resizeImg(file,"cfilename");
+				}
+				if ($("#cfilename1").val() != "")
+				{
+					var file1 = $("#cfilename1").prop('files')[0];	// file Object get... 
+					resizeImg(file1,"cfilename1");
+				}
+				if ($("#cfilename2").val() != "")
+				{
+					var file2 = $("#cfilename2").prop('files')[0];	// file Object get... 
+					resizeImg(file2,"cfilename2");
+				}
+				if ($("#cfilename3").val() != "")
+				{
+					var file3 = $("#cfilename3").prop('files')[0];	// file Object get... 
+					resizeImg(file3,"cfilename3");
+				}
+				if ($("#cfilename4").val() != "")
+				{
+					var file4 = $("#cfilename4").prop('files')[0];	// file Object get... 
+					resizeImg(file4,"cfilename4");
+				}
+		//showLoadingBar();
+				
+				//writeinform.submit();
+				alert("저장완료 되었습니다.\n\n사진파일은 업로드중 이므로 표시되는데 시간이 걸릴 수 있습니다.\n\n따라서 목록 버튼을 누른후 알람창이 뜰때까지 잠시만 기다려 주십시오.");
+		} else {
+			var form = $('#sform')[0];
+			var formData = new FormData(form);
+
+			$.ajax({
+				type:"POST",
+				url: "aa23_write_ok.exp",
+				enctype: 'multipart/form-data',
+				data: formData,
+				processData: false,    
+				contentType: false,      
+				cache: false,           
+				timeout: 600000,       
+				success:function() {
+					writeinform.submit();
+					alert("저장완료..");
+					
+					},
+					 error:function(request,status,error){
+					alert("error:"+error);
+				   }
+			});
+		}
+
+		//hideLoadingBar();
+		});//$("#_inputFile").click(function(){
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	function resizeImg(file,nm) {
+					if(file.type.match(/image.*/)) {
+						// Load the image
+						var reader = new FileReader();
+						
+						reader.onload = function (readerEvent) {
+							var image = new Image();
+							image.onload = function (imageEvent) {
+
+								// Resize the image
+								var canvas = document.createElement('canvas'),
+								max_size = 1280,
+								width = image.width,
+								height = image.height;
+
+								if (width > height) {
+									if (width > max_size) {
+										height *= max_size / width;
+										width = max_size;
+									}
+								} else {
+									if (height > max_size) {
+										width *= max_size / height;
+										height = max_size;
+									}
+								}
+								canvas.width = width;
+								canvas.height = height;
+								canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+								var dataUrl = canvas.toDataURL('image/jpeg');
+								//var dataUrl = canvas.toDataURL('image/jpeg', 0.90);	// 이미지 퀄리티 조절도 가능...
+								var resizedImage = dataURLToBlob(dataUrl);	// 이미지를 바이너리 형태로 변환?
+									// 이미지가 리사이즈 되었으면 파일 업로드하는 메소드 호출
+									$.event.trigger({
+										type: "imageResized",
+										blob: resizedImage,
+										url: dataUrl,
+										nm: nm
+									});
+								return false;
+							}//image.onload = function (imageEvent) 
+							image.src = readerEvent.target.result;
+						}//reader.onload = function (readerEvent) 
+						reader.readAsDataURL(file);
+				}//if(file.type.match(/image.*/))
+	}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		// String to Binary 메소드 같은데 구글링으로 얻어온 것이라 자세한 내용은 모름 ㅎㅎ
+		var dataURLToBlob = function(dataURL) {
+			var BASE64_MARKER = ';base64,';
+			if (dataURL.indexOf(BASE64_MARKER) == -1) {
+				var parts = dataURL.split(',');
+				var contentType = parts[0].split(':')[1];
+				var raw = parts[1];
+
+				return new Blob([raw], {type: contentType});
+			}
+
+			var parts = dataURL.split(BASE64_MARKER);
+			var contentType = parts[0].split(':')[1];
+			var raw = window.atob(parts[1]);
+			var rawLength = raw.length;
+
+			var uInt8Array = new Uint8Array(rawLength);
+
+			for (var i = 0; i < rawLength; ++i) {
+				uInt8Array[i] = raw.charCodeAt(i);
+			}
+
+			return new Blob([uInt8Array], {type: contentType});
+		}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+		$(document).on("imageResized", function (event) {
+			var today = new Date();   
+			var year = today.getFullYear();
+			var month = ('0' + (today.getMonth() + 1)).slice(-2);
+			var day = ('0' + today.getDate()).slice(-2);
+			var dateString = year + month + day;
+
+			var hours = ('0' + today.getHours()).slice(-2); 
+			var minutes = ('0' + today.getMinutes()).slice(-2);
+			var seconds = ('0' + today.getSeconds()).slice(-2); 
+
+			var timeString = hours+ minutes+ seconds;
+			var i = rand(1, 100);
+			var data = new FormData($("form[id*='sform']")[0]);
+//alert('aa');
+
+			if (event.blob && event.url) {
+				// 리사이즈 된 이미지 첨부, 파일명은 실제 선택한 파일명을 넘겨 서버단에서 처리하도록...
+				data.append('Filedata', event.blob, dateString+'_'+timeString+'_'+i+'.png');
+				data.append('file_name', event.nm);
+		//alert(data.file_name);
+				$.ajax({
+					url: "/Sub02/up_ok.exp",
+					enctype: 'multipart/form-data', 
+					data: data,
+					cache: false,
+					contentType: false,
+					processData: false,
+					async: false,
+					type: 'POST',
+					success : function (data, statusText, jqXHR){
+						console.log('aa'+data); //응답 body부 데이터
+						console.log('bb'+statusText); //"succes"로 고정인듯함
+						console.log('cc'+jqXHR);
+						},
+					error: function (jqXHR, textStatus, errorThrown) {
+					alert('오류');
+						//console.log('a'+jqXHR);  //응답 메시지
+						console.log('b'+textStatus); //"error"로 고정인듯함
+						console.log('c'+errorThrown);
+					}
+				});
+			}
+		});
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+});//$(function() 
+</script> 
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<script>
+function check_val() {
+	var form = document.writeinform;
+
+	form.submit();
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+		<%If cmpcd = "C107" then%>
+			<h1><%=BoardName%></h1>
+		<%Else%>	
+			<h1>1:1 고객문의</h1>
+		<%End if%>	
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">커뮤니티</a></li>
+        <%If cmpcd = "C107" then%>
+				<li class="active"><%=BoardName%></li>
+			<%Else%>	
+				<li class="active">1:1 고객문의</li>
+			<%End if%>		
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive">
+<!--내용-->
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+	boardCd = request("boardCd")
+
+bogoDate=request("bogoDate")
+
+If bogoDate="" Then
+bogoDate=Date()
+End if
+%>
+
+			<form action="aa23_write.exp" enctype="multipart/form-data" method="post" name="writeinform"  id="sform" accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="0">
+			<input type="hidden" name="boardCd" value="<%=boardCd%>">
+			<input type="hidden" name="Process" value="INSERT">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+				<!--<p class="notice"> 필수 입력사항</p>-->
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="bogoDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="bogoDate" name="bogoDate" class="form-control"  autocomplete="off" value="<%=bogoDate%>">
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fctNm">고객사명</label></th>
+							<td>
+								
+									<input type="text" id="fctNm" name="fctNm" class="form-control" readonly value="<%=session("fctNm")%>">
+									<input type="hidden" id="fctCd" name="fctCd" value="<%=session("fctCd")%>">
+									<input type="hidden"  name="cmpCd" value="<%=session("cmpCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="nmKrn"> 근무자명</label></th>
+							<td>
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=session("nmKrn")%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th>매장명</th>
+							<td>
+								  <%If scmpCd="" then%>
+									<select class="form-control select2" name='scmpCd' id="tscmpCd"  title="매장">
+
+									</select>
+								  
+								  <%End If%>
+<input type="text" name="scmpNm" id="tscmpNm" class="form-control" value="<%=scmpNm%>" placeholder="매장명 직접입력 하셔도 됩니다.!">
+							</td>
+						</tr>
+
+
+						<tr>
+	
+							<th rowspan="2"><label for="jasa"> 자사현황</label></th>
+	
+							<td>
+							
+	<textarea name="jasa" class="form-control" style="height:400px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="jfilename" id="jfilename"><input type="file"  name="jfilename1" id="jfilename1"><input type="file"  name="jfilename2" id="jfilename2"><input type="file"  name="jfilename3" id="jfilename3"><input type="file"  name="jfilename4" id="jfilename4">
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="tasa"> 타사현황</label></th>
+	
+							<td>
+							
+	<textarea name="tasa" class="form-control" style="height:400px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="tfilename" id="tfilename"><input type="file"  name="tfilename1" id="tfilename1"><input type="file"  name="tfilename2" id="tfilename2"><input type="file"  name="tfilename3" id="tfilename3"><input type="file"  name="tfilename4" id="tfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="sobija"> 소비자반응</label></th>
+	
+							<td>
+							
+	<textarea name="sobija" class="form-control" style="height:400px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="sfilename" id="sfilename"><input type="file"  name="sfilename1" id="sfilename1"><input type="file"  name="sfilename2" id="sfilename2"><input type="file"  name="sfilename3" id="sfilename3"><input type="file"  name="sfilename4" id="sfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="jean"> 제안/건의</label></th>
+	
+							<td>
+							
+	<textarea name="jean" class="form-control" style="height:400px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="pfilename" id="pfilename"><input type="file"  name="pfilename1" id="pfilename1"><input type="file"  name="pfilename2" id="pfilename2"><input type="file"  name="pfilename3" id="pfilename3"><input type="file"  name="pfilename4" id="pfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="jean"> 클레임</label></th>
+	
+							<td>
+							
+	<textarea name="claim" class="form-control" style="height:400px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="cfilename" id="cfilename"><input type="file"  name="cfilename1" id="cfilename1"><input type="file"  name="cfilename2" id="cfilename2"><input type="file"  name="cfilename3" id="cfilename3"><input type="file"  name="cfilename4" id="cfilename4">
+
+							</td>
+						  </tr>
+
+					</table>
+
+				<p align="center">
+				<%'If request.servervariables("remote_addr")=session("ip") then%>
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn1">등록하기(완료)</button>
+				<%'End if%>
+					<!--<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn">등록하기(용량큼)</button>-->
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="goPage('aa23.exp');">목록으로</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+
+
+<!--내용-================================================================================================================================================->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script language="javascript">
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$( function() {
+
+    $("#bogoDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	 //$('#bogoDate').datepicker('setDate', 'today');
+
+
+	$("#selectBtn").click(function(){ 
+				
+		var form = $('#sform')[0];
+        var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "aa23_write_ok.exp",
+			enctype: 'multipart/form-data',
+			data: formData,
+			processData: false,    
+			contentType: false,      
+			cache: false,           
+			timeout: 600000,       
+			success:function() {
+				writeinform.submit();
+				alert("저장완료111.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

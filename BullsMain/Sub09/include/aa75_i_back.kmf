@@ -1,0 +1,678 @@
+
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+ 
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+
+	empCd = Session("userId") 
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+	If cmnCdYn="자체" Then
+		cmpCd1 = cmpCd
+	Else
+		'cmpCd1 = "Pubc"
+		If cmpCd <> "C200" Then 
+			cmpCd1 = "Pubc"
+		Else
+			cmpCd1 = "C200"
+		End If 
+	End If
+%>
+
+<script language="javascript">
+	function Row_New() {
+		if(confirm("신규등록 하시겠습니까?")) {
+			form.empCd.value = "";
+			form.Process.value = "New";
+			form.action = "aa75.kmf";
+			form.submit();
+		}
+		return;
+	}
+
+	function Row_Save(f) {
+		var frm = document.form;
+ 
+		frm.tmpType.value = f;
+		
+		if(frm.fctCd.selectedIndex == 0)
+		{
+			alert("법인을(를) 선택하세요.");
+			frm.fctCd.focus();
+			return;
+		} 
+
+		if(confirm("저장 하시겠습니까?")) {			
+			form.action = "aa75_ok.kmf";
+			form.submit();
+			return;
+		}
+		return;
+	}
+ 
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+ 
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa10_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+</script>
+<script language="javascript">
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+ 
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	}
+
+	function setDatepickerToday(datepicker) {
+		var d = new Date();
+		datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+	}
+
+	$.datepicker.setDefaults({
+		dateFormat: 'yy-mm-dd',
+		prevText: '이전 달',
+		nextText: '다음 달',
+		monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		showMonthAfterYear: true,
+		yearSuffix: '년'
+	});
+
+	$( function() {
+		$( "#contract_from" ).datepicker({
+		  showOn: "button",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  changeMonth: true,  
+		  changeYear: true    
+		});
+	});
+
+	$( function() {
+		$( "#contract_to" ).datepicker({
+		  showOn: "button",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  changeMonth: true,   
+		  changeYear: true ,   
+		  yearRange: "-70:-1"
+		});
+
+	}); 
+</script>
+
+<script language="javascript">
+ 
+	function fctCd_OnClick(f){ 
+		var frm = document.form; 
+		frm.fctCd_div.value = f;			 
+	}
+
+	function cGubun_OnClick(f){ 
+		var frm = document.form;
+		frm.cGubun_div.value = f;			 
+	}
+
+	function stype_OnClick(f){ 
+		var frm = document.form;
+		frm.stype_div.value = f;			 
+	}
+
+	function cDiv_OnClick(f){ 
+		var frm = document.form;
+		frm.cDiv_div.value = f;			 
+	}
+
+	function Hdiv_OnClick(f){ 
+		var frm = document.form;
+		frm.Hdiv_div.value = f;			 
+	}
+
+	function vacation_OnClick(f){ 
+		var frm = document.form;
+		frm.vacation_div.value = f;			 
+	}
+
+	function rgrants_OnClick(f){ 
+		var frm = document.form;
+		frm.rgrants_div.value = f;			 
+	}
+
+	function sutype_OnClick(f){ 
+		var frm = document.form;
+		frm.sutype_div.value = f;			 
+	}
+
+	function sdiv1_OnClick(f){ 
+		var frm = document.form;
+		frm.sdiv1_div.value = f;			 
+	}
+
+	function sdiv2_OnClick(f){ 
+		var frm = document.form;
+		frm.sdiv2_div.value = f;			 
+	}
+
+	function fnchange() {
+		form.action = "aa75.kmf";
+		form.submit();
+		return;
+	}
+
+</script>
+ 
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+
+	<section class="content-header">
+      <h1>사업계약등록</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">사업계약</a></li>
+        <li class="active">사업계약등록</li>
+      </ol>
+   </section>
+	
+	<form name = "form" action = "aa75.kmf" method = "post">
+	<input type = "hidden" name = "Page" value = "<%=Page%>">
+	<input type = "hidden" name = "blank" value = "N">
+	<input type = "hidden" name = "fctCd_div" value = "<%=fctCd_div%>"/>
+	<input type = "hidden" name = "cGubun_div" value = "<%=cGubun_div%>"/>
+	<input type = "hidden" name = "stype_div" value = "<%=stype_div%>"/>
+	<input type = "hidden" name = "cDiv_div" value = "<%=cDiv_div%>"/>
+	<input type = "hidden" name = "Hdiv_div" value = "<%=Hdiv_div%>"/>
+	<input type = "hidden" name = "vacation_div" value = "<%=vacation_div%>"/>
+	<input type = "hidden" name = "rgrants_div" value = "<%=rgrants_div%>"/>
+	<input type = "hidden" name = "sutype_div" value = "<%=sutype_div%>"/>
+	<input type = "hidden" name = "sdiv1_div" value = "<%=sdiv1_div%>"/>
+	<input type = "hidden" name = "sdiv2_div" value = "<%=sdiv2_div%>"/>
+	<input type = "hidden" name = "cmpCd" value = "<%=cmpCd%>"/>
+	<input type = "hidden" name = "empCd" value = "<%=empCd%>"/>
+	<input type = "hidden" name = "tmpType"  />
+	<input type="hidden" name="New_Check" value="">
+	<input type="hidden" name="Process" value="<%=Process%>">
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa82.kmf">사업계약등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa76.kmf">직급별산출내역등록</a></span></li>
+				</ul>  
+				
+			</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+								<div class="tb_list">
+									<table>
+									<caption>인사정보</caption>
+									<colgroup>
+										<col style="width:20%;">
+										<col style="width:30%;">
+										<col style="width:20%;">
+										<col style="width:30%;">
+									</colgroup>
+									<tbody>							 
+										<tr>						
+											<th><i class="fa fa-check" style="color:red;"></i>법인</th>
+											<td>
+			<% 
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & " 		 dprCd "
+												sDef = sDef & " 		,dprNm "
+												sDef = sDef & " From "
+												sDef = sDef & " 		tbl_m_haad "
+												sDef = sDef & " Where "
+												sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+
+												Set Rs = Dbcon.Execute (sDef)
+			%>
+												<select name="Search_Dept" class="form-control" onchange="fnchange();">
+													<option value=""></option>
+			<% 									
+													While Not Rs.EOF 
+			%>
+														<option value="<%=Rs("dprCd")%>" <% If Search_Dept = Rs("dprCd") Then Response.Write "Selected" End If %>><%=Rs("dprNm")%></option>
+			<% 		
+														Rs.MoveNext 
+													wEnd 
+													Set Rs = Nothing
+			%>	
+												</select>
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>사업장</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "			fctCd, fctNm "
+												sDef = sDef & " From tbl_d_haac "
+												sDef = sDef & " Where cmpCd = '" & cmpCd &"' "
+												sDef = sDef & " and bubCd = '" & Search_Dept & "' "
+
+												Set Rs = Dbcon.Execute (sDef)
+			%>
+												<select name="fctCd" class="form-control" onchange="fctCd_OnClick(this.value);">
+													<option value=""></option>
+			<% 	
+													While Not Rs.EOF 
+			%>
+														<option value="<%=Trim(Rs("fctCd"))%>" <%If fctCd = Trim(Rs("fctCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs("fctNm"))%></option>
+			<% 										Rs.MoveNext 
+													wEnd 
+													Set Rs = Nothing	
+			%>	
+												</select>            
+											</td>
+										</tr>							 
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약번호</th>
+											<td colspan = "3">
+												<input type="text" class="form-control" name="contract_No" value="<%=contract_No%>"> 
+											</td>			
+										</tr>   
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약명</th>
+											<td colspan = "3">
+												<input type="text" class="form-control" name="contract_Nm" value="<%=contract_Nm%>" placeholder="예) 공동주택 위,수탁관리 계약"> 
+											</td>			
+										</tr>   
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	Where lrgCd = 'contract_Gubun' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="contract_kind" class="form-control"  onchange="cGubun_OnClick(this.value);">
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If contract_kind = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>      
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>사업장형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'supervisior_type' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "contract_Div" class="form-control" onchange="stype_OnClick(this.value);">
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  contract_Div = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>             
+											</td> 
+										</tr>     
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약구분</th>
+											<td>									
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	Where lrgCd = 'contract_Div' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="contract_Gubun" class="form-control" onchange="cDiv_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If contract_Gubun = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>      
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>회차</th>
+											<td>
+												<select name="contract_num" class="form-control"  onchange="Hdiv_OnClick(this.value);"> 
+													<option value=""></option>
+			<%
+													sDef = ""
+													sDef = sDef & " Select "
+													sDef = sDef & "			smlCd,smlNm "
+													sDef = sDef & " From "
+													sDef = sDef & "			tbl_m_hada "
+													sDef = sDef & " Where "
+													sDef = sDef & "			lrgCd='Handicap_div' "
+													sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+													
+													Set Rs1 = Dbcon.Execute (sDef)
+													
+													If Not (Rs1.EOF or Rs1.BOF) Then
+													
+														While Not Rs1.EOF
+			%>
+															<option value="<%=Trim(Rs1("smlCd"))%>" <%If contract_num = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<%
+														Rs1.MoveNext
+														Wend
+										
+													End If
+										
+													Set Rs1 = Nothing
+			%>
+												</select>   
+											</td>
+										</tr>   				 
+										<tr>	 
+											<th>발주처</th>
+											<td colspan = "3">
+												<input type="text" class="form-control" name="contract_Order" value="<%=contract_Order%>">
+											</td> 
+										</tr>  
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약금액</th>
+											<td>
+												<input type="text" class="form-control" name="contract_Money" value="<%=contract_Money%>"  placeholder="원(단위:원/월 vat별도)"> 
+											</td>		
+											<th><i class="fa fa-check" style="color:red;"></i>당사지분</th>
+											<td>
+												<input type="text" class="form-control" name="stake" value="<%=stake%>" placeholder=" %">
+											</td>			
+										</tr>   
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약기간</th>
+											<td>
+												<input type="text" class="input_s_30" id = "contract_from" name="contract_from" value="<%=contract_from%>"> ~ <input type="text"  class="input_s_30" id = "contract_to" name="contract_to" value="<%=contract_to%>">
+											</td>			
+											<th><i class="fa fa-check" style="color:red;"></i>계약년수</th>
+											<td>
+												<input type="text" class="form-control" name="contract_year" value="<%=contract_year%>" maxlength="2"  placeholder=" 년"> 
+											</td>			
+										</tr>   
+										<tr>						
+											<th><i class="fa fa-check" style="color:red;"></i>연차 / 기준일수 </th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'vacation' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "vacation" onchange="vacation_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  vacation = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select> / <input type="text" class="input_s_80" name="base_day" value="<%=base_day%>">
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>퇴직금 / 기준금액</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'retirement_grants' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="retirement_grants" onchange="rgrants_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If retirement_grants = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select> / <input type="text" class="input_s_80" name="retire_base_money" value="<%=retire_base_money%>">
+											</td>
+										</tr>
+										<!--여기서 부터는 사업장에서 등록 내용을 불러옴-->
+										<tr>
+											<th>단지명</th>
+											<td colspan = "3">
+												<input type="text" class="form-control" name="area_dprCd" value="<%=area_dprCd%>">
+											</td> 
+										</tr>   
+										<tr>						
+											<th>지회</th>
+											<td>
+												<input type="text" class="form-control" name="apartment_zone" value="<%=apartment_zone%>">
+											</td>		
+											<th>세대수</th>
+											<td>
+												<input type="text" class="form-control" name="apartment_hold" value="<%=apartment_hold%>" placeholder=" 세대">
+											</td>		
+										</tr>
+										<tr>						
+											<th>개동</th>
+											<td>
+												<input type="text" class="form-control" name="apartment_block" value="<%=apartment_block%>">
+											</td>		
+											<th>관리면적</th>
+											<td>
+												<input type="text" class="form-control" name="apartment_area" value="<%=apartment_area%>" placeholder=" ㎡">
+											</td>		
+										</tr>
+										<tr>
+											<th>관리형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'supervisior_type' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "supervisior_type" class="form-control" onchange="sutype_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  supervisior_type = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>             
+											</td> 
+											<th>관리소장</th>
+											<td>
+												<input type="text" class="form-control" name="supervisior" value="<%=supervisior%>">
+											</td>	
+										</tr>   
+										<tr>
+											<th rowspan = "2">특약사항</th>
+											<td colspan = "3">
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'special_div1' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "special_div1" onchange="sdiv1_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  special_div1 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>&nbsp;<input type="text" class="input_s_80" name="special_div_content1" value="<%=special_div_content1%>">
+											</td> 
+										</tr>   
+										<tr> 
+											<td colspan = "3">
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'special_div1' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "special_div2" onchange="sdiv2_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  special_div2 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>&nbsp;<input type="text" class="input_s_80" name="special_div_content2" value="<%=special_div_content1%>">
+											</td> 								
+										</tr> 
+									</tbody>
+									</table>
+								</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-info pull-left"onclick="javascript:goList();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-info pull-right"onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save('2');">임시저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save('1');">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+	</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

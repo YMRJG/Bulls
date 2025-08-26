@@ -1,0 +1,83 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+'cusCd=request("cusCd")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			a.*,"
+sDef = sDef & "	area.smlNm as areaNm,"
+sDef = sDef & "	bunryu.smlNm as bunryuNm,"
+sDef = sDef & "	jigum.smlNm as jigumNm,"
+sDef = sDef & "	channel.smlNm as channelNm,"
+sDef = sDef & "	store.smlNm as storeNm,"
+sDef = sDef & "	count(*) over() as cnt "
+sDef = sDef & "	From  tbl_m_haah A "
+sDef = sDef & "	left outer join tbl_m_hada area on a.cmpCd=area.cmpCd and area.lrgCd='area' and a.area=area.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada bunryu on a.cmpCd=bunryu.cmpCd and bunryu.lrgCd='bunryu' and a.bunryu=bunryu.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada jigum on a.cmpCd=jigum.cmpCd and jigum.lrgCd='jigum' and a.jigum=jigum.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada channel on a.cmpCd=channel.cmpCd and channel.lrgCd='channel' and a.channel=channel.smlCd"
+sDef = sDef & "	left outer join tbl_m_hada store on a.cmpCd=store.cmpCd and store.lrgCd='store' and a.store=store.smlCd"
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "'  "
+'sDef = sDef & " and  A.cusCd = '" & cusCd & "' "
+If schscmpNm<>"" Then
+	sDef = sDef & " and  (A.scmpCd like '%" & scmpCd & "%' or A.scmpNm like '%" & scmpCd & "%')"
+End if
+sDef = sDef & " Order by A.scmpCd asc "
+
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					scmpCd="<a href='#' onclick=javascript:Item_Select('"&cusCd&"','"&Rs("scmpCd")&"');>"&Rs("scmpCd")&"</a>"
+					'cusNm=Rs("cusNm")
+					area=Rs("areaNm")
+					bunryu=Rs("bunryuNm")
+					jigum=Rs("jigumNm")
+					mgNm=Rs("mgNm")
+					spNm=Rs("spNm")
+					channel=Rs("channelNm")
+					store=Rs("storeNm")
+					'channelstore=Rs("channelNm") & Rs("storeNm")
+					sido=Rs("sido")
+					gugun=Rs("gugun")
+					scmpAddr=Left(Rs("scmpAddr"),10)
+					scmpNm=Replace(Rs("scmpNm"),",","")
+					scmpNm = Replace(scmpNm, "\", "\\")
+					scmpNm = Replace(scmpNm, """", "\""")
+					scmpNm = Replace(scmpNm, vbCrLf, "\n")
+					scmpNm = Replace(scmpNm, "<", "&lt;")
+					scmpNm = Replace(scmpNm, ">", "&gt;")
+%>
+    [
+      "<%=scmpCd%>",
+      "<%=scmpNm%>",
+      "<%=area%>",
+      "<%=bunryu%>",
+      "<%=jigum%>",
+      "<%=mgNm%>",
+      "<%=spNm%>",
+      "<%=channel%>",
+      "<%=store%>",
+      "<%=sido%>",
+      "<%=gugun%>",
+      "<%=scmpAddr%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

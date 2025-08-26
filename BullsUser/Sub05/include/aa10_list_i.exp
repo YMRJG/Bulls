@@ -1,0 +1,368 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+
+
+   Dim intForumID 
+
+
+%>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function goPage(val){
+		form.action=val;
+		form.submit();
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa23_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+/*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+
+$( function() {
+
+    $( "#startDt" ).datepicker({
+	  showOn: "button",
+	  format: 'yyyy-mm-dd',
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	
+    setDatepickerToday($( "#wrkToday" ));
+	
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<%
+empCd=session("empCd")
+fDate=request("fDate")
+gType=request("gType")
+If fDate="" Then
+fDate=Date()
+End If
+tDate=request("tDate")
+If tDate="" Then
+tDate=Date()
+End if
+
+
+docNo = MyRequest(Request("docNo"),"x")
+Select Case docNo
+Case "Z001"
+chkNm="제스프리 SMP 체크리스트"
+Case "Z002"
+chkNm="제스프리 재래시장 방문 체크리스트"
+Case "Z003"
+chkNm="제스프리 SMP 샘플링 체크리스트"
+Case "Z004"
+chkNm="제스프리 SMP 매니져 체크리시트"
+Case "Z005"
+chkNm="제스프리 총판 체크리스트"
+Case Else
+chkNm=""
+End select
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+empCd=session("empCd")
+%>
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+
+
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+	<section class="content-header">
+      <h1><%=chkNm%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">체크리스트</a></li>
+        <li class="active"><%=chkNm%></li>
+      </ol>
+    </section>
+    <section class="content">
+
+<div class="row">
+        <div class="col-xs-12">
+        <div class="box">
+<!--내용-->
+			<form name='form' action = "aa23.exp" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+					<input type="hidden" name="Process" id="Process" value="Save">
+					<input type="hidden" name="docno" id="docno" value="<%=docno%>">
+
+   <!--###############################################################################################################################-->
+            <div class="box-body">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+							<tr align="center">
+							  <th>기준년월일</th>
+							  <td>
+<input size="12" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_fyymm" value="" /> ~ <input size="12" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">&nbsp;<input type="button" id="btn_tyymm" value="" />							  
+							  </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa10_list.exp');">조회</a>
+            </div>
+
+<!--###############################################################################################################################-->
+
+<% 
+		
+		'/*********************** 메인 쿼리 시작*********************/
+
+
+			rDef = ""
+			rDef = rDef & " Select b.nmKrn,c.dprNm,* "
+			rDef = rDef & " From "
+			rDef = rDef & " 		tbl_t_survey A "
+			rDef = rDef & " inner join tbl_t_baab B on  A.cmpCd=b.cmpCd and A.empCd=B.empCd "
+			rDef = rDef & " left outer join tbl_m_haad c on A.cmpCd=c.cmpCd and A.dprCd=c.dprCd "
+			rDef = rDef & " Where "
+			rDef = rDef & " 		A.cmpCd = '"& cmpCd &"'"
+			rDef = rDef & " 	and	A.empCd = '"& empCd &"'"
+			rDef = rDef & " 	and	A.docno = '"& docno &"'"
+		
+			rDef = rDef & ""
+
+
+		'/***********************// 메인 쿼리 끝*********************/
+'Response.write rDef
+'Response.end
+		
+		Set Rs = Dbcon.Execute (rDef)
+
+		%>	 
+
+            <div class="box-body table-responsive no-padding">
+  
+	<table id="example1" class="table table-hover">
+
+			<tr>
+				<th>부서</th>
+				<th>성명</th>
+				<th>제목</th>
+				<th>보고일자</th>
+				<th>등록일</th>
+			</tr>
+		<%
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+			While Not Rs.EOF
+
+
+		%>
+		<tr>
+			<td><%=Rs("dprNm")%></td>
+			<td><%=Rs("nmKrn")%></td>
+			<td><%=chkNm%></td>			
+			<td><%=Rs("bogoDate")%></td>			
+			<td><%=Rs("regDate")%></td>			
+		</tr>
+		<%
+				Rs.MoveNext
+			Wend
+		End If
+			
+		Rs.Close
+		Set Rs = Nothing
+
+		%>
+	</table>
+</div> <!-- /.box-body -->
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-primary btn-flat pull-right" onclick="goPage('aa10_view.exp');">신규등록</a>
+            </div>
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+
+</div>
+</form>
+</section>
+<script type="text/javascript">	 
+  /*
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+*/
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+</script>
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_tyymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

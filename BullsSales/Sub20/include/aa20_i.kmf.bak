@@ -1,0 +1,672 @@
+
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+hand_phone=request("hand_phone")
+empCd=request("empCd")
+'Response.write "aa" & empCd
+contractYn=request("contractYn")
+docid=request("docid")
+
+
+	sDef=""
+	sDef=sDef&" select * from tbl_t_pass where cmpCd='"&cmpCd&"' and hand_phone='" & hand_phone & "'"
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+	empCd=Rs("empCd")
+	End If
+	Rs.close
+	Set Rs = Nothing
+	
+
+If empCd="" then
+	sDef=""
+	sDef=sDef&" select * from tbl_t_interview a "
+	sDef=sDef&" where cmpCd='"&cmpCd&"' "
+	sDef=sDef&" and replace(hand_phone,'-','')='"&Replace(hand_phone,"-","")&"'"
+	'Response.write sDef
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+	nmKrn=Rs("nmKrn")
+	End if
+	Rs.close
+	Set Rs = Nothing
+
+	'업체및 부서정보 가져오기
+	sDef=""
+	sDef=sDef&" select a.* "
+	sDef=sDef&" from tbl_m_haad a "
+	sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+	sDef=sDef&" and a.dprCd='"&session("dprCd")&"'"'매니져부서임
+	'Response.write sDef
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+		dprCd=Rs("dprCd")
+		dprNm=Rs("dprNm")
+		rule=Rs("idTax_type")
+	End If
+	Rs.close
+	Set Rs = Nothing
+	Select Case dprCd
+	Case "A032"
+		fctCd="A004"
+	Case "A033"
+		fctCd="A002"
+	Case "A037"
+		fctCd="A003"
+	Case else
+		fctCd="A001"
+	End select
+	'fctCd="A001"
+	'dprCd=session("dprCd")
+	enter_date=Date()
+
+	'rule="BS22"
+
+	sDef = ""
+	sDef = " SELECT isnull(MAX(right(empCd,5)),'00000') AS MAX_empCd "
+	sDef=sDef&" FROM tbl_t_baab A "
+	sDef=sDef&" left outer join tbl_m_haab b on a.cmpCd = b.cmpCd "
+	sDef=sDef&" WHERE b.cmpCd = '"& cmpCd &"' "
+	sDef=sDef&" and left(empCd,1)='"&rule&"'" 
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then	
+		MAX_empCd = Rs("MAX_empCd")+1
+	Else
+		MAX_empCd = ""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+	MAX_empCd_LEN = Len(MAX_empCd)
+
+	If MAX_empCd_LEN = "4" Then
+		MAX_empCd = "0"&MAX_empCd
+	elseIf MAX_empCd_LEN = "3" Then
+		MAX_empCd = "00"&MAX_empCd
+	ElseIf MAX_empCd_LEN = "2" Then
+		MAX_empCd = "000"&MAX_empCd
+	ElseIf MAX_empCd_LEN = "1" Then
+		MAX_empCd = "0000"&MAX_empCd
+	End If
+	'Response.write "aa" & MAX_empCd_LEN
+
+	IV_empCd = rule & Max_empCd
+Else
+	IV_empCd = empCd
+	'업체및 부서정보 가져오기
+	sDef=""
+	sDef=sDef&" select a.*,c.fctNm,d.dprNm "
+	sDef=sDef&" from tbl_t_baab a "
+	sDef=sDef&" left outer join tbl_m_haac c on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd"
+	sDef=sDef&" left outer join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+	sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+	sDef=sDef&" and a.empCd='"&empCd&"'"
+	'Response.write sDef
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+		fctCd=Rs("fctCd")
+		fctNm=Rs("fctNm")
+		dprCd=Rs("dprCd")
+		dprNm=Rs("dprNm")
+		upmu=Rs("upmu")
+		route=Rs("route")
+		psf=Rs("psf")
+		pst=Rs("pst")
+		jobGrp=Rs("jobGrp")
+		hobong=Rs("hobong")
+		enter_date=Rs("enter_date")
+		nmKrn=Rs("nmKrn")
+		hand_phone=Rs("hand_phone")
+	End If
+	Rs.close
+	Set Rs = Nothing
+	'fctCd="A001"
+	'dprCd=session("dprCd")
+
+End if
+
+
+sDef=""
+sDef=sDef&" select a.* "
+sDef=sDef&" from tbl_m_haac a "
+'sDef=sDef&" left outer join tbl_m_haac c on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd"
+'sDef=sDef&" left outer join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+sDef=sDef&" and a.fctCd='"&fctCd&"'"
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+fctCd=Rs("fctCd")
+fctNm=Rs("fctNm")
+End If
+Rs.close
+Set Rs = Nothing
+
+
+sDef=""
+sDef=sDef&" select a.* "
+sDef=sDef&" from tbl_m_haad a "
+'sDef=sDef&" left outer join tbl_m_haac c on a.cmpCd=c.cmpCd and a.fctCd=c.fctCd"
+'sDef=sDef&" left outer join tbl_m_haad d on a.cmpCd=d.cmpCd and a.dprCd=d.dprCd"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+sDef=sDef&" and a.dprCd='"&dprCd&"'"
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+dprCd=Rs("dprCd")
+dprNm=Rs("dprNm")
+End If
+Rs.close
+Set Rs = Nothing
+%>
+<script>
+	function partKakao() {
+		var frm = document.Nform;
+
+		if (frm.fctCd.value=="")
+		{
+			alert("업체 정보를 선택하세요!!");
+			frm.fctCd.focus();
+			return false;
+		}
+		if (frm.dprCd.value=="")
+		{
+			alert("부서 정보를 선택하세요!!");
+			frm.dprCd.focus();
+			return false;
+		}
+		if (frm.nmKrn.value=="")
+		{
+			alert("성명은 반드시 입력하셔야 됩니다!!");
+			frm.nmKrn.focus();
+			return false;
+		}
+//
+//alert("aa"+frm.upmu.value);
+		if (frm.route.value=="")
+		{
+			alert("근무형태는 반드시 입력하셔야 됩니다!!");
+			frm.route.focus();
+			return false;
+		}
+		if (frm.upmu.value=="")
+		{
+			alert("직무는 반드시 입력하셔야 됩니다!!");
+			frm.upmu.focus();
+			return false;
+		}
+		if (frm.psf.value=="")
+		{
+			alert("직급은 반드시 입력하셔야 됩니다!!");
+			frm.psf.focus();
+			return false;
+		}
+		if (frm.pst.value=="")
+		{
+			alert("직책은 반드시 입력하셔야 됩니다!!");
+			frm.pst.focus();
+			return false;
+		}
+		if (frm.enter_date.value=="")
+		{
+			alert("입사일은 반드시 입력하셔야 됩니다!!");
+			frm.enter_date.focus();
+			return false;
+		}
+
+		if (frm.jobGrp.value=="")
+		{
+			alert("근로계약서 종류는 반드시 입력하셔야 됩니다!!");
+			frm.jobGrp.focus();
+			return false;
+		}
+
+		if (frm.contractYn.value != "Y")
+		{
+			alert("근로계약서가 작성이 안되었습니다!!");
+			frm.jobGrp.focus();
+			return false;
+		}
+
+		 if (confirm("합격 알림과 함께\n전자근로계약이 자동 생성 자동 발송됩니다.\n진행하시겠습니까?")){
+			frm.action="/Sub20/aa20_sendkakao.kmf";
+			//frm.encoding = "multipart/form-data"
+			frm.submit();
+		}
+	}
+//콤마찍기
+function numberFormat(num) {
+	num = unNumberFormat(num);
+	var pattern = /(-?[0-9]+)([0-9]{3})/;
+	while(pattern.test(num)) {                    
+		num = num.replace(pattern,"$1,$2");
+	}
+	return num;
+}
+
+//콤마제거
+function unNumberFormat(num) {
+	return (num.replace(/\,/g,""));
+}
+function IsNumber() {
+//alert(event.keyCode);
+		if ((event.keyCode >= 48) && (event.keyCode <= 57)) {
+			event.returnValue = true;
+		} else if ((event.keyCode >= 96) && (event.keyCode <= 105))//오른쪽 키보드 숫자
+		{
+			event.returnValue = true;
+		} else if (event.keyCode == 8)//백스페이스
+		{
+			event.returnValue = true;
+		} else if (event.keyCode == 86 || event.keyCode == 17 || event.keyCode == 37 || event.keyCode == 38 || event.keyCode == 39 || event.keyCode == 40 || event.keyCode == 13)//백스페이스 방향키 엔터
+		{
+			event.returnValue = true;
+		} else {
+			//alert(event.keyCode);
+			alert("숫자로만 입력해 주십시요");
+			event.returnValue = false;
+		}
+}
+function conView(val) {
+if (val=="C107")
+{
+	$("#C107").show();
+	$("#D107").hide();
+	$("#E107").hide();
+}
+if (val=="D107")
+{
+	$("#C107").hide();
+	$("#D107").show();
+	$("#E107").hide();
+}
+if (val=="E107")
+{
+	$("#C107").hide();
+	$("#D107").hide();
+	$("#E107").show();
+}
+if (val=="")
+{
+	$("#C107").hide();
+	$("#D107").hide();
+	$("#E107").hide();
+}
+}
+</script>
+<style>
+.modal-dialog.modal-fullsize {
+  width: 100%;
+  height: 100%;
+  margin: auto 0;
+  padding: 0;
+}.modal-content.modal-fullsize {
+  height: auto;
+  min-height: 100%;
+  border-radius: 0; 
+}
+.modal.modal-center {
+  text-align: center;
+}
+
+@media screen and (min-width: 768px) { 
+  .modal.modal-center:before {
+    display: inline-block;
+    vertical-align: middle;
+    content: " ";
+    height: 100%;
+  }
+}
+</style>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>정보입력</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">환경설정</a></li>
+        <li class="active">정보입력</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+	<form name="Nform" id="form" method="POST">
+	<input type="hidden" name="kakaoPass" value="Y">
+	<input type="hidden" name="Process" value="Insert">
+	<input type="hidden" name="contractYn" value="<%=contractYn%>">
+	<input type="hidden" name="docid" value="<%=docid%>">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-info">
+				<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aa10.kmf">신규</a></span></li>
+				</ul>  
+				</div>
+
+			<div class="box-header">
+                <h5 class="box-title">기초정보</h5>
+            </div>
+            <div class="box-body table-responsive">
+                <table class="table  table-bordered table-striped">
+                    <tr>
+                      <th style="width: 15%">업체</th>
+					  <td style="width: 35%"><%=fctNm%><input type="hidden" name="cusCd" value="<%=cusCd%>"></td>
+                      <th style="width: 15%">사업장</th>
+					  <td><%=fctNm%><input type="hidden" name="fctCd" value="<%=fctCd%>"></td>
+					</tr>
+					<tr>
+                      <th style="width: 15%">부서명</th>
+					  <td><%=dprNm%><input type="hidden" name="dprCd" value="<%=dprCd%>"></td>
+                      <th style="width: 15%">근무형태</th>
+					  <td>
+					  <select name="route" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='scope' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If route=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+					  </td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">직무</th>
+					  <td>
+					  <select name="upmu" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='upmu' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If upmu=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+					  </td>
+                      <th style="width: 15%">직급</th>
+					  <td>							
+					  <select name="psf" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='psf' and use_Yn='Y' and left(smlCd,2)<>'A1'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If psf=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+						</td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">직책</th>
+					  <td>
+					  <select name="pst" class="form-control">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='pst' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If pst=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+					  
+					  </td>
+                      <th style="width: 15%">호봉</th>
+					  <td>
+					  <select name="hobong" class="form-control">
+							<option value=""></option>
+<%
+rank="A001"
+sDef=""
+sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='rank' and use_Yn='Y'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("smlCd")%>" <%If hobong=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+					  
+					  </td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">사번</th>
+					  <td style="width: 35%"><input type="text" name="empCd" style="width:50%;" readonly value="<%=IV_empCd%>"> (<%=Left(hand_phone,3)%>-<%=Mid(hand_phone,4,4)%>-<%=right(hand_phone,4)%><input type="hidden" name="hand_phone" value="<%=hand_phone%>">)</td>
+                      <th style="width: 15%">성명</th>
+					  <td><%=nmKrn%><input type="hidden" name="nmKrn" value="<%=nmKrn%>"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">입사일</th>
+					  <td><input type="text" name="enter_date" class="form-control" value="<%=enter_date%>"></td>
+                      <th style="width: 15%">전자근로계약서</th>
+					  <td>
+					<div class="input-group margin">
+              
+					  <select name="jobGrp" class="form-control" onChange="conView(this.value);">
+							<option value=""></option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_t_doc where cmpCd='"&cmpCd&"'"
+
+Set fRs=dbcon.execute(sDef)
+Do Until fRs.eof
+%>
+									<option value="<%=fRs("no")%>" <%If jobGrp=fRs("no") then%>selected<%End if%>><%=fRs("title")%></option>
+<%
+fRs.movenext
+Loop
+fRs.close
+Set fRs = nothing
+%>							</select><%'=sDef%> 
+                    <span class="input-group-btn">
+                      <button type="button" class="btn btn-info btn-flat"  data-toggle="modal" data-target="#modal-upload" onclick="goContract();" value="">작성하기</button>
+                    </span>
+              </div>
+					  					  
+					  </td>
+                    </tr>
+                </table>
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+          <div class="box box-success">
+			<div class="box-header">
+                <h5 class="box-title">요청자료</h5>
+            </div>
+            <div class="box-body table-responsive">
+                <table class="table  table-bordered table-striped">
+                    <tr>
+                      <th style="width: 15%">입사지원서</th>
+					  <td><input type="checkbox" name="demandFile"  value="입사지원서"></td>
+                      <th style="width: 15%">이력서</th>
+					  <td><input type="checkbox" name="demandFile"  value="이력서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">신분증사본</th>
+					  <td><input type="checkbox" name="demandFile" checked value="신분증사본"></td>
+                      <th style="width: 15%">통장사본</th>
+					  <td><input type="checkbox" name="demandFile" checked value="통장사본"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">주민등록등본</th>
+					  <td><input type="checkbox" name="demandFile" value="주민등록등본"></td>
+                      <th style="width: 15%">가족관계증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="가족관계증명서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">졸업증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="졸업증명서"></td>
+                      <th style="width: 15%">성적증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="성적증명서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">경력증명서</th>
+					  <td><input type="checkbox" name="demandFile" value="경력증명서"></td>
+                      <th style="width: 15%">자격득실확인서</th>
+					  <td><input type="checkbox" name="demandFile" value="자격득실확인서"></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">자격증사본</th>
+					  <td><input type="checkbox" name="demandFile" value="자격증사본"></td>
+                      <th style="width: 15%">자기소개서</th>
+					  <td><input type="checkbox" name="demandFile" value="자기소개서"></td>
+                    </tr>
+                </table>
+			</div><!--box-body-->
+	      </div> <!-- /.box -->	
+         <!-- <div class="box box-danger">
+			<div class="box-header">
+                <h5 class="box-title">급여정보</h5>
+            </div>
+            <div class="box-body table-responsive">
+                <table class="table  table-bordered table-striped">
+                    <tr>
+                      <th style="width: 15%">기본급</th>
+					  <td><input type="text" name="mPayAmt" class="form-control" value="" onkeyup='this.value=numberFormat(this.value);IsNumber();'></td>
+                      <th style="width: 15%">직무수당</th>
+					  <td><input type="text" name="sudangAmt1" class="form-control" value="" onkeyup='this.value=numberFormat(this.value);IsNumber();'></td>
+                    </tr>
+                    <tr>
+                      <th style="width: 15%">식대</th>
+					  <td><input type="text" name="sudangAmt2" class="form-control" value="" onkeyup='this.value=numberFormat(this.value);IsNumber();'></td>
+                      <th style="width: 15%">고정연장</th>
+					  <td><input type="text" name="sudangAmt3" class="form-control" value="" onkeyup='this.value=numberFormat(this.value);IsNumber();'></td>
+                    </tr>
+
+                </table>
+			</div>--><!--box-body-->
+
+			<div class="box-footer table-responsive">
+				<button type="button" class="btn btn-block btn-warning btn-lg" onclick="partKakao();">카톡 발송 및 전자근로계약 발송</button>
+			</div>
+	      </div> <!-- /.box -->	
+		</div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+	  </form>
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+
+
+<div class="modal fade" id="modal-upload" style="margin-top:10px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-fullsize">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">닫기</button>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+		  <span id="contractContent"></span>
+		  </div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-right" data-dismiss="modal">닫기</button>
+		<!--<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>-->
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+
+ <script type="text/javascript">
+
+	function goContract(val){
+
+		//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+
+if (form.jobGrp.value=="")
+{
+alert("근로계약서 종류를 선택하세요!!");
+form.jobGrp.focus();
+return false;
+}		
+
+		//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+	   //var param = $("form[name=form]").serialize();
+	   param=jQuery("#form").serialize();
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/data/contract_modal.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+
+                $("#contractContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+/*	   
+			    $.ajax({
+                type: "POST",
+                url: "layer.html",
+                data: "aaaaa",
+                async: false,
+                cache: false,
+                success: function (data) {
+                    $("#content").html(data)
+				}
+				});
+*/		
+
+	   // $("#content").html("ajax를 통해 얻어온 id에 해당하는 값");
+
+
+
+
+	    //modal을 띄워준다.  
+
+	   // $("#myModal").modal('show');
+
+  
+
+	  
+
+	}
+
+</script>
+

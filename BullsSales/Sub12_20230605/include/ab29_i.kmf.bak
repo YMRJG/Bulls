@@ -1,0 +1,356 @@
+<%
+
+
+Count = "0"
+sDef = ""
+sDef = sDef & " SELECT  CASE WHEN MAX(CNT) <= 15 THEN 15 "
+sDef = sDef & " 			 WHEN MAX(CNT) <= 20 THEN 20 "
+sDef = sDef & " 			 WHEN MAX(CNT) <= 30 THEN 30 "
+sDef = sDef & " 		END AS CNT"
+sDef = sDef & " FROM	(	SELECT 	COUNT(*) AS CNT "
+sDef = sDef & " 			FROM	tbl_m_habb A  "
+sDef = sDef & " 			WHERE  	1=1 "
+sDef = sDef & " 				AND A.cmpCd = '" & cmpCd & "' AND A.sqnNmb = 'A001' "
+sDef = sDef & " 			UNION ALL "
+sDef = sDef & " 			SELECT 	COUNT(*) AS CNT "
+sDef = sDef & " 			FROM	tbl_m_hacb A  "
+sDef = sDef & " 			WHERE  	1=1 "
+sDef = sDef & " 				AND A.cmpCd = '" & cmpCd & "' AND A.sqnNmb = 'A001' "
+sDef = sDef & " 		) A "
+
+'Response.write sDef
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then
+	Count = Rs(0)
+End If
+
+
+Set Rs = Nothing
+
+If Count = "0" Then 
+	Count = "15"
+End If
+
+%>
+<script language="javascript">
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	var _url = "http://1.255.226.38:8080/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+function FacPrint() {
+
+	var strURL= "";
+	var sDATE,sSEQNO, sOPT;
+
+       if (document.sform.prvYymm.value == "") {
+			alert("기준년월을 입력하여 주십시요.");
+			document.sform.prvYymm.focus();
+			return;
+		} else if (document.sform.prvYymm.value.length != 7) {
+			alert("기준년월을 정확하게 입력하셔야 합니다.");
+			document.sform.prvYymm.focus();
+			document.sform.prvYymm.Select();
+			return;
+		} else {
+		
+			sDATE = document.sform.prvYymm.value;
+		}
+
+        if (document.sform.sqnNmb.value == "" ) {
+                alert("급여구분을 정확히 입력하십시오.");
+                document.sform.sqnNmb.focus();
+                return;
+        }
+        
+
+		sOPT = "급여사업장별집계표"
+
+        if (document.sform.fctCd_From.value == "" ) {
+                alert("사업장구분을 정확히 입력하십시오.");
+                document.sform.fctCd_From.focus();
+                return;
+        }
+        
+        if (document.sform.fctCd_To.value == "" ) {
+                alert("사업장구분을 정확히 입력하십시오.");
+                document.sform.fctCd_To.focus();
+                return;
+        }
+
+		var conMsg = "\"" + sDATE + "\" 기간의 " + sOPT + "를 미리보기 하시겠습니까?";
+
+		if (confirm(conMsg)) {
+
+			if (document.sform.Ar_Type.value == "A001") {
+			//var _params_enc = {projectName:"NewMain",formName:"Pay_Prt_006",GROUP_CODE:"<%=cmpCd%>",YYMM:document.sform.prvYymm.value,prvDtType:document.sform.prvDtType.value}; 
+			var _params_enc = {projectName:"NewMain",formName:"saupjang-A100",cmpCd:"<%=cmpCd%>",YYMM:document.sform.prvYymm.value,prvDtType:document.sform.prvDtType.value}; 
+			var _paramStr= JSON.stringify(_params_enc);
+			fncCommon(_paramStr);
+			}
+
+		}
+}
+
+function Go_Print(no){
+	if (no == "1"){
+		location.href = "ab21.kmf"
+	}else if(no== "2"){
+		location.href = "ab22.kmf"
+	}else if(no== "3"){
+		location.href = "ab23.kmf"
+	}else if(no== "4"){
+		location.href = "ab24.kmf"
+	}else if(no== "5"){
+		location.href = "ab25.kmf"
+	}else if(no== "6"){
+		location.href = "ab26.kmf"
+	}
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업장별별집계표 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">사업장별별집계표</li>
+      </ol>
+   </section>
+	
+	<form name="sform" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+           <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+					<ul class="tab">
+						<li class=""><span><a class="tab" href="ab21.kmf">급여대장</a></span></li>
+						<li class=""><span><a class="tab" href="ab22.kmf">급여총괄표</a></span></li>
+						<li class=""><span><a class="tab" href="ab23.kmf">급여명세서</a></span></li>
+						<li class=""><span><a class="tab" href="ab27.kmf">개인별급여내역</a></span></li>
+						<li class=""><span><a class="tab" href="ab24.kmf">급여이체명세서</a></span></li>
+						<li class=""><span><a class="tab" href="ab26.kmf">현재원원천징수부</a></span></li>
+						<li class="current"><span><a class="tab" href="ab29.kmf">사업장별별집계표</a></span></li>
+					</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody>
+						<tr align="center"> 
+				          <th>기준년월</td>
+				          <td> 
+				          	<input size="13" class=input_s_80 id="prvYymm" name="prvYymm" maxlength="7" onkeypress="IsNumber();" onkeyup="return Convert_Yymm(this);">&nbsp;<input type="button" id="btn_prvYymm" value="" />
+				          </td>
+				          <th>지급구분</td>
+				          <td> 
+				            <select name="sqnNmb" class="form-control">
+				            <%
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & "				 smlCd "
+							  sDef = sDef & "				,smlNm "
+							  sDef = sDef & "	From "
+							  sDef = sDef & " 			tbl_m_hada "
+						 	  sDef = sDef & " Where "
+							  sDef = sDef & "				cmpCd = 'Pubc'"
+							  sDef = sDef & "			and	lrgCd = 'sqnNmb'"
+								
+							  Set Rs = Dbcon.Execute(sDef)
+							
+							  Response.Write("<option value='' Selected></option>")			
+							    	
+		
+							  i = 1
+							  While Not Rs.EOF
+								smlCd = Rs("smlCd")
+								smlNm = Rs("smlNm")
+								Response.Write("<option value="& smlCd&" >"& smlNm &"</option>")
+								Rs.MoveNext
+								i = i + 1
+							  wEnd	
+								
+							  Set Rs = Nothing
+							%>
+				            </select>
+				          </td>
+				        </tr>
+				        <tr align="center"> 
+				          <th>사업장구분</td>
+				          <td colspan="3"> 
+							 	<div align="left">
+				            <select name="fctCd_From" class=select_s_30>
+				              <option value="0" Selected>처음부터</option>
+							<%
+							  sDef = ""
+							  sDef = sDef & " Select "
+							  sDef = sDef & "			 fctCd "
+							  sDef = sDef & "			,fctNm "
+						 	  sDef = sDef & " From "
+							  sDef = sDef & " 			tbl_m_haac "
+						 	  sDef = sDef & " Where "
+							  sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+							
+							  Set Rs = Dbcon.Execute(sDef)
+							
+						      While Not Rs.EOF
+							    	
+								Response.Write("<option value="& Rs("fctCd")& " >"& Rs("fctCd")& "-" & Rs("fctNm")& "</option>")
+								
+								Rs.MoveNext
+							  Wend	
+							%>
+				            </select> ~ 
+				            <select name="fctCd_To" class=select_s_30>
+				              <option value="z" Selected>마지막까지</option>
+							<%
+							
+							  Rs.MoveFirst
+					    	  While Not Rs.EOF
+							    	
+								Response.Write("<option value="& Rs("fctCd")& " >"& Rs("fctCd")& "-" & Rs("fctNm")& "</option>")
+								
+								Rs.MoveNext
+							  Wend
+								
+							  Set Rs = Nothing
+							%>
+				            </select> 까지 출력
+								</div>
+							</td>
+				        </tr>
+				        <tr align="center"> 
+				          <th>급여계산그룹</td>
+				          <td>
+				            <select name="prvDtType" class="form-control">
+					    <option value="">전체</option>
+							<%
+							  sDef = ""
+							  sDef = sDef & "	Select "
+							  sDef = sDef & "			smlCd "
+							  sDef = sDef & "		   ,smlNm "
+							  sDef = sDef & "	From "
+							  sDef = sDef & "			tbl_m_hada "
+							  sDef = sDef & "	Where "
+							  sDef = sDef & "			lrgCd = 'prvDtType'"
+							  sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+							
+						      Set Rs = Dbcon.Execute (sDef)
+
+						      While Not Rs.EOF
+							%>
+							  <option value="<%=Rs("smlCd")%>" <% If prvDateType = Trim(Rs("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs("smlNm"))%> 
+                              일</option>
+							<%
+							    Rs.MoveNext
+						      wEnd
+						      Set Rs =  Nothing
+							%>
+				            </select>
+				          </td>
+				          <th height="30">아르바이트</td>
+				          <td height="30" align="left"> 
+				             <select name="Ar_Type" class="form-control">
+									<option value = "A001">전체</option>
+								   <option value = "A002">아르바이트제외</option>
+								   <option value = "A003">아르바이트만</option>
+								   <option value = "A004">일용노무비</option>
+				            </select>
+				          </td>
+				        </tr>
+				      </table>
+					</div>
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:FacPrint();">출력</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

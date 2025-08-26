@@ -1,0 +1,873 @@
+
+<script language="javascript">
+function goPage(val){
+	//form.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+function goClear(val){
+	location.href=val;
+}
+function Row_New() {
+if (form.feeDate.value=="")
+{
+alert("일자를 등록하세요!!");
+form.feeDate.focus();
+return false;
+}
+
+	if(confirm("경비를 등록하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.action = "aa13_ok.exp";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//form.tbubCd.value = bubCd;
+	form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.action = "aa20_detail.exp";
+	form.submit();
+}
+function go_edit(psf,pst,rank,tc) {
+	//alert('aa');
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.Process.value="Save";
+	form.ppsf.value=psf;
+	form.ppst.value=pst;
+	form.rrank.value=rank;
+	form.totCnt.value=tc;
+	form.action = "aaF62.kmf";
+	form.submit();
+}
+function go_del(psf,pst,rank,psfNm,pstNm,rankNm,totcnt) {
+	//alert(psf);
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	if (confirm(psfNm+"/"+pstNm+"/"+rankNm+"을 정말 삭제 하시겠습니까?"))
+	{
+		form.Process.value="Delete";
+		form.ppsf.value=psf;
+		form.ppst.value=pst;
+		form.rrank.value=rank;
+		form.totCnt.value=totcnt;
+		form.action = "aa13_ok.exp";
+		form.submit();
+	} else {
+		return false;
+	}
+}
+function goExcel(val) {
+	document.form.action=val;
+	document.form.submit();
+}
+</script>
+<style>
+
+.left_side1::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side1::-webkit-scrollbar-thumb {
+	background-color: red; /*스크롤바의 색상*/
+}
+
+.left_side1::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+</style>
+
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     //alert($(this).attr("src"));
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+
+        </style>
+
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 400;
+
+ 
+                $(document).on("mouseover",".thumbnail11",function(e){ //마우스 오버시
+                     //alert(e.pageX);
+                    $("body").append("<p id='preview11'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview11")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX - yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail11",function(e){ //마우스 이동시
+                    $("#preview11")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX - yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail11",function(){ //마우스 아웃시
+                    $("#preview11").remove();
+                });
+
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview11{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+
+        </style>
+<%
+prvYymm=request("prvYymm")
+If prvYymm<>"" Then
+	'시작일과 종료일 구하기
+	'불스원 이번달21~다음달20
+	'휘슬러 이번달01~말일
+
+	befYymm = Left(dateadd("m",-1,prvYymm),7)
+	'Response.write "aaaa" & befYymm
+	sDef=""
+	sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&befYymm&"') "
+
+	Set Rs = dbcon.execute(sDef)
+
+	If Not(Rs.eof And Rs.bof) Then
+	lastday=Right(Rs(0),2)
+	End If
+	Rs.close
+	Set Rs = Nothing
+	If session("fctCd")="A011" Or session("fctCd")="A004" then
+	fDate=befYymm & "-21"
+	tDate=prvYymm & "-20"
+	Else
+	fDate=prvYymm & "-01"
+	tDate=prvYymm & "-" & lastday
+	End if
+
+else
+	fDate=request("fDate")
+	If fDate="" Then
+	fDate=Date()
+	End if
+	tDate=request("tDate")
+	If tDate="" Then
+	tDate=Date()
+	End If
+End if
+empCd=request("empCd")
+nmKrn=request("nmKrn")
+
+%>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>경비등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">경비등록</li>
+      </ol>
+   </section>
+
+  <form name="form" method="post" id="form" action = "aaF62.kmf">
+  
+  <input type="hidden" name="Process" value="Save">
+  <input type="hidden" name="psf" value="">  
+  <input type="hidden" name="pst" value="">  
+  <input type="hidden" name="ofcRsp" value="">
+  <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+	<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+	<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+	<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+	<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td>
+<input size="12" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_fyymm" value="" /> ~ <input size="12" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">&nbsp;<input type="button" id="btn_tyymm" value="" />			
+</td>
+							  <th><!--매장명--></th>
+							  <td>						
+
+								 
+									<!--<select class="form-control select2" name='scmpCd' id="scmpCd"  title="매장">
+
+									</select>-->     
+								  
+								  		
+								</td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+			<%If prvYymm<>"" then%>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-right" onclick="goPage('/sub12/aaF61.kmf');">이전화면</a>&nbsp;&nbsp;&nbsp;&nbsp;
+			<%End if%>
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF62.kmf');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;
+			 
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF62.kmf');">초기화</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:void(0)" class="btn btn-success btn-flat pull-left" onclick="goExcel('aa62_excel_ok.kmf');">엑셀받기</a>
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:12%;">
+								<col style="width:8%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:6%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th rowspan="2">일자</th>
+									<th rowspan="2">교통수단</th>
+									<th colspan="3">유류대</th>
+									<th rowspan="2">통행료</th>
+									<th rowspan="2">시내교통비</th>
+									<th rowspan="2">소모품비</th>
+									<th rowspan="2">택배비</th>
+									<th rowspan="2">우편료</th>
+									<th rowspan="2">복리후생비</th>
+									<th rowspan="2">기타</th>
+									<th rowspan="3">
+										<button type="button" class="btn btn-success" data-target="#modal-upload"  onClick="goAttach();">파일첨부</button>									
+									</th>
+									<th rowspan="3">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									</th>
+								</tr>
+								<tr align="center">
+									<th>시작KM</th>
+									<th>종료KM</th>
+									<th>금액</th>
+								</tr>
+								<tr>
+									<td >
+										<div class="form-group" style="margin: auto 0;">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="feeDate" id="feeDate" maxlength="10" value="<%=feeDate%>">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+									</td>
+									<td><select name="carMethod">
+									<option value="자차">자차</option>
+									<option value="대중교통">대중교통</option>
+									</td>
+									<td><input type="text" class="form-control" name="oilKm" value=""></td>
+									<td><input type="text" class="form-control" name="oilEKm" value=""></td>
+									<td><input type="text" class="form-control" name="oilAmt" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt1" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt2" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt3" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt4" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt5" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt6" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt7" value=""></td>
+								</tr>
+
+							</table>
+						</div>
+
+        
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+'경비합계 가져오기
+If prvYymm <> "" then
+	sDef = ""
+	sDef = sDef & " SELECT  cmpCd, empCd "
+	sDef = sDef & " , sum(isnull(oilAmt,0)+isnull(feeAmt1,0)+isnull(feeAmt2,0)+isnull(feeAmt3,0)+isnull(feeAmt4,0) "
+	sDef = sDef & " +isnull(feeAmt5,0)+isnull(feeAmt6,0)+isnull(feeAmt7,0)+isnull(feeAmt8,0)+isnull(feeAmt9,0)+isnull(feeAmt10,0)) as feeAmt "
+	sDef = sDef & " FROM     tbl_t_fee "
+	sDef = sDef & " WHERE  cmpCd='"&cmpcd&"' "
+	If empCd<>"" then
+	sDef = sDef & " and empCd = '"&empCd&"' "
+	End If
+	If session("idLev")="A003" Then
+		sDef = sDef & " and dprCd = '"&session("dprCd")&"' "
+	else
+	If sdprCd<>"" Then
+		sDef = sDef & " and dprCd = '"&emp_sdprCd&"' "
+	End if
+	End if
+	sDef = sDef & " AND feeDate between '" & fDate & "' and '" & tDate & "' "
+	sDef = sDef & " group by cmpCd,empCd "
+'Response.write sDef
+	Set Rs1 = Dbcon.Execute(sDef)
+	If Not(Rs1.eof And Rs1.bof) then
+		tfeeAmt = Rs1("feeAmt")
+	Else
+		tfeeAmt=0
+	End if
+	Set Rs1 = Nothing
+%>
+<div>경비 합계 : <%=FormatNumber(tfeeAmt,0)%>
+</div>
+<%
+
+End If
+sDef=""
+sDef=sDef&" select a.*,b.nmKrn,d.dprNm"
+sDef=sDef&" from tbl_t_fee a "
+sDef=sDef&" inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+sDef=sDef&" left outer join tbl_m_haad d on b.cmpCd=d.cmpCd and b.dprCd=d.dprCd"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+
+If empCd<>"" then
+	sDef=sDef&" and a.empCd='"&empCd&"' "
+End if
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+If fDate<>"" And tDate<>"" Then
+	sDef = sDef & " And feeDate between '"&fDate&"' and '"&tDate&"'"
+End if
+If session("userId")="C107001" Then
+	sDef = sDef & " and B.fctCd in ('A002','A003','A007','A013')"
+End if
+'If session("userId")="C107033" Then
+'	sDef = sDef & " and B.fctCd in ('A002','A006')"
+'End If
+'20240902 박지윤/유준상
+If session("userId")="C107061" Then
+sDef = sDef & " and B.fctCd in ('A007','A013')"
+End if
+
+If session("userId")="C107002" Then
+	sDef = sDef & " and B.fctCd in ('A011')"
+End If			
+	If session("userId")="C107003" Then'2023-09-22 박지윤/심명섭
+	sDef = sDef & " and b.fctCd in ('A008','A003')"
+	End if
+
+If session("userId")="C107000" Then
+sDef = sDef & " and B.fctCd in ('A002','A003','A004','A005','A006','A007','A011')"
+End If		
+If session("idLev")="A003" Then'매니져권한
+	sDef = sDef & " and B.dprCd='"&session("dprCd")&"'"
+End If
+If session("userId")="C107000" Or session("userId")="C107001" Or session("userId")="C107002" Or session("userId")="C107003" Or session("userId")="C107061" then 
+	If emp_sdprCd<>"" Then
+		sDef = sDef & " and B.dprCd='"&emp_sdprCd&"'"
+	End If
+End If
+
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End if
+
+Set Rs = dbcon.execute(sDef)
+
+%>
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:7%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th rowspan="2">일자</th>
+									<th rowspan="2">성명</th>
+									<th rowspan="2">교통수단</th>
+									<th colspan="3">유류대</th>
+									<th rowspan="2">통행료</th>
+									<th rowspan="2">시내교통비</th>
+									<th rowspan="2">소모품비</th>
+									<th rowspan="2">택배비</th>
+									<th rowspan="2">우편료</th>
+									<th rowspan="2">복리후생비</th>
+									<th rowspan="2">기타</th>
+								</tr>
+								<tr align="center">
+									<th>시작KM</th>
+									<th>종료KM</th>
+									<th>금액</th>
+								</tr>
+							</table>
+						</div>
+						<div class="tb_list left_side1" style="height:40%;overflow:scroll;">
+							<table>
+								<colgroup>
+								<col style="width:7%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:8%;">
+								<col style="width:*;">
+								</colgroup>
+
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+
+Do Until Rs.eof
+'유류대
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok like '유류대%'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		yfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		yfile=yFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+yFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'통행료
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='통행료'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+Do Until fRs.eof
+
+	If vLoop=0 then
+		tfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"'  class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		tfile=tFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+Loop
+Else
+tFile=""
+End If
+fRs.close
+Set fRs = nothing
+'시내교통비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='시내교통비'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		cfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		cfile=cFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'<!--소모품비</th>
+'									택배비
+'									우편료
+'									복리후생비
+'									기타-->
+'소모품비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='소모품비'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		sfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		sfile=sFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'택배비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='택배비'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		dfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		dfile=dFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'우편료
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='우편료'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		wfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		wfile=wFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'복리후생비
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and hangmok='복리후생비'"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		bfile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	Else
+		bfile=bFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+'기타
+sDef=""
+sDef=sDef&" select *,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_fee_file "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&Rs("empCd")&"' "
+sDef=sDef&" and feeDate='"&Rs("feeDate")&"'"
+sDef=sDef&" and (hangmok='기타' or hangmok='')"
+Set fRs = dbcon.execute(sDef)
+If Not(fRs.eof And fRs.bof) Then
+	cnt=fRs("cnt")
+	vLoop=0
+	Do Until fRs.eof
+	If vLoop=0 then
+		efile="<a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail11'></i></a>"
+	Else
+		efile=eFile&" <a href='https://mbulls.paybell.kr/down/down.asp?empCd="&Rs("empCd")&"&file="&fRs("filename")&"&vDate="&fRs("feeDate")&"'><i src='https://mbulls.paybell.kr/upload/"&fRs("empCd")&"/"&fRs("filename")&"' class='fa fa-fw fa-save thumbnail11'></i></a>"
+	End if
+	fRs.movenext
+	vLoop=vLoop+1
+	Loop
+Else
+cFile=""
+End If
+fRs.close
+Set fRs = Nothing
+calcu_oilAmt=0
+calKm=CDbl(Rs("oilEKm"))-CDbl(Rs("oilKm"))
+If calKm > 0 then
+calcu_oilAmt=calKm*250
+End If
+If Rs("carMethod")="자차" then
+	If CDbl(Rs("oilAmt"))<>CDbl(calcu_oilAmt) Then
+	bgc="background-color:#e4e4e4;"
+	Else
+	bgc=""
+	End If
+Else
+	bgc=""
+End if
+%>
+								<tr style="<%=bgc%>">
+									<td rowspan="2"><%=Rs("feeDate")%><br><%=Rs("dprNm")%></td>
+									<td rowspan="2"><%=Rs("nmKrn")%></td>
+									<td rowspan="2"><%=Rs("carMethod")%></td>
+									<td><%=convert_formatnumber(Rs("oilKm"))%>km</td>
+									<td><%=convert_formatnumber(Rs("oilEKm"))%>km</td>
+									<td><%=convert_formatnumber(Rs("oilAmt"))%>원<%If Rs("carMethod")="자차" then%><br><%=convert_formatnumber(calcu_oilAmt)%>원<%End if%></td>
+									<td><%=convert_formatnumber(Rs("feeAmt1"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt2"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt3"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt4"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt5"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt6"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt7"))%>원</td>
+								</tr>
+								<tr style="<%=bgc%>">
+									<td colspan="3"><%=yFile%></td>
+									<td><%=tFile%></td>
+									<td><%=cFile%></td>
+									<td><%=sFile%></td>
+									<td><%=dFile%></td>
+									<td><%=wFile%></td>
+									<td><%=bFile%></td>
+									<td><%=eFile%></td>
+								</tr>
+<%
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+							</table>
+
+
+						</div>
+				</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<!--<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>
+				</div>-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+    </form>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/locales/bootstrap-datepicker.ko.min.js"></script>
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<script>
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko' 
+    });
+
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+#btn_tyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

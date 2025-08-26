@@ -1,0 +1,468 @@
+<%
+Page = chkRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+bsYymm = chkRequest(Request("bsYymm"),"x")
+dprCd = session("dprCd")'chkRequest(Request("dprCd"),"x")
+payCd = chkRequest(Request("payCd"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,"
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+
+If bsYymm = "" Then
+	sDef = ""
+	sDef = sDef & " Select"
+	sDef = sDef & "			IsNull(Max(bsYymm),Convert(Varchar(7),GetDate(),120)) as bsYymm"
+	sDef = sDef & "	From"
+	sDef = sDef & "			tbl_t_eaba"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	
+	Set Rs1 = Dbcon.Execute (sDef)
+	
+	bsYymm = Rs1("bsYymm")
+	
+	Set Rs1 = Nothing
+End If
+%>
+<script language="javascript">
+function Item_Select(empCd) {
+	form.empCd.value = empCd;
+	form.action = "aaF30_detail.kmf";
+	form.submit();
+}
+
+
+function Prev_Page(Page){
+	if (Page < 1) {
+		form.Page.value = 1;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(form.TotalPage.value)){
+		form.Page.value = form.TotalPage.value;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+
+function Go_Page(Page){
+	form.Page.value = Page;
+	form.submit();
+}
+
+
+function Init_Page_Submit() {
+	form.Page.value = "";
+	form.submit();
+}
+
+function Init_Data() {
+	if(form.bsYymm.value == "") {
+		alert("기준일자는 필수 입력항목 입니다.");
+		form.bsYymm.focus();
+		return;
+	}
+	
+	if(form.bsYymm.value.length != "7") {
+		alert("기준일자가 형식에 맞지 않습니다.");
+		form.bsYymm.focus();
+		return;
+	}
+	
+	if(confirm("해당년월: " + form.bsYymm.value + " 의 기존 근태정보를 모두 삭제하고 다시 생성합니다\n\n계속 하시겠습니까?")) {
+		form.Process.value = "Init";
+		form.action = "aa30_ok.kmf";
+		form.submit();
+	} else {
+		return;
+	}
+	return;
+}
+
+function Gen_Data() {
+	if(form.bsYymm.value == "") {
+		alert("기준일자는 필수 입력항목 입니다.");
+		form.bsYymm.focus();
+		return;
+	}
+	
+	if(form.bsYymm.value.length != "7") {
+		alert("기준일자가 형식에 맞지 않습니다.");
+		form.bsYymm.focus();
+		return;
+	}
+
+	if(confirm("해당년월: " + form.bsYymm.value + " 의 근태정보를 생성/추가 합니다\n\n계속 하시겠습니까?")) {
+		form.Process.value = "Gen";
+		form.action = "aa30_ok.kmf";
+		form.submit();
+	} else {
+		return;
+	}
+	return;
+}
+function go_list(){
+	if(form.dprCd.value == "") {
+		alert("부서를 선택해 주세요.");
+		//form.bsYymm.focus();
+		return;
+	}
+	form.submit();
+}
+
+</script>
+<div class="content-wrapper1">
+	<section class="content-header">
+      <h1>월 근태생성 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">월 근태생성</li>
+      </ol>
+    </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+			 <!-- Main content -->
+          <div class="box">
+<!--include file="tab.kmf"-->
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				<form name="form" action="aaF30.kmf" method="post">
+				<input type="hidden" name="TotalPage" value="<%=TotalPage%>">
+				<input type="hidden" name="Page" value="<%=Page%>">
+				<input type="hidden" name="Process" value="<%=Process%>">
+				<input type="hidden" name="blank" value="N">
+
+				<div class="searchbox">
+				<ul>	
+					<li><span>■ 기준년월</span> <input size="12" class=input_s_25 name="bsYymm" id="bsYymm" value="<%=bsYymm%>" maxlength="7" onkeyup="return Convert_Yymm(this);" onkeypress="javascript:Check_Enter(this.form,'aaF30.kmf')">&nbsp;<input type="button" id="btn_bsYymm" value="" /></li> 
+					<li><span>■ 부서코드</span> <select name="dprCd" style="width:121;" onchange="javascript:form.submit();" class=select_s_40>
+						<option value=""></option>
+						<% 
+						sDef = "" 
+						sDef = sDef & " Select "
+						sDef = sDef & "			dprCd,"
+						sDef = sDef & "			dprNm"
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_haad"
+						sDef = sDef & " Where"
+						sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+						If session("idLev")="A003" then
+						sDef = sDef & "	and		dprCd = '" & dprCd & "'"
+						End if
+						sDef = sDef & "		and isnull(Expire_Date,'') = ''"
+							
+						Set Rs1 = Dbcon.Execute(sDef)
+							
+						If Not (Rs1.EOF or Rs1.BOF) Then
+							While Not Rs1.EOF 
+						%>
+							<option value="<%=Rs1("dprCd")%>" <%If dprCd = Rs1("dprCd") Then Response.Write "selected" End If%>><%=Rs1("dprNm")%></option>	
+						<%
+							Rs1.MoveNext
+							Wend
+						End If
+					
+						Set Rs1 = Nothing
+						%>
+						</select> &nbsp;</li> 
+					<li><span>■ 급여형태</span> <select name="payCd" style="width:83;" onchange="javascript:form.submit();" class=select_s_50>
+						 <option value = ""></option>
+						<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			smlCd,"
+						sDef = sDef & "			smlNm "
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_hada"
+						sDef = sDef & "	Where"
+						sDef = sDef & "			lrgCd = 'payCd'"
+						sDef = sDef & "		and cmpCd = 'Pubc'"
+
+							
+						Set Rs1 = Dbcon.Execute(sDef)
+					
+						While Not Rs1.EOF
+						%>
+						<option value="<%=Trim(Rs1("smlCd"))%>" <% If payCd = Rs1("smlCd") Then response.write "selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+						<%
+							Rs1.MoveNext
+						Wend
+					
+						Set Rs1 = Nothing
+						%>
+					  </select>&nbsp;</li> 
+					<li><span>■ 사번/성명</span>  <input size="14" class=input_s_20 name="empCd" value="<%=empCd%>" onkeypress="javascript:Check_Enter(this.form,'aaF30.kmf')">
+						<input size="12" class=input_s_20 name="nmKrn" value="<%=nmKrn%>" readonly>&nbsp;</li> 
+				</ul><br>
+				<%If Display_Yn="Y" then%>
+				<ul>	
+					 <li><button type="button" class="btn btn-warning" onclick="<% If Rw_Type = "Y" Then %>javascript:Gen_Data()<% Else %>#<% End If %>;">근태생성</button></li> 
+					 <li><button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Init_Data()<% Else %>#<% End If %>;">초기화</button></li> 
+					 <li><button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:go_list()<% Else %>#<% End If %>;">조회</button></li> 
+					 <li><button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Excel_Data()<% Else %>#<% End If %>;">엑셀다운</button></li> 
+				</ul>
+				<%End if%>
+				</div>
+
+				<h2 class="page-header">*월근태관리</h2>
+				<div class="left_list mt20" style="width:3000px;overflow:auto;">
+					<table>
+
+						<thead>
+					 <tr class="text-center" bgcolor="e4e4e4"> 
+						<th>사번</td>
+						<th>성명</td>
+						<th>정상근로</td>
+						<th>유급휴일</td>
+						<th>주휴</td>
+						<th>결근</td>
+						<th>지각</td>
+						<th>조퇴</td>
+						<th>연장</td>
+						<th>심야</td>
+						<th>휴일근로</td>
+						<th>휴일연장</td>
+					
+						<th>생리휴가</td>
+						<th>연차</td>
+						<th>월차</td>
+						<th>지급연차</td>
+						<th>지급월차</td>
+						<th>유급휴가</td>
+						<th>유급휴직</td>
+						<th>무급휴가</td>
+						<th>무급휴직</td>
+						<th><font color="red"><b>급여제외일수</b></font></td>
+					
+						<th>sp팀장</td>
+						<th>KA행사</td>
+						<th>KA순회</td>
+						<th>KA고정</td>
+						<th>DB순회</td>
+					 </tr>
+					 <%
+					sDef = ""
+					sDef = sDef & " Select"
+					sDef = sDef & " 		A.empCd,"
+					sDef = sDef & "			B.nmKrn,"
+					sDef = sDef & " 		A.Normal_Work,"
+					sDef = sDef & " 		A.Rest_Day,"
+					sDef = sDef & " 		A.Week_Time,"
+					sDef = sDef & " 		A.Absence,"
+					sDef = sDef & " 		A.Late,"
+					sDef = sDef & " 		A.Leave_Early,"
+					sDef = sDef & " 		A.Exten_Time,"
+					sDef = sDef & " 		A.Midngt_Time,"
+					sDef = sDef & " 		A.Holi_Time,"
+					sDef = sDef & " 		A.Holi_Exten,"
+					sDef = sDef & " 		A.Month_Holi,"
+					sDef = sDef & " 		A.Year_Holi,"
+					sDef = sDef & " 		A.Mense,"
+					sDef = sDef & "			A.prv_Year_Holi,"
+					sDef = sDef & "			A.prv_Month_Holi,"
+					sDef = sDef & "			A.Etc,"
+					sDef = sDef & "			A.Paid_Holiday,"
+					sDef = sDef & "			A.Paid_Layoff,"
+					sDef = sDef & "			A.UnPaid_Holiday,"
+					sDef = sDef & "			A.UnPaid_Layoff,"
+					sDef = sDef & "			A.sp_time,"
+					sDef = sDef & "			A.ka1_time,"
+					sDef = sDef & "			A.ka2_time,"
+					sDef = sDef & "			A.ka3_time,"
+					sDef = sDef & "			A.db2_time"
+					sDef = sDef & " From"
+					sDef = sDef & " 		tbl_t_eaba A"
+					sDef = sDef & "			Left Outer Join tbl_t_baab B"
+					sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+					sDef = sDef & "		and	A.empCd = B.empCd"
+					sDef = sDef & "			Left Outer Join tbl_t_caab C"
+					sDef = sDef & "		On	A.cmpCd = C.cmpCd"
+					sDef = sDef & "		and	A.empCd = C.empCd"
+					sDef = sDef & " Where"
+					sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+					sDef = sDef & "		and	A.bsYymm = '" & bsYymm & "'"
+					If empCd <> "" Then
+						sDef = sDef & "	and	A.empCd = '" & empCd & "'"
+					End If
+					If dprCd <> "" Then
+						sDef = sDef & "	and	B.dprCd = '" & dprCd & "'"
+					End If
+					If payCd <> "" Then
+						sDef = sDef & "	and	C.payCd = '" & payCd & "'"
+					End If
+					
+
+					Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+					Rs.PageSize = 10
+					Rs.Open sDef,Dbcon,1
+
+					If Not (Rs.EOF or Rs.BOF) Then
+
+						TotalPage = Rs.PageCount
+						Rs.absolutepage = Page
+						i = 1
+
+						While Not Rs.EOF and i <= Rs.PageSize
+					 %>
+					 <tr bgcolor="ffffff" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("empCd")%>');"> 
+						<td class="text-center"><%=Rs("empCd")%></td>
+						<td class="text-center"><%=Rs("nmKrn")%></td>
+						<td class="text-center"><%=Rs("Normal_Work")%></td>
+						<td class="text-center"><%=Rs("Rest_Day")%></td>
+						<td class="text-center"><%=Rs("Week_Time")%></td>
+						<td class="text-center"><%=Rs("Absence")%></td>
+						<td class="text-center"><%=Rs("Late")%></td>
+						<td class="text-center"><%=Rs("Leave_Early")%></td>
+						<td class="text-center"><%=Rs("Exten_Time")%></td>
+						<td class="text-center"><%=Rs("Midngt_Time")%></td>
+						<td class="text-center"><%=Rs("Holi_Time")%></td>
+						<td class="text-center"><%=Rs("Holi_Exten")%></td>
+					 
+						<td class="text-center"><%=Rs("Mense")%></td>
+						<td class="text-center"><%=Rs("Year_Holi")%></td>
+						<td class="text-center"><%=Rs("Month_Holi")%></td>
+						<td class="text-center"><%=Rs("prv_Year_Holi")%></td>
+						<td class="text-center"><%=Rs("prv_Month_Holi")%></td>
+						<td class="text-center"><%=Rs("Paid_Holiday")%></td>
+						<td class="text-center"><%=Rs("Paid_Layoff")%></td>
+						<td class="text-center"><%=Rs("UnPaid_Holiday")%></td>
+						<td class="text-center"><%=Rs("UnPaid_Layoff")%></td>
+						<td class="text-center"><font color="red"><b><%=Rs("Etc")%></b></font></td>
+						<td class="text-center"><%=Rs("sp_time")%></td>
+						<td class="text-center"><%=Rs("ka1_time")%></td>
+						<td class="text-center"><%=Rs("ka2_time")%></td>
+						<td class="text-center"><%=Rs("ka3_time")%></td>
+						<td class="text-center"><%=Rs("db2_time")%></td>
+					 </tr>
+					 <%
+							Rs.MoveNext
+							i = i + 1
+						Wend
+					 End If
+						
+					 Set Rs = Nothing
+					 %>
+				  </table>
+				</div>
+
+					<table width="100%" border="0" cellpadding="0" cellspacing="0">
+						<tr>
+							<td height=30 align=center class=page_num width="100%">
+							<% If CInt(Page) > 1 Then %>
+							<a href="javascript:Prev_Page('<%=Page-1%>');">
+							  <</a>
+							  <% Else %>
+							  <
+							  <% End If %>
+							<%
+							If CInt(Page) / 10 <= 1 Then
+								i = 1
+								Page_Limit = 10
+							Else
+								i = (CInt(TotalPage) \ 10) * 10
+								Page_Limit = ((CInt(TotalPage) \ 10) + 1) * 10
+							End If
+
+
+					
+							While i <= TotalPage and i <= Page_Limit
+								If i = CInt(Page) Then
+									Response.Write "<b>" & i & "</b>"
+								Else
+									Response.Write "<a href=javascript:Go_Page('" & i & "');>[" & i & "]</a>"
+								End If
+							i = i + 1
+							Wend
+							If CInt(Page) < CInt(TotalPage) Then
+							%>
+							<a href="javascript:Next_Page('<%=Page+1%>');">
+							  ></a>
+							  <% Else %>
+							  >
+							  <% End If%>
+							</td>
+						</tr>
+					</table>
+				</form>
+				
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

@@ -1,0 +1,95 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+fctCd=request("fctCd")
+bubCd=request("bubCd")
+schfctNm=request("schfctNm")
+baseYear="2021"
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.fctCd,"
+sDef = sDef & "			A.fctNm,"
+sDef = sDef & "			A.fctFNm,"
+sDef = sDef & "			A.fctRegi_No,"
+sDef = sDef & "			A.fctBoss_Name,"
+sDef = sDef & "			A.bubCd,"
+sDef = sDef & "			A.aptScale,"
+'sDef = sDef & "			B.smlNm As Jumin_Tax_Name, "
+sDef = sDef & "			C.bubCd, C.bubNm,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_d_haac A "
+'sDef = sDef & "			Left Outer Join tbl_m_hada B On	A.cmpCd = B.cmpCd and	A.idTax_Type = B.smlCd and	B.lrgCd = 'idTax_Type' "
+sDef = sDef & "			Left Outer Join tbl_d_haaa C On A.cmpCd = C.cmpCd and A.bubCd = C.bubCd "
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+If bubCd<>"" Then
+	sDef = sDef & " and  (A.bubCd like '%" & bubCd & "%' or A.bubNm like '%" & bubCd & "%')"
+End if
+If schfctNm<>"" Then
+	sDef = sDef & " and  (A.fctNm like '%" & schfctNm & "%')"
+End if
+If fctCd<>"" Then
+	sDef = sDef & " and  (A.fctCd like '%" & fctCd & "%')"
+End if
+sDef = sDef & " Order by C.bubCd asc, c.fctCd asc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+				  Do until (Rs.EOF)
+
+						  mm=""
+
+						  sDef=""
+						  sDef=sDef&" select distinct yymm,right(yymm,2) as mm from tbl_d_charge where cmpCd='C007' and fctCd='"&Rs("fctCd")&"' and left(yymm,4)='"&baseYear&"'"
+
+						  Set oRs = dbcon.execute(sDef)
+
+						  If Not(oRs.eof And oRs.bof) Then
+						  k=0
+						  Do Until oRs.eof
+						  'mm = oRs("mm")
+						  If k=0 then
+						  mm= "<a href='#' onclick=goPage('aa20_list.kmf','"&Rs("fctCd")&"','"&oRs("yymm")&"');>"&oRs("mm")&"월</a>"
+						  Else
+						  mm=mm & " , " & "<a href='#' onclick=goPage('aa20_list.kmf','"&Rs("fctCd")&"','"&oRs("yymm")&"');>"&oRs("mm")&"월</a>"
+						  End if
+						  oRs.movenext
+						  k=k+1
+						  Loop
+						  Else
+						  mm="청구없음"
+						  End if
+						  oRs.close
+
+					'bubCd="<a href='#' onclick=javascript:Item_Select('"&Rs("bubCd")&"','"&Rs("fctCd")&"');>"&Rs("bubCd")&"</a>"
+					bubNm=Rs("bubNm")
+					fctCd="<a href='#' onclick=javascript:Item_Select('"&Rs("fctCd")&"');>"&Rs("fctCd")&"</a>"
+					fctNm="<a href='#' onclick=javascript:Item_Select('"&Rs("fctCd")&"');>"&Rs("fctNm")&"</a>"
+					listBtn=mm
+					'mm=Rs("mm")
+					entryBtn="<button class='btn btn-info' onclick=Row_New('"&Rs("fctCd")&"');>신규청구</button>"
+%>
+    [
+      "<%=baseYear%>",
+      "<%=bubNm%>",
+      "<%=fctCd%>",
+      "<%=fctNm%>",
+      "<%=listBtn%>",
+      "<%=entryBtn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

@@ -1,0 +1,168 @@
+<!--#include virtual="/payrollInc/dbcon.asp"-->
+<%
+
+fDate=request("fDate")
+tDate=request("tDate")
+
+cmpCd = session("cmpCd")
+
+empCd= session("empCd")
+
+feeDate=request("feeDate")
+If feeDate="" Then
+feeDate=Date()
+End if
+latitude=request("latitude")
+longitude=request("longitude")
+carMethod=request("carMethod")
+
+oilKm=Replace(request("oilKm"),",","")
+If oilKm="" Then
+oilKm=0
+End if
+oilEKm=Replace(request("oilEKm"),",","")
+If oilEKm="" Then
+oilEKm=0
+End if
+oilAmt=Replace(request("oilAmt"),",","")
+If oilAmt="" Then
+oilAmt=0
+End if
+feeAmt1=Replace(request("feeAmt1"),",","")
+If feeAmt1="" Then
+feeAmt1=0
+End if
+feeAmt2=Replace(request("feeAmt2"),",","")
+feeAmt3=Replace(request("feeAmt3"),",","")
+feeAmt4=Replace(request("feeAmt4"),",","")
+feeAmt5=Replace(request("feeAmt5"),",","")
+feeAmt6=Replace(request("feeAmt6"),",","")
+feeAmt7=Replace(request("feeAmt7"),",","")
+feeAmt8=Replace(request("feeAmt8"),",","")
+feeAmt9=Replace(request("feeAmt9"),",","")
+feeAmt10=Replace(request("feeAmt10"),",","")
+If feeAmt2="" Then
+feeAmt2=0
+End if
+If feeAmt3="" Then
+feeAmt3=0
+End if
+If feeAmt4="" Then
+feeAmt4=0
+End if
+If feeAmt5="" Then
+feeAmt5=0
+End if
+If feeAmt6="" Then
+feeAmt6=0
+End if
+If feeAmt7="" Then
+feeAmt7=0
+End if
+If feeAmt8="" Then
+feeAmt8=0
+End if
+If feeAmt9="" Then
+feeAmt9=0
+End if
+If feeAmt10="" Then
+feeAmt10=0
+End if
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from tbl_t_fee "
+sDef = sDef & " where 1=1 "
+sDef = sDef & " and cmpCd = '"& cmpCd &"'"
+sDef = sDef & "	And empCd = '"& empCd &"'"
+sDef = sDef & "	And feeDate = '"& feeDate &"'"
+
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+
+		sDef = ""
+		sDef = sDef & " insert into tbl_t_fee (cmpCd, empCd, feeDate, dprCd, oilKm, oilEKm, oilAmt, feeAmt1, feeAmt2, feeAmt3, feeAmt4, feeAmt5, feeAmt6, feeAmt7,carMethod "
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    '"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& feeDate &"'"
+		sDef = sDef & " 				    ,'"& session("dprCd") &"'"
+		sDef = sDef & " 				    ,"& oilKm
+		sDef = sDef & " 				    ,"& oilEKm
+		sDef = sDef & " 				    ,"& oilAmt
+		sDef = sDef & " 				    ,"& feeAmt1
+		sDef = sDef & " 				    ,"& feeAmt2
+		sDef = sDef & " 				    ,"& feeAmt3
+		sDef = sDef & " 				    ,"& feeAmt4
+		sDef = sDef & " 				    ,"& feeAmt5
+		sDef = sDef & " 				    ,"& feeAmt6
+		sDef = sDef & " 				    ,"& feeAmt7
+		sDef = sDef & " 				    ,'"& carMethod &"'"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		'If cmpCd="C018" Then
+		'Response.write sDef
+		'response.end 
+		'End If
+		DbCon.Execute (sDef)
+
+Else
+	sDef = ""
+	sDef = sDef & " Update tbl_t_fee Set "
+
+	sDef = sDef & "	 oilKm  =  '"&oilKm&"' "
+	sDef = sDef & "	 ,oilEKm  =  '"&oilEKm&"' "
+	sDef = sDef & "	 ,oilAmt  =  '"&oilAmt&"' "
+	sDef = sDef & "	 ,feeAmt1  =  '"&feeAmt1&"' "
+	sDef = sDef & "	 ,feeAmt2  =  '"&feeAmt2&"' "
+	sDef = sDef & "	 ,feeAmt3  =  '"&feeAmt3&"' "
+	sDef = sDef & "	 ,feeAmt4  =  '"&feeAmt4&"' "
+	sDef = sDef & "	 ,feeAmt5  =  '"&feeAmt5&"' "
+	sDef = sDef & "	 ,feeAmt6  =  '"&feeAmt6&"' "
+	sDef = sDef & "	 ,feeAmt7  =  '"&feeAmt7&"' "
+	sDef = sDef & "	 ,carMethod  =  '"&carMethod&"' "
+
+	sDef = sDef & " Where"
+	sDef = sDef & " cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		And empCd = '"& empCd &"'"
+	sDef = sDef & "		And feeDate = '"& feeDate &"'"
+
+	DbCon.Execute (sDef)
+End If
+'Response.write sDef
+'Response.end
+
+
+%>
+<form name="iform" action="aa13_1.exp" method="POST">
+<input type="hidden" name="modalOpen" value="N">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="nmKrn" value="<%=nmKrn%>">
+<input type="hidden" name="fDate" value="<%=fDate%>">
+<input type="hidden" name="tDate" value="<%=tDate%>">
+<input type="hidden" name="carMethod" value="<%=carMethod%>">
+<input type="hidden" name="feeDate" value="<%=feeDate%>">
+<input type="hidden" name="hangmok" value="<%=hangmok%>">
+<input type="hidden" name="oilkm" value="<%=oilkm%>">
+<input type="hidden" name="oilEkm" value="<%=oilEkm%>">
+<input type="hidden" name="oilAmt" value="<%=oilAmt%>">
+<input type="hidden" name="feeAmt1" value="<%=feeAmt1%>">
+<input type="hidden" name="feeAmt2" value="<%=feeAmt2%>">
+<input type="hidden" name="feeAmt3" value="<%=feeAmt3%>">
+<input type="hidden" name="feeAmt4" value="<%=feeAmt4%>">
+<input type="hidden" name="feeAmt5" value="<%=feeAmt5%>">
+<input type="hidden" name="feeAmt6" value="<%=feeAmt6%>">
+<input type="hidden" name="feeAmt7" value="<%=feeAmt7%>">
+<input type="hidden" name="Process" value="<%=Process%>">
+</form>
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+//location.href="aa13_1.exp?fDate=<%=fDate%>&tDate=<%=tDate%>";
+iform.submit();
+</script>

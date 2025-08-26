@@ -1,0 +1,276 @@
+<% 
+Search_Gubun = chkRequest(Request("Search_Gubun"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+
+If Search_Gubun = "" Then
+	Search_Gubun = "dpr"
+End If
+
+If prvYymm = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			IsNull(Max(prvYymm),Convert(Varchar(7),GetDate(),120)) as prvYymm"
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_cbac"
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd &"' and sqnNmb = 'A001'"
+	
+	Set Rs1 = Dbcon.Execute(sDef)
+		prvYymm = Rs1(0)
+	Set Rs1 = Nothing
+End If
+%>
+<script language="JavaScript">
+
+function excel(no) {
+	var Str = document.sform.Search_Gubun.value;
+	ur = "http://<%=Request.ServerVariables("HTTP_HOST")%>/Print/Mnu02/Excel/Pay_0007.asp?prvYymm=<%=prvYymm%>&CheckNum="+ no +"&Search_Gubun="+ Str + "&Ref=" + window.location;
+	open(ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+}
+
+function SearchIt() {
+	sform.submit();
+}
+
+function show() {
+	var Str = document.sform.Search_Gubun.value;
+	ur = "ab02_chart.kmf?cmpCd=<%=cmpCd%>&prvYymm=<%=prvYymm%>&Search_Gubun="+ Str + "&Ref=" + window.location;
+	open(ur,"d","width=600,height=600,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>급여증감현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">급여증감현황</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+ <!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<form name="form" action="ab02.kmf" method="post">
+					<input type="hidden" name="blank" value="N">
+	
+						<div class="searchbox">
+							<ul>	
+								<li><span>■ 부서</span>    			
+										<select name="Search_Gubun" class="select_s_48" onchange="javascript:form.submit()">
+										 <option value="dpr" <%If Search_Gubun = "dpr" Then Response.Write "selected" End If%>>부서</option>
+										</select>
+								</li> 
+								<li><span>■ 지급년월</span>    			
+									<select name="prvYymm" class="select_s_46" onchange="javascript:form.submit()">
+									  <%
+										sDef = ""
+										sDef = sDef & " Select prvYymm"
+										sDef = sDef & " From	tbl_t_cbac"
+										sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+										sDef = sDef & " 	and	sqnNmb = 'A001'"
+										sDef = sDef & " Group By prvYymm"
+										sDef = sDef & " Order By prvYymm Desc"
+
+										Set Rs1 = Dbcon.Execute(sDef)
+
+										If Not (Rs1.EOF or Rs1.BOF) Then
+										 While Not Rs1.EOF
+									 %>
+											<option value="<%=Rs1("prvYymm")%>" <%If Rs1("prvYymm") = prvYymm Then Response.Write "selected" End If%>><%=Rs1("prvYymm")%></option>
+									 <%
+											Rs1.MoveNext
+										 Wend
+										End If
+
+										Set Rs1 = Nothing
+									 %>
+										</select>
+								 </li> 
+							</ul>
+						</div>
+					</form>
+
+					<br>
+					<h2 class="page-header">*급여현황</h2>
+					<div class="tb_list">
+						<table>
+							<caption>인사정보</caption>
+							<colgroup>
+								<col style="width:14%;">
+								<col style="width:14%;">
+								<col style="width:14%;">
+								<col style="width:14%;">
+								<col style="width:14%;">
+								<col style="width:15%;">
+								<col style="width:15%;">
+							</colgroup>
+							<tbody>
+								  <tr> 
+									 <td>분류명</td>
+									 <th>전월</td>
+									 <th>당월</td>
+									 <th>증감</td>
+									 <th>평균</td>
+									 <th>누계</td>
+									 <th>평균</td>
+								  </tr>
+								  <%
+								sDef = ""
+								sDef = sDef & " Select"
+
+								If Search_Gubun = "dpr" Then
+								  sDef = sDef & " 		A.dprCd			as Code,"
+								  sDef = sDef & " 		A.dprNm			as Nm,"
+								ElseIf Search_Gubun = "rank" Then
+								  sDef = sDef & " 		A.rank			as Code,"
+								  sDef = sDef & " 		A.rank_Nm		as Nm,"
+								ElseIf Search_Gubun = "pst" Then
+								  sDef = sDef & " 		A.pst			as Code,"
+								  sDef = sDef & " 		A.pst_Nm		as Nm,"
+								ElseIf Search_Gubun = "fct" Then
+								  sDef = sDef & " 		A.fctCd			as Code,"
+								  sDef = sDef & " 		A.fctNm			as Nm,"
+								Else
+								  sDef = sDef & " 		A.dprCd			as Code,"
+								  sDef = sDef & " 		A.dprNm			as Nm,"
+								End If
+					
+								sDef = sDef & " 		A.Emp_Count,"
+								sDef = sDef & " 		A.Prev_Month,"
+								sDef = sDef & " 		A.This_Month,"
+								sDef = sDef & " 		A.Remain_Amt,"
+								sDef = sDef & " 		Convert(Decimal(18),A.This_Month / Case When A.Emp_Count = 0 Then 1 Else A.Emp_Count End) as Averg,"
+								sDef = sDef & " 		A.Between_Emp_Count,"
+								sDef = sDef & " 		A.Total_Amt,"
+								sDef = sDef & " 		Convert(Decimal(18),A.Total_Amt / Case When A.Between_Emp_Count = 0 Then 1 Else A.Between_Emp_Count End) as Total_Averg"
+								sDef = sDef & " From"
+								sDef = sDef & " 	("
+								sDef = sDef & " 	Select"
+
+								If Search_Gubun = "dpr" Then
+								  sDef = sDef & " 		dprCd,"
+								  sDef = sDef & " 		dprNm,"
+								ElseIf Search_Gubun = "rank" Then
+								  sDef = sDef & " 		rank,"
+								  sDef = sDef & " 		rank_Nm,"
+								ElseIf Search_Gubun = "pst" Then
+								  sDef = sDef & " 		pst,"
+								  sDef = sDef & " 		pst_Nm,"
+								ElseIf Search_Gubun = "fct" Then
+								  sDef = sDef & " 		fctCd,"
+								  sDef = sDef & " 		fctNm,"
+								Else
+								  sDef = sDef & " 		dprCd,"
+								  sDef = sDef & " 		dprNm,"
+								End If
+								sDef = sDef & " 			Sum(Case When prvYymm = '" & prvYymm & "' Then 1 Else 0 End)													as Emp_Count,"
+								sDef = sDef & " 			Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month,-1,'" & prvYymm & "' + '-01'),120) Then prvTotal Else 0 End)		as Prev_Month,"
+								sDef = sDef & " 			Sum(Case When prvYymm = '" & prvYymm & "' Then prvTotal Else 0 End)										as This_Month,"
+								sDef = sDef & " 			Sum(Case When prvYymm = '" & prvYymm & "' Then prvTotal Else 0 End) -"
+								sDef = sDef & " 			Sum(Case When prvYymm = Convert(Varchar(7),DateAdd(Month,-1,'" & prvYymm & "' + '-01'),120) Then prvTotal Else 0 End)		as Remain_Amt,"
+								sDef = sDef & " 			Sum(Case When prvYymm Between '" & Left(prvYymm,4) & "-01" & "' and '" & prvYymm & "' Then 1 Else 0 End)			as Between_Emp_Count,"
+								sDef = sDef & " 			Sum(Case When prvYymm Between '" & Left(prvYymm,4) & "-01" & "' and '" & prvYymm & "' Then prvTotal Else 0 End)		as Total_Amt"
+								sDef = sDef & " 	From"
+								sDef = sDef & " 			tbl_t_cbac"
+								sDef = sDef & " 	Where"
+								sDef = sDef & " 			cmpCd = '" & cmpCd & "'"
+								sDef = sDef & " 		and	sqnNmb = 'A001'"
+								sDef = sDef & " 	Group By"
+
+								If Search_Gubun = "dpr" Then
+								  sDef = sDef & " 		dprCd,"
+								  sDef = sDef & " 		dprNm"
+								ElseIf Search_Gubun = "rank" Then
+								  sDef = sDef & " 		rank,"
+								  sDef = sDef & " 		rank_Nm"
+								ElseIf Search_Gubun = "pst" Then
+								  sDef = sDef & " 		pst,"
+								  sDef = sDef & " 		pst_Nm"
+								ElseIf Search_Gubun = "fct" Then
+								  sDef = sDef & " 		fctCd,"
+								  sDef = sDef & " 		fctNm"
+								Else
+								  sDef = sDef & " 		dprCd,"
+								  sDef = sDef & " 		dprNm"
+								End If
+								
+
+								sDef = sDef & " 	) A"
+								
+								sDef = sDef & " 	Order By"				
+
+								If Search_Gubun = "dpr" Then
+								  sDef = sDef & " 		A.dprCd,"
+								  sDef = sDef & " 		A.dprNm"
+								ElseIf Search_Gubun = "rank" Then
+								  sDef = sDef & " 		A.rank,"
+								  sDef = sDef & " 		A.rank_Nm"
+								ElseIf Search_Gubun = "pst" Then
+								  sDef = sDef & " 		A.pst,"
+								  sDef = sDef & " 		A.pst_Nm"
+								ElseIf Search_Gubun = "fct" Then
+								  sDef = sDef & " 		A.fctCd,"
+								  sDef = sDef & " 		A.fctNm"
+								Else
+								  sDef = sDef & " 		A.dprCd,"
+								  sDef = sDef & " 		A.dprNm"
+								End If
+
+				'Response.write sdef
+								Set Rs = Dbcon.Execute(sDef)
+					
+								If Not (Rs.EOF or Rs.BOF) Then
+								  While Not Rs.EOF
+							  %>
+								  <tr align="center"> 
+									 <td>&nbsp;<%=Rs("Nm")%></td>
+									 <td><%=Convert_FormatNumber(Rs("Prev_Month"))%>&nbsp;&nbsp;</td>
+									 <td><%=Convert_FormatNumber(Rs("This_Month"))%>&nbsp;&nbsp;</td>
+									 <td><%=Convert_FormatNumber(Rs("Remain_Amt"))%>&nbsp;&nbsp;</td>
+									 <td><%=Convert_FormatNumber(Rs("Averg"))%>&nbsp;&nbsp;</td>
+									 <td><%=Convert_FormatNumber(Rs("Total_Amt"))%>&nbsp;&nbsp;</td>
+									 <td><%=Convert_FormatNumber(Rs("Total_Averg"))%>&nbsp;&nbsp;</td>
+								  </tr>
+								  <%
+									 Rs.MoveNext
+								  Wend
+								Else
+							  %>
+							  <tr>
+								<th colspan="7">조건에 해당하는 급여 데이터가 없습니다</td>
+							  </tr>
+							  <%
+								End If
+								Set Rs = Nothing
+							  %>
+								</table>
+				
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>

@@ -1,0 +1,85 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " SELECT   IDX "
+	sDef = sDef & "			,cmpCd "
+	sDef = sDef & "			,nmKrn "
+	sDef = sDef & "			,empCd "
+	sDef = sDef & "			,print_Gubun "
+	sDef = sDef & "			,COMMON.DBO.F_FINDCODE('AAAA','40',print_Yn) AS print_Yn_NAME"
+	sDef = sDef & "			,print_NUM "
+	sDef = sDef & "			,bsYr "
+	sDef = sDef & "			,print_USE "
+	sDef = sDef & "			,print_TO "
+	sDef = sDef & "			,print_DATE_FROM "
+	sDef = sDef & "			,print_DATE_TO "
+	sDef = sDef & "			,print_DATE_REQ "
+	sDef = sDef & "			,print_DATE_WRITE "
+	sDef = sDef & "			,Target_Gubun "
+	sDef = sDef & "			,ID_NO "
+	sDef = sDef & "			,print_DATE "
+	sDef = sDef & "			,Ref_Name1 "
+	sDef = sDef & "			,Ref_Name2 "
+	sDef = sDef & "			,Convert(Varchar(10),mdfDt,120) as mdfDt "
+	sDef = sDef & "			,IsNull(print_Yn,'')	as	print_Yn "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN '출력' ELSE '승인' END Print_Gubun "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN '<img src=/images/print.gif border=0>' ELSE '' END AS print_STATE "
+	sDef = sDef & "			,CASE WHEN  ISNULL(ACT_GUBUN,'') = 'A001' THEN DBO.fnc_findCd('Pubc','40',print_Yn) ELSE '' END AS print_MSG "
+	sDef = sDef & "			,IsNull(jumin_hidden,'N')	as	jumin_hidden "
+	sDef = sDef & " FROM 	tbl_m_iafb"
+	sDef = sDef & " WHERE 	cmpCd = '"& session("cmpCd") & "' "
+	sDef = sDef & " ORDER BY "
+	sDef = sDef & " 		IDX DESC"
+
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			dprNm=Rs("dprNm")
+			fctNm=Rs("fctNm")
+			WorkTypeNm=Rs("WorkTypeNm")
+			empCd=Rs("empCd")
+			nmKrn=Rs("nmKrn")
+			Gender=Rs("Gender")
+			idNmb1=Rs("idNmb1")
+			idNmb2=Rs("idNmb2")
+			idNmb = idNmb1 & " - " & idNmb2
+			Address=Rs("Address")
+			enter_date=Rs("enter_date")
+			reenter_date = Rs("reenter_date")
+			retire_date=Rs("retire_date")
+			Transfer_Date = Rs("Transfer_Date")
+%>
+		 [
+			"<%=dprNm%>",
+			"<%=fctNm%>",
+			"<%=WorkTypeNm%>",
+			"<%=empCd%>",
+			"<%=nmKrn%>",
+			"<%=Gender%>",
+			"<%=idNmb%>",
+			"<%=Address%>",
+			"<%=enter_date%>",
+			"<%=reenter_date%>",
+			"<%=retire_date%>",
+			"<%=Transfer_Date%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

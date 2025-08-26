@@ -1,0 +1,226 @@
+<%
+
+	Dim SMS_NoSend
+	Process = chkRequest(Request("Process"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+	emp_sfctCd = chkRequest(Request("emp_sfctCd"),"x")
+	emp_work_state = chkRequest(Request("emp_work_state"),"x")
+	emp_nmKrn = chkRequest(Request("emp_nmKrn"),"x")
+
+	If Process = "Insert" Then
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & "			empCd "
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_baab "
+		sDef = sDef & " Where "
+		sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+		sDef = sDef & "		and empCd = '" & empCd & "'"
+
+		Set Rs = Dbcon.Execute (sDef)
+		
+		If Not (Rs.Eof Or Rs.Bof) Then
+%>
+			<script language="javascript">
+				alert("동일 사원번호가 있습니다.");
+				history.back();
+			</script>	
+<%
+			Response.End
+		Else
+			Process = "Save"
+		End If
+
+		Rs.Close
+		Set Rs = Nothing
+	End If
+
+	nmKrn = chkRequest(Request("nmKrn"),"x")
+
+	Zip_Code = chkRequest(Request("Zip_Code"),"x")
+	Address = chkRequest(Request("Address"),"x")
+
+	Email = chkRequest(Request("Email"),"x")
+	bank_code = chkRequest(Request("bank_code"),"x")		' 은행코드
+	bank_no = chkRequest(Request("bank_no"),"x")		' 계좌번호
+	bank_nmKrn = chkRequest(Request("bank_nmKrn"),"x")		' 예금주
+	Military_Type = chkRequest(Request("Military_Type"),"x")
+	Military_Kind = chkRequest(Request("Military_Kind"),"x")
+	Military_sdate = chkRequest(Request("Military_sdate"),"x")
+	Military_edate = chkRequest(Request("Military_edate"),"x")
+	Last_Educ = chkRequest(Request("Last_Educ"),"x")
+	schoolNm = chkRequest(Request("schoolNm"),"x")
+	major = chkRequest(Request("major"),"x")
+
+	School_sdate = chkRequest(Request("School_sdate"),"x")
+	School_edate = chkRequest(Request("School_edate"),"x")
+	
+	Handicap_Type = chkRequest(Request("Handicap_Type"),"x")
+	Handicap_kind = chkRequest(Request("Handicap_kind"),"x")		' 장애인구분
+	Handicap_gubun = chkRequest(Request("Handicap_gubun"),"x")	' 장애인세부구분
+	Handicap_div = chkRequest(Request("Handicap_div"),"x")		' 장애인등급 
+	Marry_Type = chkRequest(Request("Marry_Type"),"x")
+	hobby = chkRequest(Request("hobby"),"x")
+	xCoordi = chkRequest(Request("xCoordi"),"x")
+	yCoordi = chkRequest(Request("yCoordi"),"x")
+
+	bohoonYn = chkRequest(Request("bohoonYn"),"x")
+	bohoonWhy = chkRequest(Request("bohoonWhy"),"x")
+'Response.write "aa" & Handicap_type
+'Response.end
+
+	'##########################################################################
+	'인사정보입력
+	'##########################################################################
+	sDef = ""
+	sDef = sDef & " Exec sp_Tbltbaab_C107_main2 "
+	sDef = sDef & "					 '" & cmpCd & "'"
+	sDef = sDef & "					,'" & empCd & "'"
+	sDef = sDef & "					,'" & Zip_Code & "'"
+	sDef = sDef & "					,'" & Address & "'"
+	sDef = sDef & "					,'" & Email & "'"
+	sDef = sDef & "					,'" & bank_code & "'"
+	sDef = sDef & "					,'" & bank_no & "'"
+	sDef = sDef & "					,'" & bank_nmKrn & "'"
+	sDef = sDef & "					,'" & Military_Type & "'"
+	sDef = sDef & "					,'" & Military_Kind & "'"
+	sDef = sDef & "					,'" & Military_sdate & "'"
+	sDef = sDef & "					,'" & Military_edate & "'"
+	sDef = sDef & "					,'" & Last_Educ & "'"
+	sDef = sDef & "					,'" & schoolNm & "'"
+	sDef = sDef & "					,'" & major & "'"
+	sDef = sDef & "					,'" & School_sdate & "'"
+	sDef = sDef & "					,'" & School_edate & "'"
+	sDef = sDef & "					,'" & Handicap_Type & "'"
+	sDef = sDef & "					,'" & Handicap_kind & "'"
+	sDef = sDef & "					,'" & Handicap_gubun & "'"
+	sDef = sDef & "					,'" & Handicap_div & "'"
+	sDef = sDef & "					,'" & Marry_Type & "'"
+	sDef = sDef & "					,'" & hobby & "'"
+	sDef = sDef & "					,'" & bohoonYn & "'"
+	sDef = sDef & "					,'" & bohoonWhy & "'"
+	sDef = sDef & "					,'" & xCoordi & "'"
+	sDef = sDef & "					,'" & yCoordi & "'"
+
+	sDef = sDef & "					,'" & Session("userId") & "'"
+	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+	sDef = sDef & "					,'Save'"
+
+	'##########################################################################
+	'인사정보입력
+	'##########################################################################
+'	sDef = ""
+'	sDef = sDef & " Exec sp_Tbltbaab_C107 "
+'	sDef = sDef & "					 '" & cmpCd & "'"
+'	sDef = sDef & "					,'" & empCd & "'"
+'	sDef = sDef & "					,'" & fctCd & "'"
+'	sDef = sDef & "					,'" & dprCd & "'"
+'	sDef = sDef & "					,'" & nmKrn & "'"
+'	sDef = sDef & "					,'" & First_Name & "'"
+'	sDef = sDef & "					,'" & Last_Name & "'"
+'	sDef = sDef & "					,'" & C_Name & "'"
+'	sDef = sDef & "					,'" & Work_State & "'"
+'	sDef = sDef & "					,'" & rank & "'"
+'	sDef = sDef & "					,'" & payStp & "'"
+'	sDef = sDef & "					,'" & jobGrp & "'"
+'	sDef = sDef & "					,'" & pst & "'"
+'	sDef = sDef & "					,'" & ofcRsp & "'"
+'	sDef = sDef & "					,'" & psf & "'"
+'	sDef = sDef & "					,'" & job & "'"
+'	sDef = sDef & "					,'" & idNmb1 & "'"
+'	sDef = sDef & "					,'" & idNmb2 & "'"
+'	sDef = sDef & "					,'" & Birth_Date & "'"
+'	sDef = sDef & "					,'" & Birth_Date_U & "'"
+'	sDef = sDef & "					,'" & Marry_Type & "'"
+'	sDef = sDef & "					,'" & Marry_Date & "'"
+'	sDef = sDef & "					,'" & Enter_Date & "'"
+'	sDef = sDef & "					,'" & ReEnter_Date & "'"
+'	sDef = sDef & "					,'" & Retire_Date & "'"
+'	sDef = sDef & "					,'" & Level_Up_Date & "'"
+'	sDef = sDef & "					,'" & Grade_Date & "'"
+'	sDef = sDef & "					,'" & Transfer_Date & "'"
+'	sDef = sDef & "					,'" & Enter_Type & "'"
+'	sDef = sDef & "					,'" & Last_Educ & "'"
+'	sDef = sDef & "					,'" & Zip_Code & "'"
+'	sDef = sDef & "					,'" & Address & "'"
+'	sDef = sDef & "					,'" & Hand_Phone & "'"
+'	sDef = sDef & "					,'" & Tel & "'"
+'	sDef = sDef & "					,'" & Office_Tel & "'"
+'	sDef = sDef & "					,'" & Email & "'"
+'	sDef = sDef & "					,'" & vtr & "'"
+'	sDef = sDef & "					,'" & Handicap_Type & "'"
+'	sDef = sDef & "					,'" & Religion & "'"
+'	sDef = sDef & "					,'" & Hobby & "'"
+'	sDef = sDef & "					,'" & Spec_Skill & "'"
+'	sDef = sDef & "					,'" & Height & "'"
+'	sDef = sDef & "					,'" & Weight & "'"
+'	sDef = sDef & "					,'" & See_Left & "'"
+'	sDef = sDef & "					,'" & See_Right & "'"
+'	sDef = sDef & "					,'" & Blood & "'"
+'	sDef = sDef & "					,'" & Color_Blind & "'"
+'	sDef = sDef & "					,'" & Military_Type & "'"
+'	sDef = sDef & "					,'" & Exemption_Cause & "'"
+'	sDef = sDef & "					,'" & Military_Grade & "'"
+'	sDef = sDef & "					,'" & Foreign_Language & "'"
+'	sDef = sDef & "					,''"
+'	sDef = sDef & "					,'" & bank_code & "'"
+'	sDef = sDef & "					,'" & bank_no & "'"
+'	sDef = sDef & "					,'" & idNmb1 & "'"
+'	sDef = sDef & "					,'" & SMS_NoSend & "'"
+'	sDef = sDef & "					,'" & User_ID & "'"
+'	sDef = sDef & "					,'" & Process & "'"
+'	sDef = sDef & "					,'" & Pay_type & "'"
+'	sDef = sDef & "					," & work_sigub & " "
+'	sDef = sDef & "					,'" & work_num_Type & "' "
+'	sDef = sDef & "					,'" & work_fr_time & "' "
+'	sDef = sDef & "					,'" & work_to_time & "' "
+'	sDef = sDef & "					,'" & recess_time & "'"
+'	sDef = sDef & "					,'" & Time_Type & "'"
+'	sDef = sDef & "					,'" & worktype & "'"
+'	sDef = sDef & "					,'" & work_time & "'"
+'	sDef = sDef & "					,'" & daywork_time & "'"
+'	sDef = sDef & "					,'" & nightwork_time & "'"
+'	sDef = sDef & "					,'" & Handicap_kind & "'"
+'	sDef = sDef & "					,'" & Handicap_gubun & "'"
+'	sDef = sDef & "					,'" & Handicap_div & "'"
+'	sDef = sDef & "					,'" & bossyn & "'"
+'	sDef = sDef & "					,'" & licenseYn & "'"
+'	sDef = sDef & "					,'" & calculate_Date & "'"
+'	sDef = sDef & "					,'" & retire_reason & "'"
+'	sDef = sDef & "					,'" & foreign_yn & "'"
+'	sDef = sDef & "					,'" & foreign_no & "'"
+'	sDef = sDef & "					,'" & hobong & "'"
+'	sDef = sDef & "					,'" & slevel & "'"
+'	sDef = sDef & "					,'" & GELE & "'"
+'	sDef = sDef & "					,'" & JIJUM & "'"
+'	sDef = sDef & "					,'" & CHANNEL & "'"
+'	sDef = sDef & "					,'" & SAUP & "'"
+'	sDef = sDef & "					,'" & Session("userId") & "'"
+'	sDef = sDef & "					,'" & Trim(Request.ServerVariables("REMOTE_ADDR")) & "'"
+'	sDef = sDef & "					,'" & Manager1 & "'"
+'	sDef = sDef & "					,'" & Manager2 & "'"
+'	sDef = sDef & "					,''"
+
+		  
+'Response.write sDef
+'response.end 
+
+	Dbcon.Execute (sDef)
+
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aaF19.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+		<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+	<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+	<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.exp";
+document.sform.submit();
+form.submit();
+</script>
+<body>
+</body>

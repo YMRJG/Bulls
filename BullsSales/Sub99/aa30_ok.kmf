@@ -1,0 +1,87 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp" -->
+<% 
+Session.CodePage = 65001
+Response.Expires = 0 
+Dim sDef, Process, sErrDesc	
+Dim userPass , userPass_Old
+Dim RS
+
+	'''''''''''''''''''''''''''''''''''''''''''''''''
+	cmpCd = Request("cmpCd")
+	userId		= session("idx")
+	userPass		= Request("userPass_N1")
+	userPass_Old	= Request("userPass")
+
+	
+
+	'On Error Resume Next
+
+	'''''''''''''''''''''''''''''''''''''''''
+	' 비밀번호 변경일시 테이블 유무 확인
+	'''''''''''''''''''''''''''''''''''''''''
+	sDef = ""
+	sDef = sDef & " SELECT	userId "
+	sDef = sDef & " FROM	tbl_t_emp "
+	sDef = sDef & " WHERE	cmpCd='U001'"
+	sDef = sDef & " and 	idx='" & userId & "'"
+
+	SET RS = Dbcon.EXECUTE(sDef)
+
+	IF RS.EOF OR RS.BOF Then
+		Process = "INSERT"
+	Else
+		Process = "UPDATE"
+	End If
+	
+	Set Rs = Nothing
+	'''''''''''''''''''''''''''''''''''''''''
+	' 비밀번호 변경일시 테이블 유무 확인
+	'''''''''''''''''''''''''''''''''''''''''
+	sDef = ""
+	sDef = sDef & " SELECT	* "
+	sDef = sDef & " FROM	tbl_t_emp "
+	sDef = sDef & " WHERE	cmpCd='U001'"
+	sDef = sDef & " and 	idx='" & userId & "'"
+	sDef = sDef & " AND		userPw ='" & userPass_Old & "'"
+'Response.write sDef
+'Response.end
+	SET RS = Dbcon.EXECUTE(sDef)	
+
+	IF RS.EOF OR RS.BOF Then
+		Response.write "<script language='javascript'> alert('현재 비밀번호가 정확하지 않습니다.'); history.back(-1); </script>"
+		Response.end
+	End If
+	
+'''''''''''''''''''''''''''''''''''''''''
+	' 비밀번호 변경
+	'''''''''''''''''''''''''''''''''''''''''
+	sDef = ""
+	sDef = sDef & " UPDATE	 tbl_t_emp"
+	sDef = sDef & " SET		userPw = '" & userPass & "'"
+	sDef = sDef & " WHERE	cmpCd='U001'"
+	sDef = sDef & " and 	idx='" & userId & "'"
+	sDef = sDef & " AND		userPw ='" & userPass_Old & "'"
+
+	Dbcon.Execute(sDef)	
+	
+
+	IF ERR.NUMBER <> 0 Then
+		sErrDesc	 = "(UPDATE tbl_m_jaab Error !~)\n" & sDef & "\n" & ERR.DESCRIPTION 
+		
+		sErrDesc = ERR.DESCRIPTION 
+		Response.write "<script language='javascript'> alert('"& sErrDesc &"'); history.back(-1); </script>"
+		Response.end
+	End If
+	
+	Dbcon.Close
+	Set Dbcon = Nothing
+
+
+	Response.write "<script language='javascript'> "
+	Response.write "alert('비밀번호가 변경되었습니다.'); "
+	Response.write "document.location = 'aa30.kmf'"
+	Response.write "</script>"
+	Response.end
+	
+
+%>

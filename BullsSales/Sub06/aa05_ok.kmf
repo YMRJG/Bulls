@@ -1,0 +1,29 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+bsDt = MyIf(chkRequest(Request("bsDt_Del"),"Date"),"",chkRequest(Request("bsDt"),"Date"),chkRequest(Request("bsDt_Del"),"Date"))
+Holi_Type = chkRequest(Request("Holi_Type"),"x")
+Note = chkRequest(Request("Note"),"x")
+
+sDef = ""
+sDef = sDef & " Exec sp_tblteaaf "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "				,'" & bsDt & "'"
+sDef = sDef & "				,'" & Holi_Type & "'"
+sDef = sDef & "				,'" & Note & "'"
+sDef = sDef & "				,'" & Session("User_ID") & "'"
+sDef = sDef & "				,'" & Process & "'"
+
+Dbcon.Execute (sDef)
+%>
+<!--#include virtual="/Common_Files/sysAdoDiscon.html" -->
+<form name="form" action="aa05.kmf" method="post">
+<input type="hidden" name="Yy" value="<%=Left(bsDt,4)%>">
+<input type="hidden" name="Mm" value="<%=Mid(bsDt,6,2)%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

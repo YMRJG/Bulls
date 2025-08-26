@@ -1,0 +1,73 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cntid=request("cntid") 
+cntnm=request("cntnm")
+arrexmcd=request("exmcd")
+'arrexmCd=Split(exmCd,"'")
+'Response.write "aa" & exmCd
+'Response.end
+		
+		sDef = ""
+		sDef = sDef & " Select A.*,count(*) over() as cnt,b.smlNm as lrgNm,c.smlNm as smlNm  "
+		sDef = sDef & " From	tbl_t_exam A"
+		sDef = sDef & " left outer join tbl_m_hada b on A.lrgClass=B.smlCd and B.lrgCd='hlrg_class' and b.cmpCd='HHHH' " 
+		sDef = sDef & " left outer join tbl_m_hada c on A.smlClass=c.smlCd and c.lrgCd='hsml_class' and c.cmpCd='HHHH' " 
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.hosCd = '"&hosCd&"'"
+		'sDef = sDef & " and (exmNm like '%초음파%' or exmNm like '%갑상선%' or exmNm like '%CT%' or exmNm like '%MRI%' "
+		'sDef = sDef & " or exmNm like '%정신%' or exmNm like '%안티%' or exmNm like '%조영%' or exmNm like '%심장%' "
+		'sDef = sDef & " or exmNm like '%ABVS%' or exmNm like '%내시경%' or exmNm like '%sono%' or exmNm like '%스트레스%' or exmNm like '%Echocardiography%')"
+
+
+		sDef = sDef & " Order By convert(int,A.exmCd)"
+
+		'Response.write cntid
+		'Response.end
+		
+		Set oRs = Dbcon.execute(sDef)
+
+				  vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   exmCd=oRs("exmCd")
+					   exmCd=Replace(oRs("exmCd")," ","")
+					   oexmNm=oRs("exmNm")
+					   exmNm=Replace(oRs("exmNm")," ","")
+					   'exmNm = Left(exmNm,16)
+					   lrgNm=oRs("lrgNm")
+					   smlNm=oRs("smlNm")
+
+					   If InStr(arrexmcd,"/"&exmCd&"/") > 0 Then
+						checked="checked"
+					   Else
+						checked=""
+					   End if
+%>
+
+
+    [
+
+      "<input type='checkbox' name='chk' id='chk<%=vLoop%>'<%=checked%> onclick=Select_EXAM('<%=cntid%>','<%=cntnm%>','<%=exmCd%>','<%=exmNm%>'); value='<%=exmCd%>/<%=exmNm%>'>",
+      "<a href='#'><label for='chk<%=vLoop%>' style='font-size:14px;'><%=exmCd%></label></a>",
+      "<a href='#'><label for='chk<%=vLoop%>' style='font-size:14px;'><%=exmNm%></label></a>",
+      "<%=lrgNm%>",
+      "<%=smlNm%>"
+	]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  oRs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   oRs.Close
+				   Set oRs = Nothing
+				End If
+%>
+  ]
+
+}

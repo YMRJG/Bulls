@@ -1,0 +1,138 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+<%
+cmpCd = Trim(session("cmpCd"))
+dprCd=Trim(request("dprCd"))
+ForumID=Trim(request("ForumID"))
+%>
+{
+  "data": [
+<%
+
+SDEF = ""
+SDEF = SDEF & " SELECT "
+SDEF = SDEF & " 			ROW_NUMBER() OVER(ORDER BY ref asc,step desc) AS ROWNUM,count(*) over() as cnt "
+SDEF = SDEF & " 			,*													"
+SDEF = SDEF & " FROM	tbl_t_notice "
+SDEF = SDEF & " where delGu='N' and cmpCd='C107' and qForumID='"& ForumID &"'"
+SDEF = SDEF & " order by ref desc,step asc"
+'Response.write SDEF
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+
+		vLoop=1
+      
+		  if Not oRs.BOF and Not oRs.EOF then
+			tcnt=oRs("cnt")
+		  Do until (oRs.EOF)
+
+			idx=oRs("idx")
+			vName = (oRs("nmKrn"))
+			vDate = Left(oRs("Submit_Date"), 10)
+			vSubj = Replace(oRs("Subject"), "&quot;", "'")
+			If Len(vSubj) > 30 Then
+			 vSubj = Mid(vSubj, 1, 30) & "..."
+			End If
+			ficon=""
+			ficon1=""
+			ficon2=""
+			ficon3=""
+			ficon4=""
+			qFilename = (oRs("qFilename"))
+			If qFilename <> "" Then
+				ficon = "<a href='/down/down.asp?file="&qfilename&"' title='"&qfilename&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon = ""
+			End If
+			qFilename1 = (oRs("qFilename1"))
+			If qFilename1 <> "" Then
+				ficon1 = "<a href='/down/down.asp?file="&qfilename1&"' title='"&qfilename1&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon1 = ""
+			End If
+			qFilename2 = (oRs("qFilename2"))
+			If qFilename2 <> "" Then
+				ficon2 = "<a href='/down/down.asp?file="&qfilename2&"' title='"&qfilename2&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon2 = ""
+			End If
+			qFilename3 = (oRs("qFilename3"))
+			If qFilename3 <> "" Then
+				ficon3 = "<a href='/down/down.asp?file="&qfilename3&"' title='"&qfilename3&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon3 = ""
+			End If
+			qFilename4 = (oRs("qFilename4"))
+			If qFilename4 <> "" Then
+				ficon4 = "<a href='/down/down.asp?file="&qfilename4&"' title='"&qfilename4&"'><i class='fa fa-fw fa-save'></i></a>"
+			Else
+				ficon4 = ""
+			End If
+			regDate=oRs("regDate")
+			num = oRs("ROWNUM")
+			dprCd = oRs("dprCd")
+
+			If oRs("step") = 0 Then
+			subject = "<a href='aa40_view.kmf?idx="&idx&"&ForumID="&ForumID&"&cmpCd="&dprCd&"'>"&vSubj&"</a>"
+			else
+			subject = "&nbsp;&nbsp;&nbsp;<i class='fa fa-fw fa-arrow-right'></i>[답변] <a href='aa40_view.kmf?idx="&oRs("ref")&"&ForumID="&ForumID&"&cmpCd="&cmpCd&"'>"&vSubj&"</a>"
+			End If
+
+If ForumID = "A020" Then 
+If oRs("dprCd")="" Then
+dprNm="전 부서"
+else
+If oRs("dprCd")<>"HHHHHH" then
+			vSql=""
+			vSql=vSql&"select * from tbl_m_haad where dprCd='"&oRs("dprCd")&"'"
+			Set ooRs = dbcon.execute(vSql)
+			If Not(ooRs.eof And ooRs.bof) Then
+			dprNm=ooRs("dprNm")
+			Else
+			dprNm="오류"
+			End If
+			ooRs.close
+			Set ooRs = nothing
+
+End If
+End if
+End If 
+If ForumID = "A030" Then 
+If oRs("dprCd")<>"HHHHHH" then
+			vSql=""
+			vSql=vSql&"select * from tbl_m_haad where cmpCd='"&oRs("dprCd")&"'"
+			Set ooRs = dbcon.execute(vSql)
+			If Not(ooRs.eof And ooRs.bof) Then
+			dprNm=ooRs("cmpNm")
+			Else
+			dprNm="오류"
+			End If
+			ooRs.close
+			Set ooRs = nothing
+Else
+dprNm="전체"
+End If
+End If 
+%>
+    [
+	 "<input type='checkbox' name='chk' value='<%=idx%>'>",
+      "<%=num%>",
+      "<%=dprNm%>",
+      "<%=subject%>",
+      "<%=ficon%><%=ficon1%><%=ficon2%><%=ficon3%><%=ficon4%>",
+      "<%=vName%>",
+      "<%=vDate%>"
+    ] <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+					   Loop
+						oRs.close
+						Set oRs = nothing
+					 End If
+
+%>
+ 
+  ]
+
+}

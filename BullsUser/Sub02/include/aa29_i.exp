@@ -1,0 +1,280 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+fDate=request("fDate")
+If fDate="" Then
+	fDate=Date()
+End If
+
+tDate=request("tDate")
+If tDate="" Then
+	tDate=Date()
+End if
+%>
+<script language="javascript">
+	function ChgToday(){
+		form.submit();
+		return;
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function createAbsn(process){
+		form.action = "absnCreate.html?process="+process
+		form.submit();
+		return;
+	}
+function goPage(val){
+	//sform.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+function goClear(val){
+	form.fctCd.value="";
+	form.action=val;
+	form.submit();
+}
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+ function timeAllChg(){
+	 if (confirm("시간을 수정하시겠습니까?")==true)
+	 {
+		form.action="aa20_ok.exp"
+		form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+function Row_New(matchnum) {
+form.matchNum.value=matchnum;
+form.action="aa29_write.exp";
+form.submit();
+}
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+});
+
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>제스프리체크리스트 등록관리</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">제스프리체크리스트 등록관리</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box box-success">
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+				<form name="form" action = "aa29.exp" method = "post">
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+				<input type="hidden" name="matchNum" value="<%=matchNum%>"/>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td colspan="3">
+<input size="10" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_fyymm" value="" /> ~ <input size="10" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">&nbsp;<input type="button" id="btn_tyymm" value="" />										</td>
+							</tr>
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa29.exp');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;
+              <!--<a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa13.exp');">초기화</a>&nbsp;&nbsp;&nbsp;&nbsp;-->
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+					<table  id="sub02aa29" class="table table-bordered table-striped">
+					<thead>
+					<tr>
+						<th>방문시간</th>
+						<th>주차</th>
+						<th>방문계획일자</th>
+						<th>팀</th>
+						<th>매장</th> 
+						<th>매장명(영문)</th> 
+						<th>매장주소</th> 
+						<th>매장연락처</th> 
+						<th>도매시장</th>
+						<th>청과시장</th>
+						<th>청과점포명</th>
+						<th>작성</th>
+					</tr>
+					</thead>
+					</table>
+				</form>
+			</div><!--box-body-->
+			<div class="box-body text-center">
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#sub02aa29').DataTable({
+		"ajax": "/data/sub02aa29_query.exp?empCd=<%=session("empCd")%>&fDate=<%=fDate%>&tDate=<%=tDate%>",
+		"dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<script>
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true
+
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+#btn_tyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

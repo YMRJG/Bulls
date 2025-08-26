@@ -1,0 +1,121 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+On Error Resume Next
+
+idx			 = chkRequest(Request("idx"),"9")
+Process		 = chkRequest(Request("Process"),"x")
+fctCd     = chkRequest(Request("fctCd"),"x")
+bsYymm    = chkRequest(Request("bsYymm"),"x")
+prvDt   = chkRequest(Request("prvDt"),"x")
+nmKrn       = chkRequest(Request("nmKrn"),"x")
+inoutYn3 = chkRequest(Request("inoutYn3"),"x")
+idNmb     = chkRequest(Request("idNmb"),"x")
+Address      = chkRequest(Request("Address"),"x")
+prvTotal  = chkRequest(Request("prvTotal"),"9")
+Tax_Rate     = chkRequest(Request("Tax_Rate"),"9")
+Deci_Income  = chkRequest(Request("Deci_Income"),"9")
+Deci_Jumin   = chkRequest(Request("Deci_Jumin"),"9")
+NP_TF_AMT    = chkRequest(Request("NP_TF_AMT"),"9")
+NHI_TF_AMT   = chkRequest(Request("NHI_TF_AMT"),"9")
+EI_TF_AMT    = chkRequest(Request("EI_TF_AMT"),"9")
+ETC_TF_AMT    = chkRequest(Request("ETC_TF_AMT"),"9")
+Work_Days    = chkRequest(Request("Work_Days"),"9")
+Daily_Paid   = chkRequest(Request("Daily_Paid"),"x")
+PHONE_NUMBER = chkRequest(Request("PHONE_NUMBER"),"x")
+
+
+If fctCd = "" Then 
+
+	fctCd = chkRequest(Request("fctCd_Hidden"),"x")
+
+End If 
+
+
+Search_bsYymm = chkRequest(Request("Search_bsYymm"),"x")
+Search_prvDt = chkRequest(Request("Search_prvDt"),"x")
+Search_idNmb	= chkRequest(Request("Search_idNmb"),"x")
+Search_nmKrn	= chkRequest(Request("Search_nmKrn"),"x")
+Search_fctCd	= chkRequest(Request("Search_fctCd"),"x")
+
+
+'/*********************** 메인쿼리 시작 ***********************/
+
+IF UCASE(Process) = "DATA_CONVERT" THEN 
+
+	sDef = ""
+	sDef = sDef & "	Exec sp_taxGetTbltcbag "
+	sDef = sDef & "				 '"& cmpCd		&"'"
+	sDef = sDef & "				,'"& fctCd		&"'"
+	sDef = sDef & "				,'"& bsYymm		&"'"
+	sDef = sDef & "				,'"& Daily_Paid		&"'"
+	sDef = sDef & "				, "& Tax_Rate	
+	sDef = sDef & "				,'"& User_empCd	&"'"
+	sDef = sDef & "				,'A001'" 
+	sDef = sDef & "				,'"& USER_ID		&"'" 
+
+	Dbcon.Execute(sDef)
+ELSE 
+	sDef = ""
+	sDef = sDef & "	Exec P_TAX_0017_PROC "
+	sDef = sDef & "				 '"& Process		&"'"
+	sDef = sDef & "				,'"& idx			&"'"
+	sDef = sDef & "				,'"& cmpCd		&"'"
+	sDef = sDef & "				,'"& fctCd		&"'"
+	sDef = sDef & "				,'"& bsYymm		&"'"
+	sDef = sDef & "				,'"& prvDt		&"'"
+	sDef = sDef & "				,'"& nmKrn			&"'"
+	sDef = sDef & "				,'"& inoutYn3	&"'"
+	sDef = sDef & "				,'"& idNmb		&"'"
+	sDef = sDef & "				,'"& Address		&"'"
+	sDef = sDef & "				, "& prvTotal
+	sDef = sDef & "				, "& Tax_Rate	
+	sDef = sDef & "				, "& Deci_Income
+	sDef = sDef & "				, "& Deci_Jumin
+	sDef = sDef & "				, "& NP_TF_AMT
+	sDef = sDef & "				, "& NHI_TF_AMT
+	sDef = sDef & "				, "& EI_TF_AMT		
+	sDef = sDef & "				, "& ETC_TF_AMT		
+	sDef = sDef & "				,'"& Daily_Paid		&"'"
+	sDef = sDef & "				, "& Work_Days
+	sDef = sDef & "				,'"& User_empCd	&"'"
+	sDef = sDef & "				,'A001'" 
+	sDef = sDef & "				,'"& USER_ID		&"'" 
+	sDef = sDef & "				,'"& PHONE_NUMBER	&"'" 
+'	Response.write sDef
+'Response.end
+
+	Dbcon.Execute(sDef)
+
+END IF 
+
+
+'/************************ 메인쿼리 끝 ************************/
+%>
+<form name="Searchform" action = "aa17.kmf" method="post">
+	<input type="hidden" name="Page" value="<%=Page%>">
+	<input type="hidden" name="IDX" value="<%=IDX%>">
+</form>
+<%
+If Dbcon.Errors.Count > 0 then
+%>
+		<script language="javascript">
+			alert("<%= Dbcon.Errors.item(0).Description %>");
+			Searchform.submit();
+		</script>
+<%			Response.End	
+Else %>
+		<script language = "javascript">
+		<% If UCase(Process) <> "UPDATE"  Then %>
+			Searchform.action ="aa17.kmf"
+		<% End If		%>
+			Searchform.submit();
+		</script>
+<%
+End If	'/***  Dbcon.Errors.Count End
+
+
+%>
+<br><br><br>

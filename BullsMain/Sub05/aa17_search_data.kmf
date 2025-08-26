@@ -1,0 +1,59 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+Jumin_No = Request("Jumin_No")
+Daily_Paid = Request("Daily_Paid")
+Search_Jumin_No = Trim(Replace(Jumin_No,"-",""))
+
+
+'======================================================================================================================================
+' 기타 참고사항 	
+'======================================================================================================================================
+sDef = ""
+sDef = sDef & "	SELECT	TOP 1  "
+sDef = sDef & "			 A.JUMIN_NO	AS JUMIN_NO  "
+sDef = sDef & "			,A.K_NAME 	AS K_NAME "
+sDef = sDef & "			,A.INOUT_GUBUN3	AS INOUT_GUBUN3 "
+sDef = sDef & "			,A.ADDRESS	AS ADDRESS "
+sDef = sDef & "	FROM	TB2106 A "
+sDef = sDef & "	WHERE	1=1 "
+sDef = sDef & "		AND A.COM_CODE = '"& Com_Code &"'"
+sDef = sDef & "		AND A.JUMIN_NO IS NOT NULL "
+sDef = sDef & "		AND A.DAILY_PAID = '"& Daily_Paid &"'"
+sDef = sDef & "		AND REPLACE(ISNULL(A.ADDRESS,''),' ','') <> '' "
+sDef = sDef & "		AND REPLACE(REPLACE(A.JUMIN_NO,'-',''),' ','') = '"& Search_Jumin_No &"'"
+sDef = sDef & "	ORDER BY IDX DESC "	
+
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not ( Rs.EOF and Rs.BOF ) and Search_Jumin_No <> "" Then 
+		Jumin_No = Rs("Jumin_No")
+		Set_Address = Rs("ADDRESS")
+		Set_K_Name = Rs("K_NAME")
+		Set_Inout_Gubun3 = Rs("INOUT_GUBUN3")
+Else 
+		Set_Inout_Gubun3 = "A001"
+End If 
+
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+	function SetCode(){
+		parent.eform.Jumin_No.value = tform.Jumin_No.value;
+		parent.eform.K_Name.value = tform.K_Name.value;
+		parent.eform.Address.value = tform.Address.value;
+		parent.eform.Inout_Gubun3.value = tform.Inout_Gubun3.value;							
+	}
+</script>
+<form name="tform" method="post">
+	<input type="hidden" name="Jumin_No" value="<%=Jumin_No%>">
+	<input type="hidden" name="Daily_Paid" value="<%=Daily_Paid%>">
+	<input type="hidden" name="K_Name" value="<%=Set_K_Name%>">
+	<input type="hidden" name="Address" value="<%=Set_Address%>">
+	<input type="hidden" name="Inout_Gubun3" value="<%=Set_Inout_Gubun3%>">
+</form>

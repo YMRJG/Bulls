@@ -1,0 +1,404 @@
+
+<script language="javascript">
+function goPage(val){
+	//form.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+function goClear(val){
+	//form.fctCd.value="";
+	form.empCd.value="";
+	form.nmKrn.value="";
+	form.action=val;
+	form.submit();
+}
+function Row_New() {
+//if (form.feeDate.value=="")
+//{
+//alert("일자를 등록하세요!!");
+//form.feeDate.focus();
+//return false;
+//}
+
+	if(confirm("연차설정을 등록하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.action = "aa00_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+function chghoKind(val) {
+	   param="hogubun="+val
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/include/hokind.kmf",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#hokindInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+		//form.action = "aa10.exp";
+		//form.submit();
+		return;
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>연차설정 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연차관리</a></li>
+        <li class="active">연차설정</li>
+      </ol>
+   </section>
+
+  <form name="form" method="post" id="form" action = "aaF62.kmf">
+  
+  <input type="hidden" name="Process" value="Save">
+  <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--#include file="tab.kmf"-->	
+
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:8%;">
+								<col style="width:6%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th colspan="2">휴가종류</th>
+									<th>상한일수</th>
+									<th>차감방법</th>
+									<th>급여반영</th>
+									<th>반영일수</th>
+									<th>반영방법</th>
+									<th>적영방법</th>
+									<th>적용률</th>
+									<th>적용항목</th>
+									<th>제한사항</th>
+									<th rowspan="2">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									</th>
+								</tr>
+								<tr>
+									<td>
+										<select class="form-control" name="hoGubun" onchange="chghoKind(this.value);">
+											<option value="">선택</option>
+											<option value="휴가">휴가</option>
+											<option value="휴직">휴직</option>
+										</select>
+									</td>
+									<td>
+										<%If hokind = "" then%>
+											<select  id="hokindInc" name="hoKind" class="select_s">
+											
+											</select>
+										<%else%>
+											<select  id="hokindInc" name="hoKind" class="select_s">
+											<option value=""></option>
+					<%
+												sDef = ""
+												sDef = sDef & " Select "
+												sDef = sDef & "			smlCd,"
+												sDef = sDef & "			smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & " Where cmpCd = '"& cmpCd &"' "
+												sDef = sDef & "	and lrgCd = 'hokinf' "
+												sDef = sDef & "	and Ref_key1 = '"& hogubun &"' and UseYn ='Y' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+											
+												If Not (Rs1.EOF or Rs1.BOF) Then
+											
+													While Not Rs1.EOF
+					%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <%If hokind = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+					<%
+													Rs1.MoveNext
+													Wend
+												End If
+
+												Set Rs1 = Nothing	
+												%>
+											</select>
+										<%End if%>
+									</td>
+									<td>
+										<select class="form-control" name="minusMethod">
+											<option value="">선택</option>
+											<option value="없음">없음</option>
+											<option value="90">90</option>
+											<option value="10">10</option>
+										</select>
+									
+									</td>
+									<td>
+										<select class="form-control" name="minusMethod">
+											<option value="">선택</option>
+											<option value="연차">연차</option>
+											<option value="미차감">미차감</option>
+											<option value="상한일수">상한일수</option>
+										</select>
+									
+									</td>
+									<td>
+										<select class="form-control" name="payAddYn">
+											<option value="">선택</option>
+											<option value="O">O</option>
+											<option value="X">X</option>
+										</select>
+									
+									</td>
+									<td><input type="text" class="form-control" name="reflectDay" value=""></td>
+									<td>
+										<select class="form-control" name="reflectMethod">
+											<option value="">선택</option>
+											<option value="지급">지급</option>
+											<option value="미지급">미지급</option>
+										</select>
+									
+									</td>
+									<td>
+										<select class="form-control" name="reflectMethod">
+											<option value="통상임금">통상임금</option>
+											<option value="기타">기타</option>
+										</select>
+									
+									</td>
+									<td><input type="text" class="form-control" name="applyRate" value="100"></td>
+									<td><input type="text" class="form-control" name="applyItem" value=""></td>
+									<td><input type="text" class="form-control" name="limitContent" value=""></td>
+								</tr>
+
+							</table>
+						</div><br><br>
+
+        
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+
+sDef=""
+sDef=sDef&" select a.*"
+sDef=sDef&" from tbl_m_annual a "
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+
+Set Rs = dbcon.execute(sDef)
+
+%>
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:8%;">
+								<col style="width:6%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th colspan="2">휴가종류</th>
+									<th>상한일수</th>
+									<th>차감방법</th>
+									<th>급여반영</th>
+									<th>반영일수</th>
+									<th>반영방법</th>
+									<th>적영방법</th>
+									<th>적용률</th>
+									<th>적용항목</th>
+									<th>제한사항</th>
+									<th></th>
+								</tr>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+Do Until Rs.eof
+
+hoGubun = Rs("hoGubun")
+hoKind = Rs("hoKind")
+maxDay = Rs("maxDay")
+minusMethod = Rs("minusMethod")
+payAddYn = Rs("payAddYn")
+reflectDay = Rs("reflectDay")
+reflectMethod = Rs("reflectMethod")
+applyMethod = Rs("applyMethod")
+applyRate = Rs("applyRate")
+applyItem = Rs("applyItem")
+limitContent = Rs("limitContent")
+
+%>
+								<tr>
+									<td><%=hoGubun%></td>
+									<td><%=hoKind%></td>
+									<td><%=maxDay%></td>
+									<td><%=minusMethod%></td>
+									<td><%=payAddYn%></td>
+									<td><%=reflectDay%></td>
+									<td><%=reflectMethod%></td>
+									<td><%=applyMethod%></td>
+									<td><%=applyRate%></td>
+									<td><%=applyItem%></td>
+									<td><%=limitContent%></td>
+								</tr>
+<%
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+							</table>
+
+
+						</div>
+				</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<!--<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>
+				</div>-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+    </form>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<script>
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  autoclose: true,
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  autoclose: true,
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+#btn_tyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

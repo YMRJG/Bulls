@@ -1,0 +1,363 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+   Dim intGoToPage
+   If Request.Form("GoToPage") <> "" then
+       intGoToPage = cint(Request.Form("GoToPage"))
+   else
+       If Request.QueryString("GoToPage") <> "" then
+           intGoToPage = cint(Request.QueryString("GoToPage"))
+       else
+           intGoToPage = 1
+       end if    
+   end if
+
+   Dim Mode
+   If Request("Mode") <> "" then
+       Mode = Request("Mode")
+   else
+       Mode = "0"
+   end if    
+   
+   Dim intForumID 
+   if Trim(Request("ForumID")) <> "" then
+       intForumID = Request("ForumID")
+   else
+	   intForumID = "0" '대분류
+   end If
+	boardCd = request("boardCd")
+	BoardName =  Request("BoardName")
+
+
+'Response.write pcity &"<--" 
+%>
+<Script Language = "Javascript">
+
+</script>
+
+<script runat="server" language="vbscript">
+Function selectedCheck(name, value)
+	if Trim(Request(name)) <> ""  then
+		if Trim(Request(name)) = value then
+			selectedCheck = " selected"
+		end if
+	end if
+End Function
+</script>
+<script>
+function check_val() {
+	var form = document.writeinform;
+
+	form.submit();
+}
+</script>
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+		<%If cmpcd = "C107" then%>
+			<h1><%=BoardName%></h1>
+		<%Else%>	
+			<h1>1:1 고객문의</h1>
+		<%End if%>	
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">커뮤니티</a></li>
+        <%If cmpcd = "C107" then%>
+				<li class="active"><%=BoardName%></li>
+			<%Else%>	
+				<li class="active">1:1 고객문의</li>
+			<%End if%>		
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--내용-->
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+	boardCd = request("boardCd")
+bogoDate=request("bogoDate")
+If bogoDate="" Then
+bogoDate=Date()
+End if
+%>
+
+			<form action="aa23.exp" enctype="multipart/form-data" method="post" name="writeinform"  id="sform" accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="0">
+			<input type="hidden" name="boardCd" value="<%=boardCd%>">
+			<input type="hidden" name="Process" value="INSERT">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+				<!--<p class="notice"> 필수 입력사항</p>-->
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="bogoDate">보고일자</label></th>
+							<td>
+								<div class="input-group date">
+								  <div class="input-group-addon">
+									<i class="fa fa-calendar"></i>
+								  </div>
+								  <input type="text" id="bogoDate" name="bogoDate" class="form-control"  autocomplete="off" value="<%=bogoDate%>">
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><label for="fctNm">고객사명</label></th>
+							<td>
+								
+									<input type="text" id="fctNm" name="fctNm" class="form-control" readonly value="<%=session("fctNm")%>">
+									<input type="hidden" id="fctCd" name="fctCd" value="<%=session("fctCd")%>">
+									<input type="hidden"  name="cmpCd" value="<%=session("cmpCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="nmKrn"> 근무자명</label></th>
+							<td>
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=session("nmKrn")%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th>매장명</th>
+							<td>
+								  <%If scmpCd="" then%>
+									<select class="form-control select2" name='scmpCd' id="tscmpCd"  title="매장">
+
+									</select>
+								  
+								  <%End If%>
+<input type="text" name="scmpNm" class="form-control" value="<%=scmpNm%>" placeholder="매장명 직접입력 하셔도 됩니다.!!!!(작업중입니다.)">
+							</td>
+						</tr>
+
+
+						<tr>
+	
+							<th rowspan="2"><label for="jasa"> 자사현황</label></th>
+	
+							<td>
+							
+	<textarea name="jasa" class="form-control" style="height:100px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="jfilename" id="jfilename"><input type="file"  name="jfilename1" id="jfilename1"><input type="file"  name="jfilename2" id="jfilename2"><input type="file"  name="jfilename3" id="jfilename3"><input type="file"  name="jfilename4" id="jfilename4">
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<th rowspan="2"><label for="tasa"> 타사현황</label></th>
+	
+							<td>
+							
+	<textarea name="tasa" class="form-control" style="height:100px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="tfilename" id="tfilename"><input type="file"  name="tfilename1" id="tfilename1"><input type="file"  name="tfilename2" id="tfilename2"><input type="file"  name="tfilename3" id="tfilename3"><input type="file"  name="tfilename4" id="tfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="sobija"> 소비자반응</label></th>
+	
+							<td>
+							
+	<textarea name="sobija" class="form-control" style="height:100px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="sfilename" id="sfilename"><input type="file"  name="sfilename1" id="sfilename1"><input type="file"  name="sfilename2" id="sfilename2"><input type="file"  name="sfilename3" id="sfilename3"><input type="file"  name="sfilename4" id="sfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="jean"> 제안/건의</label></th>
+	
+							<td>
+							
+	<textarea name="jean" class="form-control" style="height:100px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="pfilename" id="pfilename"><input type="file"  name="pfilename1" id="pfilename1"><input type="file"  name="pfilename2" id="pfilename2"><input type="file"  name="pfilename3" id="pfilename3"><input type="file"  name="pfilename4" id="pfilename4">
+
+							</td>
+						  </tr>
+						  <tr>
+							<th rowspan="2"><label for="jean"> 클레임</label></th>
+	
+							<td>
+							
+	<textarea name="claim" class="form-control" style="height:100px; "></textarea>
+
+							</td>
+						  </tr>
+						<tr>
+	
+							<td>
+							
+<input type="file"  name="cFilename" id="cFilename"><input type="file"  name="cFilename1" id="cFilename1"><input type="file"  name="cFilename2" id="cFilename2"><input type="file"  name="cFilename3" id="cFilename3"><input type="file"  name="cFilename4" id="cFilename4">
+
+							</td>
+						  </tr>
+
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" id="selectBtn">등록하기</button>
+					<button type="button" class="btn bg-default margin" style="width:120px" OnClick="history.go(-1);">취소하기</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+
+
+<!--내용-================================================================================================================================================->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script language="javascript">
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$( function() {
+
+    $("#bogoDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	 $('#bogoDate').datepicker('setDate', 'today');
+
+
+	$("#selectBtn").click(function(){ 
+				
+		var form = $('#sform')[0];
+        var formData = new FormData(form);
+
+		$.ajax({
+			type:"POST",
+			url: "aa23_write_ok.exp",
+			enctype: 'multipart/form-data',
+			data: formData,
+			processData: false,    
+			contentType: false,      
+			cache: false,           
+			timeout: 600000,       
+			success:function() {
+				writeinform.submit();
+				alert("저장완료.");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});
+
+
+	});
+});
+</script>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_damdang.exp',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "담당매장 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

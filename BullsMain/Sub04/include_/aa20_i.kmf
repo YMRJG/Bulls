@@ -1,0 +1,377 @@
+<%
+
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_date = chkRequest(Request("Retire_date"),"x")
+
+page = Request("page")
+wrkState_S = Request("wrkState_S")
+nmKrn_S = Request("nmKrn_S")
+dprCd_S = Request("dprCd_S")
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 IsNull(bsYymm,'') as bsYymm "
+sDef = sDef & "			,Old_cmpNm_1"
+sDef = sDef & "			,Old_Regi_Num_1"
+sDef = sDef & "			,Old_Gpay_1"
+sDef = sDef & "			,Old_Honr_Gpay_1"
+sDef = sDef & "			,Old_Income_1"
+sDef = sDef & "			,Old_Jumin_1"
+sDef = sDef & "			,Old_Afdc_1"
+sDef = sDef & "			,Old_Enter_date_1"
+sDef = sDef & "			,Old_Retire_date_1"
+sDef = sDef & "			,Old_cmpNm_2"
+sDef = sDef & "			,Old_Regi_Num_2"
+sDef = sDef & "			,Old_Gpay_2"
+sDef = sDef & "			,Old_Honr_Gpay_2"
+sDef = sDef & "			,Old_Income_2"
+sDef = sDef & "			,Old_Jumin_2"
+sDef = sDef & "			,Old_Afdc_2"
+sDef = sDef & "			,Old_Enter_date_2"
+sDef = sDef & "			,Old_Retire_date_2"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"
+sDef = sDef & " 	and Retire_date = '" & Retire_date &"'"
+
+Set Rs = Dbcon.Execute (sDef)
+
+If Not Rs.EOF And Not Rs.BOF Then
+	bsYymm =  Rs("bsYymm")
+	Old_cmpNm_1 = Rs("Old_cmpNm_1")
+	Old_Regi_Num_1 = Rs("Old_Regi_Num_1")
+	Old_Gpay_1 = Convert_FormatNumber(Rs("Old_Gpay_1"))
+	Old_Honr_Gpay_1 = Convert_FormatNumber(Rs("Old_Honr_Gpay_1"))
+	Old_Income_1 = Convert_FormatNumber(Rs("Old_Income_1"))
+	Old_Jumin_1 = Convert_FormatNumber(Rs("Old_Jumin_1"))
+	Old_Afdc_1 = Convert_FormatNumber(Rs("Old_Afdc_1"))
+	Old_Enter_date_1 = Rs("Old_Enter_date_1")
+	Old_Retire_date_1 = Rs("Old_Retire_date_1")
+	Old_cmpNm_2 = Rs("Old_cmpNm_2")
+	Old_Regi_Num_2 = Rs("Old_Regi_Num_2")
+	Old_Gpay_2 = Convert_FormatNumber(Rs("Old_Gpay_2"))
+	Old_Honr_Gpay_2 = Convert_FormatNumber(Rs("Old_Honr_Gpay_2"))
+	Old_Income_2 = Convert_FormatNumber(Rs("Old_Income_2"))
+	Old_Jumin_2 = Convert_FormatNumber(Rs("Old_Jumin_2"))
+	Old_Afdc_2 = Convert_FormatNumber(Rs("Old_Afdc_2"))
+	Old_Enter_date_2 = Rs("Old_Enter_date_2")
+	Old_Retire_date_2 = Rs("Old_Retire_date_2")
+Else
+	bsYymm = ""
+	Old_cmpNm_1 = ""
+	Old_Regi_Num_1 = ""
+	Old_Gpay_1 = ""
+	Old_Honr_Gpay_1 = ""
+	Old_Income_1 = ""
+	Old_Jumin_1 = ""
+	Old_Afdc_1 = ""
+	Old_Enter_date_1 = ""
+	Old_Retire_date_1 = ""
+	Old_cmpNm_2 = ""
+	Old_Regi_Num_2 = ""
+	Old_Gpay_2 = ""
+	Old_Honr_Gpay_2 = ""
+	Old_Income_2 = ""
+	Old_Jumin_2 = ""
+	Old_Afdc_2 = ""
+	Old_Enter_date_2 = ""
+	Old_Retire_date_2 = ""
+End If
+
+Rs.Close
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+
+function Row_Save() {
+
+	if(form.Old_cmpNm_1.value == "") {
+		alert("회사명 입력은 필수입니다");
+		form.Old_cmpNm_1.focus();
+		return;
+	}
+
+	if(form.Old_Regi_Num_1.value == "") {
+		alert("사업자등록번호 입력은 필수입니다");
+		form.Old_Regi_Num_1.focus();
+		return;
+	}
+
+	if (Check_RegiNo(form.Old_Regi_Num_1.value) == false && form.Old_Regi_Num_1.value != ""){
+		alert("올바른 사업자등록번호를 입력해주세요");
+		form.Old_Regi_Num_1.focus();
+		return;
+	}
+
+	if (Check_RegiNo(form.Old_Regi_Num_2.value) == false && form.Old_Regi_Num_2.value != ""){
+		alert("올바른 사업자등록번호를 입력해주세요");
+		form.Old_Regi_Num_2.focus();
+		return;
+	}
+
+	if(confirm("저장 하시겠습니까?")) {
+		form.Process.value = "Save";
+		form.action = "aa20_ok.kmf";
+		form.submit();
+		return;
+	}
+	return;
+
+}
+
+function Row_Delete() {
+
+	if(confirm("삭제 하시겠습니까?")) {
+		form.Process.value = "Delete";
+		form.action = "aa20_ok.kmf";
+		form.submit();
+		return;
+	}
+	return;
+
+}
+
+function CheckRetire() {
+	Retire_date = document.form.Retire_date.value;
+	document.location = "aa20.kmf?empCd=<%=empCd%>&Retire_date="+ Retire_date
+}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>퇴직종전근무 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">퇴직종전근무</li>
+      </ol>
+   </section>
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa11.kmf">퇴직금계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa11_result.kmf">퇴직금결과</a></span></li>
+					<li class="current"><span><a class="tab" href="aa20.kmf">퇴직종전근무</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+					<form name="form" action="aa20.kmf" method="post">
+					<input type='hidden' name='page' value='<%=page%>'/>
+					<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+					<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+					<input type="hidden" name="blank" value="N">
+					<input type="hidden" name="Process" value="">
+
+
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 사원번호</span> <input size="10" class="input_s_30" name="empCd" value="<%=empCd%>" ReadOnly>&nbsp;</li> 
+						<li><span>■ 성명</span> <input size="10" class="input_s_30" name="nmKrn" value="<%=nmKrn%>" ReadOnly>&nbsp;</li> 
+					<% If empCd <> "" Then %>
+						<li><span>■ 퇴직일자</span> <select name="Retire_date" style="width: 90px;" class=select_s_10 OnChange="javascript:CheckRetire();">
+														<option selected></option>
+														<%
+														sDef = ""
+														sDef = sDef & " Select "
+														sDef = sDef & "			Retire_date "
+														sDef = sDef & " From "
+														sDef = sDef & "			tbl_t_faab "
+														sDef = sDef & "	Where "
+														sDef = sDef & "			cmpCd = '" & cmpCd & "' "
+														sDef = sDef & "		and empCd = '" & empCd & "'"
+
+														Set Rs = Dbcon.Execute(sDef)
+
+														If Not Rs.BOF or Not Rs.EOF Then
+
+															While Not Rs.EOF
+														%>
+															<option value="<%=Rs("Retire_date")%>" <% If Retire_date = Rs("Retire_date") Then Response.Write "Selected" End If%>><%=Rs("Retire_date")%></option>
+														<%
+															Rs.MoveNext
+															Wend
+
+														End If
+
+														Set Rs1 = Nothing
+														%>
+													</select>&nbsp;
+													&nbsp;</li> 
+					<% End If %>
+					</ul>
+					</div>
+
+
+
+							<h2 class="page-header">*퇴직종전근무</h2>
+							<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+									<col style="width:14.2857%;">
+								</colgroup>
+								<tbody>
+								 <tr>
+									<th colspan="7">퇴 직 종 전 근 무 <% If bsYymm <> "" Then Response.Write  "( " & Replace(bsYymm,"-","년 ") & "월 종전반영 )" %> </td>
+								 </tr>
+								 <tr>
+									<td rowspan="3">①</td>
+									<th>회사명</td>
+									<td>
+									  <input size="16" class=input_s name="Old_cmpNm_1" value="<%=Old_cmpNm_1%>" maxlength="25">
+									</td>
+									<th>사업자등록번호</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Regi_Num_1" value="<%=Old_Regi_Num_1%>" maxlength="12" onkeyup="return Check_Regi(this);" onkeypress="IsNumber();">
+									</td>
+									<th>입사일자</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Enter_date_1" value="<%=Old_Enter_date_1%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_date(this);">
+									</td>
+								 </tr>
+								 <tr>
+									<th>퇴사일자</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Retire_date_1" value="<%=Old_Retire_date_1%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_date(this);">
+									</td>
+									<th>퇴직금</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Gpay_1" value="<%=Old_Gpay_1%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th>명예퇴직금</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Honr_Gpay_1" value="<%=Old_Honr_Gpay_1%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+								 </tr>
+								 <tr>
+									<th>소득세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Income_1" value="<%=Old_Income_1%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th>지방소득세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Jumin_1" value="<%=Old_Jumin_1%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th>농어촌세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Afdc_1" value="<%=Old_Afdc_1%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+								 </tr>
+								 <tr>
+									<td rowspan="3"> ②</td>
+									<th>회사명</td>
+									<td>
+									  <input size="16" class=input_s name="Old_cmpNm_2" value="<%=Old_cmpNm_2%>" maxlength="25">
+									</td>
+									<th>사업자등록번호</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Regi_Num_2" value="<%=Old_Regi_Num_2%>" maxlength="12" onkeyup="return Check_Regi(this);" onkeypress="IsNumber();">
+									</td>
+									<th>입사일자<br>
+									</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Enter_date_2" value="<%=Old_Enter_date_2%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_date(this);">
+									</td>
+								 </tr>
+								 <tr>
+									<th>퇴사일자</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Retire_date_2" value="<%=Old_Retire_date_2%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_date(this);">
+									</td>
+									<th>퇴직금</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Gpay_2" value="<%=Old_Gpay_2%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th>명예퇴직금</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Honr_Gpay_2" value="<%=Old_Honr_Gpay_2%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+								 </tr>
+								 <tr>
+									<th> 소득세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Income_2" value="<%=Old_Income_2%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th> 지방소득세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Jumin_2" value="<%=Old_Jumin_2%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+									<th> 농어촌세</td>
+									<td>
+									  <input size="16" class=input_s name="Old_Afdc_2" value="<%=Old_Afdc_2%>" onkeyup="return Convert_Num(this)" onkeypress="IsNumber();">
+									</td>
+								 </tr>
+							  </table>
+					</form>
+
+					</div><br>
+							  <table width="100%" border="0" cellspacing="1" cellpadding="5">
+							  <tr>
+								<td align="right">
+
+
+								<% If Display_Yn = "Y" Then %>
+											<% If bsYymm = "" Then %>
+												<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save();<% Else %>#<% End If %>">저장</button>
+										  <% End If
+												 If Old_cmpNm_1 <> "" Then %>
+											<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete();<% Else %>#<% End If %>"> 삭제</button>
+											<% End If %>
+								<% End If %>
+									</td>
+							  </tr>
+							</table>
+					</div>
+					</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

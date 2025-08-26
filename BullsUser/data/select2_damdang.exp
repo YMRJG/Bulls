@@ -1,0 +1,72 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "results": [
+<%
+q=request("q")
+
+scmpCd=request("scmpCd")
+
+sDef = ""
+'sDef = sDef & " Select 'ZZZZ' as scmpCd,'직접입력' as scmpNm,1 as cnt "
+'sDef = sDef & " union all "
+sDef = sDef & "	Select "
+sDef = sDef & "			 a.scmpCd"
+sDef = sDef & "			,b.scmpNm,count(*) over() as cnt "
+sDef = sDef & "	From "
+sDef = sDef & " 		tbl_t_damdang a "
+sDef = sDef & " left outer join tbl_m_haah b on a.cmpCd=b.cmpCd and a.scmpCd=b.scmpCd"
+sDef = sDef & "	Where "
+sDef = sDef & "			a.cmpCd = 'C107' and	a.empCd = '"&session("empCd")&"'"
+If q<>"" then
+sDef=sDef&" and b.scmpNm like '%"&q&"%'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+End If
+
+'If scmpCd<>"" then
+'sDef=sDef&" and scmpCd = '"&scmpCd&"'" 'delGu 'I'임시 'N'정성 'Y' 삭제
+'End if
+'response.write sDef
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+
+				  if Not oRs.BOF and Not oRs.EOF then
+
+			      tcnt=oRs("cnt")
+
+				  Do until (oRs.EOF)
+
+
+
+					   scmpCd=oRs("scmpCd")
+					   scmpNm=oRs("scmpNm")
+
+					%>
+
+	{
+
+      "id": "<%=scmpCd%>",
+      "text":"<%=scmpNm%>"
+    } <%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1 
+
+					   Loop
+		   
+					   oRs.Close
+					   Set oRs = Nothing
+
+
+					 End If
+%>
+ 
+  ],
+"pagination": {
+    "more": true
+  }
+}

@@ -1,0 +1,172 @@
+<script language="javascript">
+function goPage(val){
+	sform.action=val;
+	sform.submit();
+}
+function Row_New(f) {
+	if(confirm("담당매장을 신규 배정하시겠습니까?")) {
+		//sform.cusCd.value = "";
+		//sform.scmpCd.value = "";
+		sform.empCd.value = f;
+		sform.action = "aaF20_write.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(cusCd,scmpCd) {
+	sform.cusCd.value = cusCd;
+	sform.scmpCd.value = scmpCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa10_detail.kmf";
+	sform.submit();
+}
+function Row_upload() {
+var fileCheck = $('#file').val();
+if(!fileCheck){
+        alert("파일을 첨부해 주세요");
+        return false;
+}
+
+	var msg="파일을 업로드 하시겠습니까?";
+
+	if (!confirm(msg))
+	{
+		return false;
+	} else {
+		//alert($("#file"+vloop).val());
+		document.sform.encoding = "multipart/form-data";
+		document.sform.action="up_ok.kmf";
+		document.sform.submit();
+		showLoadingBar();
+	}
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>매장배정관리<%'=cusCd%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">매장배정관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa10.kmf" method="post">
+   <input type="hidden" name="scmpCd" id="scmpCd" value="">
+   <input type="hidden" name="empCd" id="empCd" value="">
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+				<!--<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li <%If cusCd="A001" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A001">불스원</a></span></li>
+					<li <%If cusCd="A002" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A002">휘슬러</a></span></li>
+					<li <%If cusCd="A003" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A003">제스프리</a></span></li>
+					<li <%If cusCd="A004" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A004">크린랩</a></span></li>
+				</ul>  
+				</div>-->
+
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub02aa20" class="table table-bordered">
+							<!--<caption>매장관리</caption>
+							<colgroup>
+								<col style="width:7%">
+								<col style="width:12%">
+								<col style="width:16%">
+								<col style="width:17%">
+								<col style="width:10%"">
+								<col style="width:*">
+							</colgroup>-->
+							<thead>
+								<tr>
+									<th>사원번호</th>
+									<th>성명</th>
+									<th>부서명</th>
+									<th>핸드폰</th>
+									<th>생년월일</th>
+									<th>근무형태</th>
+									<th>주소</th>
+									<th>배정매장갯수</th>
+								</tr>
+							</thead>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+				   <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<!--<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_New('<%=empCd%>');">신규</button>-->
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">매장배정 대량 업로드</h4>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+				 <div class="top-txt">
+					  <h3>매장배정 업로드 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+				 </div>
+				 <div class="reg-excel-wrap">
+					  <div class="reg-box">
+							<p class="txt1">1. 매장배정 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 매장 정보를 입력 후 파일을 저장하세요.</p>
+							<div class="download-btn">
+								 <a href="/Down/down.asp?file=store_sample.xlsx"><img src="/Images/excel2.png">매장배정 등록 양식 다운로드</a>
+							</div>
+					  </div>
+					  <div class="reg-box mt40" style="padding-bottom:50px;">
+						 <p class="txt1">2. 작성하신 매장배정 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+						 <input type="hidden" name="IsPublic" value="True" />
+						 <div class="upload-file mt20">
+							<input id="file" name="file" type="file" />
+						 </div>
+					  </div>
+				 </div>
+			</div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+		<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+<!--#########################################################################################################-->
+</div>
+</form>
+<script>
+  $(function () {
+	//showLoadingBar();
+    $('#sub02aa20').DataTable({
+        "ajax": "/data/sub02aa20_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+	//hideLoadingBar();
+  })
+</script>

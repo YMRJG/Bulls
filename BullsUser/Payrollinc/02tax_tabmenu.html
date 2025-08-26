@@ -1,0 +1,68 @@
+<%
+Dim sn
+sn=Request.ServerVariables("script_name")
+emp_no=session("emp_no")
+%>
+<script>
+function dona_view() {
+		var _url = "NW06029.asp";
+		var _nm = "before_add";
+		var w="1000";
+		var h="600";
+		var _params = {EMP_NO:"<%=emp_no%>",BASE_YEAR:"2016"}; 
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", _nm); 
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("",_nm,"width="+w+",height="+h+",scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+
+		if( uview ){
+			form.submit();
+			document.body.removeChild(form);
+		}
+		else{
+			console.log("uview is null");
+		}
+		
+}
+</script>
+<div id="tab">
+<table>
+		<caption>기초자료등록</caption>
+	    	<colgroup>
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+	        <col style="width:16.6666%;">
+			</colgroup>
+  <tr>
+    <td <%If InStr(UCase(sn),"02TAX.HTML") > 0 then%>class="on"<%End if%>><a href="/yearend/02Tax.html?lmenu=2">기초자료등록</a></td>
+    <!--<td><a href="#" onClick="javascript:before_add();">종전근무지</a></td>-->
+	<td <%If InStr(UCase(sn),"02TAX_MOD.HTML") > 0 then%>class="on"<%End if%>><a href="/yearend/02Tax_mod.html?lmenu=2">정정내역</a></td>
+    <!--<td <%'If InStr(UCase(sn),"02TAX_ADD.HTML") > 0 then%>class="on"<%'End if%>><a href="/yearend/02Tax_add.html?lmenu=2">추가서류접수</a></td>-->
+    <td <%If InStr(UCase(sn),"02TAX_RESULT_PREVIEW") > 0 then%>class="on"<%End if%>><a href="/yearend/02Tax_result_preview.html?lmenu=2">가연말정산결과</a></td>
+    
+    <td <%If InStr(UCase(sn),"NW06029") > 0 then%>class="on"<%End if%>><a href="#"  onClick="javascript:dona_view();">기부금내역서</a></td>
+    <td <%If InStr(UCase(sn),"02TAX_BASIC") > 0 then%>class="on"<%End if%>><a href="/yearend/02Tax_basic.html?lmenu=2">최종기초자료</a></td>
+    <td <%If InStr(UCase(sn),"02TAX_RESULT.HTML") > 0 then%>class="on"<%End if%>><a href="/yearend/02Tax_result.html?lmenu=2">연말정산결과</a></td>
+  </tr>
+</table>
+</div>

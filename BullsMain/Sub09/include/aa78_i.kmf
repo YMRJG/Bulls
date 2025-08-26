@@ -1,0 +1,504 @@
+<%
+'###########################################################################
+'// 화면명 : 계약관리 > 계약관리(저수조청소)
+'// 최초작성일자 : 2020-10-05
+'// 화면번호 : aa77_i.kmf
+'// 설명 : 저수조청소 입력화면
+'// 작성자 : 박태준
+'###########################################################################
+%>
+<%
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	Handicap_div  = chkRequest(Request("Handicap_div"),"x")
+
+	If request("process") = "New" then
+		empCd = request("EmpCd")
+	End If
+	
+	wrkState_S = Request("wrkState_S")
+	nmKrn_s = Request("nmKrn_S")
+	dprCd_s = Request("dprCd_S")
+
+	sDef = ""
+	sDef = sDef & " Select 	SERV_Type , Login_Type,isnull(cmnCdYn,'') as cmnCdYn "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+ 
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then	
+		SERV_Type = Rs("SERV_Type")
+		Login_Type = Rs("Login_Type")
+		cmnCdYn = Rs("cmnCdYn")
+	Else 		
+		SERV_Type = ""
+		Login_Type = ""
+		cmnCdYn=""
+	End if
+
+	Rs.Close
+	Set Rs = Nothing
+
+	If cmnCdYn="자체" Then
+		cmpCd1 = cmpCd
+	Else
+		'cmpCd1 = "Pubc"
+		If cmpCd <> "C200" Then 
+			cmpCd1 = "Pubc"
+		Else
+			cmpCd1 = "C200"
+		End If 
+	End If
+%>
+
+<script language="javascript">
+	function Row_New(val) {
+
+		if(document.sform.Search_Dept.value==""){
+			alert('법인명 입력은 필수입니다');
+			sform.Search_Dept.focus();
+			return;
+		}
+
+		if(document.sform.fctCd.value==""){
+			alert('사업장 입력은 필수입니다');
+			sform.fctCd.focus();
+			return;
+		}
+
+		if(document.sform.Handicap_div.value==""){
+			alert('회차 입력은 필수입니다');
+			sform.Handicap_div.focus();
+			return;
+		}
+
+		if(confirm("신규등록 하시겠습니까?")) {
+			form2.tmpType.value = val;
+			form2.Process.value = "Save";
+			form2.action = "aa78_ok.kmf";
+			form2.submit();
+		}
+		return;
+	}
+
+	function Row_Save(Getform){
+
+		if(document.sform.Search_Dept.value==""){
+			alert('법인명 입력은 필수입니다');
+			sform.Search_Dept.focus();
+			return;
+		}
+
+		if(document.sform.fctCd.value==""){
+			alert('사업장 입력은 필수입니다');
+			sform.fctCd.focus();
+			return;
+		}
+
+		if(document.sform.Handicap_div.value==""){
+			alert('회차 입력은 필수입니다');
+			sform.Handicap_div.focus();
+			return;
+		}
+		
+		Getform.Process.value = "Save"; 
+		Getform.submit();
+		return;
+	} 	
+
+		
+	function Row_Delete(Getform){
+			
+		ans=confirm("삭제하시겠습니까?");	
+		if(ans==true){
+			Getform.Process.value = "Delete"; 	
+			Getform.submit();
+			return;
+		 } 
+	 }
+	 
+	function Personal_Open() {
+		document.all['layer'].style.display = "";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200;
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;	   
+		form.Military_Grade.focus();
+		form.Office_Tel.focus();
+		document.all.Personal.href = "javascript:Personal_Close();";
+		document.all.Personal_btn.src = "/img/title_btnclose.gif";
+
+	}
+
+	function Personal_Close() {
+		document.all['layer'].style.display = "none";
+
+		var oBody = document.body;
+		var oFrame = parent.document.all(name);
+		var min_height = 200; 
+		var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+
+		if(i_height < min_height) i_height = min_height;
+
+		oFrame.style.height = i_height;
+
+		document.all.Personal.href = "javascript:Personal_Open();";
+		document.all.Personal_btn.src = "/img/title_btnopen.gif";
+	}
+ 
+	function Emp_Search() {
+		if(event.keyCode==13) {
+			if(form.empCd.value=="") {
+				alert("검색할 사번을 입력해주십시오");
+				return;
+			}
+			var SearchStr = form.empCd.value;
+			self.location.href="aa10_search.kmf?empCd=" + SearchStr;
+		}
+	}
+
+
+	function goLinkPage(){
+		var strUrl = "http://neo.payshow.co.kr/AutoLogin.asp?cmpCd=<%=cmpCd%>&TargetGubun=A002&empCd=<%=empCd%>&Login_Type=<%=Login_type%>&asp_jump=asp&int_userid=<%=Session("User_ID")%>";
+		window.open(strUrl,"<%=empCd%>_Blink","toolbar=yes,location=yes,directories=yes,status=yes,menubar=yes,scrollbars=yes,resizable=yes,width=1024,height=768");
+	}
+
+	function fnchange() {
+		sform.action = "aa78.kmf";
+		sform.submit();
+		return;
+  }
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>대청소비산출내역 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">계약관리</a></li>
+        <li class="active">대청소비산출내역</li>
+      </ol>
+   </section>
+
+	<form name="form" action="aa75.kmf" method="post">
+		<input type="hidden" name="Page" value="<%=Page%>">
+		<input type="hidden" name="blank" value="N">
+		<input type="hidden" name="wrkState_S" value="<%=wrkState_S%>"/>
+		<input type='hidden' name='nmkrn_s' value='<%=nmkrn_s%>'/>
+		<input type='hidden' name='dprCd_S' value='<%=dprCd_s%>'/>
+		<input type='hidden' name='strMenu' value='<%=strMenu%>'/>
+	</form>
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa75.kmf">기본정보</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">관리직산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa76.kmf">보안관리원산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa77.kmf">청소용역비산출내역</a></span></li>
+					<li class="current"><span><a class="tab" href="aa78.kmf">대청소비산출내역</a></span></li>
+					<li class=""><span><a class="tab" href="aa79.kmf">저수조청소산출내역</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<div class="searchbox">
+						<form name="sform" method="post">
+							<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+							<input type='hidden' name='nmKrn_S' value='<%=nmKrn_S%>'/>
+							<input type='hidden' name='dprCd_S' value='<%=dprCd_S%>'/>
+							<ul>	
+								<li>
+									<span>■ 법인명</span> 
+									<% 
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & " 		 dprCd "
+										sDef = sDef & " 		,dprNm "
+										sDef = sDef & " From "
+										sDef = sDef & " 		tbl_m_haad "
+										sDef = sDef & " Where "
+										sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+										'sDef = sDef & "		and Expire_Date = ''"
+										
+										Set Rs = Dbcon.Execute (sDef)
+				%>
+										<select name="Search_Dept" style="width:150px;" onchange="fnchange();"> 
+											<option value=""></option>
+				<% 	
+												While Not Rs.EOF 
+				%>
+												<option value="<%=Rs("dprCd")%>" <% If Search_Dept = Rs("dprCd") Then Response.Write "Selected" End If %>><%=Rs("dprNm")%></option>
+				<% 		
+													Rs.MoveNext 
+											wEnd 
+										Set Rs = Nothing	
+				%>	
+										</select>
+								</li> 
+								<li>
+									<span>■ 사업장</span> 
+				<% 
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			fctCd, fctNm"							
+										sDef = sDef & " From tbl_d_haac"
+										sDef = sDef & " Where cmpCd = '"& cmpCd &"'"
+
+										If cmpCd = "C200" Then
+											sDef = sDef & " and fctCd = '" & Search_Dept & "' "
+										End If 
+
+										Set Rs = Dbcon.Execute (sDef)
+				%>
+										<select name="fctCd" style="width:150px;" class="select_s"> 
+											<option value=""></option>
+				<% 	
+											While Not Rs.EOF 
+				%>
+												<option value="<%=Trim(Rs("fctCd"))%>" <%If fctCd = Trim(Rs("fctCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs("fctNm"))%></option>
+				<% 		
+													Rs.MoveNext 
+											wEnd 
+										Set Rs = Nothing	
+				%>	
+										</select>
+								</li> 
+								<li>
+									<span>■ 회차</span> 
+									<select name="Handicap_div" >
+										<option value=""></option>
+				<%
+											sDef = ""
+											sDef = sDef & " Select "
+											sDef = sDef & "			smlCd,smlNm "
+											sDef = sDef & " From "
+											sDef = sDef & "			tbl_m_hada "
+											sDef = sDef & " Where "
+											sDef = sDef & "			lrgCd='Handicap_div' "
+											sDef = sDef & "		and cmpCd = '"&cmpCd&"'"
+											
+											Set Rs1 = Dbcon.Execute (sDef)
+											
+											If Not (Rs1.EOF or Rs1.BOF) Then
+											
+												While Not Rs1.EOF
+				%>
+												<option value="<%=Trim(Rs1("smlCd"))%>" <%If Handicap_div = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+				<%
+												Rs1.MoveNext
+												Wend
+											
+											End If
+											
+											Set Rs1 = Nothing
+				%>
+									</select>   
+								</li> 
+								<li>
+									<button type="submit" class="btn btn-default" onclick="javascript:form.submit();">조회</button>
+								</li>
+								<!--
+								<li><span>■사원번호</span> <input type="text" class="input_text" style="width:100px" id="empCd" name="empCd" value="<%=empCd%>"></li> 
+								<li><span>■ 성명</span> <input type="text" class="input_text" style="width:100px" name="nmKrn" value="<%=nmKrn%>" ReadOnly>
+								<button type="button" class="btn_blue ml5" onclick="javascript:form.submit();"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i> 조회</button></li>
+								-->
+							</ul>
+						</form> 	
+					</div>
+					<h2 class="page-header">*대청소비내역</h2>	
+
+					<div class="left_list mt20">
+						<table>
+							<caption>사번</caption>
+							<colgroup>
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+								<col style="width:10%">
+							</colgroup>
+							<thead>
+								<tr>
+									<th >구분</th>
+									<th >금액</th>
+									<th >산출내역</th>
+									<th >비고</th>
+									<th >&nbsp;</th>
+								</tr>
+							</thead>
+				<%
+							sDef = ""
+							sDef = sDef & " Select idx, cmpCd, fctCd, dprCd, hecha, cleanType, content, amt1, amt2, memo, regDate, tmpType, gubun "
+							sDef = sDef & "   From tbl_d_cleanchk  "
+							sDef = sDef & "  Where cmpCd = '" & cmpCd & "' and gubun = 'C' "
+
+							If fctCd <> "" Then
+								sDef = sDef & " and  fctCd = '"& fctCd &"'  "
+							End if
+
+							If Search_Dept <> "" Then
+								sDef = sDef & " and  dprCd = '"& Search_Dept &"'  "
+							End If
+
+							If Handicap_div <> "" Then
+								sDef = sDef & " and  hecha = '"& Handicap_div &"'  "
+							End If	
+							
+							sDef = sDef & " Order By regDate "
+
+							Set Rs = Dbcon.Execute(sDef)
+					
+							If Not (Rs.EOF or Rs.BOF) Then
+					
+								RowCnt = 1
+					
+								While Not Rs.EOF
+							
+									idx = Rs("idx")
+									cmpCd = Rs("cmpCd")
+									fctCd = Rs("fctCd")
+									dprCd = Rs("dprCd")
+									hecha = Rs("hecha")
+									cleanType = Rs("cleanType")
+									amt1 = Rs("amt1")
+									content = Rs("content")
+									memo = Rs("memo")
+									regDate = Rs("regDate")
+				%>
+					
+					<tbody> 
+					<form name="Row<%=RowCnt%>" action="aa78_Ok_detail.kmf" method="post">
+					<input type="hidden" name="Process" value="">
+					<input type="hidden" name="idx" value="<%=idx%>">
+					<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+					<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+					<input type="hidden" name="fctCd" value="<%=fctCd%>">
+					<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+					<input type="hidden" name="tmpType" value="">
+					<input type="hidden" name="Gubun" value="C">
+						<tr>
+							<td class="text-center">
+								
+								<select Name="cleanType" class="select_s">
+									<option></option>
+									<%
+									sDef = " Select smlCd, smlNm "
+									sDef = sDef & " From tbl_m_hada "
+									sDef = sDef & "	Where lrgCd = 'tank' "
+									sDef = sDef & " and cmpCd = 'C200' "
+								
+									Set Rs1 = Dbcon.Execute(sDef)
+					
+									While Not Rs1.EOF
+									%>
+										<option value="<%=Rs1("smlCd")%>" <% If cleanType = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Rs1("smlNm")%></option>
+									<%
+										Rs1.MoveNext
+									Wend
+										
+									Set Rs1 = Nothing %>
+							</select> 
+							</td>
+							<td class="text-center"><input type="text" class="input_s_80" name="amt1" value="<%=amt1%>"></td>
+							<td class="text-center"><input type="text" class="input_s_80" name="content" value="<%=content%>"></td>
+							<td class="text-center"><input type="text" class="input_s_80" name="memo" value="<%=memo%>"></td>
+							<td class="text-center">
+								<div class="box-footer" align="center">	   
+										<button type="button" class="btn btn-success" onclick="javascript:Row_Save(Row<%=RowCnt%>);">수정</button>&nbsp;&nbsp;&nbsp;&nbsp;
+										<button type="button" class="btn btn-danger" onclick="javascript:Row_Delete(Row<%=RowCnt%>);">삭제</button>&nbsp;&nbsp;&nbsp;&nbsp;
+								</div>
+							</td>
+						</tr>
+						</form>
+						<%
+								Rs.MoveNext
+								RowCnt = RowCnt + 1
+					
+							Wend	
+					
+							End If
+						
+							Set Rs = Nothing
+							%>
+
+						<form name = "form2" action="aa78_Ok.kmf" method="post">
+						<input type="hidden" name="Process" value="">
+						<input type="hidden" name="idx" value="">
+						<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+						<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+						<input type="hidden" name="fctCd" value="<%=fctCd%>">
+						<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+						<input type="hidden" name="tmpType" value="">
+						<input type="hidden" name="Gubun" value="C">
+						<tr>
+							<td class="text-center">
+								<select Name="cleantype" class="select_s">
+									<option></option>
+									<%
+										sDef = " Select smlCd, smlNm "
+										sDef = sDef & " From tbl_m_hada "
+										sDef = sDef & "	Where lrgCd = 'tank' "
+										sDef = sDef & " and cmpCd = 'C200' "
+							
+										Set Rs1 = Dbcon.Execute(sDef)
+					
+										While Not Rs1.EOF
+									%>
+											<option value="<%=Rs1("smlCd")%>"><%=Rs1("smlNm")%></option>
+									<%
+											Rs1.MoveNext
+										Wend
+										Set Rs1 = Nothing
+									%>
+							</select>   
+							</td>
+							<td class="text-center"><input type="text" class="input_s_80" name="amt1" value=""></td>
+							<td class="text-center"><input type="text" class="input_s_80" name="content" value=""></td>
+							<td class="text-center"><input type="text" class="input_s_80" name="memo" value=""></td>
+							<td class="text-center">
+								<div class="box-footer" align="center">	   
+									<button type="button" class="btn btn-success" onclick="javascript:Row_New('2');">임시저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+									<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+								</div>
+							</td>
+						</tr>
+					</tbody>
+					</form>
+					</table>
+				</div> 
+	
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

@@ -1,0 +1,416 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+empCd=session("empCd")
+'회사명
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			cmpNm "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set ComRs = Dbcon.Execute(sDef)
+If Not(ComRs.EOF and ComRs.BOF) Then
+	cmpNm = ComRs(0)
+End If
+
+ComRs.Close
+Set ComRs = Nothing
+
+'################################### 기본정보 쿼리 #########################################
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		A.dprCd,		A.nmKrn,		A.idNmb1,		A.idNmb2,		A.Birth_Date,"
+sDef = sDef & "			A.Zip_Code,		A.Address,			A.Hand_Phone,		A.Tel,		A.Email , A.Marry_Type,"
+sDef = sDef & "			c.gband,c.squad,c.chapter,c.jikchek,c.jikgub,c.goyong,c.susubEdt,c.army"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab A "
+sDef = sDef & "			Left Outer Join tbl_t_caab B"
+sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+sDef = sDef & "		and	A.empCd = B.empCd"
+sDef = sDef & "			Left Outer Join tbl_r_baab C"
+sDef = sDef & "		On	A.cmpCd = c.cmpCd"
+sDef = sDef & "		and	A.empCd = c.empCd"
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd = '"&empCd&"' "
+sDef = sDef & "		And A.cmpCd = '"&cmpCd&"'"
+'Response.write sdef
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then 
+	dprCd = Trim(Rs("dprCd"))
+	nmKrn = Trim(Rs("nmKrn"))
+	idNmb1 = Trim(Rs("idNmb1"))
+	idNmb2 = Trim(Rs("idNmb2"))
+	Birth_Date = Trim(Rs("Birth_Date"))
+	Zip_Code = Trim(Rs("Zip_Code"))
+	Address = Trim(Rs("Address"))
+	Hand_Phone = Trim(Rs("Hand_Phone"))
+	Tel = Trim(Rs("Tel"))
+	Email = Trim(Rs("Email"))	
+	Marry_Type = Trim(Rs("Marry_Type"))
+	gband = Trim(Rs("gband"))
+	squad = Trim(Rs("squad"))
+	chapter = Trim(Rs("chapter"))
+	jikchek = Trim(Rs("jikchek"))
+	jikgub = Trim(Rs("jikgub"))
+	goyong = Trim(Rs("goyong"))
+	susubEdt = Trim(Rs("susubEdt"))
+	army = Trim(Rs("army"))
+End IF
+
+Rs.Close
+Set Rs = Nothing
+
+'################################### 한부모, 세대주, 장애인 여부 #########################################  
+''sDef = ""
+''sDef = sDef & " select top 1 A.cmpCd, A.empCd, A.base_year, A.HouseHolder , isnull(B.Handi,'N') as Handi, isnull(A.HANBUMO,'N') as HANBUMO  "
+''sDef = sDef & "  From tbl_t_gaag A "
+''sDef = sDef & "	inner join asp1.dbo.TB6008 B on A.cmpCd =B.cmpCd"
+''sDef = sDef & "	 and A.empCd = B.empCd "
+''sDef = sDef & "	 and A.Base_year = B.Base_Year"
+''sDef = sDef & "	 and B.relation = 'A000'"
+''sDef = sDef & "where A.cmpCd = '"&cmpCd&"' and A.empCd = '"&empCd&"'"
+''sDef = sDef & "order by base_year desc "
+
+''Set Rs = Dbcon.Execute(sDef)
+
+''If Not (Rs.EOF and Rs.BOF) Then 
+''	HouseHolder = Trim(Rs("HouseHolder"))
+''	Handi = Trim(Rs("Handi"))
+''	HANBUMO = Trim(Rs("HANBUMO"))
+''	Else
+''	HouseHolder = ""
+''	Handi = ""
+''	HANBUMO = ""
+	
+	
+''End If
+
+''Rs.Close
+''Set Rs = Nothing
+%>
+
+<script language="javascript">
+//우편번호검색 
+function SearchPost(Zip_Code, Address) {
+	window.open("searchZip.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=700,height=500");
+}
+
+//이메일 형식 체크하는 루틴
+function check_email(sMailAddress, bMessage) {
+	var sAt;
+	var saAt;
+   
+	sAt = sMailAddress.toLowerCase();
+	saAt = sAt.split("@");
+	
+	if (saAt.length != 2) {
+		if (bMessage) alert("메일계정에는 @가 반드시 한 번만 포함되어야 합니다.\n예) abc@uniqjob.com");
+		return(false);
+	}
+   
+	for (i=0; i<sAt.length; i++) {
+		if ((sAt.charAt(i) != "@") && (sAt.charAt(i) != ".")) {
+			if ((sAt.charAt(i) >= "a") && (sAt.charAt(i) <= "z")) continue;
+			if ((sAt.charAt(i) >= "0") && (sAt.charAt(i) <= "9")) continue;
+			if ((sAt.charAt(i) == "-") || (sAt.charAt(i) == "_")) continue;
+
+			if (bMessage) {
+				if (sAt.charAt(i) == " ") 
+					alert("메일계정에는 공백을 없습니다.");
+				else 
+					alert("메일계정에는 알파벳과 숫자만 입력할 수 있습니다.\n" +
+					sAt.charAt(i) + "를(을) 제거하여 주십시오.");
+			}
+
+			return(false);
+		}else if (i > 0) {
+			if ((sAt.charAt(i) == ".") && (sAt.charAt(i-1) == ".")) {
+				if (bMessage) 
+				alert(".를 연이어 사용할 수 없습니다.");
+				return(false);
+			}
+		}	
+	}
+	
+	if (saAt[saAt.length-1].indexOf(".") < 0) {
+		if (bMessage) alert("@뒤에는 반드시 .가 존재하여야 합니다.");
+		return(false);
+	}
+
+	if ((saAt[0].charAt(saAt[0].length -1) == ".") || (saAt[1].charAt(0) == ".")) {
+		if (bMessage) alert("@와 .사이에는 알파벳이 포함되어야 합니다.");
+		return(false);
+	}
+
+	if (sAt.charAt(0) == ".") {
+		if (bMessage) alert("메일계정은 알파벳으로 시작해야 합니다.\n" +
+		"메일계정의 첫글자로 입력하신 .를 제거해 주십시오.");
+		return(false);
+	}
+
+	if (sAt.charAt(i-1) == ".") {
+		if (bMessage) alert("메일계정의 마지막은 알파벳으로 끝나야 합니다.\n" +
+		"메일계정의 끝에 입력하신 .를 제거해 주십시오.");
+		return(false);
+	}
+
+	return(true);
+
+}
+
+function SendIt() {
+
+	if ((document.form.NewEmail.value != "")&&(!check_email(document.form.NewEmail.value,true))) {
+		document.form.NewEmail.focus();
+		document.form.NewEmail.select();
+		return;	
+	}
+
+	if(document.form.NewEmail.value=="") {
+		alert('이메일을 입력해 주세요');
+		return;
+	}
+		
+	if(document.form.Hand_Phone.value==""){
+		alert('휴대폰 번호를 입력해 주세요');
+		return;
+	}
+	
+if (confirm("개인정보를 수정하시겠습니까?")) {
+	document.form.submit();
+	}
+}
+
+function checkDate(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		} else if (el.value.length == 7) {
+			el.value = el.value + "-";
+		}
+	}
+
+	return;
+}
+
+//핸드폰번호체크
+
+function checknumber(){
+
+var fn = document.form.Hand_Phone
+
+if (fn.value != ""){
+	
+	for (i=0; i<fn.value.length; i++){
+		var re_hpn = fn.value.replace(/-/g,'');
+	}
+
+	// alert(re_hpn)
+
+	if (re_hpn.indexOf(" ") != -1){ 
+		alert("핸드폰번호에는 공백이 허용되지 않습니다."); 
+		fn.focus(); 
+		return; 
+	} 
+
+	if (re_hpn.length > 13){ 
+		alert("핸드폰번호는 숫자 및 하이폰[-]으로만 13자까지 가능합니다.") 	
+		fn.focus(); 
+		return; 
+	} 
+
+	for (i=0; i<re_hpn.length; i++){ 
+		var c = re_hpn.charAt(i); 
+		if (c < '0' || c > '9'){ 
+			alert("핸드폰번호는 숫자만 입력해 주세요."); 
+			fn.focus(); 
+			return; 
+		} 
+	}
+ 
+	if (re_hpn.length == 11){
+		var fn1 = re_hpn.substring(0,3)
+		var fn2 = re_hpn.substring(3,7)
+		var fn3 = re_hpn.substring(7,11)
+	
+		fn.value = fn1 + "-" + fn2 + "-" + fn3;
+		}
+	else if(re_hpn.length == 10){
+		var fn1 = re_hpn.substring(0,3)
+		var fn2 = re_hpn.substring(3,6)
+		var fn3 = re_hpn.substring(6,10)
+	
+		fn.value = fn1 + "-" + fn2 + "-" + fn3;
+		}
+	}
+
+}
+
+</script>
+<script language="javascript">
+	//도로명 주소 Api 사용하기
+	function jusoCallBack(roadFullAddr, zipNo){ 
+		
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+		
+	} 
+ 
+function goPopup(){ 
+	
+	var pop = window.open("zipcode.html","pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+} 
+</script>
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>개인정보 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active">개인정보</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+
+<form name="form" action="aa10_ok.exp" method="post">
+					<table  class="table table-bordered">
+						<tr>
+							<th>사번</th>
+							<td><%=empCd%></td>
+						</tr>
+						<tr>
+							<th>성명(국문)</th>
+							<td><%=nmKrn%></td>
+							<th>성명(영문)</th>
+							<td><%=First_Name%> <%=Last_Name%></td>
+						</tr>
+						<tr>
+							<th>글로벌밴드</th>
+							<td><%=gBand%></td>
+							<th>tribe</th>
+							<td>
+								<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			dprNm "
+									sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_haad "
+									sDef = sDef & " Where "
+									sDef = sDef & "			cmpCd = '" & cmpCd & "' "
+									sDef = sDef & " 	and dprCd = '" & dprCd & "'"
+
+									Set Rs1 = dbCon.Execute (sDef)
+									if not(Rs1.eof and rs1.bof) then
+										dprCd = Rs1(0)
+									end if
+									Set Rs1 = Nothing
+								%><%=dprCd%></td>
+						</tr>
+						<tr>
+							<th>Squad</th>
+							<td><%=squad%></td>
+							<th>Chapter</th>
+							<td><%=chapter%></td>
+						</tr>
+						<tr>
+							<th>직책</th>
+							<td><%=jikchek%></td>
+							<th>직급</th>
+							<td><%=jikgub%></td>
+						</tr>
+						<tr>
+							<th>고용형태</th>
+							<td><%=goyong%></td>
+							<th>입사일자</th>
+							<td><%=Enter_Date%></td>
+						</tr>
+						<tr>
+							<th>수습종료일</th>
+							<td><%=susubEdt%></td>
+							<th>병력특례</th>
+							<td><%=army%></td>
+						</tr>
+						<tr>
+							<th>전화번호</th>
+							<td><input type="text" class="form-control"  name="Tel" value="<%=Tel%>"></td>
+							<th>이동전화</th>
+							<td><input type="text" class="form-control" name="Hand_Phone" value="<%=Hand_Phone%>" onblur='javascript:checknumber()'></td>
+						</tr>
+						<tr>
+							<th>우편번호</th>
+							<td>
+								<div class="input-group input-group-sm">
+									<input type="text" class="form-control" id="Zip_Code" name="Zip_Code" value="<%=Zip_Code%>"> 
+									<span class="input-group-btn">
+									  <button type="button" class="btn btn-info btn-flat"  Onclick="goPopup();">검색</button>
+									</span>
+								</div>
+						</td>
+							<th>이메일</th>
+							<td><input type="text" class="form-control" name="NewEmail" value="<%=Email%>"></td>
+						</tr>
+						<tr>
+							<th>주소</th>
+							<td colspan="3"><input type="text" class="form-control" id="Address" name="Address" value="<%=Address%>"></td>
+						</tr>
+						<tr>
+							<th>주민번호</th>
+							<td><%=idNmb1%>-<%=idNmb2%></td>
+							<th>생년월일</th>
+							<td><input type="text" class="form-control" name="Birth_Date" value="<%=Birth_Date%>" onKeyUp="return checkDate(this)"></td>
+						</tr>
+						<tr>
+							<th>결혼여부</th>
+							<td>
+								<select  class="form-control" title="결혼여부" name="Marry_Type">
+									 <option value="">
+									 <option value="Y" <%If Marry_Type = "Y" Then Response.Write "selected" End If%>>기혼</option>
+									 <option value="N" <%If Marry_Type = "N" Then Response.Write "selected" End If%>>미혼</option>
+								</select>
+							</td>
+							<th>세대주여부</th>
+							<td><%If HouseHolder = "Y" Then %> 세대주<%elseIf HouseHolder = "N" Then %> 세대원 <%else%>연말정산 부양가족 저장전 입니다.<%End if%></td>
+						</tr>
+					   <!-- <tr>
+							<th>한부모여부</th>
+							<td><%'If HANBUMO = "Y" Then %> 한부모 <%'else%>연말정산 부양가족 저장전 입니다.<%'End if%></td>
+							<th>장애인여부</th>
+							<td><%'If Handi = "Y" Then %> 장애인 <%'else%>연말정산 부양가족 저장전 입니다.<%'End if%></td>
+						</tr>-->
+						<tr>
+				</table>
+</form>
+<!--내용-->
+			</div><!--box-body-->
+            <div class="box-footer">
+				<button type="button"  class="btn btn-block bg-navy btn-sm pull-right" style="width:100px" onclick="SendIt()">개인정보수정</button>
+			</div>	  
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

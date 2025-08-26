@@ -1,0 +1,70 @@
+<%
+Function GetLastDayOfMonth(year, month)
+    ' 해당 월의 마지막 날을 구하기 위해 DateSerial을 사용
+    GetLastDayOfMonth = DatePart("d", DateAdd("d", -1, DateSerial(year, month + 1, 1)))
+End Function
+
+Function GetRandomWeekdays(year, month)
+    Dim weekdaysArray(), randomDays(), totalDays, i, randomIndex
+    Dim currentDay
+
+    ' 평일 저장할 배열 및 랜덤으로 선택할 배열 초기화
+    ReDim weekdaysArray(-1) ' 빈 배열로 초기화
+    ReDim randomDays(-1) ' 빈 배열로 초기화
+
+    ' 주어진 월의 마지막 날 구하기
+    totalDays = GetLastDayOfMonth(year, month)
+
+    ' 평일만 배열에 추가
+    For i = 1 To totalDays
+        currentDay = DateSerial(year, month, i)
+        
+        ' 주말(토요일: 7, 일요일: 1)을 제외한 평일만 배열에 저장
+        If Weekday(currentDay, vbSunday) <> 1 And Weekday(currentDay, vbSunday) <> 7 Then
+            ReDim Preserve weekdaysArray(UBound(weekdaysArray) + 1)
+            weekdaysArray(UBound(weekdaysArray)) = currentDay
+        End If
+    Next
+
+    ' 랜덤으로 3일 선택
+    Randomize
+    For i = 1 To 3
+        Do
+            randomIndex = Int((UBound(weekdaysArray) + 1) * Rnd)
+        Loop Until weekdaysArray(randomIndex) <> ""
+
+        ' 선택한 날짜를 랜덤 배열에 추가
+        ReDim Preserve randomDays(UBound(randomDays) + 1)
+        randomDays(UBound(randomDays)) = weekdaysArray(randomIndex)
+
+        ' 중복 선택 방지
+        weekdaysArray(randomIndex) = ""
+    Next
+
+    ' 날짜 배열 정렬 (삽입 정렬 사용)
+    Dim j, temp
+    Dim randomDaysCount
+    randomDaysCount = UBound(randomDays)
+
+    For i = 1 To randomDaysCount
+        temp = randomDays(i)
+        j = i - 1
+        Do While j >= 0 And randomDays(j) > temp
+            randomDays(j + 1) = randomDays(j)
+            j = j - 1
+        Loop
+        randomDays(j + 1) = temp
+    Next
+
+    ' 결과 반환
+    GetRandomWeekdays = randomDays
+End Function
+
+' 예시: 2024년 10월에서 랜덤 평일 3일 추출
+Dim result, day
+result = GetRandomWeekdays(2024, 10)
+
+For Each day In result
+    Response.Write Right(day, 2) & "<br>" ' 날짜 출력
+Next
+%>

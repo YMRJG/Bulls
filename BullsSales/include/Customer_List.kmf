@@ -1,0 +1,306 @@
+<!--#include virtual="/include/fctCommon.html" -->
+<script language="javascript">
+// 거래처선택
+function Select_CUS(scmpCd,scmpNm) {
+
+
+	//if (document.Nform == null && excel == null) {
+	if (document.Nform == null) {
+
+		if (form == null ) {
+			alert("본 화면에서는 사용하실수 없습니다");
+			return;
+//			return false;			
+		}else {
+
+			if (document.S1_scmpCd == null){		
+
+
+					
+			document.form.scmpCd.value = scmpCd;
+			document.form.scmpNm.value = scmpNm;
+
+			$( "#dialog3-form" ).dialog( "close" );
+
+					//document.form.submit();
+
+					//form.FixscmpCd.value = scmpCd;			
+			} else {
+
+				
+				var jumpUrl = location;
+				document.S1_scmpCd.value = scmpCd;
+//				S1_scmpNm.value = scmpNm;
+				if(SEARCH_BTN != null){
+					SearchData();
+				}
+			} 
+		}
+	//} else if (document.Nform != null && excel == null) {
+	} else if (document.Nform != null) {
+
+		// Empdd Text 객체는  한페이지에 1명 이상의 사번/성명 입력이 필요할 때 쓰인다. 
+		// 최초에는 Value 는 Only 한명씩 증가시 Value 증가 (연계 스크립트 : sysPubScript.js의 Emp_More  function )
+		// 2명 이상이면 입력이 필요한 갯수
+		if (document.Nform.Empdd.value == "only" ){
+			document.Nform.scmpCd.value = scmpCd;
+			document.Nform.scmpNm.value = scmpNm;
+		}else{
+			if (document.Nform.Empdd.value == "0"){
+				document.Nform.scmpCd.value = scmpCd;
+				document.Nform.scmpNm.value = scmpNm;
+			}else if (document.Nform.Empdd.value == "1"){
+				document.Nform.scmpCd1.value = scmpCd;
+				document.Nform.scmpNm1.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "2"){
+				document.Nform.scmpCd2.value = scmpCd;
+				document.Nform.scmpNm2.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "3"){
+				document.Nform.scmpCd3.value = scmpCd;
+				document.Nform.scmpNm3.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "4"){
+				document.Nform.scmpCd4.value = scmpCd;
+				document.Nform.scmpNm4.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "5"){
+				document.Nform.scmpCd5.value = scmpCd;
+				document.Nform.scmpNm5.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "6"){
+				document.Nform.scmpCd6.value = scmpCd;
+				document.Nform.scmpNm6.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "7"){
+				document.Nform.scmpCd7.value = scmpCd;
+				document.Nform.scmpNm7.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "8"){
+				document.Nform.scmpCd8.value = scmpCd;
+				document.Nform.scmpNm8.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "9"){
+				document.Nform.scmpCd9.value = scmpCd;
+				document.Nform.scmpNm9.value = scmpNm;
+			}else if(document.Nform.Empdd.value == "10"){
+				document.Nform.scmpCd10.value = scmpCd;
+				document.Nform.scmpNm10.value = scmpNm;
+			}else{
+				 alert ("입력할 곳을 클릭해 주세요");
+			}
+				document.Nform.submit();
+		}
+
+	}
+	return;
+}
+
+function Name_SearchCus() {
+	if(event.keyCode == 13) {
+		Init_page_SubmitCus();
+	}
+	return;
+}
+// 페이지 초기화 재귀 Submit
+function Init_page_SubmitCus() {
+	xxform.page.value = "";
+	//xxform.wrkState_S.checked = false;
+	xxform.submit();
+}
+// 이전 페이지
+function Prev_pageCus(page){
+	if (page < 1) {
+		xxform.page.value = 1;
+	} else {
+		xxform.page.value = page;
+	}
+	xxform.submit();
+}
+
+// 다음 페이지
+function Next_pageCus(page) {
+	if (parseInt(page) > parseInt(xxform.Totalpage.value)){
+		xxform.page.value = xxform.Totalpage.value;
+	} else {
+		xxform.page.value = page;
+	}
+	xxform.submit();
+}
+
+// 선택 페이지
+function Go_pageCus(page){
+	xxform.where.value = 'pageCus';
+	xxform.page.value = page;
+	xxform.submit();
+}
+
+</script>
+<%
+
+		
+		page = chkRequest(MyIf(Request("page"),"","1",Request("page")),"9")
+
+		scmpNm_S = chkRequest(Request("scmpNm_S"),"x")
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		* "
+		sDef = sDef & " From"
+		sDef = sDef & " 		tbl_m_haae A"
+		sDef = sDef & " Where"
+		sDef = sDef & " 		A.cmpCd = '"&cmpCd&"'"
+
+		If scmpNm_S <> "" Then
+			sDef = sDef & " and	(A.scmpNm Like '%" & scmpNm_S & "%'"
+			sDef = sDef & " or	A.scmpCd Like '%" & scmpNm_S & "%')" 
+		End If
+		
+		sDef = sDef & " Order By"		
+		sDef = sDef & "		   	A.scmpCd "
+
+		'Response.write sDef
+		'Response.end
+		
+		Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+		Rs.pageSize = 5
+		Rs.Open sDef,Dbcon,1
+		%>		
+
+<div class="left_side">
+
+	<!--<div class="co_name">
+    	<h2>회사명 : <%'=cmpNm%></h2>    
+    </div>-->
+<!--form 태그 시작 -->
+<form name="xxform" action="<%=request.servervariables("script_name")%>" method="post">
+<input type = "hidden" name="fctCd" value="<%=Request("fctCd")%>">
+<input type = "hidden" name="empCd" value="<%=Request("empCd")%>">
+<input type = "hidden" name="saupjang" value="<%=Request("saupjang")%>">
+<div style="width:300px; margin:0 auto"> 
+<div class="tb_list mt20">
+<table>
+	<caption>기준년도</caption>
+		<colgroup>
+		<col style="width:30%;">
+		<col style="width:70%;">
+	</colgroup>
+<tbody>
+	<tr>
+		<th>거래처명</th>
+		<td>
+			<input type="text" class="input_text" style="width:80px" name="scmpNm_S" value="<%=scmpNm_s%>" onkeypress="javascript:Name_SearchCus()">
+			<a href="javascript:void();" Onclick="Init_page_SubmitCus();"><button type="button" class="btn_blue_s ml5"><i class="icon-search3" style="vertical-align:-2px; color:#fff"></i>검색</button></a>
+		</td>
+	</tr>
+</tbody>
+</table>
+</div> 
+</div>
+
+
+    
+<!--list begin -->
+<div style="width:300px; margin:0 auto"> 
+<div class="left_list mt20">
+<table>
+	<caption>사번</caption>
+		<colgroup>
+		<col style="width:40%;">
+		<col style="width:60%;">
+	</colgroup>
+<thead>
+	<tr>
+		<th>코드</th>
+		<th>거래처명</th>
+	</tr>
+</thead>
+<tbody>
+	<%
+	If Not (Rs.EOF or Rs.BOF) Then
+		Totalpage = Rs.pageCount
+		Rs.absolutepage = page
+		i = 1
+
+		While Not Rs.EOF and i <= Rs.pageSize
+	%>
+	<tr>
+		<td class="text-center"><a href="javascript:Select_CUS('<%=Rs("scmpCd")%>','<%=Rs("scmpNm")%>')"><%=Rs("scmpCd")%></a></td>
+		<td class="text-center"><%=Rs("scmpNm")%></td>
+	</tr>
+	<%
+			Rs.MoveNext
+			i = i + 1
+		Wend
+	Else
+	%>
+	<tr>
+		<td colspan="4" class="text-center">해당자료가 없습니다</td>
+	</tr>
+	<%
+	End If
+	%>
+</tbody>
+</table>
+</div> 
+<!--list end --> 
+
+<!--paging begin --> 
+<div class="pagination mt20" title="페이지 수 매기기">
+	<span class="control">
+		<!--<span class="m first" title="맨앞 페이지"><a href="#"><i class="ic">≪</i></a></span>-->
+		<span class="m prev" title="이전 페이지">
+			<% If CInt(page) > 1 Then %>
+				<a href="javascript:Prev_pageCus('<%=page-1%>');"><i class="ic">‹</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">‹</i></a>
+			<% End If %>
+		</span>
+	</span>
+
+	<span class="pages">
+		<%
+		If CInt(page) / 5 < 1 Then
+			i = 1
+			page_Limit = 5
+		Else
+			i = (CInt(page) \ 5) * 5
+			page_Limit = ((CInt(page) \ 5) + 1) * 5
+		End If	
+
+		While i <= Totalpage and i <= page_Limit
+			If i = CInt(page) Then
+		%>
+			<span class="m on"><a href="#"><%Response.write i %></a></span>
+		<%
+			Else
+		%>
+			<span class="m"><%Response.write "<a href=javascript:Go_pageCus('" & i & "');>"&i&"</a>"%></span>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+		
+		<!--<span class="m on"><a title="현재 1 페이지">1</a></span>
+		<span class="m"><a href="#" title="2 페이지">2</a></span>-->
+		
+	</span>
+
+	<span class="control">
+		<span class="m next" title="다음 페이지">
+			<%If CInt(page) < CInt(Totalpage) Then %>
+				<a href="javascript:Next_pageCus('<%=page+1%>');"><i class="ic">›</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">›</i></a>
+			<% End if%>
+		</span>
+		<!--<span class="m last" title="맨끝 페이지"><a href="#"><i class="ic">≫</i></a></span>-->
+	</span>
+</div>
+<!--paging end --> 
+</div>
+<input type="hidden" name="Totalpage" value="<%=Totalpage%>">
+<input type="hidden" name="Go_Url" value="<%=Go_Url%>">
+<input type="hidden" name="page" value="<%=page%>">
+<input type="hidden" name="scmpCd" value = "<%=scmpCd%>">
+<input type="hidden" name="scmpNm" value="<%=scmpNm%>">
+<input type="hidden" name="where" value="pageCus">
+<input type="hidden" name="schYM" value="<%=request("schYM")%>">
+
+</form>

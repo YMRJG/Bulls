@@ -1,0 +1,67 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+fctCd=request("fctCd")
+nmKrn=request("nmKrn")
+baseYear=request("baseYear")
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 	a.*,b.fctNm as fctNm,c.bubNm as bubNm,  count(*) over() as cnt "
+	sDef = sDef & " From tbl_t_baab a"
+	sDef = sDef & " inner join tbl_d_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd"
+	sDef = sDef & " left outer join tbl_d_haaa c on b.cmpCd=c.cmpCd and b.bubCd=c.bubCd"
+
+	sDef = sDef & " Where A.cmpCd = 'C107' "
+	If fctCd<>"" Then
+	sDef = sDef & " and a.fctCd = '"&fctCd&"' "
+	End if
+	If nmKrn<>"" Then
+	sDef = sDef & " and A.nmKrn like '%"&nmKrn&"%' "
+	End if
+	If baseYear<>"" Then
+	sDef = sDef & " and  left(A.enter_Date,4) = '"&baseYear&"' "
+	End if
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+				  empCd=oRs("empCd")
+				  nmKrn=oRs("nmKrn")
+				  fctNm=oRs("fctNm")
+				  bubNm=oRs("bubNm")
+				  hand_phone=oRs("hand_phone")
+				  idNmb1=oRs("idNmb1")
+				  a="<a href='aa10.kmf?empCd="&empCd&"'>"&empCd&"</a>"
+				  b="<a href='aa10.kmf?empCd="&empCd&"'>"&nmKrn&"</a>"
+
+					   
+	%>
+
+
+    [
+
+	  "<%=a%>",
+	  "<%=b%>",
+	  "<%=fctNm%>",
+	  "<%=bubNm%>",
+	  "<%=hand_phone%>",
+	  "<%=idNmb1%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

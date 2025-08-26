@@ -1,0 +1,101 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<%
+cmpCd = Request("cmpCd")
+scmpCd = Request("scmpCd")
+
+empCd = request("empCd")
+wrkToday = request("dd")
+i = Right(wrkToday,2)
+If Left(i,1)="0" Then
+i = Right(i,1)
+End if
+
+'Response.write wrkToday&"<br/>"
+'Response.end
+gngHour = request("gngHour"&i)
+qtngTime = request("qtngTime"&i)
+If Len(gngHour)=4 Then
+gngHour = Left(gngHour,2) & ":" & right(gngHour,2)
+End if
+If Len(qtngTime)=4 Then
+qtngTime = Left(qtngTime,2) & ":" & right(qtngTime,2)
+End if
+mdfer = Session("userId")
+'받아온 항목 배열로 작업
+'sDef = ""
+'sDef = sDef & " Update absnAndTrdn "
+'sDef = sDef & " Set gngHour = '" & gngHour & "'"
+'sDef = sDef & " ,qtngTime = '" & qtngTime & "'"
+'sDef = sDef & " ,mdfer = '" & mdfer & "'"
+'sDef = sDef & " ,mdfDt = '" & now() & "'"
+'sDef = sDef & " Where cmpCd = '" & cmpCd & "'"
+''sDef = sDef & " and scmpCd = '" & scmpCd & "'"
+'sDef = sDef & " And empCd = '" & empCd & "'"
+'sDef = sDef & " And wrkToday = '" & wrkToday & "'"
+''Response.write sDef&"<br/>"
+''Response.end
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " a.cmpCd						as	cmpCd "
+sDef = sDef & " ,a.empCd						as	empCd "
+sDef = sDef & " ,a.scmpCd					as scmpCd "
+sDef = sDef & " ,a.nmKrn						as	nmKrn "
+sDef = sDef & " ,b.cmpGngHour			as	cmpGngHour "
+sDef = sDef & " ,b.cmpQtngHour		as	cmpQtngHour "
+sDef = sDef & " ,b.latitude					as	cmpLatitude "
+sDef = sDef & " ,b.longitude				as	cmpLongitude "
+sDef = sDef & " From tbl_t_baab A "
+sDef = sDef & " Left Outer Join tbl_m_haab B On A.cmpCd = B.cmpCd "
+sDef = sDef & " Where a.cmpCd = '" & cmpCd & "'"
+sDef = sDef & " And a.Work_State = 'A001' "
+sDef = sDef & " And a.empCd = '" & empCd & "' "
+
+If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+	'Response.write sDef & "<br>"
+	'Response.end
+End If
+
+'Response.write process
+'Response.end
+Set Rs = Dbcon.Execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+nmKrn=Rs("nmKrn")
+
+	'우선 삭제후 저장
+	sDef = ""
+	sDef = " Delete From absnAndTrdn where wrkToday='"&wrkToday&"' and cmpCd='"&cmpCd&"' and empCd='"&empCd&"'; "
+	Dbcon.Execute(sDef)
+
+	sDef = ""
+	sDef = " Insert Into absnAndTrdn (bigo1,strNm, gngHour, qtngTime, empCd, cmpCd, wrkToday, gngOut, rtrn, latitude, longitude, accuracy, qtnglatitude, qtnglongitude, qtngaccuracy,"
+	sDef = sDef & "crtMng, mdfer, mdfDt, gngOut2, rtrn2,gngOut3, rtrn3, ip, scmpCd, regId, regDate) "
+	sDef = sDef & " values('sub06/aa60_manager/2','"&nmKrn&"','" & gngHour & "','" & qtngTime & "','"&empCd&"','"&cmpCd&"','"&wrkToday&"'"
+	sDef = sDef & ",'','','"&Rs("cmpLatitude")&"','"&Rs("cmpLongitude")&"','86','','','','Y','"&Session("userId")&"','"&now()&"','','','','','','"&Rs("scmpCd")&"','','') "
+	'sDef = sDef & " End "
+	If Request.ServerVariables("REMOTE_ADDR") = "121.131.232.161" Then
+	'Response.write sDef & "<br>"
+	'Response.end
+	End If
+	Dbcon.Execute(sDef)
+End if
+
+'dbcon.execute(sDef)
+
+'Response.write "aa" & request("empCd1")
+'Response.end
+
+%>
+<form name="form">
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('개별 내역을 수정 하였습니다.');"
+		Response.write "form.action='aaF63.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

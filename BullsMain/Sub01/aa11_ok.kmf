@@ -1,0 +1,179 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+empCd = chkRequest(Request("empCd"),"x")
+emp_sfctCd = chkRequest(Request("emp_sfctCd"),"x")
+emp_work_state = chkRequest(Request("emp_work_state"),"x")
+emp_nmKrn = chkRequest(Request("emp_nmKrn"),"x")
+emp_Page = chkRequest(Request("emp_Page"),"x")
+bonsa = chkRequest(Request("bonsa"),"x")
+payCd = chkRequest(Request("payCd"),"x")
+Allow_Delete = chkRequest(Request("Allow_Delete"),"x")
+payprv = chkRequest(Request("payprv"),"x")
+
+If Request("Bonus_Jigub_Rate") = "" Then
+	Bonus_Jigub_Rate = "100"
+Else
+	Bonus_Jigub_Rate = chkRequest(Request("Bonus_Jigub_Rate"),"9")
+End If
+
+Pay_Print = chkRequest(Request("Pay_Print"),"x")
+Np_Grade = chkRequest(Request("Np_Grade"),"x")
+Np_No_Dedu_Cause = chkRequest(Request("Np_No_Dedu_Cause"),"x")
+Np_Month_Amt = chkRequest(Request("Np_Month_Amt"),"9")
+Nhi_Grade = chkRequest(Request("Nhi_Grade"),"x")
+Nhi_No_Dedu_Cause = chkRequest(Request("Nhi_No_Dedu_Cause"),"x")
+Nhi_Month_Amt = chkRequest(Request("Nhi_Month_Amt"),"9")
+Nhi_No = chkRequest(Request("Nhi_No"),"x")
+empinsDedu = chkRequest(Request("empinsDedu"),"x")
+empinsNo_Dedu_Cause = chkRequest(Request("empinsNo_Dedu_Cause"),"x")
+empinsPsf = chkRequest(Request("empinsPsf"),"x")
+bankCd = chkRequest(Request("bankCd"),"x")
+bankNmb = chkRequest(Request("bankNmb"),"x")
+Wife = chkRequest(Request("Wife"),"x")
+Family = chkRequest(Request("Family"),"9")
+unn = chkRequest(Request("unn"),"x")
+Car_TF_Type = chkRequest(Request("Car_TF_Type"),"x")
+Produce_Type = chkRequest(Request("Produce_Type"),"x")
+cstType = chkRequest(Request("cstType"),"x")
+prvDtType = chkRequest(Request("prvDtType"),"x")
+Long_Work = chkRequest(Request("Long_Work"),"x")
+Retire_Convert_Amt = chkRequest(Request("Retire_Convert_Amt"),"9")
+Probation_From = chkRequest(Request("Probation_From"),"Date")
+Probation_To = chkRequest(Request("Probation_To"),"Date")
+Foreign_Type = chkRequest(Request("Foreign_Type"),"x")
+
+
+
+inoutYn1 =  chkRequest(Request("inoutYn1"),"x")
+inoutYn2 =  chkRequest(Request("inoutYn2"),"x")
+inoutYn3 =  chkRequest(Request("inoutYn3"),"x")
+Woman = chkRequest(Request("Woman"),"x")
+OT_Hour_Amt = chkRequest(Request("OT_Hour_Amt"),"9")
+Basic_Hour_Amt = chkRequest(Request("Basic_Hour_Amt"),"9")
+iPayview_Pword = chkRequest(Request("iPayview_Pword"),"x")
+Dw_Tax_Yn = chkRequest(Request("Dw_Tax_Yn"),"x")
+LONGTERM_CARE_REDUCE = chkRequest(Request("LONGTERM_CARE_REDUCE"),"x")
+ycYn = chkRequest(Request("ycYn"),"x")
+
+LONGTERM_CARE_REDUCE = chkRequest(Request("LONGTERM_CARE_REDUCE"),"x")
+
+
+Before_HouseDedu_Yn = chkRequest(Request("Before_HouseDedu_Yn"),"x")
+Nationality = chkRequest(Request("Nationality"),"x")
+fstraYn = chkRequest(Request("fstraYn"),"x")
+
+
+anIndAcdYn = chkRequest(Request("anIndAcdYn"),"x")
+anIndAcdNo_Yn_Cause = chkRequest(Request("anIndAcdNo_Yn_Cause"),"x")
+VISIT_QUALIFICATION = chkRequest(Request("VISIT_QUALIFICATION"),"x")
+JUMIN_TAX_GUBUN = chkRequest(Request("JUMIN_TAX_GUBUN"),"x")
+
+
+Nhi_amt = chkRequest(Request("Nhi_amt"),"9")
+np_amt = chkRequest(Request("np_amt"),"9")
+
+
+If cmpCd = "A014" Then
+
+	Children = chkRequest(Request("Children"),"9")
+
+Else
+
+	Children = 0
+
+End If
+
+If Allow_Delete = "Y" Then	
+	sDef = ""
+	sDef = sDef & " Delete"
+	sDef = sDef & " From"
+	sDef = sDef & "			tbl_t_cbbh"
+	sDef = sDef & "	Where"
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and	empCd = '" & empCd & "'"
+
+	Dbcon.Execute (sDef)
+End If
+
+
+sDef = ""
+sDef = sDef & " Exec sp_tblTcaab_C107 "
+sDef = sDef & "					 '" & cmpCd & "'"
+sDef = sDef & "					,'" & empCd & "'"
+sDef = sDef & "					,'" & payCd & "'"
+sDef = sDef & "					,'" & payprv & "'"
+sDef = sDef & "					,'" & Bonus_Jigub_Rate & "'"
+sDef = sDef & "					,'" & Pay_Print & "'"
+sDef = sDef & "					,'" & Np_Grade & "'"
+sDef = sDef & "					,'" & Np_No_Dedu_Cause & "'"
+sDef = sDef & "					,'" & Np_Month_Amt & "'"
+sDef = sDef & "					,'" & Nhi_Grade & "'"
+sDef = sDef & "					,'" & Nhi_No_Dedu_Cause & "'"
+sDef = sDef & "					,'" & Nhi_Month_Amt & "'"
+sDef = sDef & "					,'" & Nhi_No & "'"
+sDef = sDef & "					,'" & empinsDedu & "'"
+sDef = sDef & "					,'" & empinsNo_Dedu_Cause & "'"
+sDef = sDef & "					,'" & empinsPsf & "'"
+sDef = sDef & "					,'" & bankCd & "'"
+sDef = sDef & "					,'" & bankNmb & "'"
+sDef = sDef & "					,'" & Wife & "'"
+sDef = sDef & "					,'" & Family & "'"
+sDef = sDef & "					,'" & unn & "'"
+sDef = sDef & "					,'" & Car_TF_Type & "'"
+sDef = sDef & "					,'" & Produce_Type & "'"
+sDef = sDef & "					,'" & cstType & "'"
+sDef = sDef & "					,'" & prvDtType & "'"
+sDef = sDef & "					,'" & Long_Work & "'"
+sDef = sDef & "					,'" & Retire_Convert_Amt & "'"
+sDef = sDef & "					,'" & Probation_From & "'"
+sDef = sDef & "					,'" & Probation_To & "'"
+sDef = sDef & "					,'" & Foreign_Type & "'"
+sDef = sDef & "					,'" & inoutYn1 & "'"
+sDef = sDef & "					,'" & inoutYn2 & "'"
+sDef = sDef & "					,'" & inoutYn3 & "'"
+sDef = sDef & "					,'" & Woman & "'"
+sDef = sDef & "					,'" & OT_Hour_Amt & "'"
+sDef = sDef & "					,'" & Basic_Hour_Amt & "'"
+sDef = sDef & "					,'" & Session("User_Id") & "'"
+sDef = sDef & "					,'" & Children & "'"
+sDef = sDef & "					,'" & iPayview_Pword & "'"
+
+sDef = sDef & "					,'" & Dw_Tax_Yn & "'"
+
+sDef = sDef & "					,'" & LONGTERM_CARE_REDUCE & "'"
+
+sDef = sDef & "					,'" & ycYn & "'"
+
+sDef = sDef & "					,'" & BEFORE_HOUSEDEDU_YN & "'"
+sDef = sDef & "					,'" & Nationality & "'"
+sDef = sDef & "					,'" & fstraYn & "'"
+
+
+sDef = sDef & "					,'" & anIndAcdYn & "'"
+sDef = sDef & "					,'" & anIndAcdNo_Yn_Cause & "'"
+sDef = sDef & "					,'" & VISIT_QUALIFICATION & "'"
+sDef = sDef & "					,'" & JUMIN_TAX_GUBUN & "'"
+sDef = sDef & "					,'" & Nhi_amt & "'"
+sDef = sDef & "					,'" & np_amt & "'"
+
+'Response.write sDef
+'Response.end
+
+Dbcon.Execute (sDef)
+%>
+<form name="form" action="aaF11.kmf" method="post">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+<input type="hidden" name="emp_Page" value="<%=emp_Page%>">
+<input type="hidden" name="bonsa" value="<%=bonsa%>">
+<input type="hidden" name="saupjang" value="<%=saupjang%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

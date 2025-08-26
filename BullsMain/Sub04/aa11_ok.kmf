@@ -1,0 +1,354 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+	Dim Officer_MidCalc_Amt,	Retire_Payment
+recal = chkRequest(Request("recal"),"x")
+Process = "Refresh"'chkRequest(Request("Process"),"x")
+empCd = chkRequest(Request("empCd"),"x")
+Goout_Type = chkRequest(Request("Goout_Type"),"x")
+End_Date = chkRequest(Request("End_Date"),"x")
+bsYymm = Left(chkRequest(Request("Retire_Date"),"x"), 7)
+Aveg_Date = chkRequest(Request("Aveg_Date"),"Date")
+If chkRequest(Request("Mid_Retire_Date"),"Date") = "" Then
+	Mid_Retire_Date = chkRequest(Request("Retire_Date"),"Date")
+Else
+	Mid_Retire_Date = chkRequest(Request("Mid_Retire_Date"),"Date")
+End If 
+Retire_Date = chkRequest(Request("Retire_Date"),"x")
+
+If recal="D" Then
+
+
+sDef = ""
+sDef = sDef & " sp_faabDelete "
+sDef = sDef & " 			'Delete'"
+sDef = sDef & " 			,'"& cmpCd &"'"
+sDef = sDef & " 			,'"& empCd &"'"
+sDef = sDef & " 			,'"& bsYymm &"'"
+sDef = sDef & " 			,'"& Mid_Retire_Date &"'"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,'"& User_ID &"'"
+
+Dbcon.Execute sDef
+
+ElseIf recal="F" Then
+
+sDef = ""
+sDef = sDef & " sp_faabDelete "
+sDef = sDef & " 			'FINISH'"
+sDef = sDef & " 			,'"& cmpCd &"'"
+sDef = sDef & " 			,'"& empCd &"'"
+sDef = sDef & " 			,'"& bsYymm &"'"
+sDef = sDef & " 			,'"& Mid_Retire_Date &"'"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,'"& User_ID &"'"
+'Response.write sDef
+'Response.end
+Dbcon.Execute sDef
+
+ElseIf recal="W" Then
+
+sDef = ""
+sDef = sDef & " sp_faabDelete "
+sDef = sDef & " 			'CANCEL'"
+sDef = sDef & " 			,'"& cmpCd &"'"
+sDef = sDef & " 			,'"& empCd &"'"
+sDef = sDef & " 			,'"& bsYymm &"'"
+sDef = sDef & " 			,'"& Mid_Retire_Date &"'"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,''"
+sDef = sDef & " 			,'"& User_ID &"'"
+
+Dbcon.Execute sDef
+
+Else
+
+
+Cur_Honr_Gpay = chkRequest(Request("Cur_Honr_Gpay"),"9")
+Ad_Notice_Allow = chkRequest(Request("Ad_Notice_Allow"),"9")
+deduAmt1 = chkRequest(Request("deduAmt1"),"9")
+deduAmt2 = chkRequest(Request("deduAmt2"),"9")
+deduAmt3 = chkRequest(Request("deduAmt3"),"9")
+deduAmt4 = chkRequest(Request("deduAmt4"),"9")
+Adj_Year = chkRequest(Request("Adj_Year"),"9")
+Adj_Month = chkRequest(Request("Adj_Month"),"9")
+Adj_Day	= chkRequest(Request("Adj_Day"),"9")
+Adj_Gpay = chkRequest(Request("Adj_Gpay"),"9")
+Adj_Bonus = chkRequest(Request("Adj_Bonus"),"9")
+Adj_Yyam = chkRequest(Request("Adj_Yyam"),"9")
+Adj_Tong_Amt = chkRequest(Request("Adj_Tong_Amt"),"9")
+Retire_Insur = chkRequest(Request("Retire_Insur"),"9")
+Dupli_Month = chkRequest(Request("Dupli_Month"),"9")			
+
+Gugan1_Day = chkRequest(Request("Gugan1_Day"),"9")
+Gugan2_Day = chkRequest(Request("Gugan2_Day"),"9")
+Gugan3_Day = chkRequest(Request("Gugan3_Day"),"9")
+Gugan4_Day = chkRequest(Request("Gugan4_Day"),"9")
+
+Gugan1_Day = MyIf(chkRequest(Request("Gugan1_Day"),"x"),"","",Gugan1_Day)
+Gugan2_Day = MyIf(chkRequest(Request("Gugan2_Day"),"x"),"","",Gugan2_Day)
+Gugan3_Day = MyIf(chkRequest(Request("Gugan3_Day"),"x"),"","",Gugan3_Day)
+Gugan4_Day = MyIf(chkRequest(Request("Gugan4_Day"),"x"),"","",Gugan4_Day)
+'2024-04-18 유준상 추가
+Gugan3_To = chkRequest(Request("Gugan3_To"),"x")
+Gugan4_To = chkRequest(Request("Gugan4_To"),"x")
+
+
+Tax_Dedu_App_Yn = chkRequest(Request("Tax_Dedu_App_Yn"),"x")
+
+ If Mid(bsYymm,1,4) = "2009" and Goout_Type = "A001" Then
+
+ 	Tax_Dedu_App_Yn = Tax_Dedu_App_Yn
+
+ Else
+
+ 	Tax_Dedu_App_Yn = "N"
+
+ End If
+
+Retire_Cause = chkRequest(Request("Retire_Cause"),"x")
+RP_TAXDELAY_AMT = chkRequest(Request("RP_TAXDELAY_AMT"),"9")
+RP_cmpNm = chkRequest(Request("RP_cmpNm"),"x")
+RP_REGI_NO = chkRequest(Request("RP_REGI_NO"),"x")
+RP_BANK_NO = chkRequest(Request("RP_BANK_NO"),"x")
+RP_OLD_GPAY_YN = chkRequest(Request("RP_OLD_GPAY_YN"),"x")
+RP_TRANSFER_DATE = chkRequest(Request("RP_TRANSFER_DATE"),"Date")
+RP_EXPIRY_DATE = chkRequest(Request("RP_EXPIRY_DATE"),"Date")
+
+RETIRE_BANK_NO = chkRequest(Request("RETIRE_BANK_NO"),"x")
+RP_OT_TOT_AMT	 = chkRequest(Request("RP_OT_TOT_AMT"),"9")
+RP_OT_MON_AMT	 = chkRequest(Request("RP_OT_MON_AMT"),"9")
+RP_OT_PAYIN_AMT	 = chkRequest(Request("RP_OT_PAYIN_AMT"),"9")
+RP_OT_deduAmt	 = chkRequest(Request("RP_OT_deduAmt"),"9")
+RP_OT_RECEIVE_AMT = chkRequest(Request("RP_OT_RECEIVE_AMT"),"9")
+
+Yyam_Total = chkRequest(Request("Yyam_Total"),"9")
+
+If Request("Officer_MidCalc_Amt") = "" Then Officer_MidCalc_Amt = 0 Else  Officer_MidCalc_Amt = Cdbl(Request("Officer_MidCalc_Amt")) End If
+If Request("Retire_Payment") = "" Then Retire_Payment = 0 Else  Retire_Payment = Cdbl(Request("Retire_Payment")) End If
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			Item_sqnNmb "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faac "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		and empCd = '"& empCd &"'"
+sDef = sDef & "		and Retire_Yymm = '"& bsYymm &"'"
+sDef = sDef & "		and Retire_Date = '"& Retire_Date &"'"
+sDef = sDef & " Order By Item_sqnNmb"
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF And Rs.EOF) Then
+
+	While Not Rs.EOF
+
+		Pay1 = chkRequest(Request("Jiguk_1_" & Rs(0)),"9")
+		Pay2 = chkRequest(Request("Jiguk_2_" & Rs(0)),"9")
+		Pay3 = chkRequest(Request("Jiguk_3_" & Rs(0)),"9")
+		Pay4 = chkRequest(Request("Jiguk_4_" & Rs(0)),"9")
+
+		sDef = ""
+		sDef = sDef & " Exec sp_tbltfaac "
+		sDef = sDef & " 			 '"& cmpCd 		&"'"
+		sDef = sDef & " 			,'"& empCd 		&"'"
+		sDef = sDef & " 			,'"& bsYymm		&"'"
+		sDef = sDef & " 			,'"& Retire_Date	&"'"
+		sDef = sDef & " 			,'"& Rs(0) 			&"'"
+		sDef = sDef & " 			,'"& Pay1			&"'"
+		sDef = sDef & " 			,'"& Pay2			&"'"
+		sDef = sDef & " 			,'"& Pay3			&"'"
+		sDef = sDef & " 			,'"& Pay4			&"'"
+		sDef = sDef & " 			,'"& User_ID		&"'"
+'Response.write sDef & "<br>"
+'Response.end
+		Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+	wEnd
+End IF
+'Response.end
+Set Rs = Nothing
+
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 idx "
+sDef = sDef & "			,prvYymm "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faad "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		and empCd = '"& empCd &"'"
+sDef = sDef & "		and Retire_Yymm = '"& bsYymm &"'"
+sDef = sDef & "		and Retire_Date = '"& Retire_Date &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.BOF And Rs.EOF) and (Adj_Bonus = 0) Then
+
+	While Not Rs.EOF
+
+		Ex_Bonus_idx = chkRequest(Request("Bonusidx_" & Rs(0)),"x")
+		Ex_Bonus_Name = chkRequest(Request("BonusName_" & Rs(0)),"x")
+		Ex_Bonus_Amt = chkRequest(Request("Bonus_" & Rs(0)),"9")
+
+		sDef = ""
+		sDef = sDef & " Exec sp_tbltfaad "
+		sDef = sDef & " 			 'Update'"
+		sDef = sDef & " 			,'"& Ex_Bonus_idx	&"'"
+		sDef = sDef & " 			,'"& cmpCd 		&"'"
+		sDef = sDef & " 			,'"& empCd 		&"'"
+		sDef = sDef & " 			,'"& bsYymm		&"'"
+		sDef = sDef & " 			,'"& Retire_Date	&"'"
+		sDef = sDef & " 			,'"& Rs(0)			&"'"
+		sDef = sDef & " 			,'"& Ex_Bonus_Name	&"'"
+		sDef = sDef & " 			,'"& Ex_Bonus_Amt	&"'"
+		sDef = sDef & " 			,'"& User_ID		&"'"
+
+		Dbcon.Execute(sDef)
+
+		Rs.MoveNext
+	wEnd
+End IF
+
+Set Rs = Nothing
+
+
+IF Goout_Type = "A001" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		Retire_Date,	pst "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	If Not (Rs.EOF or Rs.BOF) Then
+		bsYymm = Mid(Rs(0),1,7)
+		bsYear = Left(Rs(0),4)
+		Retire_Date = Rs(0)
+		pst	= Rs(1)
+	End If
+
+	Set Rs = Nothing
+Else
+	bsYymm = Mid(Mid_Retire_Date,1,7)
+	bsYear = Left(End_Date,4)
+	Retire_Date = ""
+	pst		= ""
+
+End If
+
+If Goout_Type = "A001" and Retire_Date = "" Then
+%>
+	<script language="javascript">
+		alert("해당사번의 퇴사일자가 존재하지 않습니다.");
+		history.back();
+	</script>
+<%
+	Response.End
+End If
+
+If pst = "A999" Then %>
+	<script language="javascript">
+		alert("일용직(A999)은 중도연말정산이 처리되지 않습니다. 인사정보를 확인하신 후 다시 시도하여 주십시오.");
+		history.back();
+	</script>
+<%
+	Response.End
+End If
+
+
+	sDef = ""
+	sDef = sDef & " Exec sp_faab_New"
+	sDef = sDef & " 				    '"& Process 		&"'"
+	sDef = sDef & " 				   ,'"& bsYear		&"'"
+	sDef = sDef & " 				   ,'"& cmpCd 		&"'"
+	sDef = sDef & " 				   ,'"& empCd 			&"'"
+	sDef = sDef & " 				   ,'"& Goout_Type		&"'"
+	sDef = sDef & " 				   ,'"& bsYymm		&"'"
+	sDef = sDef & " 				   ,'"& Aveg_Date		&"'"
+	sDef = sDef & " 				   ,'"& Mid_Retire_Date &"'"
+	sDef = sDef & " 				   , "& Cur_Honr_Gpay
+	sDef = sDef & " 				   , "& Ad_Notice_Allow
+	sDef = sDef & " 				   , "& Retire_Insur
+	sDef = sDef & " 				   , "& deduAmt1
+	sDef = sDef & " 				   , "& deduAmt2
+	sDef = sDef & " 				   , "& deduAmt3
+	sDef = sDef & " 				   , "& deduAmt4
+	sDef = sDef & " 				   , "& Adj_Year
+	sDef = sDef & " 				   , "& Adj_Month
+	sDef = sDef & " 				   , "& Adj_Day
+	sDef = sDef & " 				   , "& Adj_Gpay
+	sDef = sDef & " 				   , "& Adj_Bonus
+	sDef = sDef & " 				   , "& Adj_Yyam
+	sDef = sDef & " 				   , "& Adj_Tong_Amt
+	sDef = sDef & " 				   ,'"& Gugan1_Day		&"'"
+	sDef = sDef & " 				   ,'"& Gugan2_Day		&"'"
+	sDef = sDef & " 				   ,'"& Gugan3_Day		&"'"
+	sDef = sDef & " 				   ,'"& Gugan4_Day		&"'"
+	sDef = sDef & "				   , "& Dupli_Month
+	sDef = sDef & "				   ,'"& End_Date &"'"
+	sDef = sDef & "				   ,'"& Tax_Dedu_App_Yn &"'"
+	sDef = sDef & "				   ,'"& Retire_Cause &"'"
+	sDef = sDef & "					 ,'"& RP_TAXDELAY_AMT & "'"
+	sDef = sDef & "					 ,'"& RP_cmpNm & "'"
+	sDef = sDef & "					 ,'"& RP_REGI_NO & "'"
+	sDef = sDef & "					 ,'"& RP_BANK_NO & "'"
+	sDef = sDef & "					 ,'"& RP_OLD_GPAY_YN & "'"
+	sDef = sDef & "					 ,'"& RP_TRANSFER_DATE & "'"
+	sDef = sDef & "					 ,'"& RP_EXPIRY_DATE & "'"
+	sDef = sDef & "					 ,'"& Yyam_Total & "'"
+	sDef = sDef & "					 ,'"& RETIRE_BANK_NO &"'"
+	sDef = sDef & "					 , "& RP_OT_TOT_AMT
+	sDef = sDef & "					 , "& RP_OT_MON_AMT
+	sDef = sDef & "					 , "& RP_OT_PAYIN_AMT
+	sDef = sDef & "					 , "& RP_OT_deduAmt
+	sDef = sDef & "					 , "& RP_OT_RECEIVE_AMT
+
+	sDef = sDef & "				,'"& Officer_MidCalc_Amt &"'"
+	sDef = sDef & "				,'"& Retire_Payment &"'"
+
+	sDef = sDef & " 				   ,'"& Gugan3_To		&"'"
+	sDef = sDef & " 				   ,'"& Gugan4_To		&"'"
+	sDef = sDef & " 				   ,'"& recal		&"'"
+	sDef = sDef & " 				     ,'"& User_ID 		&"'"
+
+	'response.write sDef'
+	'response.end
+
+Dbcon.Execute (sDef)
+
+
+sDef=""
+sDef=sDef&" update a set RP_cmpNm='"&RP_cmpNm&"'"
+
+End if'if recal="D" "F" else
+
+If Dbcon.Errors.Count > 0 then
+%>
+			<script language='javascript'>
+					alert("<%= Dbcon.Errors.item(0).Description %>");
+					history.back(-1);
+			</script>
+<%			Response.End
+		End If
+%>
+	<script language="javascript">
+		alert("처리가 완료되었습니다.");
+		location.href="aaF11_result.kmf?bsYymm=<%=Retire_Date%>&empCd=<%=empCd%>&End_Date=<%=End_Date%>";
+	</script>

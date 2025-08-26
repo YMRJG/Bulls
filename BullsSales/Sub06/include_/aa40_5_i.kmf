@@ -1,0 +1,147 @@
+<%
+empCd = Request("empCd")
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	nmKrn = ""	
+Else
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="javascript">
+
+function WorkPrint() {
+	
+	var strTitle = "";
+		if (document.form.bsYymm.value == "") {
+			alert("기준년월을 입력하여 주십시요.");
+			document.form.bsYymm.focus();
+			return;
+		}
+
+		if(confirm("기준년월 " + document.form.bsYymm.value + " 의 부서별 데이터를 excel 받기 하시겠습니까?")) {
+		
+			strTitle = "bsYymm=" + document.form.bsYymm.value;
+			strTitle = strTitle + "&Ref=" + window.location;
+		
+			ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub06/excel/aa09.exp?" + strTitle;
+
+			window.open (ur,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		}
+	}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>부서별 휴가내역서 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">부서별 휴가내역서</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa40_1.kmf">개인별 일근태내역서</a></span></li>
+					<li class=""><span><a class="tab" href="aa40_2.kmf">부서별 일근태내역서</a></span></li>
+					<li class=""><span><a class="tab" href="aa40_3.kmf">개인별 월근태내역서</a></span></li>
+					<li class=""><span><a class="tab" href="aa40_4.kmf">부서별 월근태내역서</a></span></li>
+					<li class="current"><span><a class="tab" href="aa40_5.kmf">부서별 휴가내역서</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aa40_5.exp" method="post">
+						<h2 class="page-header">*부서별 휴가 내역서</h2>
+						<div class="tb_list">
+							<table>
+								<caption>인사정보</caption>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:80%;">
+								</colgroup>
+								<tbody>
+						  <tr> 
+							 <th>기준년월</td>
+							 <td> 
+							 	<div align="left">
+								<input size="12" class=input_s_30 id="bsYymm" name="bsYymm" maxlength="7" onKeyUp="return Convert_Yymm(this)">&nbsp;<input type="button" id="btn_bsYymm" value="" />
+								</div>
+							 </td>
+						  </tr>
+						</table>    
+					  </div>
+						<div class="list_header mt20">
+							<span class="pull-right">
+								<button type="submit" class="btn btn-default" onclick="javascript:WorkPrint('6');">엑셀받기</button>
+							</span>   
+						</div>
+				</form>
+				</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

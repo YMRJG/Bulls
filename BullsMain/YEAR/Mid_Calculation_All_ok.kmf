@@ -1,0 +1,50 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--#include virtual="/include/YearAcc_base_Year.exp" -->
+<%			
+	
+	On Error Resume Next
+	
+	Server.ScriptTimeout = 900
+
+	bsYr = Request("bsYr")
+	empCd = Request("empCd")
+	process = Request("Process")
+
+	sDef=""
+	sDef=sDef&"	DELETE FROM	TB6004	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+	dbcon.execute(sDef)
+	sDef=""
+	sDef=sDef&"	DELETE FROM	TB6001	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+	dbcon.execute(sDef)
+	sDef=""
+	sDef=sDef&"	DELETE FROM	TB6002	WHERE 1=1	AND cmpCd='"&cmpCd&"' 	AND	empCd= '"&empCd&"' AND bsYr= '"&bsYr&"'"
+	dbcon.execute(sDef)
+
+	sDef =	"EXEC  sp_yearBaseCalcu_mid '"& cmpCd &"','"& bsYr &"','"& empCd &"','"& User_ID &"' "
+	'Response.write sDef
+	'Response.end
+	Dbcon.Execute(sDef)
+
+	
+	If Dbcon.Errors.Count > 0 then
+%>
+		<script language='javascript'>
+			alert("<%= Dbcon.Errors.item(0).Description %>");
+			history.back(-1);
+		</script>
+<%			Response.End
+	Else
+%>
+		<script language="javascript">
+			alert("정상적으로 처리하였습니다.");
+			location.href= "MidF_0113.html?bsYr=<%=bsYr%>";
+		</script>
+<%
+
+	End If	
+	
+	Set Rs = nothing
+%>

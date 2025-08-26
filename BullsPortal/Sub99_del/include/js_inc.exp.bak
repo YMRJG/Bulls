@@ -1,0 +1,1245 @@
+
+<script language="javascript">
+// 년월일 형식으로 변경
+function Convert_Date(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		} else if (el.value.length == 7) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+
+function checkDate(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		}
+	}
+
+	return;
+}
+
+function Check_Regi(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+
+	if (escape(key) != "%08") {
+		if (el.value.length == 3){
+			el.value = el.value + "-";
+		}else if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+
+	}
+	return;
+}
+
+function FormatToNum(objtext) {
+    str = objtext.value;
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+
+	if (escape(key) != "%09") {
+	    for(i=0; i<((str.length)/3); i++) {
+	   		 str = ""+ str.replace(",","") +"";
+	    }
+
+	    var retValue = "";
+
+	    for(i=0; i<str.length; i++) {
+	        if(i > 0 && (i%3)==0) {
+				retValue = str.charAt(str.length - i -1) + "," + retValue;
+			} else {
+				retValue = str.charAt(str.length - i -1) + retValue;
+			}
+		}
+
+		objtext.value = retValue;
+	}
+	return;
+}
+
+function Chk_Replace(str,s,d){
+	var i=0;
+
+	while(i > -1){
+		i = str.indexOf(s);
+		str = str.substr(0,i) + d + str.substr(i+1,str.length);
+	}
+	return str;
+}
+
+function IsNumber() {
+	if ((event.keyCode<48)||(event.keyCode>57)) {
+		alert("숫자로만 입력해 주십시요");
+		event.returnValue=false;
+	}
+}
+
+var Marriage_Yn = "<%=Marriage_Yn%>"
+var alertMessage = "부양가족사항 등록이 선수작업 입니다."
+
+function SendIt(mode){
+	// 지역국민연금 관련 변수
+	var Chk_Enter_Date = "<%=Enter_Date%>";
+//	var Local_K_Annuity = form.Local_K_Annuity.value;
+
+	var Foreign_Paid = form.Foreign_Paid.value;
+	var Frgn_State = form.Frgn_State.value;
+	var Frgn_Paid_Date = form.Frgn_Paid_Date.value;
+	var Frgn_Apply_Date = form.Frgn_Apply_Date.value;
+	var Frgn_Corp = form.Frgn_Corp.value;
+	var Frgn_WorkTerm = form.Frgn_WorkTerm.value;
+	
+	var Frgner_Entry_1 = form.Frgner_Entry_1.value;
+	var Frgner_Entry_2 = form.Frgner_Entry_2.value;
+	var Frgner_Entry_3 = form.Frgner_Entry_3.value;
+	
+	var Frgner_Offer_Date = form.Frgner_Offer_Date.value;
+	var RD_EndDate = form.RD_EndDate.value;
+	var RD_ApplyDate = form.RD_ApplyDate.value;
+	var RD_Offer_Date = form.RD_Offer_Date.value;	
+	
+	if (Foreign_Paid == "") {	
+		Foreign_Paid = 0
+	}
+
+	if (form.Emp_No.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+	if (Marriage_Yn == "") {	
+		alert(alertMessage);
+		return;	
+	}
+
+	var P_Annuity =  form.P_Annuity.value;
+
+	if (P_Annuity == "") {
+		P_Annuity = "0";
+	}
+
+	P_Annuity = Chk_Replace(P_Annuity,',','');
+	var Tot_Annuity_Amt = eval(P_Annuity)
+
+	var HouseHolder = "<%=HouseHolder%>"
+	var Contract_Year_Check = "<%=Contract_Year_Check%>"
+	
+	<% If Contract_Year_Check = "Y" Then %>
+		var Before_Housededu_Yn = form.Before_Housededu_Yn.value;
+	<% End if %>	
+
+	if (HouseHolder == "Y") {
+		var House_Amt1 = form.House_Amt1.value;
+		var House_Amt2 = form.House_Amt2.value;
+		var House_Amt3 = form.House_Amt3.value;
+		var House_Amt4 = form.House_Amt4.value;
+		var House_Amt5 = form.House_Amt5.value;
+		var House_Amt6 = form.House_Amt6.value;
+		var House_Amt7 = form.House_Amt7.value;
+		var House_Amt8 = form.House_Amt8.value;
+		var House_Amt9 = form.House_Amt9.value;
+		var House_Amt10 = form.House_Amt10.value;
+		var House_Amt11 = form.House_Amt11.value;
+		var House_Detail2  = form.House_Detail2.value;
+		//var House_Detail3  = form.House_Detail3.value;
+		var House_Detail4  = form.House_Detail4.value;
+		var House_Detail5  = form.House_Detail5.value;
+	} else if (HouseHolder != "Y") {
+		var House_Officer  = "";
+		var House_Amt1 = "0"
+		var House_Amt2 = "0"
+		var House_Amt3 = "0"
+		var House_Amt4 = "0"
+		var House_Amt5 = "0"
+		var House_Amt6 = "0"
+		var House_Amt7 = "0"
+		var House_Amt8 = "0"
+		var House_Amt9 = "0"
+		var House_Amt10 = "0"
+		var House_Amt11 = "0"
+		var House_Detail2  = "0"
+		//var House_Detail3  = "0"
+		var House_Detail4  = "0"
+		var House_Detail5  = "0"
+	}
+
+	if (House_Amt1 == "") {
+		House_Amt1 = "0";
+	}
+
+	if (House_Amt2 == "") {
+		House_Amt2 = "0";
+	}
+
+	if (House_Amt3 == "") {
+		House_Amt3 = "0";
+	}
+
+	if (House_Amt4 == "") {
+		House_Amt4 = "0";
+	}
+
+	if (House_Amt5 == "") {
+		House_Amt5 = "0";
+	}
+	
+	if (House_Amt6 == "") {
+		House_Amt6 = "0";
+	}
+
+	if (House_Amt7 == "") {
+		House_Amt7 = "0";
+	}
+
+	if (House_Amt8 == "") {
+		House_Amt8 = "0";
+	}
+
+	if (House_Amt9 == "") {
+		House_Amt9 = "0";
+	}
+
+	if (House_Amt10 == "") {
+		House_Amt10 = "0";
+	}
+
+	if (House_Amt11 == "") {
+		House_Amt11 = "0";
+	}
+
+	if (House_Detail2 == "") {
+		House_Detail2 = "0";
+	}
+
+	/*if (House_Detail3 == "") {
+		House_Detail3 = "0";
+	}*/
+
+	if (House_Detail4 == "") {
+		House_Detail4 = "0";
+	}
+
+	if (House_Detail5 == "") {
+		House_Detail5 = "0";
+	}
+
+	House_Amt1 = Chk_Replace(House_Amt1,',','');
+	House_Amt2 = Chk_Replace(House_Amt2,',','');
+	House_Amt3 = Chk_Replace(House_Amt3,',','');
+	House_Amt4 = Chk_Replace(House_Amt4,',','');
+	House_Amt5 = Chk_Replace(House_Amt5,',','');
+	House_Amt6 = Chk_Replace(House_Amt6,',','');
+	House_Amt7 = Chk_Replace(House_Amt7,',','');
+	House_Amt8 = Chk_Replace(House_Amt8,',','');
+	House_Amt9 = Chk_Replace(House_Amt9,',','');
+	House_Amt10 = Chk_Replace(House_Amt10,',','');
+	House_Amt11 = Chk_Replace(House_Amt11,',','');
+	House_Detail2 = Chk_Replace(House_Detail2,',','');
+	//House_Detail3 = Chk_Replace(House_Detail3,',','');
+	House_Detail4 = Chk_Replace(House_Detail4,',','');
+	House_Detail5 = Chk_Replace(House_Detail5,',','');
+
+	//var Tot_House_Amt = eval(House_Amt1) + eval(House_Amt2) + eval(House_Amt3) + eval(House_Amt4) + eval(House_Detail2) + eval(House_Detail3) + eval(House_Detail4) + eval(House_Detail5);
+	var Tot_House_Amt = eval(House_Amt1) + eval(House_Amt2) + eval(House_Amt3) + eval(House_Amt4) + eval(House_Detail2) + eval(House_Detail4) + eval(House_Detail5);
+	var Chk_House_Amt = eval(House_Amt1) + eval(House_Amt2) + eval(House_Amt3) + eval(House_Amt4) + eval(House_Amt5) + eval(House_Amt6) + eval(House_Amt7) + eval(House_Amt8) + eval(House_Amt9) + eval(House_Amt10) + eval(House_Amt11);
+
+	<% If Contract_Year_Check = "Y_TEMP" Then %>
+		if ((Chk_House_Amt !="0")&&(Before_Housededu_Yn == "")) {
+			alert("주택자금공제 전년도 공제여부를  입력하세요");
+			document.form.Before_Housededu_Yn.focus();
+			return;
+		}
+	<% End If %>
+
+	if (Foreign_Paid != 0) {	
+		if (Frgn_State == "") {		
+			alert("외국납부세액을 공제 받으려면 납세국명은 필수 입력 입니다.");
+			document.form.Frgn_State.focus();	
+			return;					
+		}
+
+		if (Frgn_Paid_Date == "") {		
+			alert("외국납부세액을 공제 받으려면 납부일은 필수 입력 입니다.");
+			document.form.Frgn_Paid_Date.focus();	
+			return;					
+		}
+
+		if (Frgn_Apply_Date == "") {		
+			alert("외국납부세액을 공제 받으려면 신청서 제출일은 필수 입력 입니다.");
+			document.form.Frgn_Apply_Date.focus();	
+			return;					
+		}
+
+		if (Frgn_Corp == "") {		
+			alert("외국납부세액을 공제 받으려면 국외근무처는 필수 입력 입니다.");
+			document.form.Frgn_Corp.focus();	
+			return;					
+		}
+
+		if (Frgn_WorkTerm == "") {		
+			alert("외국납부세액을 공제 받으려면 근무기간은 필수 입력 입니다.");
+			document.form.Frgn_WorkTerm.focus();
+			return;						
+		}	
+	}
+	
+	if ((document.form.Frgner_Entry_1.checked) || (document.form.Frgner_Entry_2.checked)|| (document.form.Frgner_Entry_3.checked)) {
+		if (Frgner_Offer_Date == "") {		
+			alert("기술도입계약 또는 근로제공일은 필수입력 입니다.");
+			document.form.Frgner_Offer_Date.focus();
+			return;						
+		}		
+
+		if (RD_EndDate == "") {		
+			alert("감면기간 만료일은 필수입력 입니다.");
+			document.form.RD_EndDate.focus();
+			return;						
+		}
+
+		if (RD_ApplyDate == "") {		
+			alert("외국인근로소득에 대한 감면 신청서 접수일은 필수입력 입니다.");
+			document.form.RD_ApplyDate.focus();
+			return;						
+		}
+
+		if (RD_Offer_Date == "") {		
+			alert("외국인근로소득에 대한 감면 신청서 제출일은 필수입력 입니다.");
+			document.form.RD_Offer_Date.focus();
+			return;						
+		}
+	}
+
+	if (confirm("연말정산 기초사항을 저장하시겠습니까?\n\n[처리결과가 오류인 자료는 연말정산에 반영되지 않습니다.]   ")==true){
+		form.Process.value = "<%=Process%>";
+		form.mode.value = mode;
+		form.action="02Tax_Proc.HTML";
+		form.submit();
+	}
+}
+
+function PreviewIt(){
+	if (form.Emp_No.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+	if (confirm("가연말정산 처리하시겠습니까?")==true){
+		form.Process.value = "<%=Process%>";
+		form.action="02Tax_Preview_Proc.html";
+		form.submit();
+	}	
+
+}
+
+function DelIt(){
+	if (form.Emp_No.value==""){
+		alert("사번은 필수 입력사항입니다.");
+		return;
+	}
+
+	if (confirm("연말정산 기초사항(홈택스 간소화 파일 포함)을 삭제하시겠습니까?   ")==true){
+		form.Process.value = "Delete";
+		form.action="02Tax_Proc.HTML";
+		form.submit();
+	}
+}
+
+function Family_Add(){
+		var _url = "/yearend/UN16012.asp";
+		var _nm = "Family_Add";
+		var w="1024";
+		var h="600";
+		wOpen(_url,_nm,w,h);
+
+//	ur = "UN16012.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//	open(ur,"Human_Add","width=1024,height=500,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+}
+
+function Sp_Human_Add(){
+	ur = "/yearend/UN16018.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+	open(ur,"Sp_Human_Add","width=750,height=420,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+}
+
+function Woorisaju_Add() {
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16365.asp";
+		var _nm = "Woorisaju_Add";
+		var w="1000";
+		var h="600";
+		wOpen(_url,_nm,w,h);	
+//		ur = "UN16365.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"Woorisaju_Add","width=1000,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+}
+}
+function Data_Add(check){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		<% If Before_Data_Check > 0 Then %>	
+			ur = "/yearend/UN16019.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Check=" + check;
+		<% Else %>
+			ur = "/yearend/UN16020.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>&Check=" + check;
+		<% End If %>
+		open(ur,"Data_Add","width=800,height=410,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+	}	
+}
+
+function Medi_Add(){
+
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		<% If (Left(Now(),10) <= Submit_Term and Submit_Term <> "") Then %>
+			//alert("국세청자료의 의료비내역을 입력할 경우에는 대상자별 합계로\n\n입력 하시고 일반자료의 경우에는 대상자별,의료기관별 내역을\n\n입력해 주십시오.");
+		<% End If %>
+		var _url = "/yearend/UN16011.asp";
+		var _nm = "Medi_Add";
+		var w="1120";
+		var h="600";
+		wOpen(_url,_nm,w,h);	
+	}
+}
+
+function NTSData_Add(form){
+	var comCode = "<%=Com_Code%>";
+	var NTSMessage = "현재 전자문서 업로드 서버 점검 중입니다.\n\n잠시 후 다시 처리해 주시기 바랍니다."
+
+	//alert(Marriage_Yn);
+		if (Marriage_Yn  == "") {
+			alert(alertMessage);
+			return;
+		} else {
+		var _url = "PDF_Upload_new.HTML";
+		var _nm = "NTSData_Add";
+		var w="820";
+		var h="687";
+		wOpen(_url,_nm,w,h);	
+		//javascript:popup('/popup/pop02.htm', '820', '687', '200', 'no')
+		}		
+}
+
+function Donation_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16013.asp";
+		var _nm = "Donation_Add";
+		var w="1120";
+		var h="480";
+		wOpen(_url,_nm,w,h);	
+
+		//ur = "UN16013.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//open(ur,"Donation_Add","width=1120,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function Edu_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16016.asp";
+		var _nm = "Edu_Add";
+		var w="1050";
+		var h="480";
+		wOpen(_url,_nm,w,h);	
+//		ur = "UN16016.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"Edu_Add","width=1050,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function Credit_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16017.asp";
+		var _nm = "Credit_Add";
+		var w="1200";
+		var h="600";
+		wOpen(_url,_nm,w,h);
+//			ur = "UN16017.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//			open(ur,"Credit_Add","width=1200,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function Insu_Add(){
+	var _url = "/yearend/UN16015.asp";
+	var _nm = "Insu_Add";
+	var w="1270";
+	var h="700";
+	wOpen(_url,_nm,w,h);
+}
+
+function wOpen(_url,_nm,w,h) {
+
+	var _params = {EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=base_year%>"}; 
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", _nm); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("",_nm,"width="+w+",height="+h+",scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+
+
+}
+
+function before_add() {
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16019.asp";
+		var _nm = "before_add";
+		var w="1000";
+		var h="600";
+		var _params = {EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=base_year%>"}; 
+
+		var form = document.createElement("form");
+		form.setAttribute("method", "post");
+		form.setAttribute("action", _url); 
+		form.setAttribute("target", _nm); 
+		for (var i in _params)
+		{
+			if (_params.hasOwnProperty(i))
+			{
+				var param = document.createElement('input');
+				param.type = 'hidden';
+				param.name = i;
+				param.value = encodeURI( _params[i] );
+				form.appendChild(param);
+			}
+		}
+
+		document.body.appendChild(form);
+
+		var uview = window.open("",_nm,"width="+w+",height="+h+",scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+
+		if( uview ){
+			form.submit();
+			document.body.removeChild(form);
+		}
+		else{
+			console.log("uview is null");
+		}
+		
+	}
+}
+
+function EAnnuity_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16023.asp";
+		var _nm = "EAnnuity_Add";
+		var w="660";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+	//ur = "UN16023.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+	//	open(ur,"EAnnuity_Add","width=660,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function RAnnuity_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16022.asp";
+		var _nm = "RAnnuity_Add";
+		var w="1310";
+		var h="600";
+		wOpen(_url,_nm,w,h);
+//		ur = "UN16022.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"RAnnuity_Add","width=1310,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function HouseDetail_Add(){
+	<% 'If MunJin_Cnt = "0" Then %>
+		//alert("주택관련 문진을 먼저 등록 하셔야 등록할 수 있습니다.");
+		//return;
+	<% 'End If %>
+
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16024.asp";
+		var _nm = "HouseDetail_Add";
+		var w="1410";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+//		ur = "UN16024.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"HouseDetail_Add","width=1410,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function LongStocksFund_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		ur = "/yearend/UN16025.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		open(ur,"LongStocksFund_Add","width=1160,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+function HomeDetail_Add_new(){
+	<% 'If MunJin_Cnt = "0" Then %>
+		//alert("주택관련 문진을 먼저 등록 하셔야 등록할 수 있습니다.");
+		//return;
+	<% 'End If %>
+
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		//ur = "UN16026.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//open(ur,"HomeDetail_Add","width=1160,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+		ur = "/yearend/UN16030.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		open(ur,"HomeDetail_Add_new","width=1410,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+function HomeDetail_Add(){
+	<% 'If MunJin_Cnt = "0" Then %>
+		//alert("주택관련 문진을 먼저 등록 하셔야 등록할 수 있습니다.");
+		//return;
+	<% 'End If %>
+
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16026.asp";
+		var _nm = "HomeDetail_Add";
+		var w="1410";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+		//ur = "UN16026.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//주의) UN16026안에 window.resizeTo 로 다시 조정함 
+		//open(ur,"HomeDetail_Add","width=1410,height=800,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+		//ur = "UN16030.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//open(ur,"HomeDetail_Add","width=1410,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+//개인연금,연금저축공제 detail화면 추가 -2010.12.20-이웅-
+function PAnnuity_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16027.asp";
+		var _nm = "PAnnuity_Add";
+		var w="1210";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+		//ur = "UN16027.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//open(ur,"PAnnuity_Add","width=1210,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+//소기업/소상공인 공제부금 공제 detail화면 추가 -2010.12.20-이웅-
+function Soho_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16028.asp";
+		var _nm = "Soho_Add";
+		var w="1000";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+//		ur = "UN16028.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"Soho_Add","width=690,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+
+//목돈안드는전세
+function Mokdon_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		ur = "FD11029.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		open(ur,"Mokdon_Add","width=1210,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+function JipHap_Add(){
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16031.asp";
+		var _nm = "JipHap_Add";
+		var w="1210";
+		var h="480";
+		wOpen(_url,_nm,w,h);
+//		ur = "UN16031.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+//		open(ur,"JipHap_Add","width=1210,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+function Monthdedu_Add(){//월세액
+	<% 'If MunJin_Cnt = "0" Then %>
+	<%'	//alert("주택관련 문진을 먼저 등록 하셔야 등록할 수 있습니다.");%>
+		//return;
+	<% 'End If %>
+
+	if (Marriage_Yn  == "") {
+		alert(alertMessage);
+		return;
+	} else {
+		var _url = "/yearend/UN16131.asp";
+		var _nm = "Monthdedu_Add";
+		var w="1210";
+		var h="600";
+		wOpen(_url,_nm,w,h);
+		//ur = "UN16131.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		//open(ur,"HomeDetail_Add_new","width=900,height=480,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");
+	}
+}
+/*
+function print(){
+	<% If Com_Code = "P9031" Then %>	
+		<% If (Submit_Term = "") Then %>
+			alert("지금은 연말정산 기간이 아닙니다.");		
+		<% Else %>
+			if (confirm("\n출력시 브라우저 메뉴의 파일메뉴에서 페이지 설정으로 들어가셔서 여백의 상/하/좌/우를\n각각 5 / 5 / 5 / 5 로 설정하시고 출력하여 주십시오\n\n소득공제 신고서를 출력하시겠습니까?")) {
+				ur = "FD11_YearBasicDataPrint.asp?Base_Year=<%=Base_Year%>";
+				//ur = "FD11_YearBasicDataPrint.asp?Emp_No=<%=Emp_No%>&Base_Year=<%=Base_Year%>";							
+					open(ur,"d","width=700,height=630,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+			} else {
+				return;
+			}
+
+		<% End If %>	
+	<% Else %>
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>		
+			<%' If QRCODE_MAKEYN = "Y" Then %>					
+				//alert("대상자의 이미지 정보가 존재하지 않습니다.\n담당자에게 문의하여 주시기 바랍니다.")				
+			<%' Else %>			
+				<% If msg_check = "Y" Then %>
+					alert("<%=msg%>");
+					return;
+				<% End If %>
+
+					
+					var srv = "<%=HelloURLInsaRpt%>/REXPRESS/PUBLIC/FD06/xml/";
+					<%if Base_Year="2015" Then %>
+			  		var strUrl = "FD06_BASICDATA_PRINT_2015_Server.asp"
+					<% else %>
+			  		var strUrl = "FD06_BASICDATA_PRINT_2014_Server.asp"  //var strUrl = "Retire_Detail_P728.asp";
+					<% end if %>
+
+				if (confirm("소득공제 신고서를 출력하시겠습니까?")) {
+
+				 	strUrl = strUrl + "?Com_Code=<%=Com_Code%>";			// + aesEn('<%=Com_Code%>');
+			 		strUrl = strUrl + "&Base_Year=<%=Base_Year%>";
+			 		strUrl = strUrl + "&Emp_No_From=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&Emp_No_To=<%=Emp_No%>"; //+ aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&mode=screen";
+
+				window.open (srv+strUrl,"_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+
+				
+				}else {
+					return;
+				}	
+			<%' End If %>				
+		<% End If %>			
+	<% End If %>
+}
+
+function print_medi(){
+	
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>		
+			<% If Medi_Print_YN = "N" Then %>					
+				alert("출력할 의료비내역이 없습니다.")				
+			<% Else %>			
+				<% If msg_check = "Y" Then %>
+					alert("<%=msg%>");
+					return;
+				<% End If %>
+	
+
+					var srv = "<%=HelloURLInsaRpt%>/REXPRESS/PUBLIC/FD06/xml/";
+					<% if Base_Year="2014" Then %>
+					var strUrl = "FD06_MEDIDATA_PRINT_2014_Server.asp"
+					<% Else %>					
+					var strUrl = "FD06_MEDIDATA_PRINT_2010_Server.asp"  //var strUrl = "Retire_Detail_P728.asp";
+					<% end if %>
+				var strRpx = "D:\Report_File\REXPRESS\PUBLIC\FD06\rpxFiles\FD06_MEDIDATA_PRINT_2012.rpx";
+				var strXml = "D:\Report_File\REXPRESS\PUBLIC/FD06/Xml/FD06_MEDIDATA_PRINT_2010_Server.asp";
+				if (confirm("의료비 명세서를 출력하시겠습니까?")) {
+
+				 	strUrl = strUrl + "?Com_Code=<%=Com_Code%>";			// + aesEn('<%=Com_Code%>');
+			 		strUrl = strUrl + "&Base_Year=<%=Base_Year%>";
+			 		strUrl = strUrl + "&Emp_No_From=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&Emp_No_To=<%=Emp_No%>"; //+ aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&mode=screen";
+					
+
+					//reportform.rpx.value = strRpx;
+					//reportform.xmlurl.value = strUrl;
+					//reportform.srv.value = srv;
+
+				window.open (srv+strUrl,"_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+
+		
+//					window.open ("/common/SendExpressPara.Asp","_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');					
+////					window.open ("/Common_Files/sysViewerControl_New.asp?emp_no=<%=Emp_No%>","_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+				}else {
+					return;
+				}
+			
+			<% End If %>		
+		<% End If %>	
+}
+
+function print_Donation(){
+	<% If Com_Code = "P2561" Then %>	
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>		
+			<% If Donation_Print_YN = "N" Then %>					
+				alert("출력할 기부금내역이 없습니다.")			
+			<% Else %>			
+				if (confirm("\n출력시 브라우저 메뉴의 파일메뉴에서 페이지 설정으로 들어가셔서 여백의 상/하/좌/우를\n각각 5 / 5 / 5 / 5 로 설정하시고 출력하여 주십시오\n\n기부금명세서를 출력하시겠습니까?")) {
+					ur = "FD11_YearDonationDataPrint.asp?Base_Year=<%=Base_Year%>";
+					open(ur,"d","width=700,height=630,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+				} else {
+					return;
+				}
+			<% End If %>	
+		<% End If %>		
+	<% Else %>
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>		
+			<% If Donation_Print_YN = "N" Then %>					
+				alert("출력할 기부금내역이 없습니다.")			
+			<% Else %>			
+				<% If msg_check = "Y" Then %>
+					alert("<%=msg%>");
+					return;
+				<% End If %>
+		
+
+					
+					var srv = "<%=HelloURLInsaRpt%>/REXPRESS/PUBLIC/FD06/xml/";
+					<% if Base_Year="2014" Then %>
+					var strUrl = "FD06_DONATION_PRINT_2014_Server.asp"
+					<% else %>
+					var strUrl = "FD06_DONATION_PRINT_2012_Server.asp"  //var strUrl = "Retire_Detail_P728.asp";
+					<% end if %>
+				var strRpx = "D:\Report_File\REXPRESS\PUBLIC\FD06\rpxFiles\FD06_DONATION_PRINT_2012.rpx";
+				var strXml = "D:\Report_File\REXPRESS\PUBLIC/FD06/Xml/FD06_DONATION_PRINT_2012_Server.asp";
+				if (confirm("기부금 명세서를 출력하시겠습니까?")) {
+
+				 	strUrl = strUrl + "?Com_Code=<%=Com_Code%>";	//+ aesEn('<%=Com_Code%>');
+			 		strUrl = strUrl + "&Base_Year=<%=Base_Year%>";
+			 		strUrl = strUrl + "&Emp_No_From=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&Emp_No_To=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&mode=screen";
+					
+
+
+				window.open (srv+strUrl,"_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');		
+		
+				}else {
+					return;
+				}			
+			<% End If %>		
+		<% End If %>	
+	<% End If %>
+}
+
+function print_Credit(){
+	<% If Com_Code = "P2561" Then %>	
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>			
+			<% If Credit_Print_YN = "N" Then %>					
+				alert("출력할 신용카드내역이 없습니다.")			
+			<% Else %>			
+				if (confirm("\n출력시 브라우저 메뉴의 파일메뉴에서 페이지 설정으로 들어가셔서 여백의 상/하/좌/우를\n각각 5 / 5 / 5 / 5 로 설정하시고 출력하여 주십시오\n\n신용카드명세서를 출력하시겠습니까?")) {
+					ur = "FD11_YearCreditDataPrint.asp?Base_Year=<%=Base_Year%>";
+					open(ur,"d","width=700,height=630,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+				} else {
+					return;
+				}			
+			<% End If %>
+		<% End If %>
+	<% Else %>				
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>			
+			<% If Credit_Print_YN = "N" Then %>					
+				alert("출력할 신용카드내역이 없습니다.")			
+			<% Else %>				
+				<% If msg_check = "Y" Then %>
+					alert("<%=msg%>");
+					return;
+				<% End If %>
+
+
+					
+					var srv = "<%=HelloURLInsaRpt%>/REXPRESS/PUBLIC/FD06/xml/";
+					<% if Base_Year="2014" Then %>
+					var strUrl = "FD06_CREDITDATA_PRINT_2014_Server.asp" 
+					<% else %>
+					var strUrl = "FD06_CREDITDATA_PRINT_2013_Server.asp"  //var strUrl = "Retire_Detail_P728.asp";
+					<% end if %>
+				var strRpx = "D:\Report_File\REXPRESS\PUBLIC\FD06\rpxFiles\FD06_CREDITDATA_PRINT_2012.rpx";
+				var strXml = "D:\Report_File\REXPRESS\PUBLIC/FD06/Xml/FD06_CREDITDATA_PRINT_2013_Server.asp";
+				if (confirm("신용카드 명세서를 출력하시겠습니까?")) {
+
+				 	strUrl = strUrl + "?Com_Code=<%=Com_Code%>";			//+ aesEn('<%=Com_Code%>');
+			 		strUrl = strUrl + "&Base_Year=<%=Base_Year%>";
+			 		strUrl = strUrl + "&Emp_No_From=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&Emp_No_To=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&mode=screen";
+					
+
+
+				window.open (srv+strUrl,"_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+		
+				}else {
+					return;
+				}			
+			<% End If %>
+		<% End If %>
+	<% End If %>
+}
+
+function print_monthTax(){
+	<% If Com_Code = "P2561" Then %>	
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>			
+			<% If monthTax_Print_YN = "N" Then %>					
+				alert("출력할 월세.임차차입금 이자상환액 내역이 없습니다.")			
+			<% Else %>			
+				if (confirm("\n출력시 브라우저 메뉴의 파일메뉴에서 페이지 설정으로 들어가셔서 여백의 상/하/좌/우를\n각각 5 / 5 / 5 / 5 로 설정하시고 출력하여 주십시오\n\n신용카드명세서를 출력하시겠습니까?")) {
+					ur = "FD11_YearCreditDataPrint.asp?Base_Year=<%=Base_Year%>";
+					open(ur,"d","width=700,height=630,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+				} else {
+					return;
+				}			
+			<% End If %>
+		<% End If %>
+	<% Else %>				
+		<% If (Submit_Term = "") Then %>			
+			alert("지금은 연말정산 기간이 아닙니다.");	
+		<% Else %>			
+			<% If monthTax_Print_YN = "N" Then %>					
+				alert("출력할 월세.임차차입금 이자상환액 내역이 없습니다.")			
+			<% Else %>				
+				<% If msg_check = "Y" Then %>
+					alert("<%=msg%>");
+					return;
+				<% End If %>
+
+
+					
+					var srv = "<%=HelloURLInsaRpt%>/REXPRESS/PUBLIC/FD06/xml/";
+					<% if Base_Year="2014" Then %>
+					var strUrl = "FD06_MONTHTAX_PRINT_2014_Server.asp"
+					<% else %>
+					var strUrl = "FD06_MONTHTAX_PRINT_2013_Server.asp"  //var strUrl = "Retire_Detail_P728.asp";
+					<% end if %>
+				var strRpx = "D:\Report_File\REXPRESS\PUBLIC\FD06\rpxFiles\FD06_MONTHTAX_PRINT_2013.rpx";
+				var strXml = "D:\Report_File\REXPRESS\PUBLIC/FD06/Xml/FD06_MONTHTAX_PRINT_2013_Server.asp";
+				if (confirm("월세.임차차입금 이자상환액 소득공제 신고를 출력하시겠습니까?")) {
+
+				 	strUrl = strUrl + "?Com_Code=<%=Com_Code%>";				//+ aesEn('<%=Com_Code%>');
+			 		strUrl = strUrl + "&Base_Year=<%=Base_Year%>";
+			 		strUrl = strUrl + "&Emp_No_From=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&Emp_No_To=<%=Emp_No%>";// + aesEn('<%=Emp_No%>');
+			 		strUrl = strUrl + "&mode=screen";
+					
+
+
+
+				window.open (srv+strUrl,"_blank",'toolbar=no,location=no,directories=no,status=no,resizable=yes,menubar=no,scrollbars=no,width=870,height=600,top=0,left=0');
+		
+				}else {
+					return;
+				}			
+			<% End If %>
+		<% End If %>
+	<% End If %>
+}
+*/
+// 전체출력
+function print_all(){
+	try{
+		var xObj = new ActiveXObject("ReportExpress.Viewer");
+
+		if(xObj)
+			Installed = true;
+		else
+			Installed = false;
+	}catch(ex){
+		Installed = false;
+	}
+
+	if(Installed == true) {
+		var Viewer_Ver = xObj.version;
+	}
+
+	if((Installed == true) && (Viewer_Ver == "3.3.0.56")) {
+		<% If (Submit_Term = "") Then %>
+			alert("지금은 연말정산 기간이 아닙니다.");
+		<% Else %>		
+			<% If msg_check = "Y" Then %>
+				alert("<%=msg%>");
+				return;
+			<% End If %>
+
+			if (confirm("신고서를 전체 출력 하시겠습니까?")) {
+				window.open("ReportViewer_2010.asp?Com_Code=<%=Com_Code%>&Emp_No=<%=Emp_No%>&Base_year=<%=Base_Year%>&Print_Gubun=ALL&Print_Kind=<%=Credit_Print_YN%>+<%=Donation_Print_YN%>+<%=Medi_Print_YN%>","_blank",'toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,width=1,height=1, top=0, left=0');
+			}else {
+				return;
+			}
+		<% End If %>
+	} else {
+		if (confirm("연말정산 출력시 필요한 뷰어가 설치되어있지 않습니다.\n\n좌측하단의 [사용자설정안내] 를 참조하여 보안설정을 수정하신 후 \n\nActiveX 컨트롤설치를 완료해 주셔야 정상적인 출력이 가능합니다.\n\n지금 [사용자설정안내] 로 바로 가시겠습니까?")){
+			window.open("../popup/xpsp2.asp","help","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=no,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=570,height=700");
+		} else {
+			return;
+		}
+	}
+}
+
+function Detail_View(location){
+	ur = "/popup/help01.html" + location;
+	open(ur,"Detail_View","width=900,height=550,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+}
+
+function Info_View(){
+	open("FD01_Info.htm","Info_View","width=540,height=630,top=30,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+}
+
+function AutoHypen(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+
+	if (escape(key) != "%08") {
+		if (el.value.length == 6) {
+			el.value = el.value + "-";
+		}
+	}
+	return;
+}
+
+function resizeHuman(fr,frm) {
+	var oBody = frm.document.body;
+	var oFrame = fr.document.body;
+	var min_height = 100; //iframe의 최소높이(너무 작아지는 걸 막기위함, 픽셀단위, 편집가능)
+	var min_width = 600; //iframe의 최소너비
+	var i_height = oBody.scrollHeight + (oBody.offsetHeight-oBody.clientHeight);
+	var i_width = oBody.scrollWidth + (oBody.offsetWidth-oBody.clientWidth);
+
+	if(i_height < min_height) i_height = min_height;
+	if(i_width < min_width) i_width = min_width;
+
+	fr.style.width = i_width;
+	fr.style.height = i_height;
+}
+
+//******************* Onload 후 바로 화면에서 지우고 다시 적용 *************/
+function Displayinfo(){
+	for (var i =0;i < document.getElementsByTagName("span").length;i++){
+		document.getElementsByTagName("span").item(i).disabled = "true";
+	}
+
+	for (var i =0;i < document.getElementsByTagName("input").length;i++){
+		document.getElementsByTagName("input").item(i).readOnly = "true";
+	}
+
+	for (var i =0;i < document.getElementsByTagName("select").length;i++){
+		document.getElementsByTagName("select").item(i).disabled = "true";
+	}
+}
+
+function xpinfo(){
+	open("../popup/XPinfo.htm","xpinfo","width=570,height=810,top=30,scrollbars=yes,center=yes,border=thin,help=no,status=no,toolbar=no");
+}
+
+
+function Fmilyinfo(){
+
+	var str = form.Etc_Info.value;
+	
+	if (str == "Open") {
+		var ur = "/yearend/UN16012.asp?Base_Year=<%=Base_Year%>&Emp_No=<%=Emp_No%>";
+		open(ur,"t","width=890,height=500,top=10,left=20,scrollbars=yes,center=yes,border=thin,help=no,status=yes,toolbar=no");		
+	}	
+}
+
+function Year_Cal_Yn(el){
+	var Process = el;
+	
+	location.href="FD11_YearBasicDataF_Before_Proc.asp?div=cal&Process="+Process;
+}
+
+function Year_House_Yn(el){
+	var Process = el;
+	
+	location.href="FD11_YearBasicDataF_Before_Proc.asp?div=house&Process="+Process;
+}
+
+function fncCommon(_paramStr) {
+	var aesUtil = new AesUtil(128);
+	var _encodeAesStr = aesUtil.encode( _paramStr);
+	//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+	var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+	//alert(_encodeEmpNO);
+	var _url = "http://1.255.226.38:8080/UBIFORM/UView5/index.jsp";
+
+	var form = document.createElement("form");
+	form.setAttribute("method", "post");
+	form.setAttribute("action", _url); 
+	form.setAttribute("target", "ubiform2"); 
+	for (var i in _params)
+	{
+		if (_params.hasOwnProperty(i))
+		{
+			var param = document.createElement('input');
+			param.type = 'hidden';
+			param.name = i;
+			param.value = encodeURI( _params[i] );
+			form.appendChild(param);
+		}
+	}
+
+	document.body.appendChild(form);
+
+	var uview = window.open("","ubiform2","width=1100,height=800");
+
+	if( uview ){
+		form.submit();
+		document.body.removeChild(form);
+	}
+	else{
+		console.log("uview is null");
+	}
+}
+
+
+ function fnAesEncrypt(){
+ 
+	var aesUtil = new AesUtil(128);
+    var _encodeEmpNO = aesUtil.encode("201604");
+
+	//alert("Encrypt String : " + _encodeEmpNO);
+}
+
+function fncPrint(){
+	
+	var _params_enc = {projectName:"DEMO",formName:"unique01",COM_CODE:"<%=com_code%>",EMP_NO1:"<%=emp_no%>",EMP_NO2:"<%=emp_no%>",FROM_DATE:"2017-01-01",TO_DATE:"2017-12-31",BASE_YEAR:"<%=BASE_YEAR%>",YEAR_LEN:"N"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint1(){
+<%if Com_Code<>"U001" then%>
+	//alert("출력물은 2018-01-24일 오후 5시부터 출력 가능 합니다.");
+	//return false;
+<%end if%>
+	var _params_enc = {projectName:"DEMO",formName:"form002_N",COM_CODE:"<%=com_code%>",EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=Base_Year%>",QR_CODE:""}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+}
+function fncPrint_medi(){
+<%if Com_Code<>"U001" then%>
+	//alert("출력물은 2018-01-24일 오후 5시부터 출력 가능 합니다.");
+	//return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"altoma",COM_CODE:"<%=com_code%>",EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=Base_Year%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_credit(){
+<%if Com_Code<>"U001" then%>
+//	alert("출력물은 2018-01-24일 오후 5시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form003",COM_CODE:"<%=com_code%>",EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=Base_Year%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_donation(){
+<%if Com_Code<>"U001" then%>
+//	alert("출력물은 2017-01-24일 오후 5시부터 출력 가능 합니다.");
+//return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form005",COM_CODE:"<%=com_code%>",EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=Base_Year%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+function fncPrint_month(){
+<%if Com_Code<>"U001" then%>
+//	alert("출력물은 2018-01-24일 오후 5시부터 출력 가능 합니다.");
+//	return false;
+<%end if%>
+	
+	var _params_enc = {projectName:"DEMO",formName:"form008",COM_CODE:"<%=com_code%>",EMP_NO:"<%=emp_no%>",BASE_YEAR:"<%=Base_Year%>"}; 
+	var _paramStr= JSON.stringify(_params_enc);
+	fncCommon(_paramStr);
+
+
+}
+</script>

@@ -1,0 +1,294 @@
+<%
+fctCd = request("fctCd")
+dprCd = request("dprCd")
+nmKrn=Trim(request("nmKrn"))
+empCd=Trim(request("empCd"))
+
+If Len(session("userid"))= "7" then
+saupjang="A" & Right(session("userid"),3)
+Else 
+saupjang=""
+End if	
+'Response.write "aa" & saupjang
+	sDef = ""
+	sDef = sDef & " Select 	Top 1 * "
+	sDef = sDef & "	From "
+	sDef = sDef & " 		tbl_m_haad "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd & "'"
+	sDef = sDef & " 	and fctCd = '" & fctCd &"'"	
+	sDef = sDef & " 	and dprCd = '" & dprCd &"'"	
+'Response.write sDef
+'Response.end
+	Set Rs = Dbcon.Execute (sDef)
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+	
+		Process = "Save"
+		dprNm = Rs("dprNm")	
+
+		
+	Else
+
+		Process = "Insert"
+
+		dprNm = ""	
+
+	End If
+	
+	Rs.Close
+	Set Rs = Nothing
+
+	%>
+<script language="javascript">
+
+function Row_Save(cmpCd) {
+
+
+	if(form.empCd.value == "") {
+		alert("첨부할 대상을 선택해주세요");
+		form.empCd.focus();
+		return;
+	}
+
+	
+	if(confirm("저장 하시겠습니까?")) {
+		sform.action = "up_ok.kmf";
+		sform.submit();
+		return;
+	}
+	return;
+}
+
+function Row_Delete() {
+alert("유니크컴퍼니(02-761-5800)으로 전화 주시기 바랍니다.");
+return;
+	if(confirm("인사정보를 삭제 하시겠습니까?\n주의]해당 사원의 모든 데이터가 삭제됩니다")) {
+		if(confirm("삭제 하시겠습니까?")) {
+			Nform.Process.value = "Delete";
+			Nform.action = "aa10_ok.kmf";
+			Nform.submit();
+			return;
+		}
+	}
+	return;
+}
+
+function goHome() {
+			form.action = "aaF7_attach_list.kmf";
+			form.submit();
+			return;
+}
+
+
+function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 
+	
+	document.getElementById(address_name).value = roadFullAddr; 		
+	document.getElementById(zip_name).value = zipNo; 
+
+} 
+ 
+function goPopup(zip_name, address_name){ 
+
+	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+
+    $( "#Create_Date" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+});
+
+$( function() {
+
+    $( "#Expire_Date" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+    
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+	<section class="content-header">
+      <h1>첨부파일관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">첨부파일관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<form name="form" action="aaF7_attach_write.kmf" method="post">
+					<input type="hidden" name="Empdd" value="only">
+					<div class="right_side">
+
+					<div class="right_content"> 
+					<ul class="btn_area">
+
+					<li class="right" style="width:100%">
+					<div class="tb_list">
+					<table>
+						<caption>인적정보</caption>
+						<colgroup>
+							<col style="width:20%;">
+							<col style="width:30%;">
+							<col style="width:20%;">
+							<col style="width:30%;">
+						</colgroup>
+						<tbody>
+						<tr>
+							<th>사번</th>
+							<td><input type="text" class="form-control" name="empCd" id="empCd" value="<%=empCd%>"></td>
+							<th>성명</th>
+							<td><input type="text" class="form-control" name="nmKrn" id="nmKrn" value="<%=nmKrn%>"></td>
+						</tr>
+						</tbody>
+					</table>
+					</li>
+					</ul>&nbsp;&nbsp;&nbsp;&nbsp;
+					</form>
+<%
+'필수입력 사진겟수
+If cmpCd="C018" Or cmpCd="C020" Then
+imgchk = "5"
+Else
+imgchk = "3"
+End If
+empCd=request("empCd")
+		'/*********************** 메인 쿼리 시작*********************/
+		rDef = ""	
+		rDef = rDef & ""
+		rDef = rDef & " select aa.* from tbl_t_contract_file aa "
+		rDef = rDef & " inner join ( "
+		rDef = rDef & " Select top "& imgchk &" A.empCd,A.realName, max(regDate) as rdate "
+		rDef = rDef & " From tbl_t_contract_file A  "
+		rDef = rDef & " Where A.cmpCd = '"& cmpCd &"' and A.empCd = '"& empCd &"' "
+		rDef = rDef & " group by A.empCd,A.realName "
+		rDef = rDef & " order by A.empCd,A.realName "
+		rDef = rDef & " ) bb on aa.empCd = bb.empCd and aa.regDate = bb.rdate and aa.realName = bb.realName "
+		rDef = rDef & " order by aa.regDate desc,aa.realName desc"
+
+		'/***********************// 메인 쿼리 끝*********************/
+'Response.write rDef
+'Response.end
+		Set Rs = Dbcon.Execute (rDef)
+
+%>
+	<table id="example1" class="table table-hover">
+		<%
+		vLoop=0
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+		%>
+		<tr>
+		<%
+			While Not Rs.EOF
+			If Rs("realName")="통장사본" Then
+				filechk1 = Rs("filename")
+			elseIf Rs("realName")="신분증사본" Then
+				filechk2 = Rs("filename")
+			End if
+		%>
+			<th class="text-center"><%=Rs("realName")%><br><img src="http://dw.paybell.kr/upload/<%=cmpCd%>/<%=Rs("filename")%>" width="150"><br><%=Left(Rs("regDate"),10)%><br><%=Rs("filename")%></th>			
+		<%
+				Rs.MoveNext
+				vLoop=vLoop+1
+			Wend
+		End If
+			
+		Rs.Close
+		Set Rs = Nothing
+		%>
+		</tr>
+				<input type="hidden" name="prefile1" value="<%=filechk1%>">
+				<input type="hidden" name="prefile2" value="<%=filechk2%>">
+	</table>
+					<form name="sform" enctype="multipart/form-data" name="up_ok" action="/Sub10/up_ok.kmf" method="post">
+
+						<fieldset style="border:1px solid #d3d3d3;">
+						<legend> &nbsp; ◎ 통장 사본(필수)</legend>
+							<ul>
+							<li><input class="input-group" type="file" style="width:90%;" name="filename1" id="filename1"><%=filename1%></li>
+							</ul>
+						</fieldset>
+						<br/>
+						<fieldset style="border:1px solid #d3d3d3;">
+						<legend> &nbsp; ◎ 신분증 사본(필수)</legend>
+							<ul>
+							<li><input class="input-group" type="file" style="width:90%;" name="filename2" id="filename2"><%=filename2%></li>
+							</ul>
+						</fieldset>
+						<br/>
+						<fieldset style="border:1px solid #d3d3d3;">
+						<legend> &nbsp; ◎ 본인 사진</legend>
+							<ul>
+							<li><input class="input-group" type="file" style="width:90%;" name="filename3" id="filename3"><%=filename3%></li>
+							</ul>
+						</fieldset>
+					
+
+					<ul class="btn_area">
+						<li class="left"><span class="note_s"  class="text_blue1 text_bold">* 표시는 필수 입력 사항입니다.</span></li>
+						<% If Display_Yn = "Y" Then %>
+							<div class="box-footer" align="right">	   
+								<button type="button" class="btn btn-info" onclick="javascript:goHome();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+								<button type="button" class="btn btn-success" onclick="javascript:Row_Save('<%=cmpCd%>');">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+							</div>
+						<% End If %>
+					</ul>
+					</div>
+
+					</div>
+					<input type="hidden" name="Process" value="insert">
+					<input type="hidden" name="Page" value="<%=Page%>">
+					<input type="hidden" name="blank" value="N">
+				
+					<input type="hidden" name="empCd" id="empCd" value="<%=empCd%>">
+					<input type="hidden" name="nmKrn" id="nmKrn" value="<%=nmKrn%>">
+					</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->

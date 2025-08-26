@@ -1,0 +1,689 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = 0 
+Response.contentType = "text/html; charset=utf-8" 
+%>
+	<script src="/js/ForGoogle.js"></script>
+	<!-- google analytics -->
+	<script>ForGoogle.analytics()</script>
+
+
+	<script src="//cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" crossorigin="anonymous"></script>
+	<!-- vue.js -->
+	<script src="//cdn.jsdelivr.net/npm/vue"></script>
+
+	<meta property="og:title" content="fixed frame on table">
+	<meta property="og:description" content="fixed frame on table">
+	<meta name="og:image" content="http://www.mins01.com/img/logo.gif">
+	<meta property="og:image:width" content="190">
+	<meta property="og:image:height" content="70" />
+	<meta property="og:site_name" content="fixed frame on table" />
+	<meta property="og:type" content="website">
+	<!-- //meta og -->
+
+	<script src="//sbulls.paybell.kr/js/StickyOnTable.js"></script>
+	<link rel="stylesheet" href="//sbulls.paybell.kr/css/stickyOnTable.css">
+<script language="Javascript">
+function chgFct(val) {
+		
+	   param="fctCd="+val;
+	  //alert(param);
+        $.ajax({
+            type : "GET",
+            url : "/data/dprcdInc.kmf",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#dprcdInc").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+}
+function down_1() {
+
+	if (confirm("엑셀다운로드 하시겠습니까?"))
+	{
+
+			ur = "/Down/Sub06/Excel/aa60.kmf";
+
+		document.Nform.action=ur;
+		document.Nform.submit();
+	}
+}
+
+	function Day_Detail(Day){
+		if(Day != "") {
+			Nform.wrkToday.value = Day;
+			Nform.wrkToday1.value = Day;
+			Nform.action = "aa60_list.kmf";
+			Nform.submit();
+		}
+		return;
+	}
+
+	function setCookie( name, value, expiredays ) {
+		var todayDate = new Date();
+		todayDate.setDate( todayDate.getDate() + expiredays );
+		document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+	}
+	function closeWin() {
+		if ( document.notice.chkbox11.checked ){
+			setCookie( "maindiv11", "done" , 1 );
+		}
+		document.all['divpop11'].style.visibility = "hidden";
+	}
+	function goPage(val) {
+	Nform.action=val;
+	Nform.submit();
+	}
+	function goClear(val) {
+	Nform.fctCd.value="";
+	Nform.area.value="";
+	Nform.manager1.value="";
+	Nform.salesMan.value="";
+	Nform.channel.value="";
+	Nform.scmpNm.value="";
+	Nform.upmu.value="";
+	Nform.bsYymm.value="";
+	//Nform.endDay.value="";
+	Nform.nmKrn.value="";
+	Nform.action=val;
+	Nform.submit();
+	}
+	window.onresize = function(){
+		 StickyOnTable.apply(document.querySelector("#sot2"))
+		// StickyOnTable.apply(document.querySelector("#sot9"))
+		// StickyOnTable.apply(document.querySelector("#sot10"))
+
+	}
+	window.onload = function(){
+		let t;
+		t = performance.now()
+		StickyOnTable.apply(document.querySelector("#sot2"))
+		console.log('100x100 time',performance.now()-t);
+	};
+	function test(){
+		let icnt = 0 , t, table;
+		t = performance.now()
+		document.querySelectorAll("#sot2 > table > * > tr >td,#sot2 > table > * > tr >th").forEach((td, i) => {
+			icnt+=td.colSpan;
+		});
+		;
+		console.log('time',performance.now()-t,icnt);
+		icnt = 0;
+		t = performance.now()
+		table = document.querySelector("#sot2 > table");
+		for(const tr of table.rows){
+			for(const td of tr.cells){
+				icnt+=td.colSpan;
+			}
+		}
+		console.log('time',performance.now()-t,icnt);
+	}
+</script>
+
+<style>
+
+.left_side1::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side1::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side1::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+
+	.sot-top{
+		background-color: #abc !important;
+	}
+	.sot-left{
+		background-color: #cba !important;
+	}
+	.sot-top.sot-left{
+		background-color: #caa !important;
+	}
+ .sot::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+	height: 5px; /*스크롤바의 너비*/
+}
+
+.sot::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.sot::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>근태등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">출퇴근현황</li>
+      </ol>
+    </section>
+
+	<section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+			
+            <!-- /.box-header -->
+<%
+bsYymm = Request("bsYymm")
+If bsYymm = "" Then
+	bsYymm = Left(Date(),7)
+End If
+fctCd=request("fctCd")
+dprCd=request("dprCd")
+'Response.write "aa" & fctCd
+'Response.end
+area=request("area")
+manager1=request("manager1")
+salesMan=request("salesMan")
+channel=request("channel")
+scmpNm=request("scmpNm")
+upmu=request("upmu")
+'bsYymm=request("bsYymm")
+'endDay=request("endDay")
+empCd=request("empCd")
+nmKrn=request("nmKrn")
+
+%>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+            <div class="box-header table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			<form name="Nform" action="aa60.kmf" method="post">
+			<input type="hidden" name="Empdd" value="only"> 
+			<input type="hidden" name="psf" value=""> 
+			<input type="hidden" name="pst" value=""> 
+			<input type="hidden" name="ofcRsp" value=""> 
+				<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_sdprCd" value="<%=request("emp_sdprcd")%>">
+				<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+				<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+
+						<div class="tb_list" style="width:100%;margin:0 auto;">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td><input type="text" id="bsYymm" name="bsYymm" value="<%=bsYymm%>"> 
+									<input type="button" id="btn_bsYymm" value="" />
+							  </td>
+							  <th>사업장</th>
+							  <td>		  
+									<select name="fctCd" id="fctCd" class="form-control" onchange="chgFct(this.value);">
+									<option value="" <%If fctcd="" then%>selected<%End if%>>사업장선택</option>
+<%
+sDef=""
+sDef=sDef&" select * from tbl_m_haac where cmpCd='"&cmpCd&"'"
+Set Rs = dbcon.execute(sDef)
+Do Until Rs.eof
+fctCdrs=Rs("fctCd")
+fctNm=Rs("fctNm")
+%>
+									  <option value="<%=fctCdrs%>" <%If fctcd=fctcdrs then%>selected<%End if%>><%=fctNm%></option>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+									</select>
+								</td>
+							  <th>부서</th>
+							  <td>
+									<select class="form-control" name="dprCd"  id="dprcdInc" title="부서">
+<%
+If dprCd<>"" then
+sDef=""
+sDef=sDef&" select * from tbl_m_haad where cmpCd='"&cmpCd&"' and fctCd='"&fctCd&"'"
+Set Rs = dbcon.execute(sDef)
+Do Until Rs.eof
+dprCdrs=Rs("dprCd")
+dprNm=Rs("dprNm")
+%>
+									  <option value="<%=dprCdrs%>" <%If dprcd=dprcdrs then%>selected<%End if%>><%=dprNm%></option>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = Nothing
+End if
+%>
+									</select>
+							  </td>
+							</tr>
+							<tr>
+							  <th>사번</th>
+							  <td><input type='text' name='empCd' id='empCd' class='form-control' value="<%=empCd%>"/></td>
+							  <th>성명</th>
+							  <td><input type='text' name='nmKrn' id='nmKrn' value="<%=nmKrn%>" class='form-control' /></td>
+							  <th></th>
+							  <td><button type="submit" class="btn btn-default"  onclick="javascript:goClear('aa60.kmf');">초기화</button> 
+					<button type="button" class="btn btn-success pull-right"  onclick="javascript:down_1();">엑셀다운</button>
+					<button type="submit" class="btn btn-info pull-right"  onclick="goPage('aa60.kmf');">조회</button>	</td>
+							</tr>
+
+						</table>
+						</div>
+				</div>
+			<div  id="sot2" class="tb_list mt20  sot" data-sot-top="1" data-sot-left="2"  style="width:98%;height:550px;margin:0 auto;">
+
+
+<%
+sDef=""
+sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&bsYymm&"') "
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+lastday=Right(Rs(0),2)
+End If
+Rs.close
+Set Rs = Nothing
+%>
+		<table>
+        <tr>
+            <th style="width:2%;">순번</th>
+			<th style="width:4%;">sp명</th>
+			<th style="width:6%;">부서명</th>
+			<th style="width:3%;">업무형태</th>
+			<th style="width:3%;">사번</th>
+			<th style="width:4%;">sp팀장</th>
+			<th style="width:3%;">근무일수</th>
+			<th style="width:5%;">입사일자</th>
+			<th style="width:5%;">퇴직일자</th>
+
+<%
+For k=1 To lastday
+%>
+			<th><%=k%></th>
+<%
+Next
+%>
+
+        </tr>
+<%
+If request("emp_sdprcd")<>"" Then
+dprCd=request("emp_sdprcd")
+End if
+If session("idLev")="A003" Then
+dprCd=session("dprCd")
+'Else
+'dprCd=""
+End if
+sDef=""
+sDef=sDef&" Exec sp_absnAndtrdn_excel_C107 "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & fctCd & "'"
+sDef = sDef & "     		,'" & dprCd & "'"
+sDef = sDef & "     		,'" & area & "'"
+sDef = sDef & "     		,'" & manager1 & "'"
+sDef = sDef & "     		,'" & salesMan & "'"
+sDef = sDef & "     		,'" & channel & "'"
+sDef = sDef & "     		,'" & scmpNm & "'"
+sDef = sDef & "     		,'" & upmu & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & endDay & "'"
+sDef = sDef & "     		,'" & nmKrn & "'"
+sDef = sDef & "     		,'" & session("userId") & "'"
+
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+vLoop=1
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+minus1=Rs("minus1")
+minus2=Rs("minus2")
+minus=CLng(minus1)+CLng(minus2)
+fctNm=Rs("fctNm")
+dprNm=Rs("dprNm")
+scmpNmNm=Rs("scmpNm")
+manager1=Rs("manager1")
+manager1Nm=Rs("manager1Nm")
+upmu=Rs("upmu")
+enter_date=Rs("enter_date")
+If Left(enter_date,7)<>bsYymm Then
+Enter_date=""
+End if
+retire_date=Rs("retire_date")
+If Left(retire_date,7)<>bsYymm Then
+retire_date=""
+End if
+%>
+<!--#include file="bgc.kmf"-->
+		<tr>
+           <td><%=vLoop%></td>
+			<td><%=nmKrn%></td>
+			<td><%=dprNm%></td>
+			<td><%=upmu%></td>
+			<td><%=empCd%></td>
+			<td><%=manager1Nm%></td>
+			<td><%=lastday-minus%></td>
+			<td><%=enter_date%></td>
+			<td><%=retire_date%></td>
+			<td style="background-color:<%=bgc1%>"><%=Rs("a1")%></td>
+			<td style="background-color:<%=bgc2%>"><%=Rs("a2")%></td>
+			<td style="background-color:<%=bgc3%>"><%=Rs("a3")%></td>
+			<td style="background-color:<%=bgc4%>"><%=Rs("a4")%></td>
+			<td style="background-color:<%=bgc5%>"><%=Rs("a5")%></td>
+			<td style="background-color:<%=bgc6%>"><%=Rs("a6")%></td>
+			<td style="background-color:<%=bgc7%>"><%=Rs("a7")%></td>
+			<td style="background-color:<%=bgc8%>"><%=Rs("a8")%></td>
+			<td style="background-color:<%=bgc9%>"><%=Rs("a9")%></td>
+			<td style="background-color:<%=bgc10%>"><%=Rs("a10")%></td>
+			<td style="background-color:<%=bgc11%>"><%=Rs("a11")%></td>
+			<td style="background-color:<%=bgc12%>"><%=Rs("a12")%></td>
+			<td style="background-color:<%=bgc13%>"><%=Rs("a13")%></td>
+			<td style="background-color:<%=bgc14%>"><%=Rs("a14")%></td>
+			<td style="background-color:<%=bgc15%>"><%=Rs("a15")%></td>
+			<td style="background-color:<%=bgc16%>"><%=Rs("a16")%></td>
+			<td style="background-color:<%=bgc17%>"><%=Rs("a17")%></td>
+			<td style="background-color:<%=bgc18%>"><%=Rs("a18")%></td>
+			<td style="background-color:<%=bgc19%>"><%=Rs("a19")%></td>
+			<td style="background-color:<%=bgc20%>"><%=Rs("a20")%></td>
+			<td style="background-color:<%=bgc21%>"><%=Rs("a21")%></td>
+			<td style="background-color:<%=bgc22%>"><%=Rs("a22")%></td>
+			<td style="background-color:<%=bgc23%>"><%=Rs("a23")%></td>
+			<td style="background-color:<%=bgc24%>"><%=Rs("a24")%></td>
+			<td style="background-color:<%=bgc25%>"><%=Rs("a25")%></td>
+			<td style="background-color:<%=bgc26%>"><%=Rs("a26")%></td>
+			<td style="background-color:<%=bgc27%>"><%=Rs("a27")%></td>
+			<td style="background-color:<%=bgc28%>"><%=Rs("a28")%></td>
+			<td style="background-color:<%=bgc29%>"><%=Rs("a29")%></td>
+<%If lastday > "29" then%>
+			<td style="background-color:<%=bgc30%>"><%=Rs("a30")%></td>
+			<%If lastday="31" then%>
+			<td style="background-color:<%=bgc31%>"><%=Rs("a31")%></td>
+			<%End if%>
+<%End if%>
+        </tr>
+
+<%
+vLoop=vLoop+1
+Rs.movenext
+Loop
+%>
+<%else%>
+ 
+<%
+End If
+Rs.close
+Set Rs = nothing
+%>
+			 </table>
+
+<!--
+
+
+			<table>
+						<thead>
+						  <tr>
+							 <th rowspan="3">no</th>
+							 <th rowspan="3">고객사명</th>
+							 <th rowspan="3">지역</th>
+							 <th rowspan="3">지점</th>
+							 <th rowspan="3">불스원<br>서비스<br>담당자</th>
+							 <th rowspan="3">영업사원</th>
+							 <th rowspan="3">Channel</th>
+							 <th rowspan="3">Store</th>
+							 <th rowspan="3">사번</th>
+							 <th rowspan="3">SP명</th>
+							 <th rowspan="3">업무형태</th>
+							 <th rowspan="3">연락처</th>
+							 <th rowspan="3">주민번호</th>
+							 <th rowspan="3">일페이</th>
+							 <th rowspan="3">근무일수</th>
+							 <th colspan="31">5월</th>
+						  </tr>
+						  <tr>
+						   <th>1</th>
+							<th>2</th>
+							<th>3</th>
+							<th>4</th>
+							<th>5</th>
+							<th>6</th>
+							<th>7</th>
+							<th>8</th>
+							<th>9</th>
+							<th>10</th>
+							<th>11</th>
+							<th>12</th>
+							<th>13</th>
+							<th>14</th>
+							<th>15</th>
+							<th>16</th>
+							<th>17</th>
+							<th>18</th>
+							<th>19</th>
+							<th>20</th>
+							<th>21</th>
+							<th>22</th>
+							<th>23</th>
+							<th>24</th>
+							<th>25</th>
+							<th>26</th>
+							<th>27</th>
+							<th>28</th>
+							<th>29</th>
+							<th>30</th>
+							<th>31</th>	
+						  </tr>
+						  <tr>
+						    <th>Sun</th>
+							 <th>Mon</th>
+							 <th>Tue</th>
+							 <th>Wed</th>
+							 <th>Thu</th>
+							 <th>Fri</th>
+							 <th>Sat</th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+						  </tr>
+						</thead>
+						<tbody>
+						<%' For i=1 to 7 step +1 %>
+						  <tr>
+							 <td><%=i%></td>
+							 <td>크린랲</td>
+							 <td>수도권</td>
+							 <td>동부</td>
+							 <td>김수진</td>
+							 <td>홍길동</td>
+							 <td>이마트</td>
+							 <td>가양</td>
+							 <td>000001</td>
+							 <td>이영희</td>
+							 <td>순회</td>
+							 <td>010-1234-1234</td>
+							 <td></td>
+							 <td></td>
+							 <td>31</td>
+							 <%' For j=1 to 6 step +1 %>
+							 <td id="<%=j%>">1</td>
+							 <td>1</td>
+							 <td>연</td>
+							 <td>1</td>
+							 <td>교</td>
+							 <%' Next %>
+							 <td></td>
+						<%' Next %>
+						  </tr>
+						</tbody>
+						</table>-->
+				</div>
+				</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+					
+					<!--<button type="button" class="btn btn-info pull-right" onclick="javascript:Row_New();">신규</button>
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save();">저장</button>
+					<button type="button" class="btn btn-danger pull-right" onclick="javascript:Row_Delete();">삭제</button>-->
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+	</section>
+	</div>
+
+<script>
+  $(function () {
+    $('#sub01aa30list').DataTable({
+       "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+</script>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+	$('#btn_bsYymm').bind('click', function () {
+		$('#bsYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "고객사 선택!",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+	$("#tchannel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

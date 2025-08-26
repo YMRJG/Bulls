@@ -1,0 +1,197 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+
+	matchNum = Request("matchNum")
+	Process=request("Process")
+
+cmpCd=session("cmpCd")
+fctCd=session("fctCd")
+dprCd=session("dprCd")
+workDate=request("workDate")
+scmpCd=request("scmpCd")
+empCd=request("empCd")
+samDate=request("samDate")
+jundanYn=request("jundanYn")
+madaeYn=request("madaeYn")
+ssYn=request("ssYn")
+ssKind=request("ssKind") 
+ssgdCnt=request("ssgdCnt")
+ssgrCnt=request("ssgrCnt")
+gdsAmt=request("gdsAmt")
+gds1Amt=request("gds1Amt")
+grsAmt=request("grsAmt")
+grs1Amt=request("grs1Amt")
+bwgdsDan=request("bwgdsDan")
+bwgds1Amt=request("bwgds1Amt")
+bwgrsDan=request("bwgrsDan") 
+bwgrs1Amt=request("bwgrs1Amt") 
+tasaYn=request("tasaYn") 
+tasaNm=request("tasaNm")
+uniformYn=request("uniformYn") 
+handpkYn=request("handpkYn") 
+sscleanYn=request("sscleanYn")
+posmYn=request("posmYn")
+twgdCnt=request("twgdCnt")
+twgrCnt=request("twgrCnt")
+twtotAmt=request("twtotAmt") 
+bwgdCnt=request("bwgdCnt") 
+bwgrCnt=request("bwgrCnt") 
+xmdSize=request("xmdSize")
+ymdSize=request("ymdSize") 
+workTime=request("workTime") 
+damdang=request("damdang")
+address=request("address")
+issue=request("issue")
+'Response.write "aa" & nFile
+'Response.end
+If Process<>"DELETE" Then
+	sDef=""
+	sDef=sDef&" select * from tbl_t_zeswork where matchNum='"&matchNum&"'"
+	'Process=""
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+	Process="UPDATE"
+	Else
+	Process="INSERT"
+	End If
+	Rs.close
+	Set Rs = nothing
+End If
+
+Select Case UCase(Process)
+
+	Case "INSERT"
+	
+		WriteDate = Now()
+		
+		sDef = "INSERT INTO tbl_t_zeswork (cmpCd, fctCd, dprCd, workDate, scmpCd, empCd, samDate,matchNum, jundanYn, madaeYn, ssYn, ssKind, ssgdCnt, ssgrCnt, gdsAmt, gds1Amt, "
+		sDef = sDef & " grsAmt, grs1Amt, bwgdsDan, bwgds1Amt, bwgrsDan, bwgrs1Amt, tasaYn, tasaNm, uniformYn, handpkYn, sscleanYn, posmYn, twgdCnt, twgrCnt, twtotAmt, bwgdCnt, "
+		sDef = sDef & " bwgrCnt, xmdSize, ymdSize, workTime, damdang,address, issue, regId, regDate "
+		sDef = sDef & " ) VALUES "
+		sDef = sDef & "('" & cmpCd & "'"
+		sDef = sDef & ",'" & fctCd & "'"
+		sDef = sDef & ",'" & dprCd & "'"
+		sDef = sDef & ",'" & workDate & "'"
+		sDef = sDef & ",'" & scmpCd & "'"
+		sDef = sDef & ",'" & empCd & "'"
+		sDef = sDef & ",'" & samDate & "'"
+		sDef = sDef & ",'" & matchNum & "'"
+		sDef = sDef & ",'" & jundanYn & "'"
+		sDef = sDef & ",'" & madaeYn & "'"
+		sDef = sDef & ",'" & ssYn & "'"
+		sDef = sDef & ",'" & ssKind & "'" 
+		sDef = sDef & ",'" & ssgdCnt & "'"
+		sDef = sDef & ",'" & ssgrCnt & "'"
+		sDef = sDef & ",'" & gdsAmt & "'"
+		sDef = sDef & ",'" & gds1Amt & "'"
+		sDef = sDef & ",'" & grsAmt & "'"
+		sDef = sDef & ",'" & grs1Amt & "'"
+		sDef = sDef & ",'" & bwgdsDan & "' "
+		sDef = sDef & ",'" & bwgds1Amt & "'"
+		sDef = sDef & ",'" & bwgrsDan & "' " 
+		sDef = sDef & ",'" & bwgrs1Amt & "' " 
+		sDef = sDef & ",'" & tasaYn & "' " 
+		sDef = sDef & ",'" & tasaNm & "' "
+		sDef = sDef & ",'" & uniformYn & "' " 
+		sDef = sDef & ",'" & handpkYn & "' " 
+		sDef = sDef & ",'" & sscleanYn & "' "
+		sDef = sDef & ",'" & posmYn & "' "
+		sDef = sDef & ",'" & twgdCnt & "' "
+		sDef = sDef & ",'" & twgrCnt & "'"
+		sDef = sDef & ",'" & twtotAmt & "' " 
+		sDef = sDef & ",'" & bwgdCnt & "' " 
+		sDef = sDef & ",'" & bwgrCnt & "' " 
+		sDef = sDef & ",'" & xmdSize & "' "
+		sDef = sDef & ",'" & ymdSize & "' " 
+		sDef = sDef & ",'" & workTime & "' " 
+		sDef = sDef & ",'" & damdang & "' "
+		sDef = sDef & ",'" & address & "' "
+		sDef = sDef & ",'" & issue & "' "
+		sDef = sDef & ",'" & session("userId") & "' "
+		sDef = sDef & ",convert(varchar(10),getdate(),121) "
+		sDef = sDef & ") "
+
+Response.write sDef
+Response.end
+		Dbcon.Execute(sDef)
+
+%>
+		<script language="javascript">
+			alert("샘플링보고서를 등록하였습니다.\n\n다음은 경비 및 사진등록이 진행 됩니다.!!");
+			document.location="/Sub02/aa28_fee_write.exp?matchNum=<%=matchNum%>"
+		</script>
+<%
+	Case "UPDATE"
+		
+		sDef = ""
+		sDef = sDef & " Update tbl_t_zeswork Set"
+		sDef = sDef & "(workDate='" & workDate & "'"
+		sDef = sDef & ",jundanYn='" & jundanYn & "'"
+		sDef = sDef & ",madaeYn='" & madaeYn & "'"
+		sDef = sDef & ",ssYn='" & ssYn & "'"
+		sDef = sDef & ",ssKind='" & ssKind & "'" 
+		sDef = sDef & ",ssgdCnt='" & ssgdCnt & "'"
+		sDef = sDef & ",ssgrCnt='" & ssgrCnt & "'"
+		sDef = sDef & ",gdsAmt='" & gdsAmt & "'"
+		sDef = sDef & ",gds1Amt='" & gds1Amt & "'"
+		sDef = sDef & ",grsAmt='" & grsAmt & "'"
+		sDef = sDef & ",grs1Amt='" & grs1Amt & "'"
+		sDef = sDef & ",bwgdsDan='" & bwgdsDan & "' "
+		sDef = sDef & ",bwgds1Amt='" & bwgds1Amt & "'"
+		sDef = sDef & ",bwgrsDan='" & bwgrsDan & "' " 
+		sDef = sDef & ",bwgrs1Amt='" & bwgrs1Amt & "' " 
+		sDef = sDef & ",tasaYn='" & tasaYn & "' " 
+		sDef = sDef & ",tasaNm='" & tasaNm & "' "
+		sDef = sDef & ",uniformYn='" & uniformYn & "' " 
+		sDef = sDef & ",handpkYn='" & handpkYn & "' " 
+		sDef = sDef & ",sscleanYn='" & sscleanYn & "' "
+		sDef = sDef & ",posmYn='" & posmYn & "' "
+		sDef = sDef & ",twgdCnt='" & twgdCnt & "' "
+		sDef = sDef & ",twgrCnt='" & twgrCnt & "'"
+		sDef = sDef & ",twtotAmt='" & twtotAmt & "' " 
+		sDef = sDef & ",bwgdCnt='" & bwgdCnt & "' " 
+		sDef = sDef & ",bwgrCnt='" & bwgrCnt & "' " 
+		sDef = sDef & ",xmdSize='" & xmdSize & "' "
+		sDef = sDef & ",ymdSize='" & ymdSize & "' " 
+		sDef = sDef & ",workTime='" & workTime & "' " 
+		sDef = sDef & ",damdang='" & damdang & "' "
+		sDef = sDef & ",address='" & address & "' "
+		sDef = sDef & ",issue='" & issue & "' "
+
+	
+		sDef = sDef & " Where"
+		sDef = sDef & " 			matchNum = '"& matchNum & "'"
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+%>
+		<script language="javascript">
+			alert("보고서를 수정하였습니다.");
+			document.location="/Sub02/aa28_write.exp?matchNum=<%=matchNum%>"
+		</script>
+<%		
+	Case "DELETE"
+
+		sDef = ""
+		sDef = sDef & " Delete From tbl_t_zeswork  "
+		sDef = sDef & " Where matchNum = '" & matchNum & "'"
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+%>
+	
+		<script language="javascript">
+			alert("보고서를 삭제하였습니다.");
+			document.location="/Sub02/aa28.exp"
+		</script>
+<%
+End Select
+%>

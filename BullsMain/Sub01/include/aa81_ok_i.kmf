@@ -1,0 +1,93 @@
+<%
+	Process = chkRequest(Request("Process"),"x")
+	cmpCd = chkRequest(Request("cmpCd"),"x")
+	empCd = chkRequest(Request("empCd"),"x")
+
+	'변수를 받아온다. 
+	idx = chkRequest(Request("idx"),"x")
+	refName = chkRequest(Request("refName"),"x")
+	nmKrn = chkRequest(Request("nmKrn"),"x")
+	contno = chkRequest(Request("contno"),"x")
+	sDate = chkRequest(Request("sDate"),"x")
+	eDate = chkRequest(Request("eDate"),"x")
+	relation = chkRequest(Request("relation"),"x")
+
+	deposit= chkRequest(Request("deposit"),"x")
+	property = chkRequest(Request("property"),"x")
+	hand_phone = chkRequest(Request("hand_phone"),"x")
+	Zip_Code = chkRequest(Request("Zip_Code"),"x")
+	Address = chkRequest(Request("Address"),"x")
+
+	if	idx = "" Then
+		idx = 0
+	End if
+
+	If Process = "" Then
+
+	Else
+		'삭제시는
+		If Process = "Delete" Then
+			sDef = " " 
+				sDef = sDef & " Update tbl_d_reference Set "
+				sDef = sDef & " UseYn = 'N' "
+				sDef = sDef & " Where cmpCd = '"& cmpCd &"' AND idx = "& idx &" "
+
+				Dbcon.Execute (sDef)
+		Else
+			sDef = ""
+			sDef = sDef & " Select idx "
+			sDef = sDef & " From tbl_d_reference "
+			sDef = sDef & " Where cmpCd = '" & cmpCd & "' and idx = '" & idx & "' " 
+		response.write sDef & "<br>"
+
+			Set Rs = Dbcon.Execute (sDef)
+			
+			If Not (Rs.Eof Or Rs.Bof) Then
+				Process = "Update"
+			Else
+				Process = "Insert"
+			End If
+
+			Rs.Close
+			Set Rs = Nothing
+
+		response.write Process & "<br>"
+			'입력일때
+			If Process = "Insert" Then
+				sDef = ""
+				sDef = sDef & " Insert into tbl_d_reference (cmpCd, empCd, refName, fctCd, dprCd, Contno, sDate, eDate," 
+				sDef = sDef & "  zip_code, Address, relation, hand_phone, property, deposit, UseYn, regDate) "
+
+				sDef = sDef & " values ('" & cmpCd & "', '" & empCd & "', '" & refName & "', '" & fctCd & "','" & dprCd & "', '" & Contno & "', '" & sDate & "', '" & eDate & "', "
+				sDef = sDef & " '" & zip_code & "', '" & Address & "', '" & relation & "','" & hand_phone & "'," & property & "," & deposit & ", 'Y', getdate() )"
+
+			'수정일때
+			Else
+				sDef = " " 
+				sDef = sDef & " Update tbl_d_reference Set "
+				sDef = sDef & " Contno = '" & Contno & "', refName = '" & refName & "', "
+				sDef = sDef & " sDate = '"& sDate &"',eDate = '"& eDate &"',zip_code = '"& zip_code &"',Address = '"& Address &"',"
+				sDef = sDef & " relation = '"& relation &"',hand_phone = '"& hand_phone &"',property = "&  property &","
+				sDef = sDef & " deposit = "& deposit &" "
+				sDef = sDef & " Where cmpCd = '"& cmpCd &"' and empCd = '"& empCd &"' AND idx = "& idx &" "
+			End if
+		End if		
+
+		Dbcon.Execute (sDef)
+	End if
+
+'response.write cmpCd&"^asdfasdf^"&empCd
+'response.end 
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aaF81.kmf" method="post">
+	<input type="hidden" name="cmpCd" value="<%=cmpCd%>">	
+	<input type="hidden" name="idx" value="<%=idx%>">	
+</form>
+<script langauge="javascript">
+	document.sform.submit();
+	form.submit();
+</script>
+<body>
+</body>

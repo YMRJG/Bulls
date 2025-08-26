@@ -1,0 +1,542 @@
+<% 
+	
+	dprCd = chkRequest(Request("dprCd"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+	divCd = chkRequest(Request("divCd"),"x")
+ 
+	If divCd = "2" Then 
+
+		sDef = ""
+		sDef = sDef & " Select"
+		sDef = sDef & "			h.fctCd as fctCd ,"
+		sDef = sDef & "			h.fctNm as fctNm ,"
+		sDef = sDef & "			h.fctFNm as fctFNm ,"
+		sDef = sDef & "			h.fctRegi_No as fctRegi_No ,"
+		sDef = sDef & "			h.fctBoss_Name as fctBoss_Name ,"
+		sDef = sDef & "			h.fctTax_Office as fctTax_Office ,"
+		sDef = sDef & "			h.idTax_Type as idTax_Type ,"
+		sDef = sDef & "			h.Zip_Code as Zip_Code ,"
+		sDef = sDef & "			h.Address as Address ,"
+		sDef = sDef & "			h.chrgName as chrgName ,"
+		sDef = sDef & "			h.chrgDprNm as chrgDprNm ,"
+		sDef = sDef & "			h.chrgTel as chrgTel ,"
+		sDef = sDef & "			h.Nhi_Code as Nhi_Code ,"
+		sDef = sDef & "			h.Nhi_Jisa as Nhi_Jisa ,"
+		sDef = sDef & "			h.Nhi_Tel as Nhi_Tel ,"
+		sDef = sDef & "			h.Np_Code as Np_Code ,"
+		sDef = sDef & "			h.Np_Jisa as Np_Jisa ,"
+		sDef = sDef & "			h.Np_Tel as Np_Tel ,"
+		sDef = sDef & "			h.Ei_Code as Ei_Code ,"
+		sDef = sDef & "			h.Ei_Jisa as Ei_Jisa ,"
+		sDef = sDef & "			h.Ei_Tel as Ei_Tel ,"
+		sDef = sDef & "			h.Sj_Code as Sj_Code ,"
+		sDef = sDef & "			h.Sj_Jisa as Sj_Jisa ,"
+		sDef = sDef & "			h.Sj_Tel as Sj_Tel ,"
+		sDef = sDef & "			h.fctNm_Eng as fctNm_Eng ,    "
+		sDef = sDef & "			h.fctADDR_ENG as fctADDR_ENG ,	 "
+		sDef = sDef & "			h.fctBossName_Eng as fctBossName_Eng , "
+		sDef = sDef & "			Left(IsNull(h.fctBoss_Id,''),6) 	as	fctBoss_Id1,	"
+		sDef = sDef & "			Right(IsNull(h.fctBoss_Id,''),7) 	as	fctBoss_Id2,		"
+		sDef = sDef & "			h.ctyCd as ctyCd , "
+		sDef = sDef & "			h.dprCd as dprCd ,  "
+		sDef = sDef & "			( select dprNm from tbl_m_haad where cmpCd = '" & cmpCd & "' and dprCd = h.dprCd ) as dprNm "
+		
+		If cmpCd = "C200" Or cmpCd = "C143" then
+			sDef = sDef & "	 From tbl_d_haac h "
+		Else
+			sDef = sDef & "	 From tbl_m_haac h "
+		End if
+
+		sDef = sDef & " Where cmpCd = '" & cmpCd & "' "
+
+		If cmpCd = "C200" Or cmpCd = "C143" then
+			sDef = sDef & "		and dprCd = '" & dprCd & "' "
+		End If
+		
+		sDef = sDef & "		and fctCd = '" & fctCd & "' "
+
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF or Rs.BOF) Then
+			fctCd = Rs("fctCd")
+			fctNm = Rs("fctNm")
+			fctFNm = Rs("fctFNm")
+			fctRegi_No = Rs("fctRegi_No")
+			fctBoss_Name = Rs("fctBoss_Name")
+			fctTax_Office = Rs("fctTax_Office")
+			idTax_Type = Rs("idTax_Type")
+			Zip_Code = Rs("Zip_Code")
+			Address = Rs("Address")
+			chrgName = Rs("chrgName")
+			chrgDprNm = Rs("chrgDprNm")
+			chrgTel = Rs("chrgTel")
+			Nhi_Code = Rs("Nhi_Code")
+			Nhi_Jisa = Rs("Nhi_Jisa")
+			Nhi_Tel = Rs("Nhi_Tel")
+			Np_Code = Rs("Np_Code")
+			Np_Jisa = Rs("Np_Jisa")
+			Np_Tel = Rs("Np_Tel")
+			Ei_Code = Rs("Ei_Code")
+			Ei_Jisa = Rs("Ei_Jisa")
+			Ei_Tel = Rs("Ei_Tel")
+			Sj_Code = Rs("Sj_Code")
+			Sj_Jisa = Rs("Sj_Jisa")
+			Sj_Tel = Rs("Sj_Tel")
+			fctNm_Eng = Rs("fctNm_Eng")
+			fctADDR_ENG = Rs("fctADDR_ENG")
+			fctBossName_Eng = Rs("fctBossName_Eng")
+			fctBoss_Id1 = Rs("fctBoss_Id1")
+			fctBoss_Id2 = Rs("fctBoss_Id2")		
+			ctyCd = Rs("ctyCd")
+			dprCd = Rs("dprCd")
+			dprNm = Rs("dprNm")
+			Process = "Save"
+		Else
+			fctCd = ""
+			fctNm = ""
+			fctFNm = ""
+			fctRegi_No = ""
+			fctBoss_Name = ""
+			fctTax_Office = ""
+			idTax_Type = ""
+			Zip_Code = ""
+			Address = ""
+			chrgName = ""
+			chrgDprNm = ""
+			chrgTel = ""
+			Nhi_Code = ""
+			Nhi_Jisa = ""
+			Nhi_Tel = ""
+			Np_Code = ""
+			Np_Jisa = ""
+			Np_Tel = ""
+			Ei_Code = ""
+			Ei_Jisa = ""
+			Ei_Tel = ""
+			Sj_Code = ""
+			Sj_Jisa = ""
+			Sj_Tel = ""
+			fctNm_Eng = ""
+			fctADDR_ENG = ""
+			fctBossName_Eng = ""
+			fctBoss_Id1 = ""
+			fctBoss_Id2 = ""		
+			ctyCd = ""
+			dprCd = ""
+			dprNm = ""
+			Process = "Insert"
+		End If
+	End If
+	
+	fdprCd = right(dprCd,4)
+ 
+	If divCd = "1" Then 
+		sFct = ""
+		sFct = sFct & " select "
+		sFct = sFct & "			max(right(fctCd,3)) +1 as dfctCd "
+
+		If cmpCd = "C200" Or cmpCd = "C143" then
+			sFct = sFct & "	 From tbl_d_haac h "
+		Else
+			sFct = sFct & "	 From tbl_m_haac h "
+		End If
+		
+		sFct = sFct & " where  cmpCd = '"& cmpCd &"' "
+		sFct = sFct & " and  dprCd = '"& fdprCd &"' "
+ 
+ 	 
+		Set Rs1 = Dbcon.Execute (sFct)
+
+		dfctCd = RS1("dfctCd")
+
+		If isnull(dfctCd) Then
+			dfctCd = "A001"
+		End if
+		
+		If Len(dfctCd ) = "1" Then
+			dfctCd = "A00"&dfctCd	 
+		End If 
+
+		If Len(dfctCd ) = "2" Then
+			dfctCd = "A0"&dfctCd	 
+		End If 
+
+		If Len(dfctCd ) = "3" Then
+			dfctCd = "A"&dfctCd	 
+		End If 
+ 
+	End If 
+
+	If divCd = "1" Then 
+		dfctCd = dfctCd
+	End If
+		
+	If divCd = "2" Then 
+		dfctCd = fctCd
+	End If
+ 
+	Set Rs = Nothing
+%>
+<script language="javascript">
+	function Row_Save(){
+
+		if (form.divCd.value == "1")
+		{
+			if (form.dprCd.selectedIndex == "0")
+			{
+				alert("법인 코드는 필수입력 항목입니다.");
+				form.dprCd.focus();
+				return;
+			}
+//alert(form.fctCd.value);
+			if(form.fctCd.value == "") {
+				alert("사업장 코드는 필수입력 항목입니다.");
+				form.fctCd.focus();
+				return;
+			}	
+
+			if(form.fctNm.value == "") {
+				alert("사업장명은 필수입력 항목입니다.");
+				form.fctNm.focus();
+				return;
+			}
+		}
+		
+		if (form.divCd.value == "1")
+		{
+			if(confirm("사업장 코드(을)를 저장 하시겠습니까?")) {
+				form.Process.value = "Save";
+				form.action = "aa20_ok.kmf";
+				form.submit();
+			} else {
+				return;
+			}
+		}
+
+		if (form.divCd.value == "2")
+		{
+			if(confirm("수정 하시겠습니까?")) {
+				form.Process.value = "Save";
+				form.action = "aa20_ok.kmf";
+				form.submit();
+			} else {
+				return;
+			}
+		}
+
+		return;
+	}
+
+	function Row_Delete(){
+		if(confirm("삭제 하시겠습니까?")){
+			form.Process.value = "Delete";
+			form.action = "aa20_ok.kmf";
+			form.submit();
+		} else {
+			return;
+		}
+		return;
+	}
+
+	function Go_List(){
+		form.action = "aa20.kmf";
+		form.submit();
+	}
+
+	function SearchPost(Zip_Code, Address) {
+		window.open("../Common_Files/SearchPost.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=450,height=500");
+	}
+
+	function checkBossJumin_No(el) {
+		var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+		if (escape(key) != "%08") {
+			if (el.fctBoss_Id1.value.length == 6) {
+				el.fctBoss_Id2.focus();
+			}
+		}
+
+		return;
+	}
+
+	function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 		
+		document.getElementById(address_name).value = roadFullAddr; 		
+		document.getElementById(zip_name).value = zipNo; 
+	} 
+	 
+	function goPopup(zip_name, address_name){ 
+		var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+	} 
+
+	function Cng_FacCode() {
+		form.submit();
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업장관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">사업장관리</li>
+      </ol>
+   </section>
+
+	<form name="form" name="aa20_detail.kmf" method="post">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<h2 class="page-header">*사업장관리</h2>
+					<input type="hidden" name="divCd" value="<%=divCd%>">
+					<input type="hidden" name="dprCd" value="<%=Right(dprCd,4)%>">
+					<!--<input type="hidden" name="fctCd" value="<%=Right(fctCd,4)%>">-->
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:23%;">
+							<col style="width:10%;">
+							<col style="width:24%;">
+						</colgroup>
+						<tbody>
+							<% If cmpCd = "C200" Or cmpCd = "C143" then %>
+								<% If divCd = "1" Then %>
+									<tr align="center">
+										<th><span style="font-weight: 400">법인코드</span></td>
+										<td class="text-left">
+		<% 
+											sDef = "" 
+											sDef = sDef & " select "
+											sDef = sDef & "		h.dprCd as dprCd, h.dprNM as dprNM, h.fctCd as fctCd "
+											sDef = sDef & " from tbl_m_haad h "
+											'sDef = sDef & "		left outer join tbl_t_baab b on h.cmpcd = b.cmpcd and h.dprCd = b.dprCd "
+											sDef = sDef & " where h.cmpCd = '" & cmpCd & "' "
+			 
+											Set Rs2 = Dbcon.Execute (sDef)
+		%>
+											<select class="form-control" name="dprCd" onchange="Cng_FacCode();">
+												<option value=""></option>
+		<% 	
+												While Not Rs2.EOF 
+		%>
+													<option value="<%=Rs2("dprCd")%>/<%=Rs2("fctCd")%>" <%If right(dprCd,4)  = Rs2("dprCd") Then Response.Write "Selected" End If%>><%=Rs2("dprNM")%></option>	
+		<%	 										
+													Rs2.MoveNext 
+												wEnd 
+												Set Rs2 = Nothing	
+		%>	 
+											</select>    
+										</td>
+										<th><span style="font-weight: 400">사업장코드</span></td>
+										<td class="text-left"><b>&nbsp;<input size="4" class="form-control" name="fctCd" value="<%=dfctCd%>" maxlength="4" readonly></b></td>
+										<th><span style="font-weight: 400">사업장명</span></td>
+										<td class="text-left"><b>&nbsp;<input size="16" class="form-control" name="fctNm" value="<%=fctNm%>"></b></td>
+									</tr>
+								<% Else %>
+									<tr align="center">
+										<th><span style="font-weight: 400">법인코드</span></td>
+										<td class="text-left"><%=dprNm%>
+		 
+										<th><span style="font-weight: 400">사업장코드</span></td>
+										<td class="text-left"><b>&nbsp;<%=dfctCd%></td>
+										<th><span style="font-weight: 400">사업장명</span></td>
+										<td class="text-left"><b>&nbsp;<input size="16" class="form-control" name="fctNm" value="<%=fctNm%>"></b></td>
+									</tr>
+								<% End If %>
+							<% Else %>
+								<tr align="center">
+									<th><span style="font-weight: 400">사업장코드</span></td>
+									<td class="text-left"><b>&nbsp;<input size="4" class="form-control" name="fctCd" value="<%=fctCd%>" maxlength="4" <%If fctCd <> "" Then Response.Write "readonly" End If%>></b></td>
+									<th><span style="font-weight: 400">사업장명(1)</span></td>
+									<td class="text-left"><b>&nbsp;<input size="16" class="form-control" name="fctNm" value="<%=fctNm%>"></b></td>
+									<th><span style="font-weight: 400">사업장명(2)</span></td>
+									<td class="text-left" class="bold">&nbsp;<input size="17" class=input_s name="fctFNm" value="<%=fctFNm%>"></td>
+								</tr>
+							<% End If %>
+							<tr align="center">
+								<th><span style="font-weight: 400">사업자등록번호</span></td>
+								<td class="text-left">
+								<b>&nbsp;<input size="13" class="form-control" name="fctRegi_No" value="<%=fctRegi_No%>" maxlength="13" onClick="return CheckSelect(this);" onKeyUp="return Check_Regi(this);"></b></td>
+								<th><span style="font-weight: 400">대표자</span></td>
+								<td class="text-left"><b>&nbsp;<input size="13" class="form-control" name="fctBoss_Name" value="<%=fctBoss_Name%>"></b></td>
+								<th><span style="font-weight: 400">대표주민번호</span></td>
+								<td bgcolor=white align="center">
+									<input size="6" class=input_s_30 name="fctBoss_Id1" maxlength="6" value="<%=fctBoss_Id1%>" onKeyUp="javascript:checkBossJumin_No(form);">
+									- <input size="7" class=input_s_30 name="fctBoss_Id2" maxlength="7" value="<%=fctBoss_Id2%>">
+								</td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">우편번호</span></td>
+								<td class="text-left">		
+									<b>&nbsp;<input ID="pstCd" size="7" class=input_s_30 name="pstCd" maxlength="7" value="<%=Zip_Code%>"> 
+									<button type="submit" class="btn btn-default" Onclick="goPopup('pstCd','Address');">검색</button>
+								</td>
+								<th>주소</td>
+								<td class="text-left" colspan="3" width="344"><b>&nbsp;<input ID="Address" size="52" class="form-control" name="Address" value="<%=Address%>"></b></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">영문사업장명</span></td>
+								<td class="text-left" colspan = "2">
+								&nbsp;<b><input size="36" class="form-control" name="fctNm_Eng" value="<%=fctNm_Eng%>"></b></td>
+								<th><span style="font-weight: 400">영문대표자명</span></td>
+								<td class="text-left" colspan = "2">&nbsp;<b><input size="36" class="form-control" name="fctBossName_Eng" value="<%=fctBossName_Eng%>"></b></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">영문주소</span></td>
+								<td class="text-left" colspan = "5">&nbsp;<b><input size="80" class="form-control" name="fctADDR_ENG" value="<%=fctADDR_ENG%>"></b></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">담당자</span></td>
+								<td class="text-left">	&nbsp;<b><input size="13" class="form-control" name="chrgName" value="<%=chrgName%>"></b></td>
+								<th>담당자전화</td>
+								<td class="text-left">	&nbsp;<b><input size="13" class="form-control" name="chrgTel" value="<%=chrgTel%>"></b></td>
+								<th>담당자 부서</td>
+								<td class="text-left">&nbsp;<b><input size="13" class="form-control" name="chrgDprNm" value="<%=chrgDprNm%>"></b></td>
+							</tr>
+							
+							<tr align="center">
+								<th><span style="font-weight: 400">지방소득세구분</span></td>
+								<td class="text-left" colspan="3">
+									<select size="1" name="idTax_Type" style="wIdth: 200" class="form-control">
+										<option selected value=""></option>
+			<%
+										sDef = ""
+										sDef = sDef & " Select"
+										sDef = sDef & "			smlCd,"
+										sDef = sDef & "			smlNm"
+										sDef = sDef & "	From"
+										sDef = sDef & "			tbl_m_hada"
+										sDef = sDef & "	Where"
+										sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+										sDef = sDef & "		and	lrgCd = 'idTax_Type'"
+
+										Set Rs1 = Dbcon.Execute (sDef)
+										While Not Rs1.EOF
+			%>
+											<option value="<%=Rs1("smlCd")%>" <% If Rs1("smlCd") = idTax_Type Then Response.Write "Selected" End If %>><%=Rs1("smlCd")%>-<%=Rs1("smlNm")%></option>
+			<%
+										Rs1.MoveNext
+										Wend
+
+										Rs1.Close
+										Set Rs1 = Nothing
+			%>
+									</select>
+								</td>
+								<th><span style="font-weight: 400">관할세무서</span></td>
+								<td class="text-left">&nbsp;
+									<select size="1" name="fctTax_Office" style="wIdth: 80" class="form-control">
+										<option selected value=""></option>
+			<%
+										sDef = ""
+										sDef = sDef & " Select"
+										sDef = sDef & "			Tax_Code,"
+										sDef = sDef & "			Tax_Name"
+										sDef = sDef & "	From"
+										sDef = sDef & "			tbl_m_hadh"
+										sDef = sDef & "	Order By"
+										sDef = sDef & "			Tax_Name"
+
+										Set Rs1 = dbCon.Execute (sDef)
+										While Not Rs1.EOF
+			%>
+											<option value="<%=Rs1("Tax_Code")%>" <% If Rs1("Tax_Code") = fctTax_Office Then Response.Write "selected" End If%>><%=Rs1("Tax_Name")%></option>
+			<%
+										Rs1.MoveNext
+										Wend
+
+										Rs1.Close
+										Set Rs1 = Nothing
+			%>
+									</select>
+								</td>
+							</tr>
+						</table>
+					</div>
+					<br>
+					<div class="tb_list">
+						<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:20%;">
+							<col style="width:10%;">
+							<col style="width:20%;">
+							<col style="width:10%;">
+							<col style="width:20%;">
+						</colgroup>
+						<tbody>
+							<tr align="center">
+								<th><span style="font-weight: 400">건강보험</span></td>
+								<th><span style="font-weight: 400">사업장코드</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Nhi_Code" value="<%=Nhi_Code%>"></td>
+								<th><span style="font-weight: 400">관할지사</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Nhi_Jisa" value="<%=Nhi_Jisa%>"></td>
+								<th><span style="font-weight: 400">전화번호</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Nhi_Tel" value="<%=Nhi_Tel%>"></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">국민연금</span></td>
+								<th><span style="font-weight: 400">사업장코드</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Np_Code" value="<%=Np_Code%>"></td>
+								<th><span style="font-weight: 400">관할지사</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Np_Jisa" value="<%=Np_Jisa%>"></td>
+								<th><span style="font-weight: 400">전화번호</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Np_Tel" value="<%=Np_Tel%>"></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">고용보험</span></td>
+								<th><span style="font-weight: 400">사업장코드</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Ei_Code" value="<%=Ei_Code%>"></td>
+								<th><span style="font-weight: 400">관할지사</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Ei_Jisa" value="<%=Ei_Jisa%>"></td>
+								<th><span style="font-weight: 400">전화번호</span></td>
+								<td class="text-left"><input size="14" class="form-control" name="Ei_Tel" value="<%=Ei_Tel%>"></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">산재보험</span></td>
+								<th height="10"><span style="font-weight: 400">사업장코드</span></td>
+								<td class="text-left" height="10"><input size="14" class="form-control" name="Sj_Code" value="<%=Sj_Code%>"></td>
+								<th height="10"><span style="font-weight: 400">관할지사</span></td>
+								<td class="text-left" height="10"><input size="14" class="form-control" name="Sj_Jisa" value="<%=Sj_Jisa%>"></td>
+								<th height="10"><span style="font-weight: 400">전화번호</span></td>
+								<td class="text-left" height="10"><input size="14" class="form-control" name="Sj_Tel" value="<%=Sj_Tel%>"></td>
+							</tr>
+							<tr align="center">
+								<th><span style="font-weight: 400">사회보험(통합)</span></td>
+								<th height="10"><span style="font-weight: 400">사업장코드</span></td>
+								<td class="text-left" height="10"><input size="14" class="form-control" name="ctyCd" value="<%=ctyCd%>"></td>
+								<th height="10"></td>
+								<td class="text-left" height="10"></td>
+								<th height="10"></td>
+								<td class="text-left" height="10"></td>
+							</tr>
+						</table>
+					</div>
+					<input type="hidden" name="Process" value="<%=Process%>">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-info" onclick="javascript:Go_List();">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Save()<% Else %>#<% End If %>;">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_Delete()<% Else %>#<% End If %>;">삭제</button>
+				</div>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

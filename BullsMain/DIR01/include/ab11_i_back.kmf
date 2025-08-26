@@ -1,0 +1,452 @@
+<script>
+$(function(){//전체선택 체크박스 클릭 
+	$("#allchk").click(function() {
+		//만약 전체 선택 체크박스가 체크된상태일경우 
+		if($("#allchk").prop("checked")) {//해당화면에 전체 checkbox들을 체크해준다 
+		$("input[type=checkbox]").prop("checked",true);// 전체선택 체크박스가 해제된 경우 
+		} else {//해당화면에 모든 checkbox들의 체크를해제시킨다.
+		$("input[type=checkbox]").prop("checked",false);
+	}
+	});
+});
+function Row_New(val) {
+if (val=="1")
+{
+	if (confirm("일괄생성 하시겠습니까?"))
+	{
+			form.action = "ab11_create.kmf";
+			form.submit();
+			return;
+	}
+}
+if (val=="2")
+{
+	if (confirm("사용업데이트 하시겠습니까?"))
+	{
+			form.action = "ab11_update.kmf";
+			form.submit();
+			return;
+	}
+}
+if (val=="3")
+{
+alert("준비중입니다");
+}
+if (val=="4")
+{
+alert("준비중입니다");
+}
+
+}
+</script>
+<style>
+.text-center : text-align:center;
+
+.left_side::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+</style>
+<%
+'If empCd="C107" Then
+empCd=request("empCd")
+dprCd=request("dprCd")
+sDate=request("sDate")
+eDate=request("eDate")
+bsYr=request("bsYr")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End If
+sDef=""
+sDef=sDef&"select isnull(nmKrn,'') as nmKrn from tbl_t_baab where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+nmKrn=Rs(0)
+Else
+nmKrn=""
+End If
+Rs.close
+Set Rs = nothing
+%>
+<div class="right_side">
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>연차생성(회계기준) </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연차관리</a></li>
+        <li class="active">연차생성</li>
+      </ol>
+   </section>
+   <section class="content">
+
+     <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+			 <!-- Main content -->
+          <div class="box">
+<!--#include file="tab_1.kmf"-->
+				<div class="box-body table-responsive">
+				<form name='form' action = "abF11.kmf" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+				<input type="hidden" name="finishYn" value="<%=finishYn%>"/>
+				<input type="hidden" name="emp_sfctCd" value="<%=emp_sfctCd%>">
+				<input type="hidden" name="emp_sdprCd" value="<%=emp_sdprCd%>">
+				<input type="hidden" name="emp_work_state" value="<%=emp_work_state%>">
+				<input type="hidden" name="emp_nmKrn" value="<%=emp_nmKrn%>">
+						<div class="tb_list">
+						<table>
+							<caption>조회</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+							</colgroup>
+							<tbody>
+								<tr>
+								  <th>기준일자</th>
+								  <td>
+									<div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="sDate"  id="sDate" value="<%=sDate%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+									  <div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="eDate"  id="eDate" value="<%=eDate%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+								   </td>
+								  <th>사번/성명</th>
+								  <td>
+								  <input type='text' name='empCd' id='empCd' class='form-control1' class="width:50%;" value="<%=empCd%>"/> <input type='text' name='nmKrn' id='nmKrn' class='form-control1' class="width:50%;" value="<%=nmKrn%>"/>
+									</td>
+								</tr>
+								<tr align="center">
+								  <th>휴가종류</th>
+								  <td>
+										  <select class="form-control" name='hoKind' id="hoKind" title="휴가종류">
+										  <option value="">휴가선택</option>
+										  <%
+										  sDef="select * from tbl_m_hada where cmpCd='C107' and  lrgCd='hokind' and ref_key1 ='휴가'  and UseYn ='Y' "
+										  Set sRs = Dbcon.execute(sDef)
+										  Do Until sRs.eof
+										  %>
+										  <option value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+										  <%
+										  sRs.movenext
+										  Loop
+										  sRs.close
+										  Set sRs = nothing		  
+										  %>				
+										  </select>
+								  </td>
+								  <th>부서명</th>
+								  <td>
+									  <%If dprCd="" then%>
+										<select class="form-control select2" name='dprCd' id="tdprCd" title="고객사">
+
+										</select>      
+									  <%else%>
+										  <select class="form-control select2" name='dprCd' id="tdprCd" title="고객사">
+										  <%
+										  sDef="select * from tbl_m_haad where cmpCd='C107' and  dprCd='"&dprCd&"'"
+										  Set sRs = Dbcon.execute(sDef)
+										  If Not(sRs.eof And sRs.bof) Then
+										  %>
+										  <option value="<%=sRs("dprCd")%>"><%=sRs("dprNm")%></option>
+										  <%
+										  End If
+										sRs.close
+										  Set sRs = nothing		  
+										  %>				
+										  </select>
+									  <%End If%>
+								  </td>
+								</tr>
+							</tbody>
+						</table>
+				</div>
+				<div class="box-footer clearfix">
+				  <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="ChgToday();;">조회</a>
+				  <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF60_list.kmf');">초기화</a>
+				</div>
+<%
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " a.empCd "
+					sDef = sDef & " ,a.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as nmKrn "
+					sDef = sDef & " ,a.enter_date "
+					sDef = sDef & " ,a.retire_date "
+					sDef = sDef & " ,a.job ,d.dprNm,f.smlNm as psfNm,count(*) over() as tcnt"
+					sDef = sDef & " ,isnull(b.cnt,0) as cnt "
+					sDef = sDef & " ,isnull(b.cnt1,0) as cnt1 "
+					sDef = sDef & " ,b.gubun "
+					sDef = sDef & " ,b.memo "
+					sDef = sDef & " ,b.calcuDate "
+					sDef = sDef & " From tbl_t_baab a "
+					sDef = sDef & " Left Outer Join tbl_t_annual b on a.cmpCd = b.cmpCd and a.empCd=b.empCd and b.bsYr='"&bsYr&"'"
+					sDef = sDef & " Left Outer Join tbl_m_haac c on a.cmpCd = c.cmpCd and a.fctCd=c.fctCd"
+					sDef = sDef & " Left Outer Join tbl_m_haad d on a.cmpCd = d.cmpCd and a.dprCd=d.dprCd"
+					sDef = sDef & " left outer join tbl_m_hada f on a.cmpCd = f.cmpCd and f.lrgCd='psf' and a.psf=f.smlCd"
+					sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and (a.Work_State = 'A001' or left(isnull(retire_date,''),4) = '"&Left(Date(),4)&"') "'and isnull(a.YearMethod,'')='회계'"
+					
+					If session("idLev")="A003" Then'매니져권한
+					sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+					End If
+					
+					If empCd <> "" Then
+						sDef = sDef & " And (a.empCd = '"& empCd &"' or a.nmKrn like '%"&empCd&"%')"
+					End If
+					If dprCd <> "" Then
+						sDef = sDef & " And a.dprCd = '"& dprCd &"'"
+					End If
+					sDef=sDef&"order by a.dprCd,a.empCd,b.calcuDate "
+					If request.servervariables("remote_addr")=session("ip") then
+					'Response.write sDef
+					'Response.end
+					End if
+					Set Rs = Dbcon.Execute(sDef)
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("tcnt")
+					Else
+					tcnt=0
+					End if
+
+%>
+				<div class="tb_list mt20">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:7%">
+						<col style="width:10%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:10%">
+						<col style="width:10%">
+					</colgroup>
+					<tbody>
+						<tr>
+							<th><input type="checkbox" name="allchk" id="allchk"> 총<%=tcnt%>건</th>
+							<th>부서</th>
+							<th>사번</th>
+							<th>성명</th>
+							<th>직위</th>
+							<th>입사일</th>
+							<th>퇴사일</th>
+							<th>기준일</th>
+							<th>구분</th>
+							<th>up일수</th>
+							<th>전산일수</th>
+							<th>휴가구분</th>
+							<th>내용</th>
+						</tr>
+					</tbody>
+					</table>
+				</div>
+				<div class="tb_list left_side mt20" style="height:45%;overflow:scroll;">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:7%">
+						<col style="width:10%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:10%">
+						<col style="width:10%">
+					</colgroup>
+					<tbody>
+<%
+mcnt=0
+ucnt=0
+rcnt=0
+
+Do Until Rs.eof
+dprNm=Rs("dprNm")
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+enter_date=Rs("enter_date")
+retire_date=Rs("retire_date")
+calcuDate=Rs("calcuDate")
+psfNm=Rs("psfNm")
+cnt=Rs("cnt")
+cnt1=Rs("cnt1")
+
+memo=Rs("memo")
+gubun=Rs("gubun")
+
+Select Case gubun
+Case "start"
+gubunNm="생성갯수"
+mcnt=mcnt+CDbl(cnt)
+Case "use"
+gubunNm="사용갯수"
+ucnt=ucnt+CDbl(cnt)
+Case "iwol"
+gubunNm="이월갯수"
+Case "extinct"
+gubunNm="소멸갯수"
+Case Else
+gubunNm=""
+End Select
+If cnt1="0" Then
+cnt1=""
+End if
+%>
+						<tr>
+							<th><input type="checkbox" name="chk" value="<%=Rs("empCd")%>"></th>
+							<th><%=dprNm%></th>
+							<th><%=empCd%></th>
+							<th><%=nmKrn%></th>
+							<th><%=psfNm%></th>
+							<th><%=enter_date%></th>
+							<th><%=retire_date%></th>
+							<th><%=calcuDate%></th>
+							<th><%=gubunNm%></th>
+							<th><%=cnt%></th>
+							<th><%=cnt1%></th>
+							<th><%=hoKind%></th>
+							<th><%=memo%></th>
+						</tr>
+<%
+Rs.movenext
+Loop
+Rs.close
+Set Rs = Nothing
+rcnt=CDbl(mcnt)-CDbl(ucnt)
+%>
+					</tbody>
+					</table>
+					</form>
+				</div>
+				<div class="tb_list">
+				<table class="tb-list">
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:7%">
+						<col style="width:10%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:7%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:10%">
+						<col style="width:10%">
+					</colgroup>
+					<tr>
+					<th colspan="3">생성갯수</th>
+					<th><%=mcnt%></th>
+					<th colspan="4">사용갯수</th>
+					<th><%=ucnt%></th>
+					<th colspan="3">남은갯수</th>
+					<th><%=rcnt%></th>
+					</tr>
+					</table>
+
+				</div> 
+				</div><!--//box-body-->
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-primary pull-left" onclick="javascript:Row_New('2');">사용업데이트</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-danger pull-left" onclick="javascript:Row_New('3');">이월작업</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success pull-left" onclick="javascript:Row_New('4');">소멸작업</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-info pull-right" onclick="javascript:Row_New('1');">일괄생성</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>
+				<%End if%>
+			</div><!--//box-->
+		</div><!--//col-xs-12-->
+	</div><!--//row-->
+  </section>
+ </div><!--//content-wrapper-->
+</div><!--//right_side-->
+
+<script>
+$( function() {
+
+    $( "#sDate" ).datepicker({
+	  format: "yyyy-mm-dd",
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if sDate ="" then%>
+    setDatepickerToday($( "#sDate" ));
+	<%end if%>
+
+	$( "#eDate" ).datepicker({
+	  format: "yyyy-mm-dd",
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+});
+
+	$("#tdprCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_dprCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "부서를 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

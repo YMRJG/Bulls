@@ -1,0 +1,65 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("cmpCd")
+
+
+Process = Trim(request("process"))
+'cmpCd = Trim(request("cmpCd"))
+baseYear = Trim(request("baseYear"))
+If baseYear="" Then
+baseYear=Left(now(),4)
+End if
+chk = Trim(request("chk"))
+'Response.write "aa" &  chk & "<br>"
+'Response.end
+arrchk = Split(chk,",")
+regId = session("userId")
+delGu = Trim(request("delGu"))
+For i=0 To Ubound(arrchk)
+	arr2chk = Split(arrchk(i),"/")
+	hosCd=Trim(arr2chk(0))
+	pckCd=Trim(arr2chk(1))
+	pckAmt=Trim(arr2chk(2))
+	sDef = ""
+	sDef = sDef & " Exec sp_tbltyeartesting"
+	sDef = sDef & "	 			 '" & process & "'"
+	sDef = sDef & " 			,'" & cmpCd & "'"
+	sDef = sDef & " 			,'" & baseYear & "'"
+	sDef = sDef & " 			,'" & hosCd & "'"
+	sDef = sDef & " 			,'" & pckCd & "'"
+	sDef = sDef & " 			,'" & pckAmt & "'"
+	sDef = sDef & " 			,'" & useYn & "'"
+	sDef = sDef & " 			,'" & regId & "'"
+	sDef = sDef & " 			,'" & delGu & "'"
+
+'Exec sp_tblmcompany 'Save' ,'H004' ,'hhhhhhhh' ,'' ,'' ,',' ,',' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'000001' ,''
+
+'Response.write sDef & "<br>"
+
+
+	Dbcon.Execute(sDef)
+Next
+
+'Response.End
+'Response.write process &"//"&docid
+'Response.End
+
+%>
+<script language="javascript">
+alert("정상 처리되었습니다.")
+document.location = "addPackage.kmf?cmpCd=<%=cmpCd%>&fctCd=<%=fctCd%>"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

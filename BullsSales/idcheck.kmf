@@ -1,0 +1,32 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+'유효성 검사 는 자바 스크립트로 하기
+'				sdef = ""
+'				sdef = sdef & "select KMF1.dbo.F_CHECK_REGI_NO('"&request("cmpRegiNo")&"')"
+
+'				Set Rs = Dbcon.execute(sDef)
+
+'				ResultType=Left(Rs(0),1)
+'				If ResultType="Y" then
+'					ResultMessage="정상 입니다."
+'				Else
+'					ResultMessage=Rs(0)
+'				End if
+sDef=""
+sDef=sDef&"select count(*) as cnt from tbl_t_emp where userId='"&request("userId")&"' and isnull(delGu,'')<>'Y'"
+
+Set Rs = Dbcon.execute(sDef)
+
+if Rs(0) > 0 Then
+ResultType="N"
+ResultMessage="이미 가입된 아이디 입니다."
+else
+ResultType="Y"
+ResultMessage="신규 가입 가능 합니다."
+End if
+Rs.close
+Set Rs = nothing
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>"}

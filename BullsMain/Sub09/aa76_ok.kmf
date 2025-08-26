@@ -1,0 +1,290 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+	cmpCd = chkRequest(Request("cmpCd"),"x")									' 회사코드
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")					' 법인명
+	fctCd = chkRequest(Request("fctCd"),"x")									' 사업장
+	Handicap_div = chkRequest(Request("Handicap_div"),"x")				' 회차
+	pst = chkRequest(Request("pst"),"x")										' 직위
+	contract_No = chkRequest(Request("contract_No"),"x")					' 증권번호
+
+
+	If contract_No <> "" then
+		sDef = ""
+		sDef = sDef & " Select contract_No from  tbl_d_manage "
+		sDef = sDef & " Where cmpcd = '"& cmpCd &"' and fctCd =  '"& fctCd &"' and dprCd =  '"& Search_Dept &"' "
+		sDef = sDef & "   and seq = '"& Handicap_div &"' and pst =  '"& pst &"' "
+		sDef = sDef & "   and contract_No = '"& contract_No &"' "
+	'Response.WRITE sDef
+	'Response.End 
+		Set Rs = Dbcon.Execute (sDef)
+
+		If Not(Rs.EOF) Then
+	%>
+		<script>
+			alert('입력하려는 자료가 이미 있습니다. 계약관리 > 계약현황에서 확인 해주세요~')
+			location.href = 'aa81.kmf';
+		</script>
+	<%
+		End If
+		Set Rs = Nothing
+	End if
+
+	'계약현황관리에 가서 확인하고 수정하세요
+
+	'################################################################################################################
+	' 월급여
+	'################################################################################################################
+	basepay_money = chkRequest(Request("basepay_money"),"x")				'기본수당
+	basepay_content = chkRequest(Request("basepay_content"),"x")				
+	basepay_etc = chkRequest(Request("basepay_etc"),"x")			
+
+	chief_money = chkRequest(Request("chief_money"),"x")				'주임수당
+	chief_content = chkRequest(Request("chief_content"),"x")				
+	chief_etc = chkRequest(Request("chief_etc"),"x")			
+
+	nsudang_money = chkRequest(Request("nsudang_money"),"x")				'야간수당
+	nsudang_content = chkRequest(Request("nsudang_content"),"x")				
+	nsudang_etc = chkRequest(Request("nsudang_etc"),"x")		
+
+'Response.write basepay_person &"^"& basepay_unit &"^"& basepay_money &"^"& basepay_content  &"^"& basepay_etc
+'Response.End 
+
+	month_money = chkRequest(Request("month_money"),"x")				' 소계				
+	month_content = chkRequest(Request("month_content"),"x")	
+	month_etc = chkRequest(Request("month_etc"),"x")	
+
+	vacation_money = chkRequest(Request("vacation_money"),"x")	  ' 연차
+	vacation_content = chkRequest(Request("vacation_content"),"x")	
+	vacation_etc = chkRequest(Request("vacation_etc"),"x")	
+
+	retire_money = chkRequest(Request("retire_money"),"x")	' 퇴직금
+	retire_content = chkRequest(Request("retire_content"),"x")	
+	retire_etc = chkRequest(Request("retire_etc"),"x")	
+
+	save_money = chkRequest(Request("save_money"),"x")				  ' 소계
+	save_content = chkRequest(Request("save_content"),"x")	
+	save_etc = chkRequest(Request("save_etc"),"x")	
+
+
+	'################################################################################################################
+	' 간접노무비
+	'################################################################################################################
+	health_money = chkRequest(Request("health_money"),"x")		' 건강보험
+	health_content = chkRequest(Request("health_content"),"x")	
+	health_etc = chkRequest(Request("health_etc"),"x")	
+
+	recuperation_money = chkRequest(Request("recuperation_money"),"x")	 '장기요양
+	recuperation_content = chkRequest(Request("recuperation_content"),"x")	
+	recuperation_etc = chkRequest(Request("recuperation_etc"),"x")	
+
+	nps_money = chkRequest(Request("nps_money"),"x")				' 국민연금
+	nps_content = chkRequest(Request("nps_content"),"x")	
+	nps_etc = chkRequest(Request("nps_etc"),"x")	
+
+	ey_money = chkRequest(Request("ey_money"),"x")	             ' 고용보험
+	ey_content = chkRequest(Request("ey_content"),"x")	
+	ey_etc = chkRequest(Request("ey_etc"),"x")	
+
+	work_money = chkRequest(Request("work_money"),"x")	          ' 산재보험
+	work_content = chkRequest(Request("work_content"),"x")	
+	work_etc = chkRequest(Request("work_etc"),"x")	
+
+	cloth_money = chkRequest(Request("cloth_money"),"x")				'피복비
+	cloth_content = chkRequest(Request("cloth_content"),"x")	
+	cloth_etc = chkRequest(Request("cloth_etc"),"x")	
+
+	education_money = chkRequest(Request("education_money"),"x")		'교육훈련비
+	education_content = chkRequest(Request("education_content"),"x")	
+	education_etc = chkRequest(Request("education_etc"),"x")	
+
+	subtotal_money = chkRequest(Request("subtotal_money"),"x")				'소계
+	subtotal_content = chkRequest(Request("subtotal_content"),"x")	
+	subtotal_etc = chkRequest(Request("subtotal_etc"),"x")	
+
+
+	cost_money = chkRequest(Request("cost_money"),"x")				'노무비C
+	cost_content = chkRequest(Request("cost_content"),"x")	
+	cost_etc = chkRequest(Request("cost_etc"),"x")	
+
+	normal_money = chkRequest(Request("normal_money"),"x")				'일반관리비D
+	normal_content = chkRequest(Request("normal_content"),"x")	
+	normal_etc = chkRequest(Request("normal_etc"),"x")	
+
+	margin_money = chkRequest(Request("margin_money"),"x")				'기업이윤및법인세
+	margin_content = chkRequest(Request("margin_content"),"x")	
+	margin_etc = chkRequest(Request("margin_etc"),"x")	
+
+	total_money = chkRequest(Request("total_money"),"x")				'계약금액
+	total_content = chkRequest(Request("total_content"),"x")	
+	total_etc = chkRequest(Request("total_etc"),"x")	
+
+	worker_money = chkRequest(Request("worker_money"),"x")				'근로자의 날
+	worker_content = chkRequest(Request("worker_content"),"x")	
+	worker_etc = chkRequest(Request("worker_etc"),"x")	
+
+	margin_money = chkRequest(Request("margin_money"),"x")				'직접노무비(A)
+	margin_content = chkRequest(Request("margin_content"),"x")	
+	margin_etc = chkRequest(Request("margin_etc"),"x")	
+
+	soje_money = chkRequest(Request("soje_money"),"x")				' 소계
+	soje_content = chkRequest(Request("soje_content"),"x")	
+	soje_etc = chkRequest(Request("soje_etc"),"x")	
+
+	ip = Request.ServerVariables("REMOTE_ADDR")			
+	tmpType =  chkRequest(Request("tmpType"),"x")			' 임시저장
+
+	If basepay_money = "" Or IsNull(basepay_money) Or Len(basepay_money)= 0  Then
+		basepay_money = 0
+	End If
+
+	If chief_money = "" Or IsNull(chief_money) Or Len(chief_money)= 0  Then
+		chief_money = 0
+	End If
+
+	If nsudang_money = "" Or IsNull(nsudang_money) Or Len(nsudang_money)= 0  Then
+		nsudang_money = 0
+	End If
+
+	If weeklypay_money = "" Or IsNull(weeklypay_money) Or Len(weeklypay_money)= 0  Then
+		weeklypay_money = 0
+	End If
+
+	If month_money = "" Or IsNull(month_money) Or Len(month_money)= 0  Then
+		month_money = 0
+	End If
+
+	If vacation_money = "" Or IsNull(vacation_money) Or Len(vacation_money)= 0  Then
+		vacation_money = 0
+	End If
+	
+	If retire_money = "" Or IsNull(retire_money) Or Len(retire_money)= 0  Then
+		retire_money = 0
+	End If
+
+
+	If extendpay_money = "" Or IsNull(extendpay_money) Or Len(extendpay_money)= 0  Then
+		extendpay_money = 0
+	End If
+
+	If bsubtotal_money = "" Or IsNull(bsubtotal_money) Or Len(bsubtotal_money)= 0  Then
+		bsubtotal_money = 0
+	End If
+
+	If save_money = "" Or IsNull(save_money) Or Len(save_money)= 0  Then
+		save_money = 0
+	End If
+
+	If health_money = "" Or IsNull(health_money) Or Len(health_money)= 0  Then
+		health_money = 0
+	End If	
+
+	If recuperation_money = "" Or IsNull(recuperation_money) Or Len(recuperation_money)= 0  Then
+		recuperation_money = 0
+	End If
+
+	If nps_money = "" Or IsNull(nps_money) Or Len(nps_money)= 0  Then
+		nps_money = 0
+	End If
+
+	If ey_money = "" Or IsNull(ey_money) Or Len(ey_money)= 0  Then
+		ey_money = 0
+	End If
+
+	If work_money = "" Or IsNull(work_money) Or Len(work_money)= 0  Then
+		work_money = 0
+	End If
+	
+	If cloth_money = "" Or IsNull(cloth_money) Or Len(cloth_money)= 0  Then
+		cloth_money = 0
+	End If
+
+	If education_money = "" Or IsNull(education_money) Or Len(education_money)= 0  Then
+		education_money = 0
+	End If
+
+	If subtotal_money = "" Or IsNull(subtotal_money) Or Len(subtotal_money)= 0  Then
+		subtotal_money = 0
+	End If
+
+	If cost_money = "" Or IsNull(cost_money) Or Len(cost_money)= 0  Then
+		cost_money = 0
+	End If
+		
+	If normal_money = "" Or IsNull(normal_money) Or Len(normal_money)= 0  Then
+		normal_money = 0
+	End If
+	
+	If margin_money = "" Or IsNull(margin_money) Or Len(margin_money)= 0  Then
+		margin_money = 0
+	End If
+	
+	If total_money = "" Or IsNull(total_money) Or Len(total_money)= 0  Then
+		total_money = 0
+	End If
+
+	If worker_money = "" Or IsNull(worker_money) Or Len(worker_money)= 0  Then
+		worker_money = 0
+	End If
+
+	If direct_money = "" Or IsNull(direct_money) Or Len(direct_money)= 0  Then
+		direct_money = 0
+	End If
+
+	If soje_money = "" Or IsNull(soje_money) Or Len(soje_money)= 0  Then
+		soje_money = 0
+	End If
+
+	sDef = ""
+	sDef = sDef & "INSERT INTO tbl_d_security (cmpCd, empCd, dprCd, fctCd, seq, pst, work_type, contract_No,"
+	sDef = sDef & "basepay_money, basepay_content, basepay_etc, chief_money, chief_content, chief_etc,"
+	sDef = sDef & "nsudang_money, nsudang_content, nsudang_etc, month_money, month_content, month_etc, "
+	sDef = sDef & "vacation_money, vacation_content, vacation_etc, retire_money, retire_content, retire_etc,"
+	sDef = sDef & "save_money, save_content, save_etc, worker_money, worker_content, worker_etc,"
+	sDef = sDef & "direct_money, direct_content, direct_etc,health_money, health_content, health_etc," 
+	sDef = sDef & "recuperation_money, recuperation_content, recuperation_etc, nps_money, nps_content, nps_etc,"
+	sDef = sDef & "ey_money, ey_content, ey_etc,  work_money, work_content, work_etc," 
+	sDef = sDef & "cloth_money, cloth_content, cloth_etc,"
+	sDef = sDef & "education_money, education_content, education_etc, subtotal_money, subtotal_content, subtotal_etc,"
+	sDef = sDef & "cost_money, cost_content, cost_etc, normal_money, normal_content, normal_etc,"
+	sDef = sDef & "margin_money, margin_content, margin_etc, total_money, total_content, total_etc,"
+	sDef = sDef & "ip, regdate, regsabun, moddate, modsabun) "	
+
+	sDef = sDef & "VALUES ('"& cmpcd &"','','"& Search_Dept &"', '"& fctCd &"', '"& Handicap_div &"','"&  pst  &"', 'A001','"&  contract_No  &"',"
+	sDef = sDef & " "& basepay_money &", '"& basepay_content &"', '"& basepay_etc &"', "& chief_money &", '"& chief_content &"', '"& chief_etc &"',"
+	sDef = sDef & " "& nsudang_money &", '"& nsudang_content &"', '"& nsudang_etc &"', "& month_money &", '"& month_content &"', '"& month_etc &"',"
+	sDef = sDef & " "& vacation_money &", '"& vacation_content &"', '"& vacation_etc &"',"& retire_money &", '"& retire_content &"', '"& retire_etc &"',"
+	sDef = sDef & " "& save_money &", '"& save_content &"', '"& save_etc &"',"& worker_money &", '"& worker_content &"', '"& worker_etc &"',"
+	sDef = sDef & " "& direct_money &", '"& direct_content &"', '"& direct_etc &"',"& health_money &", '"& health_content &"', '"& health_etc &"',"
+	sDef = sDef & " "& recuperation_money &", '"& recuperation_content &"', '"& recuperation_etc &"',"& nps_money &", '"& nps_content &"', '"& nps_etc &"',"
+	sDef = sDef & " "& ey_money &", '"& ey_content &"', '"& ey_etc &"', "& work_money &", '"& work_content &"', '"& work_etc &"',"
+	sDef = sDef & " "& cloth_money &", '"& cloth_content &"', '"& cloth_etc &"',"
+	sDef = sDef & " "& education_money &", '"& education_content &"', '"& education_etc &"', "& subtotal_money &", '"& subtotal_content &"', '"& subtotal_etc &"',"
+	sDef = sDef & " "& cost_money &", '"& cost_content &"', '"& cost_etc &"',"& normal_money &", '"& normal_content &"', '"& normal_etc &"',"
+	sDef = sDef & " "& margin_money &", '"& margin_content &"', '"& margin_etc &"',"& total_money &", '"& total_content &"', '"& total_etc &"',"
+	sDef = sDef & " '"& ip &"', getdate(), '',getdate(),getdate() ) "
+	
+
+Response.write sdef
+'Response.End 
+
+	Dbcon.Execute (sDef)
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa76.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+	<input type="hidden" name="contract_No" value="<%=contract_No%>">
+	<input type="hidden" name="Search_Dept" value="<%=Search_Dept%>">
+	<input type="hidden" name="fctCd" value="<%=fctCd%>">
+	<input type="hidden" name="Handicap_div" value="<%=Handicap_div%>">
+	<input type="hidden" name="pst" value="<%=pst%>">
+</form>
+<script langauge="javascript">
+	//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+	document.sform.submit();
+	form.submit();
+</script>

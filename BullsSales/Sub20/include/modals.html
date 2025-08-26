@@ -1,0 +1,108 @@
+<script language="javascript">
+function Row_del() {
+
+	if (confirm("반려사유를 삭제하시겠습니까?")) {
+
+			$.ajax({
+         type : "POST",
+         url : "/include/ajax_reject_del.kmf",
+			data : $('#iform').serialize(),
+			async: false,
+			cache: false,           
+         success: function (data) {			
+					alert("반려사유가 삭제되었습니다.");		
+					location.reload();   
+				}, 
+         error : function(){
+					alert('삭제중 오류!!');
+				 }
+        });
+		
+	} return;
+
+}
+
+function Row_upload() {
+
+	if (iform.memo.value=="")
+	{
+			alert("반려사유를 입력해주세요.");
+			return;
+	}
+
+	if (confirm("반려사유를 저장하시겠습니까?")) {
+
+			$.ajax({
+         type : "POST",
+         url : "/include/ajax_reject_ok.kmf",
+			data : $('#iform').serialize(),
+			async: false,
+			cache: false,           
+         success: function (data) {			
+					alert("반려사유가 저장되었습니다.");		
+					location.reload();   
+				}, 
+         error : function(){
+					alert('등록중 오류!!');
+				 }
+        });
+		
+	} return;
+
+}
+
+    $(document).on("click", ".close",function(){
+        $(".close").removeClass("on");
+        $('#iform')[0].reset(); 
+        $(this).parents(".modal_layer").fadeOut("fast");
+    });
+</script>
+<div class="modal fade" id="modal-upload" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+<form name="iform" id="iform" action="aaF7_list.kmf" method="post">
+	<div class="modal-content" style="margin-top:200px;">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">반려 사유 등록</h4>
+	  </div>
+	  <div class="modal-body">
+		  			<table class="table table-bordered">
+						<tr>
+							<th><label for=""  style="width: 80px;">작성자</label></th>
+							<td class="text-left">
+							<input type="text" class="form-control" name="regId" id="regId" value="<%=regId%>" readonly>
+							</td>
+						</tr>
+						<tr>
+							<th><label for=""><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 문서번호</label></th>
+							<td class="text-left">			
+							<input type="text" class="form-control" name="docid" id="docid" value="<%=docid%>" readonly>
+							</td>
+						</tr>
+						<tr>
+						<th><label for=""><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 반려사유</label></th>
+						<td>
+						<textarea name="memo" id="memo" style="width:450px; height:100px; resize: none;" placeholder="반려사유를 입력하세요." value="<%=memo%>"><%=memo%></textarea>
+						</td>
+						</tr>
+						<input type="text" class="hidden" name="MemoProcess" id="MemoProcess" value="<%=MemoProcess%>" readonly>
+						</table>
+			<div class="modal-footer">
+			<% If session("idLev")="A003" Then %>
+				<div class="pull-right">&nbsp&nbsp&nbsp&nbsp<button type="button" class="btn btn-default" data-dismiss="modal">닫기</button></div>
+			<% Else %>
+				<div class="pull-right">&nbsp&nbsp&nbsp&nbsp<button type="button" class="btn btn-default" data-dismiss="modal">닫기</button></div>
+				<div class="pull-right"><button type="button" class="btn btn-primary" id="insertButton" onClick="Row_upload();" data-dismiss="modal">등록하기</button></div>
+				<div class="pull-right"><button type="button" class="btn btn-primary" id="saveButton" onClick="Row_upload();" data-dismiss="modal">수정하기</button></div>
+				<div class="pull-left"><button type="button" class="btn btn-danger" id="delButton" onClick="Row_del();" data-dismiss="modal">삭제하기</button></div>
+			<% End If %>
+			</div>
+		</div><!--modal body-->
+	</div>
+	<!-- /.modal-content -->
+</form>
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->

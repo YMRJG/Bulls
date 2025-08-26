@@ -1,0 +1,550 @@
+<!--#include virtual="/Payrollinc/dbcon.asp" -->
+<!--#include virtual="/Common_Files/sysProc.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+	Dim	idx					,Dept_Name			,Enter_Date			,sDef				
+	'Dim	Process				,bsYr			,empCd				,nmKrn			,Inout_Gubun1        
+	Dim Inout_Gubun2		,Inout_Gubun3		,Wife				,Family    		,Old					
+	Dim Handicap			,Handi_code			,Woman				,Bringup_Cost		,Etc_Insu_Amt	,Handi_Insu_Amt
+	Dim Medi_Cost1			,Medi_Cost2			,EduMe_Cost			,Edu1_Cost		,Edu2_Cost			
+	Dim Edu3_Cost			,Edu4_Cost			,Edu5_Cost			,Edu6_Cost		,Edu7_Cost
+	Dim HouseHolder			,House_Amt			,House_Detail1		,House_Detail2	,House_Detail3
+	Dim House_Detail4		,House_Amt1			,House_Amt3			,Donation1		,Donation2		,Donation2_1
+	Dim Donation3			,Donation4			,Donation5			,Donation6		,MarryCost		,MoveCost
+	Dim FeneralCost			,Local_K_Annuity	,P_Annuity			,Annuity		,Invest_Amt
+	Dim Invest_Amt1			,Credit_Card1		,Credit_Card2		,Credit_Card3	,Credit_Card4
+	Dim Credit_Card5		,Credit_Card6		,Credit_Card7
+	Dim Mycom_Stock			,House_Interest		,Foreign_Paid		,Foreign_Paid1
+	Dim Frgn_State			,Frgn_Paid_Date		,Frgn_Apply_Date	,Frgn_Corp		,Frgn_WorkTerm
+	Dim Frgn_Jikchk			,Stock_Save			,Etc_Income			,Allow_Bonus	,Income_Law
+	Dim Jo_Spec_Law			,Frgner_Entry_1		,Frgner_Entry_2		,Frgner_Entry_3	,Frgner_Offer_Date
+	Dim RD_EndDate			,RD_ApplyDate		,RD_Offer_Date		,Frgn_SingleRate,EduMe
+	Dim Edu1				,Edu2				,Edu3				,Edu4			,Edu5
+	Dim Edu6				,Edu7				,Edu1_Rela			,Edu2_Rela		,Edu3_Rela
+	Dim Edu4_Rela			,Edu5_Rela			,Edu6_Rela			,Edu7_Rela		,Note1
+	Dim Note2				,Note3				,Note4				,Note5			,Note6
+	Dim Linked_empCd		,Open_Ref			,Retirement_Annuity	,Retirement_Annuity1 ,Medi_Cost3 ,Medi_Cost4 ,Medi_Cost1_64 ,Medi_Cost1_65
+	Dim Note7				,Note8				,Note9				,Note10			,Note11
+	Dim E_ANNUITY		,E_ANNUITY1		,E_ANNUITY2		,E_ANNUITY3	
+	Dim House_Officer
+	Dim Annuity_Officer
+	Dim Medi_Reenter_Yn	
+	Dim Invest_Amt2			,House_Amt1_1		,SOHO_DEDU
+	Dim Local_Medi_Insur	,House_Amt2,		House_Amt2_1	,House_Amt4			,House_Amt4_1	,House_Amt5
+	Dim Long_Stocks_Fund01,	Long_Stocks_Fund02,	Long_Stocks_Fund03
+	Dim KEEP_EMPLOYMENT,		YEAR_ERROR_CNT
+	Dim Invest_Amt3,	Invest_Amt4,	Invest_Amt5,	Invest_Amt6,	Invest_Amt7,	Invest_Amt8,	Invest_Amt9,	Invest_Amt10,	Invest_Amt11,	Invest_Amt12,	Invest_Amt13,	Invest_Amt14
+	
+	'20131107유준상 추가
+	Dim Hanbumo	
+	
+'	On Error Resume Next
+	
+	Open_Ref = Request("Open_Ref")	'/* 의료비명세서등록시 호출하는지의 여부 */
+	blank = Request("blank")
+	Process = Request("Process")
+	empCd = Request("empCd")
+	bsYr = Request("bsYr")
+	nmKrn = Request("nmKrn")
+	Linked_empCd = Request("Linked_empCd")
+	Wife = Request("Wife")
+	Woman = Request("Woman")
+	'20131107유준상 추가
+	Hanbumo = Request("Hanbumo")
+	handi_code = Request("handi_code")
+	Family = Request("Family")
+	EduMe = Request("EduMe")
+	Edu1 = Request("Edu1")
+	Edu2 = Request("Edu2")
+	Edu3 = Request("Edu3")
+	Edu4 = Request("Edu4")
+	Edu5 = Request("Edu5")
+	Edu6 = Request("Edu6")
+	Edu7 = Request("Edu7")
+	Edu1_Rela = Request("Edu1_Rela")
+	Edu2_Rela = Request("Edu2_Rela")
+	Edu3_Rela = Request("Edu3_Rela")
+	Edu4_Rela = Request("Edu4_Rela")
+	Edu5_Rela = Request("Edu5_Rela")
+	Edu6_Rela = Request("Edu6_Rela")
+	Edu7_Rela = Request("Edu7_Rela")
+	Note1 = Request("Note1")
+	Note2 = Request("Note2")
+	Note3 = Request("Note3")
+	Note4 = Request("Note4")
+	Note5 = Request("Note5")
+	Note7 = Request("Note7")
+	Note8 = Request("Note8")
+	Note9 = Request("Note9")
+	Note10 = Request("Note10")
+	Note11 = Request("Note11")
+	'response.write "**" & Request("Edu1_Cost")
+	'response.end
+	If Request("Family")			= "" Then Family 			= 0 	 End If                                                                   	   
+	If Request("Old") 				= "" Then Old 				= 0 	 Else Old 			 = CDbl(Request("Old")) 		 	End If                                      
+	If Request("Handicap") 			= "" Then Handicap 			= 0 	 Else Handicap 		 = CDbl(Request("Handicap"))	 	End If                       
+	If Request("handi_code")		= "" Then handi_code	    = "A001"	 Else handi_code	= Request("handi_code")		 End If
+	If Request("Bringup_Cost") 		= "" Then Bringup_Cost 		= 0 	 Else Bringup_Cost 	 = CDbl(Request("Bringup_Cost")) 	End If           
+	If Request("Etc_Insu_Amt") 		= "" Then Etc_Insu_Amt 		= 0 	 Else Etc_Insu_Amt 	 = CDbl(Request("Etc_Insu_Amt")) 	End If           
+	If Request("Handi_Insu_Amt") 	= "" Then Handi_Insu_Amt 	= 0 	 Else Handi_Insu_Amt = CDbl(Request("Handi_Insu_Amt"))  End If   
+	If Request("EduMe_Cost") 		= "" Then EduMe_Cost 		= 0 	 Else EduMe_Cost 	 = Cdbl(Request("EduMe_Cost")) 		End If                 
+	If Request("Edu1_Cost") 		= "" Then Edu1_Cost 		= 0 	 Else Edu1_Cost 	 = Cdbl(Request("Edu1_Cost")) 		End If                    
+	If Request("Edu2_Cost") 		= "" Then Edu2_Cost 		= 0 	 Else Edu2_Cost 	 = Cdbl(Request("Edu2_Cost")) 		End If                    
+	If Request("Edu3_Cost") 		= "" Then Edu3_Cost 		= 0 	 Else Edu3_Cost 	 = Cdbl(Request("Edu3_Cost")) 		End If                    
+	If Request("Edu4_Cost") 		= "" Then Edu4_Cost 		= 0 	 Else Edu4_Cost 	 = Cdbl(Request("Edu4_Cost")) 		End If                    
+	If Request("Edu5_Cost") 		= "" Then Edu5_Cost 		= 0 	 Else Edu5_Cost 	 = Cdbl(Request("Edu5_Cost")) 		End If                    
+	If Request("Edu6_Cost") 		= "" Then Edu6_Cost 		= 0 	 Else Edu6_Cost 	 = Cdbl(Request("Edu6_Cost")) 		End If                    
+	If Request("Edu7_Cost") 		= "" Then Edu7_Cost 		= 0 	 Else Edu7_Cost 	 = Cdbl(Request("Edu7_Cost")) 		End If                    
+	If Request("Edu1_Rela") 		= "" Then Edu1_Rela 		= 0 	 Else Edu1_Rela 	 = Cdbl(Request("Edu1_Rela")) 		End If                    
+	If Request("Edu2_Rela") 		= "" Then Edu2_Rela 		= 0 	 Else Edu2_Rela 	 = Cdbl(Request("Edu2_Rela")) 		End If                    
+	If Request("Edu3_Rela") 		= "" Then Edu3_Rela 		= 0 	 Else Edu3_Rela 	 = Cdbl(Request("Edu3_Rela")) 		End If                    
+	If Request("Edu4_Rela") 		= "" Then Edu4_Rela 		= 0 	 Else Edu4_Rela 	 = Cdbl(Request("Edu4_Rela")) 		End If                    
+	If Request("Edu5_Rela") 		= "" Then Edu5_Rela 		= 0 	 Else Edu5_Rela 	 = Cdbl(Request("Edu5_Rela")) 		End If                    
+	If Request("Edu6_Rela") 		= "" Then Edu6_Rela 		= 0 	 Else Edu6_Rela 	 = Cdbl(Request("Edu6_Rela")) 		End If                    
+	If Request("Edu7_Rela") 		= "" Then Edu7_Rela 		= 0 	 Else Edu7_Rela 	 = Cdbl(Request("Edu7_Rela")) 		End If                    
+	If Request("House_Amt") 		= "" Then House_Amt			= 0 	 Else House_Amt		 = Cdbl(Request("House_Amt")) 		End If                      
+	If Request("House_Detail1") 	= "" Then House_Detail1		= 0 	 Else House_Detail1  = Cdbl(Request("House_Detail1")) 	End If         
+	If Request("House_Detail2") 	= "" Then House_Detail2		= 0 	 Else House_Detail2  = Cdbl(Request("House_Detail2")) 	End If         
+	If Request("House_Detail3") 	= "" Then House_Detail3		= 0 	 Else House_Detail3  = Cdbl(Request("House_Detail3")) 	End If         
+	If Request("House_Detail4") 	= "" Then House_Detail4		= 0 	 Else House_Detail4  = Cdbl(Request("House_Detail4")) 	End If         
+	If Request("House_Detail5") 	= "" Then House_Detail5		= 0 	 Else House_Detail5  = Cdbl(Request("House_Detail5")) 	End If         
+	If Request("House_Amt1") 		= "" Then House_Amt1 		= 0 	 Else House_Amt1 	 = Cdbl(Request("House_Amt1")) 		End If
+	If Request("House_Amt1_1") 		= "" Then House_Amt1_1 		= 0 	 Else House_Amt1_1 	 = Cdbl(Request("House_Amt1_1")) 	End If
+	If Request("House_Amt2") 		= "" Then House_Amt2 		= 0 	 Else House_Amt2 	 = Cdbl(Request("House_Amt2")) 		End If
+	If Request("House_Amt2_1") 		= "" Then House_Amt2_1 		= 0 	 Else House_Amt2_1 	 = Cdbl(Request("House_Amt2_1")) 	End If
+	If Request("House_Amt4") 		= "" Then House_Amt4 		= 0 	 Else House_Amt4 	 = Cdbl(Request("House_Amt4")) 		End If
+	If Request("House_Amt4_1") 		= "" Then House_Amt4_1 		= 0 	 Else House_Amt4_1 	 = Cdbl(Request("House_Amt4_1")) 	End If
+	If Request("House_Amt3") 		= "" Then House_Amt3 		= 0 	 Else House_Amt3 	 = Cdbl(Request("House_Amt3")) 		End If                 
+	If Request("House_Amt5") 		= "" Then House_Amt5 		= 0 	 Else House_Amt5 	 = Cdbl(Request("House_Amt5")) 		End If  
+	If Request("Donation1") 		= "" Then Donation1 		= 0 	 Else Donation1 	 = Cdbl(Request("Donation1")) 		End If                    
+	If Request("Donation2") 		= "" Then Donation2 		= 0 	 Else Donation2 	 = Cdbl(Request("Donation2")) 		End If   
+	If Request("Donation2_1") 		= "" Then Donation2_1 		= 0 	 Else Donation2_1 	 = Cdbl(Request("Donation2_1")) 		End If  
+	If Request("Donation3") 		= "" Then Donation3 		= 0 	 Else Donation3 	 = Cdbl(Request("Donation3")) 		End If                    
+	If Request("Donation4") 		= "" Then Donation4 		= 0 	 Else Donation4 	 = Cdbl(Request("Donation4")) 		End If                    
+	If Request("Donation5") 		= "" Then Donation5 		= 0 	 Else Donation5 	 = Cdbl(Request("Donation5")) 		End If  
+	If Request("Donation6") 		= "" Then Donation6 		= 0 	 Else Donation6 	 = Cdbl(Request("Donation6")) 		End If	                  
+	If Request("Local_K_Annuity") 	= "" Then Local_K_Annuity 	= 0 	 Else Local_K_Annuity = Cdbl(Request("Local_K_Annuity")) End If
+	If Request("P_Annuity") 		= "" Then P_Annuity 		= 0 	 Else P_Annuity 	 = Cdbl(Request("P_Annuity")) 		End If                    
+	If Request("Annuity") 			= "" Then Annuity 			= 0 	 Else Annuity 		 = Cdbl(Request("Annuity")) 		End If                          
+	If Request("invest_Amt") 		= "" Then invest_Amt 		= 0 	 Else invest_Amt 	 = Cdbl(Request("invest_Amt")) 		End If                 
+	If Request("invest_Amt1") 		= "" Then invest_Amt1 		= 0 	 Else invest_Amt1 	 = Cdbl(Request("invest_Amt1")) 	End If              
+	If Request("invest_Amt2") 		= "" Then invest_Amt2 		= 0 	 Else invest_Amt2 	 = Cdbl(Request("invest_Amt2")) 	End If
+	If Request("invest_Amt3") 		= "" Then invest_Amt3 		= 0 	 Else invest_Amt3 	 = Cdbl(Request("invest_Amt3")) 	End If              	
+	If Request("invest_Amt4") 		= "" Then invest_Amt4 		= 0 	 Else invest_Amt4 	 = Cdbl(Request("invest_Amt4")) 	End If              	
+	If Request("invest_Amt5") 		= "" Then invest_Amt5 		= 0 	 Else invest_Amt5 	 = Cdbl(Request("invest_Amt5")) 	End If
+	If Request("invest_Amt6") 		= "" Then invest_Amt6 		= 0 	 Else invest_Amt6 	 = Cdbl(Request("invest_Amt6")) 	End If
+	If Request("invest_Amt7") 		= "" Then invest_Amt7 		= 0 	 Else invest_Amt7 	 = Cdbl(Request("invest_Amt7")) 	End If
+	If Request("invest_Amt8") 		= "" Then invest_Amt8 		= 0 	 Else invest_Amt8 	 = Cdbl(Request("invest_Amt8")) 	End If
+	If Request("invest_Amt9") 		= "" Then invest_Amt9 		= 0 	 Else invest_Amt9 	 = Cdbl(Request("invest_Amt9")) 	End If
+	If Request("invest_Amt10") 		= "" Then invest_Amt10 		= 0 	 Else invest_Amt10 	 = Cdbl(Request("invest_Amt10")) 	End If
+	If Request("invest_Amt11") 		= "" Then invest_Amt11 		= 0 	 Else invest_Amt11 	 = Cdbl(Request("invest_Amt11")) 	End If
+	If Request("invest_Amt12") 		= "" Then invest_Amt12 		= 0 	 Else invest_Amt12 	 = Cdbl(Request("invest_Amt12")) 	End If
+	If Request("invest_Amt13") 		= "" Then invest_Amt13 		= 0 	 Else invest_Amt13 	 = Cdbl(Request("invest_Amt13")) 	End If
+	If Request("invest_Amt14") 		= "" Then invest_Amt14 		= 0 	 Else invest_Amt14 	 = Cdbl(Request("invest_Amt14")) 	End If
+	If Request("Credit_Card1") 		= "" Then Credit_Card1 		= 0 	 Else Credit_Card1 	 = Cdbl(Request("Credit_Card1")) 	End If           
+	If Request("Credit_Card2") 		= "" Then Credit_Card2 		= 0 	 Else Credit_Card2 	 = Cdbl(Request("Credit_Card2")) 	End If           
+	If Request("Credit_Card3") 		= "" Then Credit_Card3 		= 0 	 Else Credit_Card3 	 = Cdbl(Request("Credit_Card3")) 	End If           
+	If Request("Credit_Card6") 		= "" Then Credit_Card6 		= 0 	 Else Credit_Card6 	 = Cdbl(Request("Credit_Card6")) 	End If           
+	If Request("Credit_Card4") 		= "" Then Credit_Card4 		= 0 	 Else Credit_Card4 	 = Cdbl(Request("Credit_Card4")) 	End If           
+	If Request("Credit_Card5") 		= "" Then Credit_Card5 		= 0 	 Else Credit_Card5 	 = Cdbl(Request("Credit_Card5")) 	End If           
+	If Request("Credit_Card7") 		= "" Then Credit_Card7 		= 0 	 Else Credit_Card7 	 = Cdbl(Request("Credit_Card7")) 	End If          	
+	If Request("Mycom_Stock") 		= "" Then Mycom_Stock 		= 0 	 Else Mycom_Stock 	 = Cdbl(Request("Mycom_Stock")) 	End If              
+	If Request("House_Interest") 	= "" Then House_Interest 	= 0 	 Else House_Interest = Cdbl(Request("House_Interest")) 	End If    
+	If Request("Foreign_Paid") 		= "" Then Foreign_Paid 		= 0 	 Else Foreign_Paid 	 = Cdbl(Request("Foreign_Paid")) 	End If           
+	If Request("Foreign_Paid1")     = "" Then Foreign_Paid1     = 0      Else Foreign_Paid1     = Cdbl(Request("Foreign_Paid1")) End If
+	If Request("Inout_Gubun1")		= "" Then Inout_Gubun1	    = "A001" Else Inout_Gubun1	    = Request("Inout_Gubun1")		 End If
+	If Request("Inout_Gubun2")  	= "" Then Inout_Gubun2      = "KR"   Else Inout_Gubun2      = Request("Inout_Gubun2")        End If
+	If Request("Inout_Gubun3")      = "" Then Inout_Gubun3      = "A001" Else Inout_Gubun3      = Request("Inout_Gubun3")        End If
+	If Request("HouseHolder")    	= "" Then HouseHolder   	= "N"    Else HouseHolder   	= Request("HouseHolder")     	 End If
+	If Request("House_Detail1")     = "" Then House_Detail1     = 0      Else House_Detail1     = Cdbl(Request("House_Detail1")) End If
+	If Request("House_Detail2")     = "" Then House_Detail2     = 0      Else House_Detail2     = Cdbl(Request("House_Detail2")) End If
+	If Request("House_Detail3")     = "" Then House_Detail3     = 0      Else House_Detail3     = Cdbl(Request("House_Detail3")) End If
+	If Request("House_Detail4")     = "" Then House_Detail4     = 0      Else House_Detail4     = Cdbl(Request("House_Detail4")) End If
+	If Request("House_Detail5")     = "" Then House_Detail5     = 0      Else House_Detail5     = Cdbl(Request("House_Detail5")) End If
+	If Request("Medi_Cost1")        = "" Then Medi_Cost1		= 0    	 Else Medi_Cost1 		= Cdbl(Request("Medi_Cost1"))    End If
+	If Request("Medi_Cost1_64")     = "" Then Medi_Cost1_64		= 0    	 Else Medi_Cost1_64 	= Cdbl(Request("Medi_Cost1_64"))    End If
+	If Request("Medi_Cost1_65")     = "" Then Medi_Cost1_65		= 0    	 Else Medi_Cost1_65 	= Cdbl(Request("Medi_Cost1_65"))    End If
+	If Request("Medi_Cost2")        = "" Then Medi_Cost2		= 0    	 Else Medi_Cost2		= Cdbl(Request("Medi_Cost2"))    End If
+	If Request("Medi_Cost3")        = "" Then Medi_Cost3		= 0    	 Else Medi_Cost3 		= Cdbl(Request("Medi_Cost3"))    End If		
+	If Request("Medi_Cost4")        = "" Then Medi_Cost4		= 0    	 Else Medi_Cost4 		= Cdbl(Request("Medi_Cost4"))    End If		
+	If Request("MarryCost")         = "" Then MarryCost         = 0      Else MarryCost         = Cdbl(Request("MarryCost"))     End If
+	If Request("MoveCost")          = "" Then MoveCost          = 0      Else MoveCost          = Cdbl(Request("MoveCost"))      End If
+	If Request("FeneralCost")       = "" Then FeneralCost       = 0      Else FeneralCost       = Cdbl(Request("FeneralCost"))   End If
+	If Request("Income_Law")    	= "" Then Income_Law     	= 0      Else Income_Law     	= Cdbl(Request("Income_Law")) 	 End If
+	If Request("Jo_Spec_Law")    	= "" Then Jo_Spec_Law     	= 0      Else Jo_Spec_Law     	= Cdbl(Request("Jo_Spec_Law"))	 End If
+	If Request("Frgn_State")        = "" Then Frgn_State        = ""     Else Frgn_State        = Request("Frgn_State")          End If
+	If Request("Frgn_Paid_Date")    = "" Then Frgn_Paid_Date    = ""     Else Frgn_Paid_Date    = Request("Frgn_Paid_Date")      End If
+	If Request("Frgn_Apply_Date")   = "" Then Frgn_Apply_Date   = ""     Else Frgn_Apply_Date   = Request("Frgn_Apply_Date")     End If
+	If Request("Frgn_Corp")         = "" Then Frgn_Corp         = ""     Else Frgn_Corp         = Request("Frgn_Corp")           End If
+	If Request("Frgn_WorkTerm")     = "" Then Frgn_WorkTerm     = ""     Else Frgn_WorkTerm     = Request("Frgn_WorkTerm")       End If
+	If Request("Frgn_Jikchk")       = "" Then Frgn_Jikchk       = ""     Else Frgn_Jikchk       = Request("Frgn_Jikchk")         End If
+	If Request("Frgner_Entry_1")    = "" Then Frgner_Entry_1    = "N"    Else Frgner_Entry_1    = Request("Frgner_Entry_1")      End If
+	If Request("Frgner_Entry_2")    = "" Then Frgner_Entry_2    = "N"    Else Frgner_Entry_2    = Request("Frgner_Entry_2")      End If
+	If Request("Frgner_Entry_3")    = "" Then Frgner_Entry_3    = "N"    Else Frgner_Entry_3    = Request("Frgner_Entry_3")      End If
+	If Request("Frgner_Offer_Date") = "" Then Frgner_Offer_Date = ""     Else Frgner_Offer_Date = Request("Frgner_Offer_Date")   End If
+	If Request("RD_EndDate")        = "" Then RD_EndDate        = ""     Else RD_EndDate        = Request("RD_EndDate")          End If
+	If Request("RD_ApplyDate")      = "" Then RD_ApplyDate      = ""     Else RD_ApplyDate      = Request("RD_ApplyDate")        End If
+	If Request("RD_Offer_Date")     = "" Then RD_Offer_Date     = ""     Else RD_Offer_Date     = Request("RD_Offer_Date")       End If
+	If Request("Frgn_SingleRate")   = "" Then Frgn_SingleRate   = "2"    Else Frgn_SingleRate   = Request("Frgn_SingleRate")     End If
+	If Request("Allow_Bonus")    	= "" Then Allow_Bonus     	= 0      Else Allow_Bonus    	= Cdbl(Request("Allow_Bonus"))   End If
+	If Request("Etc_Income")    	= "" Then Etc_Income     	= 0      Else Etc_Income     	= Cdbl(Request("Etc_Income")) 	 End If
+	If Request("Retirement_Annuity")= "" Then Retirement_Annuity= 0      Else Retirement_Annuity= Cdbl(Request("Retirement_Annuity")) End If
+	If Request("Retirement_Annuity1")= "" Then Retirement_Annuity1= 0      Else Retirement_Annuity1= Cdbl(Request("Retirement_Annuity1")) End If
+	If Request("E_Annuity") 		= "" Then E_Annuity 		= 0 	 Else E_Annuity 	 	= Cdbl(Request("E_Annuity")) 	 End If	
+	If Request("E_Annuity1") 		= "" Then E_Annuity1 		= 0 	 Else E_Annuity1 	 	= Cdbl(Request("E_Annuity1")) 	 End If	
+	If Request("E_Annuity2") 		= "" Then E_Annuity2 		= 0 	 Else E_Annuity2 	 	= Cdbl(Request("E_Annuity2")) 	 End If	
+	If Request("E_Annuity3") 		= "" Then E_Annuity3 		= 0 	 Else E_Annuity3 	 	= Cdbl(Request("E_Annuity3")) 	 End If	
+	
+	If Request("SOHO_DEDU") 		= "" Then SOHO_DEDU 		= 0 	 Else SOHO_DEDU 	 	= Cdbl(Request("SOHO_DEDU")) 	 End If		
+	If Request("LOCAL_MEDI_INSUR") 		= "" Then LOCAL_MEDI_INSUR 		= 0 	 Else LOCAL_MEDI_INSUR 	 	= Cdbl(Request("LOCAL_MEDI_INSUR")) 	 End If	
+	
+	If Request("Long_Stocks_Fund01") = "" Then Long_Stocks_Fund01 = 0 Else Long_Stocks_Fund01 = Cdbl(Request("Long_Stocks_Fund01")) End If
+	If Request("Long_Stocks_Fund02") = "" Then Long_Stocks_Fund02 = 0 Else Long_Stocks_Fund02 = Cdbl(Request("Long_Stocks_Fund02")) End If
+	If Request("Long_Stocks_Fund03") = "" Then Long_Stocks_Fund03 = 0 Else Long_Stocks_Fund03 = Cdbl(Request("Long_Stocks_Fund03")) End If
+	If Request("KEEP_EMPLOYMENT") = "" Then KEEP_EMPLOYMENT = 0 Else KEEP_EMPLOYMENT = Cdbl(Request("KEEP_EMPLOYMENT")) End If
+	'20141205 유준상 추가 
+	If Request("TAX_REDUCE_AMT") = "" Then TAX_REDUCE_AMT = 0 Else TAX_REDUCE_AMT = Cdbl(Request("TAX_REDUCE_AMT")) End If
+	If Request("REDUCE_SDATE") = "" Then REDUCE_SDATE = "" Else REDUCE_SDATE = Request("REDUCE_SDATE") End If
+	If Request("REDUCE_EDATE") = "" Then REDUCE_EDATE = "" Else REDUCE_EDATE = Request("REDUCE_EDATE") End If
+	If Request("MEMO")        = "" Then MEMO        = ""     Else MEMO        = Request("MEMO")          End If
+
+	'세대주체크에따라 House_Amt1의 Request하는 값이 틀려짐 
+	If HouseHolder = "N" Then 
+		House_Amt1 = House_Amt1_1
+		House_Amt2 = House_Amt2_1
+		House_Amt4 = House_Amt4_1
+		House_Amt3 = 0
+		House_Detail2 = 0
+		House_Detail3 = 0
+		House_Detail4 = 0
+		House_Detail5 = 0		
+	End If
+
+	'2007년 연말정산 수정분 주택자금공제,개인연금 가입자, 기부금기부자 명 추가 
+	House_Officer = Request("House_Officer")
+	Annuity_Officer = Request("Annuity_Officer")
+	'2007년 연말정산 3차 수정분  추가 의료비 재입력여부 
+	Medi_Reenter_Yn = Request("Medi_Reenter_Yn")	
+
+	'2010-11-15 권철규
+	Resource_Page = Request("Resource_Page")	
+
+	'2014-01-08 
+	program_id=request("program_id")
+
+	'주민증복 번호 오류 체크 
+
+	sDef = ""
+	sDef = sDef & " Select DBO.F_GET_YEAR_ERROR_CNT('"& cmpCd &"', '"& bsYr &"','"& empCd &"') 	AS	YEAR_ERROR_CNT	"
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		YEAR_ERROR_CNT = Trim(Rs("YEAR_ERROR_CNT"))
+	Else 
+		YEAR_ERROR_CNT = 0
+	End If
+
+	set Rs = nothing
+	
+	IF YEAR_ERROR_CNT > 0 THEN 
+	
+%>
+
+		<script language="javascript">
+			
+			alert("명세서 주민등록번호에 BLANK인 항목이 있습니다. 확인하여 주시기 바랍니다.");
+			history.back(-1);
+		</script>		
+<%		
+		Response.End 
+	END IF 		
+
+
+	sDef =	""
+	sDef = sDef & " EXEC P_YEAR_CALCULATION_PROC_2015"
+	sDef = sDef & "			 '"& Process		  &"','"& cmpCd		&"','"& bsYr	   &"','"&empCd	 	&"','"& Inout_Gubun1 &"'"
+	sDef = sDef & "			,'"& Inout_Gubun2	  &"','"& Inout_Gubun3	&"','"& Wife		   &"','"& Family 		&"'"
+'20131107한부모 유준상 추가
+	sDef = sDef & "			,'"& Old			  &"','"& Handicap		&"','"& Handi_code		&"','"& Woman		   &"','"& Hanbumo		   &"','"& Bringup_Cost &"'"
+	sDef = sDef & "			,'"& Allow_Bonus	  &"','"& Etc_Income    &"','"& Linked_empCd  &"','N'"
+	sDef = sDef & "			,'"& Etc_Insu_Amt	  &"','"& Handi_Insu_Amt&"','"& Medi_Cost1 	   &"','"& Medi_Cost2 	&"','"& Medi_Cost3 	&"','"& Medi_Cost4 	&"','"& Medi_Cost1_64 	&"','"& Medi_Cost1_65 &"'"
+
+	sDef = sDef & "			,'"& EduMe_Cost		  &"','"& Edu1_Cost		&"','"& Edu2_Cost	   &"','"& Edu3_Cost 	&"'"
+	sDef = sDef & "			,'"& Edu4_Cost		  &"','"& Edu5_Cost		&"','"& Edu6_Cost	   &"','"& Edu7_Cost 	&"'"
+	sDef = sDef & "			,'"& House_Amt		  &"','"& House_Detail1	&"','"& House_Detail2  &"','"& House_Detail3 &"'"
+	sDef = sDef & "			,'"& House_Detail4	  &"','"& House_Detail5 &"','"& House_Amt1	   &"','"& House_Amt2	   &"','"& House_Amt3	&"','"& House_Amt4	&"','"& House_Amt5	&"','"& Donation1 	&"'"
+	sDef = sDef & "			,'"& Donation2		  &"','"& Donation2_1	&"','"& Donation3	   &"','"& Donation4	   &"','"& Donation5 	&"','"& Donation6 	&"'"
+	sDef = sDef & "			,'"& MarryCost		  &"','"& MoveCost		&"','"& FeneralCost	   &"','"& Local_K_Annuity &"'"
+	sDef = sDef & "			,'"& P_Annuity		  &"','"& Annuity		&"','"& Invest_Amt	   &"','"& Invest_Amt1 	&"'"
+	sDef = sDef & "			,'"& Credit_Card1	  &"','"& Credit_Card2	&"','"& Credit_Card3   &"','"& Credit_Card4 &"'"
+	sDef = sDef & "			,'"& Credit_Card5	  &"','"& Credit_Card6	&"','"& Credit_Card7   &"'"
+
+	
+	
+	sDef = sDef & "			,'"& Mycom_Stock	  &"','"& Income_Law 	&"','"& Jo_Spec_Law    &"'"
+	sDef = sDef & "			,'"& Foreign_Paid	  &"','"& Foreign_Paid1	&"','"& Frgn_State	   &"','"& Frgn_Paid_Date &"'"
+	sDef = sDef & "			,'"& Frgn_Apply_Date  &"','"& Frgn_Corp		&"','"& Frgn_WorkTerm  &"','"& Frgn_Jikchk 	&"'"
+	sDef = sDef & "			,'"& Frgner_Entry_1   &"','"&Frgner_Entry_2 &"','"& Frgner_Entry_3 &"','"& House_Interest &"'"
+	sDef = sDef & "			,'"& Frgner_Offer_Date&"','"& RD_EndDate	&"','"& RD_ApplyDate   &"','"& RD_Offer_Date &"'"
+	sDef = sDef & "			,'"& Frgn_SingleRate  &"','"& EduMe			&"','"& Edu1		   &"','"& Edu2 &"'"
+	sDef = sDef & "			,'"& Edu3			  &"','"& Edu4			&"','"& Edu5		   &"','"& Edu6 &"'"
+	sDef = sDef & "			,'"& Edu7			  &"','"& Edu1_Rela		&"','"& Edu2_Rela	   &"','"& Edu3_Rela &"'"
+	sDef = sDef & "			,'"& Edu4_Rela		  &"','"& Edu5_Rela		&"','"& Edu6_Rela	   &"','"& Edu7_Rela &"'"
+	sDef = sDef & "			,'"& Note1			  &"','"& Note2			&"','"& Note3		   &"','"& Note4 &"'"
+	sDef = sDef & "			,'"& Note5			  &"','"& Note7			&"','"& Note8		   &"'"
+	sDef = sDef & "			,'"& Note9 			  &"','"& Note10 		&"','"& Note11 &"'"
+	sDef = sDef & "			,'"& HouseHolder	  &"','"& Retirement_Annuity &"','"& Retirement_Annuity1 &"','"& User_ID &"','"& Open_Ref &"'"
+	sDef = sDef & "			,'"& E_Annuity		  &"','"& E_Annuity1	&"','"& E_Annuity2     &"','"& E_Annuity3 &"'"
+
+	
+	sDef = sDef & "			,'"& House_Officer &"'					"
+	sDef = sDef & "			,'"& Annuity_Officer &"'				"		
+	'2007년 연말정산 3차 수정분  추가 의료비 재입력여부 
+	sDef = sDef & "			,'"& Medi_Reenter_Yn &"'				"			
+	'개발의뢰서 No.3768 투자조합공제율 변경건 2007-12-14 심은희 / 권철규 
+	sDef = sDef & "			,'"& Invest_Amt2 &"'				"		
+	
+	' 계정세법변경으로 인하여 추가(소기업/소상공인 공제부금 소득공제 2008-05-30 정원식/송철수
+	sDef = sDef & "			,'"& SOHO_DEDU &"'"	
+	'지역건강보험
+	sDef = sDef & "			,'"& LOCAL_MEDI_INSUR &"'"	
+	
+	'장기주식형저축소득공제
+	sDef = sDef & "			,'"& Long_Stocks_Fund01	&"','"& Long_Stocks_Fund02 &"','"& Long_Stocks_Fund03 &"'"
+	sDef = sDef & "			,'"& KEEP_EMPLOYMENT &"'"
+	sDef = sDef & "			,'"& Invest_Amt3 &"'"
+	sDef = sDef & "			,'"& Invest_Amt4 &"'"
+	sDef = sDef & "			,'"& Invest_Amt5 &"'"
+	sDef = sDef & "			,'"& Invest_Amt6 &"'"
+	sDef = sDef & "			,'"& Invest_Amt7 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt8 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt9 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt10 &"'"	
+	'20141205 유준상 추가
+	sDef = sDef & "			,'"& Tax_Reduce_amt &"'"	
+	sDef = sDef & "			,'"& REDUCE_SDATE &"'"	
+	sDef = sDef & "			,'"& REDUCE_EDATE &"'"	
+	sDef = sDef & "			,'"& memo &"'"	
+	sDef = sDef & "			,'"& Invest_Amt11 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt12 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt13 &"'"	
+	sDef = sDef & "			,'"& Invest_Amt14 &"'"	
+'''	sDef = sDef & "			 '"& Process		  &"','"& cmpCd		&"','"& bsYr	   &"','"&empCd	 	&"','"& Inout_Gubun1 &"'"
+'''	sDef = sDef & "			,'"& Inout_Gubun2	  &"','"& Inout_Gubun3	&"','"& Wife		   &"','"& Family 		&"'"
+'''	sDef = sDef & "			,'"& Old			  &"','"& Handicap		&"','"& Woman		   &"','"& Bringup_Cost &"'"
+'''	sDef = sDef & "			,'"& Allow_Bonus	  &"','"& Etc_Income    &"','"& Linked_empCd  &"','N'"
+'''	sDef = sDef & "			,'"& Etc_Insu_Amt	  &"','"& Handi_Insu_Amt&"','"& Medi_Cost1 	   &"','"& Medi_Cost2 	&"','"& Medi_Cost3 	&"','"& Medi_Cost4 &"'"
+'''	sDef = sDef & "			,'"& EduMe_Cost		  &"','"& Edu1_Cost		&"','"& Edu2_Cost	   &"','"& Edu3_Cost 	&"'"
+'''	sDef = sDef & "			,'"& Edu4_Cost		  &"','"& Edu5_Cost		&"','"& Edu6_Cost	   &"','"& Edu7_Cost 	&"'"
+'''	sDef = sDef & "			,'"& House_Amt		  &"','"& House_Detail1	&"','"& House_Detail2  &"','"& House_Detail3 &"'"
+'''	sDef = sDef & "			,'"& House_Detail4	  &"','"& House_Detail5 &"','"& House_Amt1     &"','"& House_Amt2	   &"','"& House_Amt3	&"','"& House_Amt4	&"','"& House_Amt5	&"','"& Donation1 	&"'"
+'''	sDef = sDef & "			,'"& Donation2		  &"','"& Donation2_1	&"','"& Donation3      &"','"& Donation4	   &"','"& Donation5 	&"','"& Donation6 	&"'"
+'''	sDef = sDef & "			,'"& MarryCost		  &"','"& MoveCost		&"','"& FeneralCost	   &"','"& Local_K_Annuity &"'"
+'''	sDef = sDef & "			,'"& P_Annuity		  &"','"& Annuity		&"','"& Invest_Amt	   &"','"& Invest_Amt1 	&"'"
+'''	sDef = sDef & "			,'"& Credit_Card1	  &"','"& Credit_Card2	&"','"& Credit_Card3   &"','"& Credit_Card4 &"'"
+'''	sDef = sDef & "			,'"& Credit_Card5	  &"','"& Credit_Card6	&"','"& Credit_Card7   &"'"
+'''	sDef = sDef & "			,'"& Mycom_Stock	  &"','"& Income_Law 	&"','"& Jo_Spec_Law    &"'"
+'''	sDef = sDef & "			,'"& Foreign_Paid	  &"','"& Foreign_Paid1	&"','"& Frgn_State	   &"','"& Frgn_Paid_Date &"'"
+'''	sDef = sDef & "			,'"& Frgn_Apply_Date  &"','"& Frgn_Corp		&"','"& Frgn_WorkTerm  &"','"& Frgn_Jikchk 	&"'"
+'''	sDef = sDef & "			,'"& Frgner_Entry_1   &"','"&Frgner_Entry_2 &"','"& Frgner_Entry_3 &"','"& House_Interest &"'"
+'''	sDef = sDef & "			,'"& Frgner_Offer_Date&"','"& RD_EndDate	&"','"& RD_ApplyDate   &"','"& RD_Offer_Date &"'"
+'''	sDef = sDef & "			,'"& Frgn_SingleRate  &"','"& EduMe			&"','"& Edu1		   &"','"& Edu2 &"'"
+'''	sDef = sDef & "			,'"& Edu3			  &"','"& Edu4			&"','"& Edu5		   &"','"& Edu6 &"'"
+'''	sDef = sDef & "			,'"& Edu7			  &"','"& Edu1_Rela		&"','"& Edu2_Rela	   &"','"& Edu3_Rela &"'"
+'''	sDef = sDef & "			,'"& Edu4_Rela		  &"','"& Edu5_Rela		&"','"& Edu6_Rela	   &"','"& Edu7_Rela &"'"
+'''	sDef = sDef & "			,'"& Note1			  &"','"& Note2			&"','"& Note3		   &"','"& Note4 &"'"
+'''	sDef = sDef & "			,'"& Note5			  &"','"& Note7			&"','"& Note8		   &"'"
+'''	sDef = sDef & "			,'"& Note9 			  &"','"& Note10 		&"','"& Note11 &"'"
+'''	sDef = sDef & "			,'"& HouseHolder	  &"','"& Retirement_Annuity &"','"& Retirement_Annuity1 &"','"& User_ID &"','"& Open_Ref &"'"
+'''	sDef = sDef & "			,'"& E_Annuity		  &"','"& E_Annuity1	&"','"& E_Annuity2     &"','"& E_Annuity3 &"'"
+	'2007년 연말정산 수정분 주택자금공제,개인연금 가입자 추가 
+'''	sDef = sDef & "			,'"& House_Officer &"'					"
+'''	sDef = sDef & "			,'"& Annuity_Officer &"'				"		
+	'2007년 연말정산 3차 수정분  추가 의료비 재입력여부 
+'''	sDef = sDef & "			,'"& Medi_Reenter_Yn &"'				"			
+	'개발의뢰서 No.3768 투자조합공제율 변경건 2007-12-14 심은희 / 권철규 
+'''	sDef = sDef & "			,'"& Invest_Amt2 &"'					"	
+	
+	' 계정세법변경으로 인하여 추가(소기업/소상공인 공제부금 소득공제 2008-05-30 정원식/송철수
+'''	sDef = sDef & "			,'"& SOHO_DEDU &"'						"	
+	'지역건강보험
+'''	sDef = sDef & "			,'"& LOCAL_MEDI_INSUR &"'"		
+	
+	'장기주식형저축소득공제
+'''	sDef = sDef & "			,'"& Long_Stocks_Fund01	&"','"& Long_Stocks_Fund02 &"','"& Long_Stocks_Fund03 &"'"
+'''	sDef = sDef & "			,'"& KEEP_EMPLOYMENT &"'"
+	
+'''	sDef = sDef & "			,'"& Invest_Amt3 &"'"
+'''	sDef = sDef & "			,'"& Invest_Amt4 &"'"
+'''	sDef = sDef & "			,'"& Invest_Amt5 &"'"
+	
+'Response.write sDef
+'Response.end
+'Response.write invest_amt6 & "&&" & invest_amt7
+'Response.end
+
+	'If UCase(session("user_id"))="YSM1642" Then
+	'	Response.write sDef
+	'	Response.end
+	'End If 
+	
+	
+	Dbcon.Execute(sDef)
+
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Dbcon.Errors.Count > 0 then
+%>
+		<script language='javascript'>
+			alert("<%= Dbcon.Errors.item(0).Description %>");
+			history.back(-1);
+		</script>
+<%			Response.End
+	Else
+	
+		If UCase(Process) = "INSERT" or UCase(Process) = "UPDATE" THEN
+		
+			sDef = "" 
+			sDef = sDef & " Select "
+			sDef = sDef & " 		IsNull(Informality_Pay_Yn,'N') as Informality_Pay_Yn "
+			sDef = sDef & " From "
+			sDef = sDef & " 		TBL_M_HAAB "
+			sDef = sDef & " Where "
+			sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+			
+			Set Rs = Dbcon.Execute(sDef)
+			
+			If Not(Rs.EOF and Rs.BOF) Then
+				Informality_Pay_Yn = Rs("Informality_Pay_Yn")
+			End If	
+'Response.write "**" & Informality_Pay_Yn
+'Response.end
+			Set Rs = Nothing
+				
+			'sDef = "" 
+			'sDef = sDef & " Select "
+			'sDef = sDef & " 		empCd "
+			'sDef = sDef & " From "
+			'sDef = sDef & " 		TB2103 "
+			'sDef = sDef & " Where "
+			'sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+			'sDef = sDef & " 	and empCd = '"& empCd &"'"
+			'sDef = sDef & " 	and Jiguk_Yymm like '"& bsYr &"%'"
+'Response.write sDef
+'Response.end
+			'Set Rs = Dbcon.Execute(sDef)
+					
+			
+			'If Not(Rs.EOF and Rs.BOF) and Informality_Pay_Yn = "Y"  Then
+''''			If Informality_Pay_Yn = "Y"  Then
+''''				If bsYr < "2004" Then 
+''''					msg = "약식 급여명세서를 이용한 연말정산은 2004년 귀속연말정산 이후만 가능합니다."
+''''				Else
+					sDef = ""
+					'sDef = sDef & " Exec Pr_8010_"& bsYr --20141217 
+					sDef = sDef & " Exec Pr_8010_"& bsYr
+					sDef = sDef & " 					 '"& cmpCd &"'"
+					sDef = sDef & " 					,'"& bsYr &"'"
+					sDef = sDef & " 					,'"& empCd &"'"
+					sDef = sDef & " 					,'"& empCd &"'"
+					sDef = sDef & " 					,'"& User_ID &"'"	
+					sDef = sDef & " 					,'N'"						
+					'sDef = sDef & " Exec common.dbo.Pr6001_"& bsYr
+					'sDef = sDef & " Exec Pr_8010_"& bsYr
+					'sDef = sDef & " 					'"& bsYr &"'"
+					'sDef = sDef & " 					,'"& empCd &"'"
+					'sDef = sDef & " 					,'"& empCd &"'"
+					'sDef = sDef & " 					,'"& cmpCd &"'"
+					'sDef = sDef & " 					,'"& User_ID &"'"	
+					'sDef = sDef & " 					,'N'"						
+'Response.write sDef
+'Response.end
+
+
+
+''''					Dbcon.Execute(sDef)
+					
+''''					msg = bsYr & "년 귀속 연말정산 기초자료가 반영되었습니다."
+				
+''''				End If
+
+			
+''''			Else
+					sDef = ""
+					sDef = sDef & " Exec Pr_8001_"& bsYr
+					'sDef = sDef & " Exec Pr6001_"& bsYr
+'					sDef = sDef & " 					'"& bsYr &"'"
+'					sDef = sDef & " 					,'"& empCd &"'"
+'					sDef = sDef & " 					,'"& empCd &"'"
+'					sDef = sDef & " 					,'"& cmpCd &"'"
+'					sDef = sDef & " 					,'"& User_ID &"'"	
+'					sDef = sDef & " 					,'N'"						
+
+					sDef = sDef & " 					 '"& cmpCd &"'"
+					sDef = sDef & " 					,'"& bsYr &"'"
+					sDef = sDef & " 					,'"& empCd &"'"
+					sDef = sDef & " 					,'"& empCd &"'"
+					sDef = sDef & " 					,'"& User_ID &"'"	
+					sDef = sDef & " 					,'N'"						
+				'If cmpCd ="U020" And user_ID = "jjinwoo"Then
+				'Response.Write "SDEF ==> " & SDEF & "<br>"
+				'Response.End
+				'End if
+
+					Dbcon.Execute (sDef)
+					
+					msg = bsYr & "년 귀속 연말정산 기초자료가 반영되었습니다.."
+''''			End If
+		
+		End If
+		
+		'Response.write sDef
+		'Response.end
+			'If Not (Rs.EOF and Rs.BOF) Then 
+'20131209 장애인구분이 Y/N에서 코드로 바뀐 관계로 handi에 Y/N체크로직 추가 여기에 체크되어야 다른 장애인 로직에 영향을 안줌  유준상
+		Dim oRs
+		sDef="select * from tb6004 where cmpCd='"&cmpCd&"' and bsYr='"&bsYr&"' and empCd='"&empCd&"'"
+		Set oRs = Server.CreateObject("ADODB.Recordset")
+		oRs.Open sDef, DBCon, 1,3
+		Do Until oRs.eof
+			If isnull(oRs("HANDI_CODE")) Or oRs("HANDI_CODE")="A001" Or oRs("HANDI_CODE")="" Then
+			oRs("HANDI")="N"
+			oRs("HANDI_CODE")="A001"
+			oRs.update
+			Else
+			oRs("HANDI")="Y"
+			oRs.update
+			End if
+		oRs.movenext
+		Loop
+		oRs.close
+		Set oRs= Nothing
+		'End IF
+
+	End If
+		
+		
+'/***** 삭제후 이전페이지로 돌아갈때 귀속년월 초기화시킨다. *****/
+If Process = "Insert" Then
+%>
+<script language="javascript">
+	<% If Open_Ref <> "medi" and Open_Ref <> "human" Then %>
+		alert("<%=msg%>");
+	<% End If %>	
+	location.href="Mid_0112_New.html?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Calcu_Type=<%=Calcu_Type%>&blank=N";
+</script>
+<%	
+Else
+%>
+<script language="javascript">
+	<% If Open_Ref <> "medi" and Open_Ref <> "human" Then %>
+		alert("<%=msg%>");
+	<% End If %>	
+	location.href="Mid_0112_New.html?empCd=<%=empCd%>&bsYr=<%=bsYr%>&Calcu_Type=<%=Calcu_Type%>&blank=N";
+</script>
+<%	
+End If
+%>

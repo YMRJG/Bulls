@@ -1,0 +1,60 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+	cmpCd = Request("cmpCd")
+	empCd = request("empCd1")
+	owrkToday = request("wrkToday")
+	'Response.write wrkToday
+	'Response.end
+	owrkToday1 = request("wrkToday1")
+	owrkToday2 = request("wrkToday2")
+	gngHour = request("gngHour")
+	qtngHour = request("qtngTime")
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+	cmpCd = Split(cmpCd,", ")
+	empCd = Split(empCd,", ")
+	wrkToday = Split(owrkToday,", ")
+	wrkToday1 = Split(owrkToday1,", ")
+	bwrkToday = Split(owrkToday2,", ")
+
+	cnt = UBound(empCd)
+	gngHour = Split(gngHour,", ")
+	qtngHour = Split(qtngHour,", ")
+	workPatten = request("workPatten")
+	workPattenbuf = request("workPattenbuf")
+	arworkPatten = Split(workPatten,", ")
+	arworkPattenbuf = Split(workPattenbuf,", ")
+
+
+	For i = 0 To cnt 
+		sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set gngHour = '" & gngHour(i) & "'"
+		sDef = sDef & " ,qtngTime = '" & qtngHour(i) & "'"
+		sDef = sDef & " ,workPatten = '" & arworkPatten(i) & "'"
+		sDef = sDef & " ,workPattenbuf = '일반'"
+		sDef = sDef & " ,mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & now() & "'"
+		sDef = sDef & " Where cmpCd = '" & cmpCd(0) & "'"
+		sDef = sDef & " And empCd = '" & empCd(i) & "'"
+		sDef = sDef & " And wrkToday = '" & bwrkToday(i) & "'"
+		'Response.write sDef & "<br>"
+		dbcon.execute(sDef)
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=owrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=owrkToday1%>"/>
+<input type='hidden' name='empCd' value="<%=empCd%>"/>
+<input type='hidden' name='nmKrn' value="<%=nmKrn%>"/>
+</form>
+
+<%
+	Response.write "<script language = 'javascript'>"
+	Response.write "alert ('모든 내역을 수정 하였습니다.');"
+	Response.write "form.action='aaF60_list.kmf';"
+	Response.write "form.submit(); "
+	Response.write "</script>"
+%>

@@ -1,0 +1,54 @@
+<%If fctCd="" then%>
+<select class="form-control select2" name="fctCd" id="tfctCd"style='width:100%;' onchange="goPage();">
+					
+</select>
+<%else%>
+	<select class="form-control select2" name="fctCd" id="tfctCd" style='width:100%;' onchange="goPage();">
+	<%
+		sDef="select * from tbl_d_haac where cmpCd='C200' "
+		Set Rs = Dbcon.execute(sDef)
+		If Not(Rs.eof And Rs.bof) Then
+		Do Until Rs.eof
+	%>
+	<option value="<%=Rs("fctCd")%>"<%If fctCd= Rs("fctCd") then%>selected<%End if%>><%=Rs("fctNm")%></option>
+	<%
+		Rs.movenext
+		Loop
+		End If
+		Rs.close
+		Set Rs = nothing
+	%>		  
+	</select>
+<%End if%>
+<!--#include virtual="/include/select2Js.kmf"-->
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+
+
+</script>

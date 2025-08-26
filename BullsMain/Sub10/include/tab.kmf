@@ -1,0 +1,31 @@
+<!--tab menu 상위-->
+<%
+	sn=request.servervariables("script_name")
+ 
+	sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(groupdocno,'')=no and (no <> 'K107' and no <> 'L107')"
+Response.write sdef  		 
+	Set Rs = Dbcon.Execute (sDef)
+%>
+
+	<ul class="tab">
+		<li <%If InStr(UCase(sn),"AAF7_LIST") > 0 or InStr(UCase(sn),"AAF7_ING_LIST") > 0 then%>class="current"<%else%>class=""<%End if%>><span><a class="tab" href="aaF7_list.exp">계약진행사항1</a></span></li>
+				<% 	While Not Rs.EOF 
+					sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y' and isnull(no,'')='"&request("no")&"'"
+'Response.write sdef  				 
+					Set Rs9 = Dbcon.Execute (sDef)
+					If Not(Rs9.eof And Rs9.bof) then
+						gdno=Rs9("groupdocno")
+					End If
+					Rs9.close
+					Set Rs9 = Nothing
+					
+						dno=Rs("no")
+						gdno=Rs("no")
+						title=Rs("title")
+				%>
+		<li <%If request("no")=dno Or Rs("no")=request("groupdocno") then%>class="current"<%else%>class=""<%End if%>><span><a class="tab" href="aa70.exp?no=<%=dno%>&groupdocno=<%=gdno%>"><%=title%></a></span></li>
+				<% 		Rs.MoveNext 
+					wEnd 
+					Set Rs = Nothing	
+				%>
+	</ul>

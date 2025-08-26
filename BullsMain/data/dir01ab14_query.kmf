@@ -1,0 +1,233 @@
+
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+dprCd=request("dprCd")
+empCd=request("empCd")
+sDate=request("sDate")
+eDate=request("eDate")
+startDay=request("startDay")
+endDay=request("endDay")
+anda005=request("anda005")
+onlya005=request("onlya005")
+onlyOk=request("onlyOk")
+hoKind=request("hoKind")
+bsYr=request("bsYr")
+bsYymm=request("bsYymm")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End If
+sDef=""
+'Response.write "aa" & onlyOk
+If request("emp_sdprcd")<>"" Then
+dprCd=emp_sdprcd
+End if
+If onlyOk="Y" then
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " a.empCd "
+					sDef = sDef & " ,a.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as nmKrn "
+					sDef = sDef & " ,a.enter_date "
+					sDef = sDef & " ,a.retire_date "
+					sDef = sDef & " ,a.job ,d.dprCd,d.dprNm,f.smlNm as psfNm,CC.smlNm as acptNm"
+					sDef = sDef & " ,b.cnt "
+					sDef = sDef & " ,isnull(b.cnt1,0) as cnt1 "
+					sDef = sDef & " ,b.gubun "
+					sDef = sDef & " ,b.memo "
+					sDef = sDef & " ,b.calcuDate "
+					sDef = sDef & " ,ff.smlNm as hoKind ,count(*) over() as tcnt"
+					sDef = sDef & " From tbl_t_baab a "
+					sDef = sDef & " Left Outer Join tbl_t_annual b on a.cmpCd = b.cmpCd and a.empCd=b.empCd and b.bsYr='"&bsYr&"'"
+					sDef = sDef & " Left outer Join vctList bb on b.cmpCd=bb.cmpCd and b.empCd=bb.empCd and b.vctidx=bb.idx "
+					sDef = sDef & " Left Outer Join tbl_m_hada ddd on a.cmpCd = ddd.cmpCd and ddd.lrgCd='holyType' and isnull(bb.holyType,'')=ddd.smlCd"
+					sDef = sDef & " Left Outer Join tbl_m_haac c on a.cmpCd = c.cmpCd and a.fctCd=c.fctCd"
+					sDef = sDef & " Left Outer Join tbl_m_haad d on a.cmpCd = d.cmpCd and a.dprCd=d.dprCd"
+					sDef = sDef & " left outer join tbl_m_hada f on a.cmpCd = f.cmpCd and f.lrgCd='psf' and a.psf=f.smlCd"
+					sDef = sDef & " left outer join tbl_m_hada ff on bb.cmpCd = ff.cmpCd and ff.lrgCd='holyType' and bb.holyType=ff.smlCd"
+					sDef = sDef & " Left Outer Join tbl_m_hada CC On CC.cmpCd = 'Pubc' and bb.acpt = CC.smlCd and CC.lrgCd = 'vctAcpt' "
+					sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and gubun='use'"'and isnull(a.YearMethod,'')='회계'"
+					sDef = sDef & " and isnull(bb.acpt,'') in ('Y') "
+Else
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " bb.empCd "
+					sDef = sDef & " ,bb.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as nmKrn "
+					sDef = sDef & " ,a.enter_date "
+					sDef = sDef & " ,a.retire_date "
+					sDef = sDef & " ,a.job ,d.dprCd,d.dprNm,f.smlNm as psfNm,CC.smlNm as acptNm"
+					sDef = sDef & " ,case when holyType in ('A002','A003') then convert(decimal(3,1),convert(decimal(18,1),datediff(DAY, startDt, endDt)+1) / 2) else datediff(day,startDt,endDt)+1 end as cnt "
+					sDef = sDef & " ,'' as cnt1 "
+					sDef = sDef & " ,'' as gubun "
+					sDef = sDef & " ,'' as memo "
+					sDef = sDef & " ,bb.startDt as calcuDate "
+					sDef = sDef & " ,ff.smlNm as hoKind,count(*) over() as tcnt "
+					sDef = sDef & " From vctList bb "
+					sDef = sDef & " Left outer Join tbl_t_baab a on bb.cmpCd=a.cmpCd and bb.empCd=a.empCd "
+					sDef = sDef & " Left Outer Join tbl_m_hada ddd on a.cmpCd = ddd.cmpCd and ddd.lrgCd='holyType' and isnull(bb.holyType,'')=ddd.smlCd"
+					sDef = sDef & " Left Outer Join tbl_m_haac c on a.cmpCd = c.cmpCd and a.fctCd=c.fctCd"
+					sDef = sDef & " Left Outer Join tbl_m_haad d on a.cmpCd = d.cmpCd and a.dprCd=d.dprCd"
+					sDef = sDef & " left outer join tbl_m_hada f on a.cmpCd = f.cmpCd and f.lrgCd='psf' and a.psf=f.smlCd"
+					sDef = sDef & " left outer join tbl_m_hada ff on bb.cmpCd = ff.cmpCd and ff.lrgCd='holyType' and bb.holyType=ff.smlCd"
+					sDef = sDef & " Left Outer Join tbl_m_hada CC On CC.cmpCd = 'Pubc' and bb.acpt = CC.smlCd and CC.lrgCd = 'vctAcpt' "
+					sDef = sDef & " Where bb.cmpCd = '" & cmpCd & "' "
+					sDef = sDef & " and isnull(bb.acpt,'') not in ('Y','R')"' and gType='휴가'" 'and isnull(a.YearMethod,'')='회계'"
+ 					sDef = sDef & " and gType='휴가'" 'and isnull(a.YearMethod,'')='회계'"
+End If
+If onlya005="Y" Then
+	sDef=sDef&" and a.work_state='A005'"
+
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+If anda005="Y" then
+sDef=sDef&" and (a.work_state='A001' or a.work_state='A005')"
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+sDef=sDef&" and a.work_state='A001'"
+End if
+End If
+					If session("idLev")="A003" Then'매니져권한
+					sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+					End If
+					sDef=sDef&" and (bb.startDt between '"&sDate&"' and '"&eDate&"' or bb.endDt between '"&sDate&"' and '"&eDate&"')"
+					If empCd <> "" Then
+						sDef = sDef & " And (a.empCd = '"& empCd &"' or a.nmKrn like '%"&empCd&"%')"
+					End If
+					If dprCd <> "" Then
+						sDef = sDef & " And a.dprCd = '"& dprCd &"'"
+					End If
+					If hoKind<>"" Then
+						sDef = sDef & " And bb.holyType ='"&hoKind&"'"
+					End If
+					sDef=sDef&"order by a.dprCd,a.empCd,bb.startDt "
+					If request.servervariables("remote_addr")=session("ip") then
+					'Response.write sDef
+					'Response.end
+					End if
+					Set Rs = Dbcon.Execute(sDef)
+					vLoop=1
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("tcnt")
+
+
+Do Until Rs.eof
+
+dprCd=Rs("dprCd")
+dprNm=Rs("dprNm")
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+enter_date=Rs("enter_date")
+retire_date=Rs("retire_date")
+calcuDate=Rs("calcuDate")
+psfNm=Rs("psfNm")
+cnt=Rs("cnt")
+
+cnt1=Rs("cnt1")
+hoKind=Rs("hoKind")
+
+memo=Rs("memo")
+gubun=Rs("gubun")
+
+Select Case gubun
+Case "start"
+gubunNm="생성갯수"
+mcnt=mcnt+CDbl(cnt)
+Case "use"
+gubunNm="사용갯수"
+ucnt=ucnt+CDbl(cnt)
+Case "iwol"
+gubunNm="이월갯수"
+Case "extinct"
+gubunNm="소멸갯수"
+Case Else
+gubunNm=""
+End Select
+If cnt1="0" Then
+cnt1=""
+End if
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+'Response.end
+End If
+If CInt(cnt) > 1 then
+	For i=0 To CInt(cnt)-1
+	acptNm=Rs("acptNm")
+	aa="<input type='checkbox' name='chk' value='"&Rs("empCd")&"'>"
+	calcudate1=DateAdd("d",i,calcudate)
+	If empCd="800331" And calcudate1="2024-12-28" Then
+	calcudate1="2024-12-30"
+	End if
+	If empCd="800331" And calcudate1="2024-12-29" Then
+	calcudate1="2024-12-31"
+	End if
+	%>
+
+		[
+						
+						   "<%=aa%>",
+							"<%=empCd%>",
+							"<%=nmKrn%>",
+							"<%=dprCd%>",
+							"<%=dprNm%>",
+							"<%=calcuDate1%>",
+							"<%=hoKind%>",
+							"1",
+							"<%=acptNm%>",
+							"<%=memo%>"
+
+		]<%If tcnt<>vLoop or CInt(cnt)-1<>CInt(i) then%>,<%End if%>
+	<%
+'Response.write "tcnt" & cnt & "vloop" & i & "<br>"
+	Next
+Else
+	acptNm=Rs("acptNm")
+	aa="<input type='checkbox' name='chk' value='"&Rs("empCd")&"'>"
+%>
+
+    [
+					
+					   "<%=aa%>",
+						"<%=empCd%>",
+						"<%=nmKrn%>",
+						"<%=dprCd%>",
+						"<%=dprNm%>",
+						"<%=calcuDate%>",
+						"<%=hoKind%>",
+						"<%=cnt%>",
+						"<%=acptNm%>",
+						"<%=memo%>"
+
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+End if
+					  vLoop = vLoop + 1  
+					  Rs.MoveNext 
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+				'Response.write "tcnt" & tcnt & "vloop" & vLoop & "tcnt" & cnt & "vloop" & i
+%>
+  ]
+
+}

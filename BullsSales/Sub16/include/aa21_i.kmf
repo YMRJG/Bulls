@@ -1,0 +1,213 @@
+<%
+Search_Date = chkRequest(MyIf(Request("Search_Date"),"",Left(Now(),10),Request("Search_Date")),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,"
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="javascript">
+function Row_New() {
+	if(form.empCd.value == "") {
+		alert("사번은 필수선택 항목입니다.");
+		return;
+	}
+
+	if(confirm("신규 입력하시겠습니까?")) {
+		form.Holi_Type.value = "";
+		form.action = "aa21_detail.kmf";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(empCd,Idx) {
+	form.empCd.value = empCd;
+	form.Idx.value = Idx;
+	form.action = "aa21_detail.kmf";
+	form.submit();
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+  $(function() {
+    $( "#Search_Date" ).datepicker({
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	changeMonth: true,   
+	changeYear: true,    
+    showOn: "button",
+    buttonImage: "/images/datepicker.png",
+    buttonImageOnly: true,
+    buttonText: "Select date",
+    });
+  });
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper1">
+	<section class="content-header">
+      <h1>휴가등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">휴가등록</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+				<form name="form" action="aaF21.kmf" method="post">
+				<div class="searchbox">
+				<ul>	
+					<li><span>■ 조회일자</span> <input size="14" class=input_s_40 name="Search_Date" id="Search_Date" value="<%=Search_Date%>" maxlength="10" onkeyup="return Convert_Date(this);" onkeypress="javascript:Check_Enter(this.form,'aaF21.kmf')">&nbsp;</li> 
+					<li><span>■ 사원번호</span> <input size="12" class=input_s_30 name="empCd" value="<%=empCd%>" onkeypress="javascript:Check_Enter(this.form,'aaF21.kmf')">
+								<input size="12" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" readonly>&nbsp;</li> 
+				</ul>
+				</div>
+				<h2 class="page-header">*휴가등록</h2>
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:13%">
+							<col style="width:14%">
+							<col style="width:12%">
+							<col style="width:11%">
+							<col style="width:20%">
+							<col style="width:30%">
+						</colgroup>
+						<thead>
+					 <tr align="center" bgcolor="e4e4e4"> 
+						<th>사번</td>
+						<th>성명</td>
+						<th>시작일자</td>
+						<th> 종료일자</td>
+						<th>휴가구분</td>
+						<th>비고</td>
+					 </tr>
+					 <%
+					 sDef = ""
+					 sDef = sDef & " Select"
+					 sDef = sDef & "			A.Idx,"
+					 sDef = sDef & "			A.empCd,"
+					 sDef = sDef & "			C.nmKrn,"
+					 sDef = sDef & "			A.Holi_From,"
+					 sDef = sDef & "			A.Holi_To,"
+					sDef = sDef & "			A.Holi_Type,"
+					sDef = sDef & "			B.Holi_Name,"
+					sDef = sDef & "			A.Note"
+					 sDef = sDef & " From"
+					 sDef = sDef & "			tbl_t_eacb A"
+					 sDef = sDef & "			Left Outer Join tbl_m_hadb B"
+					 sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+					 sDef = sDef & "		and	A.Holi_Type = B.Holi_Code"
+					 sDef = sDef & "			Left Outer Join tbl_t_baab C"
+					 sDef = sDef & "		On	A.cmpCd = C.cmpCd"
+					 sDef = sDef & "		and	A.empCd = C.empCd"
+					 sDef = sDef & " Where"
+					 sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+					If empCd <> "" Then
+						 sDef = sDef & "	and	A.empCd = '" & empCd & "'"
+					End If
+
+					If Search_Date <> "" and (Len(Search_Date) = 5 Or Len(Search_Date) = 4) Then
+						sDef = sDef & "	and	(A.Holi_From Like '" & Search_Date & "%')"
+					ElseIf Search_Date <> "" and (Len(Search_Date) = 8 Or Len(Search_Date) = 7) Then
+						sDef = sDef & "	and	(A.Holi_From Like '" & Search_Date & "%'"
+						sDef = sDef & "	or	A.Holi_To Like '" & Search_Date & "%')"
+					ElseIf Search_Date <> "" and Len(Search_Date) = 10 Then
+						sDef = sDef & "	and	A.Holi_From <= '" & Search_Date & "'"
+						sDef = sDef & "	and	A.Holi_To >= '" & Search_Date & "'"
+					Else
+						sDef = sDef & " and A.Holi_From = ''"
+					End If
+
+
+					 Set Rs = Dbcon.Execute (sDef)
+					 
+					If Not(Rs.EOF or Rs.BOF) Then
+						While Not Rs.EOF
+					 %>
+					 <tr bgcolor="ffffff" onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("empCd")%>','<%=Rs("Idx")%>');"> 
+						<td class="text-center"><%=Rs("empCd")%></td>
+						<td class="text-center"><%=Rs("nmKrn")%></td>
+						<td class="text-center"><%=Rs("Holi_From")%></td>
+						<td class="text-center"><%=Rs("Holi_To")%></td>
+						<td class="text-center"><%=Rs("Holi_Name")%></td>
+						<td class="text-center"><%=Rs("Note")%></td>
+					 </tr>
+					 <%
+							Rs.MoveNext
+						Wend
+
+					End If
+					Set Rs = Nothing
+					 %>
+					 </table>
+				</div>
+					<input type="hidden" name="Holi_Type" value=""><input type="hidden" name="Idx" value="">
+							<%If Display_Yn="Y" then%>
+							<div class="list_header mt20">
+								<span class="pull-right">
+									<button type="submit" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New()<% Else %>#<% End If %>;">신규</button>
+								</span>   
+							</div>
+							<%End if%>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>

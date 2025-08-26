@@ -1,0 +1,29 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+
+store=request("store")
+
+sDef=""
+sDef=sDef&" select a.smlCd,a.smlNm "
+sDef=sDef&" from tbl_m_hada a "
+sDef=sDef&" where a.cmpCd='"&session("cmpCd")&"' and a.lrgCd='store' and a.smlCd='"&store&"'"
+
+Set Rs = Dbcon.execute(sDef)
+ResultType=""
+if Not(rs.eof And Rs.bof) Then
+	smlNm=Rs("smlNm")
+	ResultType="Y"
+	'ResultMessage=rs("smlNm") & " 입니다."
+else
+	smlNm=""
+	ResultType="X"
+	ResultMessage="자료확인요망"
+End if
+
+Rs.close
+Set Rs = nothing
+
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>","ResultData":"<%=smlNm%>"}

@@ -1,0 +1,156 @@
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+      <!-- Sidebar user panel -->
+      <!--<div class="user-panel">
+        <div class="pull-left image">
+          <img src="/img/logo_unique.png" class="img-circle" alt="User Image">
+        </div>
+        <div class="pull-left info">
+          <p>싸인띵동</p>
+        </div>
+      </div>-->
+      <!-- search form -->
+        <div class="form-group">
+			<form name="form1" action="/company_Ok.exp?userLev=<%=Session("userLev")%>&userId=<%=Session("userId")%>&userYn=<%=Session("userYn")%>" Method="post">
+			<input type="hidden" name="TargetURL">
+			<select Name = "cmpCd"  class="form-control" onChange="javascript:form1.submit();">
+						<%
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & "			 A.cmpCd		"
+							sDef = sDef & "			,A.Type_DB		"
+							sDef = sDef & "			,A.cmpNm		"
+							sDef = sDef & " 		,ISNULL(B.fctCd,'')		AS fctCd	"
+							sDef = sDef & " 		,ISNULL(B.fctNm,'')		AS fctNm	"
+							'sDef = sDef & " 		,ISNULL(B.userEmail,'')	AS userEmail	"
+							sDef = sDef & " From "
+							sDef = sDef & "						tbl_m_haab A			"
+							sDef = sDef & " LEFT OUTER JOIN		tbl_m_haac B			"
+							sDef = sDef & "			ON	A.cmpCd = B.cmpCd"
+							sDef = sDef & " Where 1=1"
+							sDef = sDef & "	AND	B.fctCd = '" & Left(Session("empCd"),4) & "'	"
+							sDef = sDef & "	AND	A.cmpCd = '"&cmpCd&"'	"
+							
+							Set Rs1 = Dbcon.Execute(sDef)
+
+							If Rs1.BOF or Rs1.EOF Then
+							%>
+							<option value="">해당사업장없음</option>
+							<%
+							Else
+
+							'Session("userNm") = Rs1("userNm")
+							'Session("userEmail") = Rs1("userEmail")
+
+								While Not Rs1.EOF
+							%>
+								<option value="<%=Rs1("fctCd")%>" <%If cmpCd=Rs1("fctCd") then%>selected<%End if%>><% Response.Write "[" & Rs1("fctCd") & "]" & Rs1("fctNm")%></option>
+							<%
+									Rs1.MoveNext
+								Wend
+							End If
+							Rs1.close
+							Set Rs1 = nothing
+						%>									
+						</select>
+			</form>
+        </div>
+      <!-- /.search form -->
+      <!-- sidebar menu: : style can be found in sidebar.less -->
+     <ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+        <li class="treeview active">
+          <a href="#">
+            <i class="fa fa-handshake-o fa-fx"></i> <span>전자근로계약</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub01/contract_list.exp?gubun=New"><i class="fa fa-circle-o"></i> 신규계약서</a></li>
+            <li><a href="/Sub01/contract_list.exp?gubun=Old"><i class="fa fa-circle-o"></i> 계약완료건</a></li>
+            <li><a href="/Sub01/attach_list.exp"><i class="fa fa-circle-o"></i> 첨부파일</a></li>
+          </ul>
+        </li>
+		<%If cmpCd="C007" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-files-o fa-fx"></i>
+            <span>제증명서</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub02/aa20.exp"><i class="fa fa-circle-o"></i> 제증명서신청 및 출력</a></li>
+           <!-- <li><a href="/Sub02/aa20_print.exp"><i class="fa fa-circle-o"></i> 제증명출력</a></li>-->
+          </ul>
+        </li>
+		<%End if%>
+		<%If cmpCd="C008" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-check-square-o fa-fx"></i>
+            <span>신청서제출</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub03/aa31.exp"><i class="fa fa-circle-o"></i> 휴가신청서제출</a></li>
+            <li><a href="/Sub03/aa30.exp"><i class="fa fa-circle-o"></i> 사직서제출</a></li>
+           <!-- <li><a href="/Sub02/aa20_print.exp"><i class="fa fa-circle-o"></i> 제증명출력</a></li>-->
+          </ul>
+        </li>
+		<%End if%>
+		<%If cmpCd="C009" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-check-square-o fa-fx"></i>
+            <span>신청서제출</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub03/aa30_c009.exp"><i class="fa fa-circle-o"></i> 사직서제출</a></li>
+           <!-- <li><a href="/Sub02/aa20_print.exp"><i class="fa fa-circle-o"></i> 제증명출력</a></li>-->
+          </ul>
+        </li>
+		<%End if%>
+		<%If cmpCd="U001" Or  cmpCd="C0091" then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-clock-o fa-fx"></i>
+            <span>근태체크</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub04/aa10.exp"><i class="fa fa-circle-o"></i> 출퇴근체크</a></li>
+            <li><a href="/Sub04/aa10_list.exp"><i class="fa fa-circle-o"></i> 출퇴근List</a></li>
+          </ul>
+        </li>
+		<%End if%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>
+            <span>마이페이지</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li><a href="/Sub99/aa10.exp"><i class="fa fa-circle-o"></i> 기본사항</a></li>
+            <li><a href="/Sub99/aa20.exp"><i class="fa fa-circle-o"></i> 비밀번호변경</a></li>
+            <li><a href="/Sub99/Logout.exp"><i class="fa fa-circle-o"></i> 로그아웃</a></li>
+          </ul>
+        </li>
+
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

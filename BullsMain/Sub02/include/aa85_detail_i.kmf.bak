@@ -1,0 +1,714 @@
+<%
+	dprCd = request("dprCd")
+	empCd = request("empCd")
+'Response.write "aa" & bonsa
+	nmKrn = request("nmKrn")
+	popYn = Request("popYn")
+sqnNmb="A001"
+prvYymm=request("prvYymm")
+If prvYymm="" Then
+prvYymm=Left(dateadd("m",-1,Date()),7)
+End If
+'시작일과 종료일 구하기
+'불스원 이번달21~다음달20
+'휘슬러 이번달01~말일
+
+befYymm = Left(dateadd("m",-1,prvYymm),7)
+'Response.write "aaaa" & befYymm
+sDef=""
+sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&befYymm&"') "
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+lastday=Right(Rs(0),2)
+End If
+Rs.close
+Set Rs = Nothing
+If session("fctCd")="A001" Or session("fctCd")="A004" then
+startDt=befYymm & "-21"
+endDt=prvYymm & "-20"
+Else
+startDt=prvYymm & "-01"
+endDt=prvYymm & "-" & lastday
+End if
+
+%>
+<script language="javascript">
+
+	$(function(){//전체선택 체크박스 클릭 
+		$("#allchk").click(function() {
+			//만약 전체 선택 체크박스가 체크된상태일경우 
+			if($("#allchk").prop("checked")) {//해당화면에 전체 checkbox들을 체크해준다 
+			$("input[type=checkbox]").prop("checked",true);// 전체선택 체크박스가 해제된 경우 
+			} else {//해당화면에 모든 checkbox들의 체크를해제시킨다.
+			$("input[type=checkbox]").prop("checked",false);
+		}
+		});
+	});
+
+	function chkchk(val,val1) {
+	//alert(val);
+		if (val.length > 0)
+		{
+				$('#chk'+val1).attr("checked", true);
+
+		}
+		if (val == 0)
+		{
+				$('#chk'+val1).attr("checked", false);
+		}
+
+	}
+
+	function ChgToday(){
+		form.action="aa85.kmf";
+		form.submit();
+	}
+
+	function golist(a){
+		location.href="absnAndTrdn_regi.html?empCd="+a+"&wrkToday=<%=wrkToday%>";
+	}
+
+	function gomap(a,b,c,d){
+		location.href="absnAndTrdn_map.html?cmpCd="+a+"&empCd="+b+"&wrkToday="+c+"&process="+d;
+	}
+	function goPage(url){
+		form.action = url;
+		form.submit();
+		return;
+	}
+
+function goClear(url) {
+	form.empCd.value="";
+	form.nmKrn.value="";
+	form.action=url;
+	form.submit();
+}
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+ function goAllFinish(val){
+	 if (val=="Y")
+	 {
+		 var msg = "급여마감 하시겠습니까?";
+	 } else {
+		 var msg = "급여마감 취소 하시겠습니까?";
+	 }
+	 if (confirm(msg)==true)
+	 {
+		document.form.finishYn.value=val;
+		document.form.action="aa61_finish.kmf"
+		document.form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+ function goFinish(val){
+	 if ($("input:checkbox[name='chk']").is(":checked")==false)
+	{
+		alert("적어도 한개는 체크가 되어야 합니다.");
+			return false;
+	}
+if ($("#workPatten").val()=='')
+{
+	alert('근무상태는 필수사항 입니다.');
+	//break;
+	return false;
+}
+	 if (val=="Y")
+	 {
+		 var msg = "급여 선택마감 하시겠습니까?";
+	 } else {
+		 var msg = "급여마감 취소 하시겠습니까?";
+	 }
+	 if (confirm(msg)==true)
+	 {
+		document.form.finishYn.value=val;
+		document.form.action="aa61_finish_indi.kmf"
+		document.form.submit();
+		return;
+	 }else{
+		 return;
+	 }
+ }
+function popUp(){
+	var popUrl = "../include/empPop.html"
+	var popOption = "width=400px, height=600px, resizable=no, scrollbars=no,status=no;";
+		window.open(popUrl,"",popOption);
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#wrkToday" ).datepicker({
+	  format: "yyyy-mm-dd",
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	<%if wrkToday ="" then%>
+    setDatepickerToday($( "#wrkToday" ));
+	<%end if%>
+
+	$( "#wrkToday1" ).datepicker({
+	  format: "yyyy-mm-dd",
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+});
+
+function down_1() {
+//alert("작업완료.테스트 중입니다.");
+//return;
+	if (confirm("근태리스트를 다운로드 하시겠습니까?"))
+	{
+		form.action="aa61_excel_ok.kmf";
+		form.submit();
+	}
+}
+
+ function fnchangeDept() {
+
+		form.action = "aa85.kmf";
+		form.submit();
+		return;
+	}
+
+	$( function() {
+
+    $( "#FromDate" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+	$( "#ToDate" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+});
+
+</script>
+<style>
+
+.left_side1::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side1::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side1::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+@keyframes blink-effect {
+  50% {
+    opacity: 0;
+  }
+}
+
+.blink {
+  animation: blink-effect 3s step-end infinite; 
+</style>
+<div class="content-wrapper">
+
+
+	<section class="content-header">
+      <h1>급여관리<%=empCd%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">급여관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+				<div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Item_sqnNmb,"
+	sDef = sDef & "			item_Name"
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_m_habb "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "		and sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & "		and manager_check = 'Y'"
+	sDef = sDef & " Order By"
+	sDef = sDef & "			Item_sqnNmb"
+'Response.write sDef 	
+	Set Rs = Dbcon.Execute(sDef)
+			
+	ReDim prv_Name_Array(30)
+	ReDim prv_Seq_Array(30)
+	ReDim prvAmt(30)
+
+	For i = 1 To 30
+		If Not(Rs.EOF or Rs.BOF) Then
+			prv_Name_Array(i) = Rs("item_Name")
+			prv_Seq_Array(i) = Rs("Item_sqnNmb")
+			Rs.MoveNext
+		Else
+			prv_Name_Array(i) = ""
+			prv_Seq_Array(i) = ""
+		End If
+	Next
+		
+	Set Rs = Nothing
+	
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			Count(item_Name)			as prv_Count"
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_habb"
+	sDef = sDef & "	Where "
+	sDef = sDef & " 		cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and	sqnNmb = '" & sqnNmb & "'"
+	sDef = sDef & " 	and	manager_check = 'Y'"
+	
+	Set Rs1 = Dbcon.Execute(sDef)
+	
+		prv_Count = Rs1("prv_Count")
+		
+	Set Rs1 = Nothing
+If prv_Count > 0 then
+	colcnt= CDbl(49 / prv_Count)
+Else
+colcnt=0
+End if
+
+%>				
+				<form name='form' id='form' action = "aa85.kmf" method = 'post'>
+				<input type="hidden" name="popYn" value="<%=popYn%>"/>
+				<input type="hidden" name="finishYn" value="<%=finishYn%>"/>
+				<input type="hidden" name="fctCd" value="<%=fctCd%>">
+				<input type="hidden" name="dprCd" value="<%=dprCd%>">
+
+				<div class="searchbox">
+					<ul>
+						<li>
+							<span>■ 기준년월</span> <input size="12" class=input_s_25 name="prvYymm" id="prvYymm" value="<%=prvYymm%>" maxlength="7" onkeyup="return Convert_Yymm(this);" onkeypress="javascript:Check_Enter(this.form,'aa85.kmf')">&nbsp;<input type="button" id="btn_prvYymm" value="" />
+							<button type="submit" class="btn btn-info"  onclick='javascript:ChgToday();'>조회</button> <button type="submit" class="btn btn-default"  onclick="javascript:goClear('aa85.kmf');">초기화</button><!--<button type="button" class="btn btn-primary"   onclick="javascript:down_1();">엑셀다운로드</button>-->
+						</li> 
+					</ul>
+				</div>
+				<br>	
+				<div class="list_header mt20">
+					<ul>
+						<li>
+							급여대상자 : <%=tcnt%>
+						</li>	
+					</ul>
+					<span></span>	
+				</div>
+				<div class="tb_list">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:5%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:6%">
+						<col style="width:8%">
+						<%For i=1 To prv_Count%>
+						<col style="width:<%=colcnt%>%">
+						<%Next%>
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+					</colgroup>
+					<thead>
+						<tr>
+							<th><input type="checkbox" name="allchk" id="allchk"></th>
+							<th>고객사</th>
+							<th>부서명</th>
+							<th>사원번호</th>
+							<th>성명</th>
+							<%For i=1 To prv_Count%>
+					 <%If prv_Name_Array(i)<>"" then%><th><%=prv_Name_Array(i)%></td><%End if%>
+							<%Next%>
+
+							<th>경비합계</th>
+							<th>마감상태</th>
+						</tr>
+					</thead>
+					</table>
+				</div>
+				<div class="tb_list left_side1" style="height:50%;overflow:scroll;">
+					<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:5%">
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:6%">
+						<col style="width:8%">
+						<%For i=1 To prv_Count%>
+						<col style="width:<%=colcnt%>%">
+						<%Next%>
+						<col style="width:8%">
+						<col style="width:8%">
+						<col style="width:8%">
+					</colgroup>
+					<tbody>
+				<%
+
+					sDef = ""
+					sDef = sDef & " Select "
+					sDef = sDef & " a.empCd	as	empCd "
+					sDef = sDef & " ,a.cmpCd as cmpCd "
+					sDef = sDef & " ,a.nmKrn as nmKrn "
+					sDef = sDef & " ,a.enter_date "
+					sDef = sDef & " ,a.job "
+					sDef = sDef & " ,d.fctNm as	fctNm "
+					sDef = sDef & " ,isnull(AA.nmKrn,'') as manager1 "
+					sDef = sDef & " ,f.dprNm as		dprNm "
+					sDef = sDef & " From tbl_t_baab a "
+					sDef = sDef & " Left Outer Join tbl_t_baab aa on a.cmpCd = aa.cmpCd and a.manager1=aa.empCd"
+					sDef = sDef & " Left Outer Join tbl_m_haab b on a.cmpCd = b.cmpCd "
+					sDef = sDef & " Left Outer Join tbl_m_haac d on a.cmpCd = d.cmpCd and a.fctCd=d.fctCd"
+					sDef = sDef & " Left Outer Join tbl_m_haad f on a.cmpCd = f.cmpCd and a.dprCd=f.dprCd"
+					sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and (a.work_state='A001' or left(isnull(A.retire_date,''),7) >='"&prvYymm&"') "
+
+					
+					sDef = sDef & " and A.dprCd='"&dprCd&"'"
+
+
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End if					
+					Set Rs = Dbcon.Execute(sDef)
+					
+
+						If Rs.EOF and Rs.BOF Then
+						%>
+						<tr>
+							<td class="text-center" colspan="40">자료가 없습니다.</td>
+						</tr>
+						<% 
+						Else
+
+						finishYn="Y"'Rs("finishYn")
+						vLoop=1
+indiYn=""
+vLoop=1
+Do until Rs.EOF
+						
+
+manager1=Rs("manager1")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			A.prvAmt1,	A.prvAmt2,	A.prvAmt3,	A.prvAmt4,	A.prvAmt5,"
+sDef = sDef & "			A.prvAmt6,	A.prvAmt7,	A.prvAmt8,	A.prvAmt9,	A.prvAmt10,"
+sDef = sDef & "			A.prvAmt11,	A.prvAmt12,	A.prvAmt13,	A.prvAmt14,	A.prvAmt15,"
+sDef = sDef & "			IsNull(A.prvAmt16, 0),	A.prvAmt17,	A.prvAmt18,	A.prvAmt19,	A.prvAmt20,"
+sDef = sDef & "			A.prvAmt21,	A.prvAmt22,	A.prvAmt23,	A.prvAmt24,	A.prvAmt25,"
+sDef = sDef & "			A.prvAmt26,	A.prvAmt27,	A.prvAmt28,	A.prvAmt29,	A.prvAmt30,"
+'sDef = sDef & "			A.deduAmt1,	A.deduAmt2,	A.deduAmt3,	A.deduAmt4,	A.deduAmt5,"
+'sDef = sDef & "			A.deduAmt6,	A.deduAmt7,	A.deduAmt8,	A.deduAmt9,	A.deduAmt10,"
+'sDef = sDef & "			A.deduAmt11,	A.deduAmt12,	A.deduAmt13,	A.deduAmt14,	A.deduAmt15,"
+'sDef = sDef & "			A.deduAmt16,	A.deduAmt17,	A.deduAmt18,	A.deduAmt19,	A.deduAmt20,"
+'sDef = sDef & "			A.deduAmt21,	A.deduAmt22,	A.deduAmt23,	A.deduAmt24,	A.deduAmt25,"
+'sDef = sDef & "			A.deduAmt26,	A.deduAmt27,	A.deduAmt28,	A.deduAmt29,	A.deduAmt30,"
+sDef = sDef & "			A.Etc_TF_Amt,	A.Ngt_Wrk_TF_Amt,A.Frgn_TF_Amt,	A.No_Pay_Amt,	IsNull(A.No_Stan_Amt,0)		as No_Stan_Amt,	IsNull(A.NO_RETURN_TF_AMT,0)	as NO_RETURN_TF_AMT,"
+sDef = sDef & "			IsNull(A.UpBring_Tf_Amt,0)		as UpBring_Tf_Amt ,"
+sDef = sDef & "			IsNull(A.Rd_Tf_Amt,0)		as Rd_Tf_Amt ,"
+sDef = sDef & "			IsNull(A.SCHOOL_TF_AMT,0)		as SCHOOL_TF_AMT ,"
+sDef = sDef & "			IsNull(A.FOOD_TF_AMT,0)		as FOOD_TF_AMT ,"
+sDef = sDef & "			IsNull(A.prv_Detail,'')		as prv_Detail,"
+sDef = sDef & "			IsNull(A.dedu_Detail,'')		as dedu_Detail, "
+sDef = sDef & "			IsNull(A.finishYn,'')		as finishYn"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_cbaf A"
+sDef = sDef & " Where "
+sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+sDef = sDef & "		and A.prvYymm = '" & prvYymm & "'"
+sDef = sDef & "   	and A.sqnNmb = '" & sqnNmb & "'"
+sDef = sDef & "   	and A.empCd = '" & Rs("empCd") & "'"
+'sDef = sDef & "   	and b.fctCd = '" & session("fctCd") & "'"
+
+'Response.write sDef
+
+Set eRs = Dbcon.Execute(sDef)
+If Not(eRs.eof And eRs.bof) Then
+
+fYn=eRs("finishYn")
+If fYn="Y" Then
+	indiYn="Y"
+End If
+
+For i=1 To prv_Count
+	If eRs("prvAmt"&prv_Seq_Array(i))="1" Then
+	prvAmt(i)=0
+	else
+	prvAmt(i)=eRs("prvAmt"&prv_Seq_Array(i))
+End if
+Next
+Else
+For i=1 To prv_Count
+prvAmt(i)=0
+Next
+End if
+
+eRs.close
+
+'경비합계 가져오기
+sDef = ""
+sDef = sDef & " SELECT  cmpCd, empCd "
+sDef = sDef & " , sum(isnull(oilAmt,0)+isnull(feeAmt1,0)+isnull(feeAmt2,0)+isnull(feeAmt3,0)+isnull(feeAmt4,0) "
+sDef = sDef & " +isnull(feeAmt5,0)+isnull(feeAmt6,0)+isnull(feeAmt7,0)+isnull(feeAmt8,0)+isnull(feeAmt9,0)+isnull(feeAmt10,0)) as feeAmt "
+sDef = sDef & " FROM     tbl_t_fee "
+sDef = sDef & " WHERE  cmpCd='"&cmpcd&"' and (empCd = '"&Rs("empCd")&"') AND (feeDate between '" & startDt & "' and '" & endDt & "') "
+sDef = sDef & " group by cmpCd,empCd "
+
+Set Rs1 = Dbcon.Execute(sDef)
+If Not(Rs1.eof And Rs1.bof) then
+	feeAmt = Rs1("feeAmt")
+Else
+feeAmt=0
+End if
+Set Rs1 = Nothing
+
+
+				%>
+
+
+							<tr <%If fYn="Y" then%>style="background-color:#e4e4e4;"<%End if%>>
+							<td><input type='hidden' name ='empCd1' value="<%=Rs("empCd")%>"/><input type='checkbox' name ='chk' id='chk<%=vLoop%>' value="<%=Rs("empCd")%>"/></td>
+							<td><%=Rs("fctNm")%></td>
+							<td><%=Rs("dprNm")%><br>(<%=manager1%>)</td>
+							<td ><a href="aaF60.kmf?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&prvYymm=<%=prvYymm%>"><%=Rs("empCd")%></a></td>
+							<td ><%=Rs("nmKrn")%></td>
+							<%
+							For i=1 To prv_Count
+							'If isnull(prvAmt(i)) Or prvAmt(i) = "" Then
+							'prvAmt=""
+							'else
+							'prvAmt=FormatNumber(prvAmt(i),0)
+							'End if
+							%>
+					 <%If prv_Name_Array(i)<>"" then%><th><%If fYn="Y" then%><%=FormatNumber(prvAmt(i),0)%><%else%><input type="text" name="prvAmt<%=prv_Seq_Array(i)%>" id="imsiAmt<%=i%>" class="form-control" value="<%=prvAmt(i)%>"  onkeyup='chkchk(this.value,<%=vLoop%>);' onFocus="this.select();"><%End if%></td><%End if%>
+							<%Next%>
+
+							<td><a href="/Sub06/aaF62.kmf?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&prvYymm=<%=prvYymm%>"><%=formatNumber(feeAmt,0)%></a></td>
+							<td><%=fYn%></td>
+						</tr>
+
+				<%
+		
+		Rs.MoveNext
+		vLoop = vLoop + 1
+
+	Loop
+End If
+
+Rs.Close
+Set Rs = Nothing
+				%>
+					</tbody>
+					</table>
+					</form>
+				</div> 
+						<div class="box-footer" align="right">	 
+								<button type="button" class="btn btn-defalult" onclick="javascript:goPage('aa85.kmf');">이전화면</button>
+						</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+ <script type="text/javascript">
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn").click(function(){ 
+
+
+
+	process=$('#process').val('Save');
+
+	if ($("input:checkbox[name='chk']").is(":checked")==false)
+	{
+		alert("적어도 한개는 체크가 되어야 합니다.");
+			return false;
+	}
+
+if ($('#prvYymm').val()=='')
+{
+	alert('기준년월은 필수사항 입니다.');
+	//break;
+	return false;
+}
+
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+			var rowData = new Array();
+			var tdArr = new Array();
+			var checkbox = $("input[name=chk]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				var imsiAmt1 = tr.children().find($("[id^='imsiAmt1']")).val();
+				var imsiAmt2 = tr.children().find($("[id^='imsiAmt2']")).val();
+				var imsiAmt3 = tr.children().find($("[id^='imsiAmt3']")).val();
+				var imsiAmt4 = tr.children().find($("[id^='imsiAmt4']")).val();
+				var imsiAmt5 = tr.children().find($("[id^='imsiAmt5']")).val();
+				var imsiAmt6 = tr.children().find($("[id^='imsiAmt6']")).val();
+				var imsiAmt7 = tr.children().find($("[id^='imsiAmt7']")).val();
+				var imsiAmt8 = tr.children().find($("[id^='imsiAmt8']")).val();
+				var imsiAmt9 = tr.children().find($("[id^='imsiAmt9']")).val();
+				var imsiAmt10 = tr.children().find($("[id^='imsiAmt10']")).val();//일단 10개까지만
+				var empCd = tr.children().find($("[id^='chk']")).val();
+				//alert(exmCd);
+				// 체크된 row의 모든 값을 배열에 담는다.
+				rowData.push(tr.text());
+
+				
+				// 가져온 값을 배열에 담는다.
+				tdArr.push("#");
+				tdArr.push(empCd);
+				tdArr.push(imsiAmt1);
+				tdArr.push(imsiAmt2);
+				tdArr.push(imsiAmt3);
+				tdArr.push(imsiAmt4);
+				tdArr.push(imsiAmt5);
+				tdArr.push(imsiAmt6);
+				tdArr.push(imsiAmt7);
+				tdArr.push(imsiAmt8);
+				tdArr.push(imsiAmt9);
+				tdArr.push(imsiAmt10);
+				$('#tdArr').val(tdArr);
+				
+				console.log("rowData:"+rowData);
+				console.log("tdArr:"+tdArr);
+			});
+
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+//######################################################################################################################
+
+
+
+	$("#form").attr("action","aa61_ok.kmf");
+	form.submit();
+});
+
+	function goMap(lati,longi){
+
+	   //var param = $("form[name=form]").serialize();
+	   param="latitude="+lati+"&longitude="+longi;
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/common_Files/mapView.html",
+			data : param,
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#mapContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+
+	  
+
+	}
+
+</script>

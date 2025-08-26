@@ -1,0 +1,328 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+hosCd=request("hosCd")
+idx=request("idx")
+docid=request("docid")
+docno=request("docno")
+%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>title</title>
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+</head>
+<body>
+<form name="form" method="POST">
+<input type="hidden" name="process" id="process" value="Save">
+<input type="hidden" name="hosCd" value="<%=hosCd%>">
+<input type="hidden" name="idx" id="idx" value="<%=idx%>">
+<input type="hidden" name="docid" id="docid" value="<%=docid%>">
+<input type="hidden" name="docno" id="docno" value="<%=docno%>">
+<!-- 서명 공간 -->
+<div style="width:280px; height:300px;">
+	<canvas id="canvas" style="border:1px solid black"></canvas>
+</div>
+<div>
+<!-- 저장 버튼 -->
+<button type="button" id="make_add_save">DB에 저장</button> <button type="button" id="signClear">다시하기</button>
+</div>
+</form>
+<!-- canvas이미지 포함 폼전송 -->
+<script src="/js/html2canvas.js"></script>
+<!--@*IE에서 promise 사용하기*@   -->
+<script type="text/javascript" src="/js/es6-promise.min.js"></script>
+<script type="text/javascript" src="/js/es6-promise.auto.min.js"></script>
+
+<script src="/js/canvas_ymrjg.js"></script>
+</body>
+</html>
+
+
+<script type="text/javascript">
+ <!--
+	// canvas 이미지 전역변수
+var comimg;
+var comimg2;
+
+$( document ).ready(function() {   
+  $( "#make_add_save").click(function( event ) {
+			event.preventDefault();
+			
+			Fn_Save_Data();	 
+
+		});
+  $( "#signClear").click(function( event ) {
+	 
+			event.preventDefault();
+			clearCanvas();
+		});
+});
+
+	function clearCanvas()
+	{
+		// canvas
+		var cnvs = document.getElementById('canvas');
+		// context
+		var ctx = canvas.getContext('2d');
+
+		// 픽셀 정리
+		ctx.clearRect(0, 0, cnvs.width, cnvs.height);
+		// 컨텍스트 리셋
+		ctx.beginPath();
+	}
+
+	function Fn_Save_Data(){
+
+		var save_canvas_img_data ;
+		var save_canvas_img_data2 ;
+
+		//html2canvas() 
+		//{
+			var frm = document.form;
+			
+			if (!confirm("저장하시겠습니까?")) {
+				return;
+			}
+
+			save_canvas_img_data = canvas.toDataURL();
+
+//alert(save_canvas_img_data);
+			 //var blob = dataURItoBlob(save_canvas_img_data);
+//alert(blob);
+
+			if (save_canvas_img_data == null)
+			{
+				save_canvas_img_data = "";
+			}else{
+				save_canvas_img_data = save_canvas_img_data.replace('data:image/png;base64,','');
+			}
+		
+
+
+			$('#save').attr('disabled',true);
+
+			$.ajax({
+				url: "canvas_ok.kmf",  //저장프로세스페이지
+				method: "POST",
+				//contentType: "application/x-www-form-urlencoded; charset=UTF-8",
+				dataType: 'text',
+				data: {
+							process : frm.process.value,
+							hosCd : frm.hosCd.value,
+							idx : frm.idx.value,
+							docid : frm.docid.value,
+							docno : frm.docno.value,
+							pic1 : save_canvas_img_data
+						},
+				success: function(data){
+					console.log('data --> ' + data);
+					alert("서명을 저장했습니다.");
+					parent.document.form.submit();
+				},
+				error: function(data){
+					//console.log('data --> ' + data);
+					alert("오류가 발생하였습니다./n 다시 로그인해 후 시도해주세요 주세요.");
+					$('#save').attr('disabled',false);
+				}
+			});
+		//}
+
+	}
+
+
+	// ie promise 오류 방지
+	const param = true;
+	const promise1 = new Promise(function(resolve,reject){  // true, false
+		if(param){
+			resolve("첫 번째 작업 성공");
+
+			//$.get('url 주소/products/1', function (response) {
+			//    // 데이터를 받으면 resolve() 호출
+			//    resolve(response);
+			//});
+		}
+		else{                
+			reject(new Error("실패1"));
+		}
+	});
+	const promise2 = new Promise(function(resolve,reject){
+		if(param){
+			setTimeout(function () { resolve("두 번째 작업 성공") }, 5000);
+		}
+		else{
+			reject("실패2");
+		}
+	});
+	const promise3 = new Promise(function(resolve,reject){
+		if (param) {                
+			resolve("세 번째 작업 성공");
+			
+		}
+		else{
+			reject("실패3");
+		}
+	});
+	Promise.all([promise1, promise2, promise3])
+		.then(function (values) {
+			console.log("순서대로 실행하며 모든 작업이 완료하면~",values);
+		})
+		.catch(function (error) {
+			console.log(error);
+		});
+
+//<!-- canvas이미지 포함 폼전송 -->
+
+
+//<!-- 이미지 사이즈 조정 HTML5/Canvas -->
+
+var fileReader = new FileReader();
+var fileReader2 = new FileReader();
+var filterType = /^(?:image\/bmp|image\/cis\-cod|image\/gif|image\/ief|image\/jpeg|image\/jpeg|image\/jpeg|image\/pipeg|image\/png|image\/svg\+xml|image\/tiff|image\/x\-cmu\-raster|image\/x\-cmx|image\/x\-icon|image\/x\-portable\-anymap|image\/x\-portable\-bitmap|image\/x\-portable\-graymap|image\/x\-portable\-pixmap|image\/x\-rgb|image\/x\-xbitmap|image\/x\-xpixmap|image\/x\-xwindowdump)$/i;
+
+fileReader.onload = function (event) {
+  var image = new Image();
+  
+  image.onload=function(){
+      //document.getElementById("original-Img").src=image.src;
+      var canvas=document.createElement("canvas");
+      var context=canvas.getContext("2d");
+
+      canvas.width=200;
+      canvas.height=112.5;
+      context.drawImage(image,
+          0,
+          0,
+          image.width,
+          image.height,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+      );
+      comimg = canvas.toDataURL("image/png");
+	 // alert(comimg);
+      document.getElementById("pic1_view").src = comimg;
+  }
+  image.src=event.target.result;
+};
+
+fileReader2.onload = function (event) {
+  var image = new Image();
+  
+  image.onload=function(){
+      //document.getElementById("original-Img").src=image.src;
+      var canvas=document.createElement("canvas");
+      var context=canvas.getContext("2d");
+
+      canvas.width=200;
+      canvas.height=112.5;
+      context.drawImage(image,
+          0,
+          0,
+          image.width,
+          image.height,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+      );
+      comimg2 = canvas.toDataURL("image/png");
+      document.getElementById("pic2_view").src = comimg2;
+  }
+  image.src=event.target.result;
+};
+
+var loadImageFile = function () {
+	var uid = "pic1";
+  var uploadImage = document.getElementById(uid);
+  //alert(uploadImage.files.length);
+  //check and retuns the length of uploded file.
+  if (uploadImage.files.length === 0) { 
+    return; 
+  }
+  
+  //Is Used for validate a valid file.
+  var uploadFile = document.getElementById(uid).files[0];
+  if (!filterType.test(uploadFile.type)) {
+    alert("Please select a valid image."); 
+    return;
+  }
+  
+  fileReader.readAsDataURL(uploadFile);
+}
+
+var loadImageFile2 = function () {
+	var uid = "pic2";
+  var uploadImage = document.getElementById(uid);
+  
+  //check and retuns the length of uploded file.
+  if (uploadImage.files.length === 0) { 
+    return; 
+  }
+  
+  //Is Used for validate a valid file.
+  var uploadFile = document.getElementById(uid).files[0];
+  if (!filterType.test(uploadFile.type)) {
+    alert("Please select a valid image."); 
+    return;
+  }
+  
+  fileReader2.readAsDataURL(uploadFile);
+}
+
+function b64toBlob(b64Data, contentType, sliceSize) {
+
+	if( b64Data == "" || b64Data == undefined ) return null;
+
+
+
+	contentType = contentType || '';
+
+	sliceSize = sliceSize || 512;
+
+
+
+	var byteCharacters = atob(b64Data);
+
+	var byteArrays = [];
+
+	for (var offset = 0; offset < byteCharacters.length; offset += sliceSize) {
+
+		var slice = byteCharacters.slice(offset, offset + sliceSize);
+
+		var byteNumbers = new Array(slice.length);
+
+		for (var i = 0; i < slice.length; i++) {
+
+		    byteNumbers[i] = slice.charCodeAt(i);
+
+		}
+
+		var byteArray = new Uint8Array(byteNumbers);
+
+		byteArrays.push(byteArray);
+
+	}
+
+	var blob = new Blob(byteArrays, {type: contentType});
+
+	return blob;
+
+}
+function dataURItoBlob(dataURI)
+{
+    var byteString = atob(dataURI.split(',')[1]);
+    var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]
+    var ab = new ArrayBuffer(byteString.length);
+    var ia = new Uint8Array(ab);
+    for (var i = 0; i < byteString.length; i++)
+    {
+        ia[i] = byteString.charCodeAt(i);
+    }
+
+    var bb = new Blob([ab], { "type": mimeString });
+    return bb;
+}
+</script>

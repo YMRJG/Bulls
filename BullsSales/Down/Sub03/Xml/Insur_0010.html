@@ -1,0 +1,573 @@
+<!--#include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/Function/sysPubFunction.html" -->
+<!--#include virtual="/Common_Files/sysCommonLogic.html" -->
+<%
+'/********************** 성명 검색 시작 **********************/
+
+If Emp_No <> "" and K_Name = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		K_Name "
+	sDef = sDef & " From "
+	sDef = sDef & " 		TB1001 "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		Com_Code = '"& Com_Code &"'"
+	sDef = sDef & " 	And Emp_No = '"& Emp_No &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		K_Name = Rs("K_Name")
+	Else
+		K_Name = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf Emp_No = "" Then
+	K_Name = ""
+End If
+	
+%>
+<HTML>
+<HEAD>
+<TITLE>사회보험</TITLE>
+<link rel="stylesheet" type="text/css" href="../css/style.css">
+<script language="javascript" src="/Script/sysPubScript.js"></script>
+<!--#include virtual="/Common_Files/sysViewerControl.html" -->
+<script language="javascript">
+function Row_Modify(Getform) {
+			
+  	Getform.Process.value = "Update"; 
+ 	Getform.submit();
+	
+} 
+
+function Row_Delete(Getform,Type,Gubun) {
+	if (confirm("데이타가 영구히 삭제됩니다. 삭제 하시겠습니까?")==true){
+		if (Type == "Nhi" && Gubun == "A006"){
+			Getform.action = "Insur_0010_Proc.html?Print_Gubun=A005";
+		} else if (Type == "Ei" && Gubun == "A006"){
+			Getform.action = "Insur_0010_Proc.html?Print_Gubun=A008";
+		}
+
+	  	Getform.Process.value = "Delete"; 
+	 	Getform.submit();
+ 		return;
+ 	}
+}
+
+function PrintIt(Getform,Type,Gubun,Group_No,Submit_Date){
+
+	alert("hhhhh");
+
+	var sOPT;
+	var conMsg  = "";
+
+	if(form.Emp_No.value == "") {
+		alert("사번은 필수 선택항목입니다.");
+		return;
+	}
+
+
+	if (Type =="Nhi") {
+		if (Gubun =="A001") {
+				sOPT ="사회보험 취득신고서"
+				
+				<% If UCase(Com_Code) = "A989" %>
+				
+					alert(Group_No);
+				
+				<% End If %>
+				
+				strRpx = "Insur_0001.rpx"			
+				strUrl = "Insur_0001.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}else if (Gubun =="A002") {
+				sOPT ="피부양자(有) 취득신고서"
+				strRpx = "Insur_0011.rpx"			
+				strUrl = "Insur_0011.asp?Emp_No=<%=Emp_No%>&Submit_Date=" + Submit_Date + "&Ref=" + window.location;
+		}else if (Gubun =="A003") {
+				sOPT ="피부양자 자격취득신고서"
+				strRpx = "Insur_0012.rpx"			
+				strUrl = "Insur_0012.asp?Emp_No=<%=Emp_No%>&Submit_Date=" + Submit_Date + "&Ref=" + window.location;
+		} else if (Gubun =="A004") {
+				sOPT ="건강 상실신고서"
+				strRpx = "Insur_0014.rpx"			
+				strUrl = "Insur_0014.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		} else if (Gubun =="A006") {
+				sOPT ="건강보험증 재발급 신청서"
+				strRpx = "Insur_0013.rpx"			
+				strUrl = "Insur_0013.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}
+	} else if (Type == "Np"){
+		if (Gubun =="A001") {
+				sOPT ="사회보험 취득신고서"
+				strRpx = "Insur_0001.rpx"			
+				strUrl = "Insur_0001.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}else if (Gubun =="A005") {
+				sOPT ="국민연금 상실신고서"
+				strRpx = "Insur_0021.rpx"			
+				strUrl = "Insur_0021.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}
+	} else if (Type == "Ei"){
+		if (Gubun =="A001") {
+				sOPT ="고용보험 취득신고서"
+				strRpx = "Insur_0001.rpx"			
+				strUrl = "Insur_0001.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}else if (Gubun =="A005") {
+				sOPT ="고용보험 상실신고서"
+				strRpx = "Insur_0021.rpx"			
+				strUrl = "Insur_0021.asp?Emp_No=<%=Emp_No%>&Group_No=" + Group_No + "&Ref=" + window.location;
+		}else if (Gubun =="A006") {
+				sOPT ="이직확인서"
+				strRpx = "Insur_0031.rpx"			
+				strUrl = "Insur_0031.asp?Emp_No=<%=Emp_No%>" + "&Ref=" + window.location ;
+		}
+	}
+	
+	if(confirm(sOPT + "를 출력하시겠습니까?")){
+		alert(strUrl);
+		ViewerReport(strRpx, strUrl);
+	}
+
+}
+//-->  
+</script>
+<script language="javascript">
+	DetectViewerControl();
+</script>
+</HEAD>
+<BODY bgcolor=F6F5EF leftmargin="0" topmargin="0" marginwidth="0" marginheight="0">
+<table width="698" border="0" cellspacing="0" cellpadding="0">
+  <tr> 
+  	<td width="100%"></td>
+  	<td width="698" align=center valign=top>
+		<!-- 위치 시작 -->
+		<table width="698" border="0" cellpadding="0" cellspacing="0">
+			<tr>
+				<td height=30>☞ 현재위치: 사회보험 > <b>신고내역</b></td>
+			</tr>
+		</table>
+		<!-- 위치 끝 -->
+		<!-- 컨텐츠 시작 -->
+        <table width=698 border="0" cellspacing="0" cellpadding="0">
+			<tr>
+            	<td align=left> 
+					<table border="0" cellspacing="0" cellpadding="0" bgcolor=E1E1D1>
+						<form name="form" method="post" action="Insur_0010.html">
+						<tr>
+							<td align=left>
+                            <img src=../Image/search_left.gif border=0 width="14" height="28"></td>
+							<td valign=middle height=28>
+								<table border="0" cellspacing="0" cellpadding="0">
+									<tr>
+										<td width="15" align="center">
+                                        <img src=../Image/search_icon.gif border=0 width="8" height="9"></td>
+										<td width="50" align="center">사원번호</td>
+										<td width="80" align="center">
+                                        <input size="10" class=textboxemp name="Emp_No" value="<%=Emp_No%>" Readonly></td>
+										<td width="15" align="center">
+                                        <img src=../Image/search_icon.gif border=0 width="8" height="9"></td>
+										<td width="30" align="center">성명</td>
+										<td width="70" align="center"><input size="8" class=textboxemp name="K_Name" value="<%=K_Name%>" Readonly></td>
+									</tr>
+								</table>
+							</td>
+							<td align=right>
+                            <img src=../Image/search_right.gif border=0 width="14" height="28"></td>
+						</tr>
+						</form>
+					</table>
+				</td>
+			</tr>
+		</table>
+		<img src=../Image/blank.gif border=0 width="1" height="6"><br>
+		<img src=../Image/title_health.gif border=0 width="698" height="34">
+		<%
+		'/********************************************************************************************************
+		'/*********************************************** 건강보험 ***********************************************
+		'/********************************************************************************************************
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 			 A.Gubun			as Gubun"
+		sDef = sDef & " 			,A.Gubun_Name		as Gubun_Name"
+		sDef = sDef & " 			,C.Fac_Name			as Fac_Name"
+		sDef = sDef & " 			,A.Group_No			as Group_No"
+		sDef = sDef & " 			,B.Emp_No			as Emp_No"
+		sDef = sDef & " 			,A.Submit_Date		as Submit_Date"
+		sDef = sDef & " 			,A.End_Date			as End_Date"
+		sDef = sDef & " 			,A.Note				as Note"
+		sDef = sDef & " From "
+		sDef = sDef & "			  ("
+		'/------------------------------------ 건강보험 취득신고 (A001) ------------------------------------
+		sDef = sDef & "			  	Select	"
+		sDef = sDef & "							 Com_Code			,'A001' as Gubun		,'건강(취득)' as Gubun_Name		,Group_No "
+		sDef = sDef & "							,Emp_No				,Submit_Date			,Nhi_EDate as End_Date			,IsNull(Nhi_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3101 "			
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Nhi_Yn = 'Y'"
+		
+		sDef = sDef & "				Union All"
+		
+		'/----------------------------------- 피부양자 포함 취득신고 (A002) --------------------------------		
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code			,'A002' as Gubun		,'건강취득(有)' as Gubun_Name	,'' as Group_No "
+		sDef = sDef & "							,Emp_No				,Submit_Date			,Nhi_EDate as End_Date			,IsNull(Nhi_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3102 "				
+		
+		sDef = sDef & "				Union All"
+		
+		'/-------------------------------------- 피부양자만 신고(A003) -------------------------------------		
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code			,'A003' as Gubun		,'건강피부양자' as Gubun_Name	,'' as Group_No "	
+		sDef = sDef & "							,Emp_No				,Submit_Date			,Nhi_EDate as End_Date			,IsNull(Nhi_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3103 "			
+		
+		sDef = sDef & "				Union All"
+		
+		'/-------------------------------------- 건강보험(상실 : A004) -------------------------------------		
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code			,'A004' as Gubun		,'건강(상실)' as Gubun_Name		,Group_No "
+		sDef = sDef & "							,Emp_No				,Submit_Date			,Nhi_EDate as End_Date			,IsNull(Nhi_Note,'') as Note "
+		sDef = sDef & "				From "	
+		sDef = sDef & "							TB3111"				
+		
+		sDef = sDef & "				Union All"
+		
+		'/------------------------------------------ 재발급(A006) ------------------------------------------	
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code			,'A006' as Gubun		,'재발급' as Gubun_Name		,Group_No "
+		sDef = sDef & "							,Emp_No				,Submit_Date			,End_Date					,Note"
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3120 "			
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Print_Gubun = 'A005' ) A "
+		
+		sDef = sDef & "					Left Outer Join TB1001 B "
+		sDef = sDef & "				On 	A.Com_Code = B.Com_Code "
+		sDef = sDef & "				And A.Emp_No = B.Emp_No "
+		
+		sDef = sDef & "					Left Outer Join Asp_Common.dbo.TB7002 C "
+		sDef = sDef & "				On  A.Com_Code = C.Com_Code "
+		sDef = sDef & "				And B.Fac_Code = C.Fac_Code "
+		
+		sDef = sDef & " Where "
+		sDef = sDef & "					A.Com_Code = '" & Com_Code & "'"
+		sDef = sDef & " 			And A.Emp_no = '" & Emp_No & "'"
+		sDef = sDef & " Order by "
+		sDef = sDef & " 				A.Submit_Date "
+		
+		Set Rs = Dbcon.Execute(sDef)
+		%>		 
+		<table width="698" border="0" cellspacing="1" cellpadding="4" bgcolor=D5D4CE>
+        	<tr bgcolor="74736D"> 
+            	<td colspan="8" height="2"></td>
+			</tr>
+			<tr align="center" bgcolor="EEEDE7"> 
+            	<td class=bold width="40">순 번</td>
+				<td class=bold width="100">사 업 장</td>
+				<td class=bold width="100">구 분11</td>
+				<td class=bold width="80">최초 처리일</td>
+				<td class=bold width="80">최종 처리일</td>
+				<td class=bold width="140">비 고</td>
+				<td class=bold width="50"> 출 력</td>
+				<td class=bold width="120">작업</td>
+			</tr>
+		<%
+		i = 1
+		Cnt = 1
+		S_Gubun 	= "Nhi"						'/*** 사회보험 구분 - 건강
+		If Rs.EOF and Rs.BOF Then
+		%>
+			<tr align="center"> 
+				<td bgcolor=ffffff align="center" width="698" colspan="8"> 　</td>
+			</tr>
+		<%
+		Else
+			While Not Rs.EOF 
+		%>
+			<form name = "Nhiform<%=Cnt%>" method = "post" action="Insur_0010_Proc.html">		 
+			<tr align="center"> 
+				<input Type="hidden" Name="Process" value="">
+				<input Type="hidden" Name="Emp_No" value="<%=Rs("Emp_No")%>">
+				<input Type="hidden" Name="Gubun" value="<%=Rs("Gubun")%>">
+				<input Type="hidden" Name="S_Gubun" value="<%=S_Gubun%>">
+				<input Type="hidden" Name="Group_No" value="<%=Rs("Group_No")%>">
+				<input Type="hidden" Name="Submit_Date" value="<%=Rs("Submit_Date")%>">
+				<td bgcolor=ffffff align="center" width="40"><%=i%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Fac_Name")%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Gubun_Name")%></td>
+				<td bgcolor=ffffff align="center" width="80"><%=Rs("Submit_Date")%></td>
+				<td bgcolor=ffffff align="center" width="80"><input size="11" class=textboxx name = "End_Date" value="<%=Rs("End_Date")%>" onkeyup="return Convert_Date(this);"></td>
+				<td bgcolor=ffffff align="center" width="140"><input size="20" class=textboxx name="Note" value="<%=Rs("Note")%>"></td>
+				<td bgcolor=ffffff align="center" width="50">
+                <a href="javascript:PrintIt(Nhiform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>','<%=Rs("Group_No")%>','<%=Rs("Submit_Date")%>');">
+                <img src=../Image/icon_print_dot.gif border=0 alt=출력 width="25" height="23"></td>
+				<td bgcolor=ffffff align="center" width="120"><% If Display_Yn = "Y" Then %><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Modify(Nhiform<%=Cnt%>);<% Else %>#<% End If %>"><img src=../Image/icon_edit.gif border=0 alt=수정></a><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Delete(Nhiform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>');<% Else %>#<% End If %>"><img src=../Image/icon_delete.gif border=0 alt=삭제></a><% End If %>
+                	</td>
+			</tr>
+			</form>
+		<%	 	i = i + 1
+				Cnt = Cnt + 1
+				Rs.MoveNext			
+			wEnd	
+		End If
+
+		Set Rs = Nothing
+		%>
+		</table>
+        <img src=../Image/blank.gif border=0 width="1" height="6"><br>
+        <img src=../Image/title_employment.gif border=0 width="698" height="34"> 
+		<%
+		
+		'/********************************************************************************************************
+		'/*********************************************** 고용보험 ***********************************************
+		'/********************************************************************************************************
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 			 A.Gubun 			as Gubun"
+		sDef = sDef & " 			,A.Gubun_Name		as Gubun_Name"
+		sDef = sDef & " 			,C.Fac_Name 		as Fac_Name"
+		sDef = sDef & " 			,A.Group_No 		as Group_No"
+		sDef = sDef & " 			,B.Emp_No 			as Emp_No"
+		sDef = sDef & " 			,A.Submit_Date 		as Submit_Date"
+		sDef = sDef & " 			,A.End_Date 		as End_Date"
+		sDef = sDef & " 			,A.Note 			as Note"
+		sDef = sDef & " From "
+		sDef = sDef & "			( "
+		'---------------------------------------- 고용보험(취득 : A001)----------------------------------------
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code		,'A001' as Gubun		,'고용보험(취득)' as Gubun_Name		,Group_No 	,Emp_No "
+		sDef = sDef & "							,Submit_Date 	,Ei_EDate as End_Date	,IsNull(Ei_Note,'') as Note"
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3101 "
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Ei_Yn = 'Y'"
+		sDef = sDef & "						And Com_Code = '" & Com_Code & "'"
+		sDef = sDef & "						And Emp_No = '" & Emp_No & "'"
+		sDef = sDEf 
+		
+		sDef = sDef & "				Union All "
+		'---------------------------------------- 고용보험(상실 : A005)----------------------------------------
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code		,'A005' as Gubun 		,'고용보험(상실)' as Gubun_Name		,Group_No 	,Emp_No "
+		sDef = sDef & "							,Submit_Date 	,Ei_EDate as End_Date	,IsNull(Ei_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3110 "
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Ei_Loss_Code <> ''"
+		sDef = sDef & "						or 	Ei_Loss_Reason <> ''"	
+		sDef = sDef & "						And Com_Code = '" & Com_Code & "'"
+		sDef = sDef & "						And Emp_No = '" & Emp_No & "'"
+		
+		sDef = sDef & "				Union All "
+		'-------------------------------------- 고용보험(이직확인서 : A006)--------------------------------------
+		sDef = sDef & "				Select	"
+		sDef = sDef & "							 Com_Code		,'A006' as Gubun		,'이직확인서' as Gubun_Name		,Group_No 	,Emp_No "
+		sDef = sDef & "							,Submit_Date 	,End_Date 				,Note"
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3120 "
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Print_Gubun = 'A008'"	
+		sDef = sDef & "						And Com_Code = '" & Com_Code & "'"
+		sDef = sDef & "						And Emp_No = '" & Emp_No & "'"
+			
+		sDef = sDef & "				) A"
+		
+		sDef = sDef & "				Left Outer Join TB1001 B "
+		sDef = sDef & "			On 	A.Com_Code = B.Com_Code"
+		sDef = sDef & "			and A.Emp_No = B.Emp_No "'"
+		
+		sDef = sDef & "				Left Outer Join Asp_Common.dbo.TB7002 C"
+		sDef = sDef & "			On	A.Com_Code = C.Com_code"
+		sDef = sDef & "			and B.Fac_Code = C.Fac_Code"
+		
+		sDef = sDef & " Where "
+		sDef = sDef & "				A.Com_code= '"& Com_Code &"'"
+		sDef = sDef & "			and A.Emp_No = '" & Emp_No & "'"
+		sDef = sDef & " Order by "
+		sDef = sDef & "				A.Submit_Date 	"
+		
+		Set Rs = Dbcon.Execute(sDef)
+		%>           
+        <table width="698" border="0" cellspacing="1" cellpadding="4" bgcolor=D5D4CE>
+			<tr bgcolor="74736D"> 
+				<td colspan="8" height="2"></td>
+			</tr>
+			<tr align="center" bgcolor="EEEDE7"> 
+				<td class=bold width="40">순 번</td>
+				<td class=bold width="100">사 업 장</td>
+				<td class=bold width="100">구 분</td>
+				<td class=bold width="80">최초 처리일</td>
+				<td class=bold width="80">최종 처리일</td>
+				<td class=bold width="140">비 고</td>
+				<td class=bold width="50"> 출 력</td>
+				<td class=bold width="120">작업</td>
+			</tr>
+		<%
+		i 	= 1
+		Cnt = 1
+		S_Gubun = "Ei"
+		If Rs.EOF and Rs.BOF Then
+		%>
+			<tr align="center"> 
+				<td bgcolor=ffffff align="center" width="698" colspan="8"> 　</td>
+			</tr>
+		<%
+		Else		
+			While Not Rs.EOF
+		%>	<form Name = "Eiform<%=Cnt%>" method="Post" action="Insur_0010_Proc.html">
+			<tr align="center"> 
+				<input Type="hidden" Name="Process" value="">
+				<input Type="hidden" Name="Emp_No" value="<%=Rs("Emp_No")%>">
+				<input Type="hidden" Name="Gubun" value="<%=Rs("Gubun")%>">
+				<input Type="hidden" Name="S_Gubun" value="<%=S_Gubun%>">
+				<input Type="hidden" Name="Group_No" value="<%=Rs("Group_No")%>">
+				<td bgcolor=ffffff align="center" width="40"><%=i%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Fac_Name")%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Gubun_Name")%></td>
+				<td bgcolor=ffffff align="center" width="80"><%=Rs("Submit_Date")%></td>
+				<td bgcolor=ffffff align="center" width="80"><input size="11" class=textboxx name="End_Date" value="<%=Rs("End_Date")%>" onkeyup="return Convert_Date(this);"></td>
+				<td bgcolor=ffffff align="center" width="140">
+                <input size="20" class=textboxx name="Note" value="<%=Rs("Note")%>"></td>
+				<td bgcolor=ffffff align="center" width="50"> 
+                                <a href="javascript:PrintIt(Eiform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>','<%=Rs("Group_No")%>','<%=Rs("Submit_Date")%>');">
+                                <img src=../Image/icon_print_dot.gif border=0 alt=출력 width="25" height="23"></td>
+				<td bgcolor=ffffff align="center" width="120">
+				<% If Display_Yn = "Y" Then %><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Modify(Eiform<%=Cnt%>);<% Else %>#<% End If %>"><img src=../Image/icon_edit.gif border=0 alt=수정></a><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Delete(Eiform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>');<% Else %>#<% End If %>"><img src=../Image/icon_delete.gif border=0 alt=삭제></a><% End If %>
+		        </td>
+			</tr>
+			</form>
+		<%		i = i + 1
+				Cnt = Cnt + 1
+				Rs.MoveNext
+			wEnd 
+		End If
+		
+		Set Rs = Nothing
+		%>			
+		</table>
+        <img src=../Image/blank.gif border=0 width="1" height="6"><br>
+        <img src=../Image/title_national.gif border=0 width="698" height="34"> 
+		<%
+
+		'/********************************************************************************************************
+		'/*********************************************** 국민연금 ***********************************************
+		'/********************************************************************************************************
+		
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 			 A.Gubun			as Gubun "
+		sDef = sDef & " 			,A.Gubun_Name		as Gubun_Name "
+		sDef = sDef & " 			,C.Fac_Name 		as Fac_Name "
+		sDef = sDef & " 			,A.Group_No 		as Group_No "
+		sDef = sDef & " 			,B.Emp_No 			as Emp_No "
+		sDef = sDef & " 			,A.Submit_Date	 	as Submit_Date "
+		sDef = sDef & " 			,A.End_Date	 		as End_Date "
+		sDef = sDef & " 			,A.Note				as Note "
+		sDef = sDef & " From "
+		sDef = sDef & "			 ( "
+		'---------------------------------------- 국민연금(취득 : A001)----------------------------------------
+		sDef = sDef & "			 	Select	"
+		sDef = sDef & "							 Com_Code 			,'A001' as Gubun			,'국민연금(취득)' as Gubun_Name			,Group_No			,Emp_No "
+		sDef = sDef & "							,Submit_Date		, Np_EDate as End_Date		,IsNull(Np_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3101 "
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Np_Yn = 'Y' "
+		
+		sDef = sDef & "				Union All"
+		'---------------------------------------- 국민연금(상실 : A005)----------------------------------------
+		sDef = sDef & "				Select "
+		sDef = sDef & "							 Com_Code			,'A005' as Gubun 			,'국민연금(상실)' as Gubun_Name			,Group_No			,Emp_No "
+		sDef = sDef & "							,Submit_Date 		,Np_EDate as End_Date		,IsNull(Np_Note,'') as Note "
+		sDef = sDef & "				From "
+		sDef = sDef & "							TB3110 "
+		sDef = sDef & "				Where "
+		sDef = sDef & "							Np_Loss_Code <> ''"
+		
+		sDef = sDef & "				) A"
+		
+		sDef = sDef & "					Left Outer Join TB1001 B "
+		sDef = sDef & "				On 	A.Com_Code = B.Com_Code "
+		sDef = sDef & "				And A.Emp_No = B.Emp_No "'"
+		
+		sDef = sDef & "					Left Outer Join Asp_Common.dbo.TB7002 C "
+		sDef = sDef & "				On 	A.Com_Code = C.Com_Code "
+		sDef = sDef & "				And B.Fac_Code = C.Fac_Code "
+		
+		sDef = sDef & " WHERE "
+		sDef = sDef & "					A.Com_code = '" & Com_Code & "'"
+		sDef = sDef & "				And A.Emp_No = '" & Emp_No & "'"
+		sDef = sDef & " Order by "
+		sDef = sDef & " 				A.Submit_Date "
+			
+		Set Rs = Dbcon.Execute(sDef)
+		%>     
+        <table width="698" border="0" cellspacing="1" cellpadding="4" bgcolor=D5D4CE>
+			<tr bgcolor="74736D"> 
+				<td colspan="8" height="2"></td>
+			</tr>
+			<tr align="center" bgcolor="EEEDE7"> 
+				<td class=bold width="40">순 번</td>
+				<td class=bold width="100">사 업 장</td>
+				<td class=bold width="100">구 분</td>
+				<td class=bold width="80">최초 처리일</td>
+				<td class=bold width="80">최종 처리일</td>
+				<td class=bold width="140">비 고</td>
+				<td class=bold width="50"> 출 력</td>
+				<td class=bold width="120">작업</td>
+			</tr>
+		<%
+		i 	= 1
+		Cnt = 1
+		S_Gubun = "Np"
+
+		If Rs.EOF and Rs.BOF Then
+		%>
+			<tr align="center"> 
+				<td bgcolor=ffffff align="center" width="698" colspan="8"> 　</td>
+			</tr>
+		<%
+		Else		
+			While Not Rs.EOF
+		%>
+			<form Name="Npform<%=Cnt%>" Method = "Post" action="Insur_0010_Proc.html">
+			<tr align="center"> 
+				<input Type="hidden" Name="Process" value="">
+				<input Type="hidden" Name="Emp_No" value="<%=Rs("Emp_No")%>">
+				<input Type="hidden" Name="Gubun" value="<%=Rs("Gubun")%>">
+				<input Type="hidden" Name="S_Gubun" value="<%=S_Gubun%>">
+				<input Type="hidden" Name="Group_No" value="<%=Rs("Group_No")%>">
+				<td bgcolor=ffffff align="center" width="40"><%=i%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Fac_Name")%></td>
+				<td bgcolor=ffffff align="center" width="100"><%=Rs("Gubun_Name")%></td>
+				<td bgcolor=ffffff align="center" width="80"><%=Rs("Submit_Date")%></td>
+				<td bgcolor=ffffff align="center" width="80"><input size="11" class=textboxx name="End_Date" value="<%=Rs("End_Date")%>" onkeyup="return Convert_Date(this);"></td>
+				<td bgcolor=ffffff align="center" width="140"><input size="20" class=textboxx name="Note" value="<%=Rs("Note")%>"></td>
+				<td bgcolor=ffffff align="center" width="50"> 
+                                <a href="javascript:PrintIt(Npform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>','<%=Rs("Group_No")%>','<%=Rs("Submit_Date")%>');">
+                                <img src=../Image/icon_print_dot.gif border=0 alt=출력 width="25" height="23"></td>
+				<td bgcolor=ffffff align="center" width="120"><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Modify(Npform<%=Cnt%>);<% Else %>#<% End If %>"><img src=../Image/icon_edit.gif border=0 alt=수정></a><a href="<% If Rw_Type = "Y" Then %>javascript:Row_Delete(Npform<%=Cnt%>,'<%=S_Gubun%>','<%=Rs("Gubun")%>');<% Else %>#<% End If %>"><img src=../Image/icon_delete.gif border=0 alt=삭제></a></td>
+			</tr>
+			</form>
+		<%
+				i = i + 1 
+				Cnt = Cnt + 1
+				Rs.MoveNext
+			wEnd 
+		End If
+		
+		Set Rs = Nothing
+		%>
+		</table>
+		<!-- 컨텐츠 끝 --><p><br></p>
+	</td>
+  </tr>
+</table>
+</BODY>
+</HTML>

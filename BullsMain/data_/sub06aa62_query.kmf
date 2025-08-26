@@ -1,0 +1,52 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " A.empCd											as	empCd "
+	sDef = sDef & " ,A.idx													as idx "
+	sDef = sDef & " ,B.nmKrn												as	nmKrn "
+	sDef = sDef & " ,A.bsDt												as	bsDt "
+	sDef = sDef & " ,D.smlNm										as	holyType "
+	sDef = sDef & " ,C.smlNm												as	acpt "
+	sDef = sDef & " ,A.startDt													as	startDt "
+	sDef = sDef & " From vctList A "
+	sDef = sDef & " Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd = B.empCd "
+	sDef = sDef & " Left Outer Join tbl_m_hada C On C.cmpCd = 'Pubc' and A.acpt = c.smlCd and c.lrgCd = 'vctAcpt' "
+	sDef = sDef & " Left Outer Join tbl_m_hada D On D.cmpCd = 'Pubc' And A.holyType = D.smlCd and D.lrgCd = 'holyType' "
+	sDef = sDef & " Where A.cmpCd = '" & session("cmpCd") & "'"
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+	  Do until (Rs.EOF)
+			nmKrn=Rs("nmKrn")
+			bsDt=Rs("bsDt")
+			holyType=Rs("holyType")
+			startDt=Rs("startDt")
+			acpt=Rs("acpt")
+%>
+		 [
+			"<%=nmKrn%>",
+			"<%=bsDt%>",
+			"<%=holyType%>",
+			"<%=startDt%>",
+			"<%=acpt%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

@@ -1,0 +1,803 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+Dim ComRs,			Rs1,			dprCd,		idNmb1,		idNmb2
+Dim	Birth_Date,		Marry_Date,		Zip_Code,		Address,		Hand_Phone
+Dim	Tel,			Email,			Bo_Hun,			Religion,		Hobby
+Dim Height,			Weight,			See_Left,		See_Right,		Blood
+Dim	Military_Type,	Exemption_Cause,Note,			Foreign_Language,iPayView_PWord
+Dim	UmYang_Type,	sDef,			Rs,				Birth_Date_U
+Dim HouseHolder , Handi , HANBUMO
+empCd=session("empCd")
+'회사명
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			cmpNm "
+
+'노벨코리아, 동우씨엠, 그린피플, 반가워요
+If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Then
+	sDef = sDef & " From Payroll.dbo.tbl_m_haab "
+Else
+	sDef = sDef & " From tbl_m_haab "
+End if
+
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set ComRs = Dbcon.Execute(sDef)
+
+
+If Not(ComRs.EOF and ComRs.BOF) Then
+	cmpNm = ComRs(0)
+End If
+
+ComRs.Close
+Set ComRs = Nothing
+
+
+' ** 서명해야할 엠피에스 근로계약서가 있으면 근무시간과 시급입력하도록
+If cmpCd="C020" Then
+
+sDef = "" 
+sDef = sDef & " 		Select	top 1 a.docid, a.srHour, a.srMin, a.erHour, a.erMin, a.hPayAmt "
+sDef = sDef & " 		From	tbl_t_contract A  										"
+sDef = sDef & "					Left Outer Join tbl_t_baab B On A.cmpCd = B.cmpCd and A.empCd=B.empCd "
+sDef = sDef & " 		Where	1=1															"
+sDef = sDef & " 			And 	A.cmpCd = '"& cmpCd &"' and docno='C020' "
+sDef = sDef & " 			And		A.empCd ='"& empCd &"'"	
+sDef = sDef & "				and len(isnull(A.signImg,0))< 50"
+
+Set Rs5 = Dbcon.Execute(sDef)
+
+If Not (Rs5.BOF and Rs5.EOF)  Then
+	docid = Rs5("docid")
+	srHour = Rs5("srHour")
+	srMin = Rs5("srMin")
+	stime = srHour&":"&srMin
+	erHour = Rs5("erHour")
+	erMin = Rs5("erMin")
+	etime = erHour&":"&erMin
+	hPayAmt = Rs5("hPayAmt")
+Else 
+	docid = ""
+End If
+
+rs5.close
+Set rs5 = Nothing
+
+Else
+	docid = ""
+End If
+
+'################################### 기본정보 쿼리 #########################################
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		a.* "
+sDef = sDef & " From "
+
+'노벨코리아, 동우씨엠, 그린피플, 반가워요
+If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Then
+	sDef = sDef & "			Payroll.dbo.tbl_t_baab A Left Outer Join Payroll.dbo.tbl_t_caab B"
+Else
+	sDef = sDef & "			tbl_t_baab A Left Outer Join tbl_t_caab B"
+End if
+
+sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+sDef = sDef & "		and	A.empCd = B.empCd"
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd = '"&empCd&"' "
+sDef = sDef & "		And A.cmpCd = '"&cmpCd&"'"
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & " 		a.*"
+sDef = sDef & "		, b.bankCd as bankCd "
+ sDef = sDef & "		, b.bankNmb as bankNmb  "
+
+sDef = sDef & " From "
+sDef = sDef & "			Payroll.dbo.tbl_t_baab A "
+sDef = sDef & "			Left Outer Join Payroll.dbo.tbl_t_caab B"
+sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+sDef = sDef & "		and	A.empCd = B.empCd"
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd = '"&empCd&"' "
+sDef = sDef & "		And A.cmpCd = '"&cmpCd&"'"
+
+Set Rs1 = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then 
+	scmpCd = Trim(Rs("scmpCd"))
+	scmpNm = Trim(Rs("scmpNm"))
+	fctCd = Trim(Rs("fctCd"))
+	nmKrn = Trim(Rs("nmKrn"))
+	idNmb1 = Trim(Rs("idNmb1"))
+	idNmb2 = Trim(Rs("idNmb2"))
+	Birth_Date = Trim(Rs("Birth_Date"))
+	Zip_Code = Trim(Rs("Zip_Code"))
+	Address = Trim(Rs("Address"))
+	Hand_Phone = Trim(Rs("Hand_Phone"))
+	Tel = Trim(Rs("Tel"))
+	Email = Trim(Rs("Email"))	
+	Marry_Type = Trim(Rs("Marry_Type"))
+	bank_code = Trim(Rs("bank_code"))
+	bank_no = Trim(Rs("bank_no"))
+	agree = Trim(Rs("agree"))
+	jobGrp = Trim(Rs("jobGrp"))
+	enter_date = Trim(Rs("enter_date"))
+	
+	'노벨코리아, 동우씨엠, 그린피플, 반가워요
+	If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Then
+		bankcd = Trim(Rs1("bankcd"))
+		bankNmb = Trim(Rs1("bankNmb"))
+	Else
+		bankcd = ""
+		bankNmb = ""
+	End if
+End IF
+
+Rs.Close
+Set Rs = Nothing
+Rs1.Close
+Set Rs1 = Nothing
+
+'################################### 한부모, 세대주, 장애인 여부 #########################################  
+''sDef = ""
+''sDef = sDef & " select top 1 A.cmpCd, A.empCd, A.base_year, A.HouseHolder , isnull(B.Handi,'N') as Handi, isnull(A.HANBUMO,'N') as HANBUMO  "
+''sDef = sDef & "  From tbl_t_gaag A "
+''sDef = sDef & "	inner join asp1.dbo.TB6008 B on A.cmpCd =B.cmpCd"
+''sDef = sDef & "	 and A.empCd = B.empCd "
+''sDef = sDef & "	 and A.Base_year = B.Base_Year"
+''sDef = sDef & "	 and B.relation = 'A000'"
+''sDef = sDef & "where A.cmpCd = '"&cmpCd&"' and A.empCd = '"&empCd&"'"
+''sDef = sDef & "order by base_year desc "
+
+''Set Rs = Dbcon.Execute(sDef)
+
+''If Not (Rs.EOF and Rs.BOF) Then 
+''	HouseHolder = Trim(Rs("HouseHolder"))
+''	Handi = Trim(Rs("Handi"))
+''	HANBUMO = Trim(Rs("HANBUMO"))
+''	Else
+''	HouseHolder = ""
+''	Handi = ""
+''	HANBUMO = ""
+	
+	
+''End If
+
+''Rs.Close
+''Set Rs = Nothing
+%>
+
+<script language="javascript">
+function upload() {
+var frm = document.up_ok;
+frm.action="/up_ok.exp";
+frm.submit();
+}
+
+//우편번호검색 
+function SearchPost(Zip_Code, Address) {
+	window.open("searchZip.html?Zip_Code="+Zip_Code+"&Address="+Address ,"zipcode","toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,copyhistory=yes,dependent=yes,center=yes,border=thin,help=no,width=700,height=500");
+}
+
+//이메일 형식 체크하는 루틴
+function check_email(sMailAddress, bMessage) {
+	var sAt;
+	var saAt;
+   
+	sAt = sMailAddress.toLowerCase();
+	saAt = sAt.split("@");
+	
+	if (saAt.length != 2) {
+		if (bMessage) alert("메일계정에는 @가 반드시 한 번만 포함되어야 합니다.\n예) abc@uniqjob.com");
+		return(false);
+	}
+   
+	for (i=0; i<sAt.length; i++) {
+		if ((sAt.charAt(i) != "@") && (sAt.charAt(i) != ".")) {
+			if ((sAt.charAt(i) >= "a") && (sAt.charAt(i) <= "z")) continue;
+			if ((sAt.charAt(i) >= "0") && (sAt.charAt(i) <= "9")) continue;
+			if ((sAt.charAt(i) == "-") || (sAt.charAt(i) == "_")) continue;
+
+			if (bMessage) {
+				if (sAt.charAt(i) == " ") 
+					alert("메일계정에는 공백을 없습니다.");
+				else 
+					alert("메일계정에는 알파벳과 숫자만 입력할 수 있습니다.\n" +
+					sAt.charAt(i) + "를(을) 제거하여 주십시오.");
+			}
+
+			return(false);
+		}else if (i > 0) {
+			if ((sAt.charAt(i) == ".") && (sAt.charAt(i-1) == ".")) {
+				if (bMessage) 
+				alert(".를 연이어 사용할 수 없습니다.");
+				return(false);
+			}
+		}	
+	}
+	
+	if (saAt[saAt.length-1].indexOf(".") < 0) {
+		if (bMessage) alert("@뒤에는 반드시 .가 존재하여야 합니다.");
+		return(false);
+	}
+
+	if ((saAt[0].charAt(saAt[0].length -1) == ".") || (saAt[1].charAt(0) == ".")) {
+		if (bMessage) alert("@와 .사이에는 알파벳이 포함되어야 합니다.");
+		return(false);
+	}
+
+	if (sAt.charAt(0) == ".") {
+		if (bMessage) alert("메일계정은 알파벳으로 시작해야 합니다.\n" +
+		"메일계정의 첫글자로 입력하신 .를 제거해 주십시오.");
+		return(false);
+	}
+
+	if (sAt.charAt(i-1) == ".") {
+		if (bMessage) alert("메일계정의 마지막은 알파벳으로 끝나야 합니다.\n" +
+		"메일계정의 끝에 입력하신 .를 제거해 주십시오.");
+		return(false);
+	}
+
+	return(true);
+
+}
+
+function SendIt(val) {
+
+//	if ((document.form.NewEmail.value != "")&&(!check_email(document.form.NewEmail.value,true))) {
+//		document.form.NewEmail.focus();
+//		document.form.NewEmail.select();
+//		return;	
+//	}
+
+	if(document.form.idNmb1.value=="") {
+		alert('생년월일을 입력해 주세요');
+		document.form.idNmb1.focus();
+		return;
+	}
+//	if(document.form.idNmb2.value=="") {
+//		alert('주민번호뒷자리를 입력해 주세요');
+//		document.form.idNmb2.focus();
+//		return;
+//	}
+//	if(document.form.NewEmail.value=="") {
+//		alert('이메일을 입력해 주세요');
+//		return;
+//	}
+		
+	if(document.form.Hand_Phone.value==""){
+		alert('휴대폰 번호를 입력해 주세요');
+		document.form.Hand_Phone.focus();
+		return;
+	}
+	if(document.form.bank_code.value=="") {
+		alert('입금은행을 입력해 주세요');
+		document.form.bank_code.focus();
+		return;
+	}
+	if(document.form.bank_no.value=="") {
+		alert('계좌번호를 입력해 주세요');
+		document.form.bank_no.focus();
+		return;
+	}
+//if (val == 0)
+//{
+<%if cmpCd = "C017" Or cmpCd="C029" then %>
+	if(document.form.filename1.value=="" && document.form.prefile1.value=="") {
+		alert('통장사본을 업로드하여 주세요');
+		document.form.filename1.focus();
+		return;
+	}
+		
+	if(document.form.filename2.value=="" && document.form.prefile2.value=="") {
+		alert('신분증사본을 업로드하여 주세요');
+		document.form.filename2.focus();
+		return;
+	}
+<% end if%>
+
+<%if cmpCd = "C020" then %>
+	if(document.form.idNmb2.value=="") {
+		alert('주민등록번호를 등록해 주세요');
+		document.form.idNmb2.focus();
+		return;
+	}
+	if(document.form.Zip_Code.value=="") {
+		alert('주소를 등록해 주세요');
+		document.form.Zip_Code.focus();
+		return;
+	}
+	if(document.form.Address.value=="") {
+		alert('주소를 등록해 주세요');
+		document.form.Address.focus();
+		return;
+	}
+<%if docid <> "" then %>
+	if(document.form.stime.value=="") {
+		alert('근무시간을 등록해 주세요');
+		document.form.stime.focus();
+		return;
+	}
+	if(document.form.etime.value=="") {
+		alert('근무시간을 등록해 주세요');
+		document.form.etime.focus();
+		return;
+	}
+	if ($("input[name='stime']").eq(0).val().indexOf('_') != -1)
+	{
+	alert("시작시간을 정확히 입력하세요!!");
+		document.form.stime.focus();
+	return;
+	}
+	if ($("input[name='etime']").eq(0).val().indexOf('_') != -1)
+	{
+	alert("종료시간을 정확히 입력하세요!!");
+		document.form.etime.focus();
+	return;
+	}
+	if ($("input[name='stime']").eq(0).val().length != 5)
+	{
+	alert("시작시간을 정확히 입력하세요!!");
+		document.form.stime.focus();
+	return;
+	}
+	if ($("input[name='etime']").eq(0).val().length != 5)
+	{
+	alert("종료시간을 정확히 입력하세요!!");
+		document.form.etime.focus();
+	return;
+	}
+	if ($("input[name='stime']").eq(0).val() >= $("input[name='etime']").eq(0).val()){
+		alert("종료시간이 시작시간보다 같거나 빠릅니다.")
+		document.form.etime.focus();
+		return;
+	}
+	if(document.form.hPayAmt.value=="" || document.form.hPayAmt.value=="0") {
+		alert('시급을 등록해 주세요');
+		document.form.hPayAmt.focus();
+		return;
+	}
+<% end if%>
+<% end if%>
+
+	if(!document.getElementById("agree").checked){
+
+		alert("개인정보제공에 동의해 주세요.");
+		return false;
+
+	}
+
+	
+if (confirm("개인정보를 수정하시겠습니까?")) {
+	document.form.submit();
+	}
+}
+
+function checkDate(el) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (el.value.length == 4) {
+			el.value = el.value + "-";
+		} else if (el.value.length == 7) {
+			el.value = el.value + "-";
+		}
+	}
+
+	return;
+}
+
+//핸드폰번호체크
+
+function checknumber(){
+
+var fn = document.form.Hand_Phone
+
+if (fn.value != ""){
+	
+	for (i=0; i<fn.value.length; i++){
+		var re_hpn = fn.value.replace(/-/g,'');
+	}
+
+	// alert(re_hpn)
+
+	if (re_hpn.indexOf(" ") != -1){ 
+		alert("핸드폰번호에는 공백이 허용되지 않습니다."); 
+		fn.focus(); 
+		return; 
+	} 
+
+	if (re_hpn.length > 13){ 
+		alert("핸드폰번호는 숫자 및 하이폰[-]으로만 13자까지 가능합니다.") 	
+		fn.focus(); 
+		return; 
+	} 
+
+	for (i=0; i<re_hpn.length; i++){ 
+		var c = re_hpn.charAt(i); 
+		if (c < '0' || c > '9'){ 
+			alert("핸드폰번호는 숫자만 입력해 주세요."); 
+			fn.focus(); 
+			return; 
+		} 
+	}
+ 
+	if (re_hpn.length == 11){
+		var fn1 = re_hpn.substring(0,3)
+		var fn2 = re_hpn.substring(3,7)
+		var fn3 = re_hpn.substring(7,11)
+	
+		fn.value = fn1 + "-" + fn2 + "-" + fn3;
+		}
+	else if(re_hpn.length == 10){
+		var fn1 = re_hpn.substring(0,3)
+		var fn2 = re_hpn.substring(3,6)
+		var fn3 = re_hpn.substring(6,10)
+	
+		fn.value = fn1 + "-" + fn2 + "-" + fn3;
+		}
+	}
+
+}
+
+</script>
+<script language="javascript">
+	//도로명 주소 Api 사용하기
+	function jusoCallBack(roadFullAddr, zipNo){ 
+		document.getElementById('Address').value = roadFullAddr; 		
+		document.getElementById('Zip_Code').value = zipNo; 
+	} 
+ 
+function goPopup(){
+	var pop = window.open("zipcode.html","pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>개인정보 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active">개인정보</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body table-responsive no-padding">
+<!--내용-->
+
+<form enctype="multipart/form-data" name="form" action="aa10_ok.exp" method="post">
+			<input  type="hidden" name="Process" value="Save">
+			<input  type="hidden" name="empCd" value="<%=empCd%>">
+			<input  type="hidden" name="pcity" value="<%=pcity%>">
+			<input  type="hidden" name="work_state" value="A001">
+			<input  type="hidden" name="Enter_Date" value="<%=Enter_Date%>">
+			<input  type="hidden" name="jobGrp" value="<%=jobGrp%>">
+			<input type="hidden" class="form-control" name="Birth_Date" value="<%=Birth_Date%>"><!-- onKeyUp="return checkDate(this)">-->
+			<input type="hidden" name="docid" value="<%=docid%>">
+					<table  class="table table-bordered">
+						<tr>
+							<th>사번</th>
+							<td><%=empCd%></td>
+							<th>소속</th>
+							<td>
+								<%
+								If cmpCd = "C132" Then
+								%>
+									<%=dprNm%>
+								<%
+								Else
+								%>
+									<input  type="hidden" name="scmpCd" value="<%=scmpCd%>"><input  type="hidden" name="fctCd" value="<%=fctCd%>">
+									<%
+										'sDef = ""
+										'sDef = sDef & " Select "
+										'sDef = sDef & "			dprNm "
+										'sDef = sDef & " From "
+										'sDef = sDef & "			tbl_m_haad "
+										'sDef = sDef & " Where "
+										'sDef = sDef & "			cmpCd = '" & cmpCd & "' "
+										'sDef = sDef & " 	and dprCd = '" & dprCd & "'"
+
+										'Set Rs1 = dbCon.Execute (sDef)
+										'if not(Rs1.eof and rs1.bof) then
+										'	dprCd = Rs1(0)
+										'end if
+										'Set Rs1 = Nothing
+									%><%=scmpNm%>
+								<%
+								End If
+								%>
+								</td>
+						</tr>
+						<tr>
+							<th>한글성명</th>
+							<td><%=nmKrn%><input  type="hidden" name="nmKrn" value="<%=nmKrn%>"></td>
+							<th>주민번호</th>
+							<td><div class="input-group input-group-sm"><input type="text" class="form-control"  name="idNmb1" style="width:100px;" readonly value="<%=idNmb1%>">
+							<% If cmpCd="C020" Then %>
+							<input type="text" class="form-control" style="width:100px;"  name="idNmb2" maxlength="7" value="<%=idNmb2%>">
+							<% Else %>
+							<input type="text" class="form-control" style="width:100px;"  name="idNmb2" readonly value="*******<%'=idNmb2%>">
+							<% End If %>
+							</div></td>
+						</tr>
+						<tr>
+							<th>전화번호</th>
+							<td><input type="text" class="form-control"  name="Tel" value="<%=Tel%>"></td>
+							<th>이동전화</th>
+							<td><input type="text" class="form-control" name="Hand_Phone" value="<%=Hand_Phone%>" readonly onblur='javascript:checknumber()'></td>
+						</tr>
+						<tr>
+							<th>우편번호</th>
+							<td>
+								<div class="input-group input-group-sm">
+									<input type="text" class="form-control" id="Zip_Code" name="Zip_Code" value="<%=Zip_Code%>"> 
+									<span class="input-group-btn">
+									  <button type="button" class="btn btn-info btn-flat"  Onclick="goPopup();">검색</button>
+									</span>
+								</div>
+							</td>
+							<th>이메일</th>
+							<td><input type="text" class="form-control" name="NewEmail" <%if cmpCd <> "C018" then%>readonly<% End If %> value="<%=Email%>"></td>
+						</tr>
+						<tr>
+							<th>주소</th>
+							<td colspan="3"><input type="text" class="form-control" id="Address" name="Address" value="<%=Address%>"></td>
+						</tr>
+						<!--<tr>
+							<th>생년월일</th>
+							<td><input type="text" class="form-control" name="Birth_Date" value="<%=Birth_Date%>" onKeyUp="return checkDate(this)"></td>
+							<th></th>
+							<td></td>
+						</tr>-->
+						<tr>
+							<th>입금은행</th>
+							<td>
+							<% If cmpCd = "C017" Or cmpCd="C029" Or cmpCd="C020" Then %>
+								<input type="text" class="form-control" id="bank_code" name="bank_code" value="<%=bank_code%>"> 
+							<% Else %>
+								<select name="bank_code" class="form-control">
+									<option value=""></option>
+									<%
+										sDef = ""
+										sDef = sDef & " Select "
+										sDef = sDef & "			smlCd,smlNm "
+
+										'노벨코리아, 동우씨엠, 그린피플, 반가워요
+										If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Then
+											sDef = sDef & " From Payroll.dbo.tbl_m_hada "
+										Else
+											sDef = sDef & " From tbl_m_hada "
+										End If
+
+										sDef = sDef & " Where "
+										sDef = sDef & "			lrgCd='Bank_Code' "
+										sDef = sDef & "		and cmpCd = 'Pubc'"
+										sDef = sDef & "	Order by smlNm "
+										
+										Set Rs1 = Dbcon.Execute (sDef)
+										
+										If Not (Rs1.EOF or Rs1.BOF) Then
+											
+											If cmpCd = "C132" then
+										
+													While Not Rs1.EOF
+												%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If bankcd = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+												<%
+													Rs1.MoveNext
+													Wend
+											Else
+														While Not Rs1.EOF
+												%>
+													<option value="<%=Trim(Rs1("smlCd"))%>" <%If bank_code = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+												<%
+													Rs1.MoveNext
+													Wend		
+											End if
+										End If
+										
+										Set Rs1 = Nothing
+									%>
+								</select>
+							<% End If %>
+							</td>
+							<th>통장번호</th>
+							<td>
+								<%If cmpCd = "C132" then%>
+									<input type="text" class="form-control" id="bank_no" name="bank_no" value="<%=bankNmb%>">			
+								<%Else%>	
+									<input type="text" class="form-control" id="bank_no" name="bank_no" value="<%=bank_no%>">						
+								<%End if%>
+								
+							</td>
+						</tr>
+					<% If cmpCd="C020" And docid <> "" Then %>
+						<tr>
+							<th>근로시간</th>
+							<td>
+								<input type="text" id="stime" name="stime" data-inputmask='"mask": "99:99"' data-mask value="<%=stime%>">~<input type="text" id="etime" name="etime" data-inputmask='"mask": "99:99"' data-mask value="<%=etime%>">
+							</td>
+							<th>시급</th>
+							<td><input type="text" name="hPayAmt" class="form-control" value="<%=hPayAmt%>"></td>
+						</tr>
+							<!-- InputMask -->
+							<script src="/AL/plugins/input-mask/jquery.inputmask.js"></script>
+							<script src="/AL/plugins/input-mask/jquery.inputmask.date.extensions.js"></script>
+							<script src="/AL/plugins/input-mask/jquery.inputmask.extensions.js"></script>
+							<script>
+							  $(function () {
+								 $('[data-mask]').inputmask();
+							  });
+							</script>
+					<% Else %>
+						<input type="hidden" name="stime" value="">
+						<input type="hidden" name="etime" value="">
+						<input type="hidden" name="hPayAmt" value="">
+						<% End If %>
+					   <!-- <tr>
+							<th>한부모여부</th>
+							<td><%'If HANBUMO = "Y" Then %> 한부모 <%'else%>연말정산 부양가족 저장전 입니다.<%'End if%></td>
+							<th>장애인여부</th>
+							<td><%'If Handi = "Y" Then %> 장애인 <%'else%>연말정산 부양가족 저장전 입니다.<%'End if%></td>
+						</tr>-->
+						<tr>
+				</table>
+
+<!--내용-->
+			</div><!--box-body-->
+		<div class="row">
+			<div class="col-xs-12">
+
+
+<% 
+'필수입력 사진겟수
+If cmpCd="C018" Or cmpCd="C020" Then
+imgchk = "5"
+Else
+imgchk = "3"
+End If
+		'/*********************** 메인 쿼리 시작*********************/
+		rDef = ""	
+		rDef = rDef & ""
+		rDef = rDef & " select aa.* from tbl_t_contract_file aa "
+		rDef = rDef & " inner join ( "
+		rDef = rDef & " Select top "& imgchk &" A.empCd,A.realName, max(regDate) as rdate "
+		rDef = rDef & " From tbl_t_contract_file A  "
+		rDef = rDef & " Where A.cmpCd = '"& cmpCd &"' and A.empCd = '"& empCd &"' "
+		rDef = rDef & " group by A.empCd,A.realName "
+		rDef = rDef & " order by A.empCd,A.realName "
+		rDef = rDef & " ) bb on aa.empCd = bb.empCd and aa.regDate = bb.rdate and aa.realName = bb.realName "
+		rDef = rDef & " order by aa.realName desc"
+
+		'/***********************// 메인 쿼리 끝*********************/
+'Response.write rDef
+'Response.end
+		
+		Set Rs = Dbcon.Execute (rDef)
+
+		%>	 
+        <div class="box">
+            <div class="box-body table-responsive no-padding">
+  
+	<table id="example1" class="table table-hover">
+
+			<tr>
+				<th>파일내용</th>
+				<th>등록파일</th>
+				<th>등록일</th>
+			</tr>
+		<%
+		vLoop=0
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+			While Not Rs.EOF
+			If Rs("realName")="통장사본" Then
+				filechk1 = Rs("filename")
+			elseIf Rs("realName")="신분증사본" Then
+				filechk2 = Rs("filename")
+			End if
+		%>
+		<tr>
+			<td><%=Rs("realName")%></td>
+			<td><img src="/upload/<%=cmpCd%>/<%=Rs("filename")%>" width="150"></td>			
+			<td><%=Left(Rs("regDate"),10)%></td>			
+		</tr>
+		<%
+				Rs.MoveNext
+				vLoop=vLoop+1
+			Wend
+		End If
+			
+		Rs.Close
+		Set Rs = Nothing
+		%>
+				<input type="hidden" name="prefile1" value="<%=filechk1%>">
+				<input type="hidden" name="prefile2" value="<%=filechk2%>">
+	</table>
+		</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+</div>
+
+	<% If cmpCd="C017" Or cmpCd="C029" Then %>
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body table-responsive no-padding">
+		<p class="section-subheading">제출서류를 첨부하여 업로드 하십시오.</p> 
+
+		<fieldset style="border:1px solid black;">
+		<legend> &nbsp; ◎ 통장 사본(필수)</legend>
+			<ul>
+			<li>통장명의자와 신분증이 같아야 합니다, 신분확인이 불가할 경우 급여지급에 차질이 있을수도 있습니다.</li>
+			<li><input class="input-group" type="file" style="width:90%;" name="filename1"><%=filename1%></li>
+			</ul>
+		</fieldset>
+		<br/>
+		<fieldset style="border:1px solid black;">
+		<legend> &nbsp; ◎ 신분증 사본(필수)</legend>
+			<ul>
+			<li>식별이 불가할 경우 급여 지급에 차질이 있을수도 있습니다.</li>
+			<li><input class="input-group" type="file" style="width:90%;" name="filename2"><%=filename2%></li>
+			</ul>
+		</fieldset>
+		<br/>
+		<fieldset style="border:1px solid black;">
+		<legend> &nbsp; ◎ 본인 사진</legend>
+			<ul>
+			<li>추후 명찰 및 인사정보에 사용될 사진입니다.</li>
+			<li><input class="input-group" type="file" style="width:90%;" name="filename3"><%=filename3%></li>
+			</ul>
+		</fieldset>
+		<br/>
+	<% End If %>
+
+	      </div> <!-- /.box -->	
+	      </div> <!-- /.box -->	
+	      </div> <!-- /.box -->	
+            <div class="box-footer">
+				<center><b>※ 개인정보 수집/이용 동의서</b></center><br><br>
+가. 수집하려는 개인정보의 항목- 성명, 주민등록번호, 주소, 연락처, 전자우편, 전화번호, 계좌번호, 통장사본, 신분증 사본, 증명사진<br>
+나. 개인정보의 수집∙이용 목적- 본인확인, 기관배치, 급여산정, 통계자료 활용 등 인사 관리를 위한 정보로 이용하고자 합니다.<br>
+다. 개인정보의 보유 및 이용기간- 인사 관리를 계속하는 동안 보유•이용할 수 있으며, 직원의 개인정보는 개인정보 보유 필요성이나 급여 집행 증명 등을 위하여 일정기간 동안 보유할 수 있습니다.<br>
+라. 제공된 개인정보는 출퇴근,급여활동 진행 이외의 목적으로는 사용하지 않으며, 귀하께서는 개인정보의 수집 및 이용 등에 동의하지 않을 권리가 있음을 알려드립니다.<br>
+
+상기 내용을 이해하고 「개인정보보호법」,「동법 시행령」,「동법 시행규칙」,「국세기본법 시행령 제68조(민감정보 및 고유식별정보의 처리)」에 의거하여 본인의 개인정보를 위와 같이 수집∙이용하도록 하는데 동의합니다.<br><br>
+<center><input type="radio" id="agree" name="agree" value="Y">동의합니다.  <input type="radio" id="agree" name="agree" value="N">동의하지 않습니다.</center>
+				<button type="button"  class="btn btn-default btn-sm pull-right" style="width:100px" onclick="location.href='/Sub10/contract_list.exp?gubun=New&pcity=<%=pcity%>';">계약서서명하기</button>
+				<button type="button"  class="btn btn-block bg-navy btn-sm pull-right" style="width:100px" onclick="SendIt('<%=vLoop%>')">개인정보저장</button>
+			</div>
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+
+    </section><!-- class="content"-->
+</form>
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->

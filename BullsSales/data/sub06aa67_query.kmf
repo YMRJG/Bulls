@@ -1,0 +1,575 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+bsYymm = Request("bsYymm")
+fctCd = Request("fctCd")
+dprCd = Request("dprCd")
+payCd = Request("payCd")
+empCd = Request("empCd")
+If dprCd="부서선택" Then
+dprCd=""
+End if
+sDef=""
+'Response.write "aa" & onlya005
+
+'If session("idLev")="A003" Then
+'dprCd=session("dprCd")
+'Else
+'dprCd=""
+'End If
+
+sDef=""
+sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&bsYymm&"') "
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+lastday=Right(Rs(0),2)
+End If
+Rs.close
+Set Rs = Nothing
+
+sDef=""
+sDef=sDef&" Exec sp_absnAndtrdn_finish_C107 "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & fctCd & "'"
+sDef = sDef & "     		,'" & dprCd & "'"
+sDef = sDef & "     		,'" & area & "'"
+sDef = sDef & "     		,'" & manager1 & "'"
+sDef = sDef & "     		,'" & salesMan & "'"
+sDef = sDef & "     		,'" & channel & "'"
+sDef = sDef & "     		,'" & scmpNm & "'"
+sDef = sDef & "     		,'" & upmu & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & endDay & "'"
+sDef = sDef & "     		,'" & nmKrn & "'"
+sDef = sDef & "     		,'" & session("userId") & "'"
+
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+vLoop=1
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+fctNm=Rs("fctNm")
+dprNm=Rs("dprNm")
+scmpNmNm=Rs("scmpNm")
+manager1=Rs("manager1")
+manager1Nm=Rs("manager1Nm")
+upmu=Rs("upmu")
+hand_phone=Rs("hand_phone")
+idNmb1=Rs("idNmb1")
+
+%>
+
+<%
+If lastday > "28" then
+	f29=Rs("f29")
+	f30=Rs("f30")
+		If lastday="31" then
+		f31=Rs("f31")
+		Else
+		f31="Y"
+		End If
+Else
+	f29="Y"
+	f30="Y"
+	f31="Y"
+End if
+'개인별 마감 체크
+If Rs("f1")="" Or Rs("f2")="" Or Rs("f3")="" Or Rs("f4")="" Or Rs("f5")="" Or Rs("f6")="" Or Rs("f7")="" Or Rs("f8")="" Or Rs("f9")="" Or Rs("f10")="" Or Rs("f11")="" Or Rs("f12")="" Or Rs("f13")="" Or Rs("f14")="" Or Rs("f15")="" Or Rs("f16")="" Or Rs("f17")="" Or Rs("f18")="" Or Rs("f19")="" Or Rs("f20")="" Or Rs("f21")="" Or Rs("f22")="" Or Rs("f23")="" Or Rs("f24")="" Or Rs("f25")="" Or Rs("f26")="" Or Rs("f27")="" Or Rs("f28")="" Or f29="" Or f30="" Or f31="" Then
+tempCd=""
+Else 
+tempCd="Y"
+End If
+
+
+'일자별 마감 체크
+If tf1="" then
+	If Rs("f1") <> "Y" and Rs("f1") <> "9" Then
+	wrkToday=bsYymm & "-01"
+	wrkToday1=bsYymm & "-01"
+	tf1="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	End If
+End if
+If tf2="" then
+	If Rs("f2") <> "Y" and Rs("f2") <> "9" Then
+	wrkToday=bsYymm & "-02"
+	wrkToday1=bsYymm & "-02"
+	tf2="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf2=""
+	End if
+End if
+If tf3="" then
+	If Rs("f3") <> "Y" and Rs("f3") <> "9" Then
+	wrkToday=bsYymm & "-03"
+	wrkToday1=bsYymm & "-03"
+	tf3="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf3=""
+	End if
+End if
+If tf4="" then
+	If Rs("f4") <> "Y" and Rs("f4") <> "9" Then
+	wrkToday=bsYymm & "-04"
+	wrkToday1=bsYymm & "-04"
+	tf4="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf4=""
+	End if
+End if
+If tf5="" then
+	If Rs("f5") <> "Y" and Rs("f5") <> "9" Then
+	wrkToday=bsYymm & "-05"
+	wrkToday1=bsYymm & "-05"
+	tf5="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf5=""
+	End If
+End if
+If tf6="" then
+	If Rs("f6") <> "Y" and Rs("f6") <> "9" Then
+	wrkToday=bsYymm & "-06"
+	wrkToday1=bsYymm & "-06"
+	tf6="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf6=""
+	End If
+End if
+If tf7="" then
+	If Rs("f7") <> "Y" and Rs("f7") <> "9" Then
+	wrkToday=bsYymm & "-07"
+	wrkToday1=bsYymm & "-07"
+	tf7="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf7=""
+	End If
+End if
+If tf8="" then
+	If Rs("f8") <> "Y" and Rs("f8") <> "9" Then
+	wrkToday=bsYymm & "-08"
+	wrkToday1=bsYymm & "-08"
+	tf8="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf8=""
+	End If
+End if
+If tf9="" then
+	If Rs("f9") <> "Y" and Rs("f9") <> "9" Then
+	wrkToday=bsYymm & "-09"
+	wrkToday1=bsYymm & "-09"
+	tf9="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf9=""
+	End If
+End if
+If tf10="" then
+	If Rs("f10") <> "Y" and Rs("f10") <> "9" Then
+	wrkToday=bsYymm & "-10"
+	wrkToday1=bsYymm & "-10"
+	tf10="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf10=""
+	End If
+End if
+If tf11="" then
+	If Rs("f11") <> "Y" and Rs("f11") <> "9" Then
+	wrkToday=bsYymm & "-11"
+	wrkToday1=bsYymm & "-11"
+	tf11="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf11=""
+	End If
+End if
+If tf12="" then
+	If Rs("f12") <> "Y" and Rs("f12") <> "9" Then
+	wrkToday=bsYymm & "-12"
+	wrkToday1=bsYymm & "-12"
+	tf12="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf12=""
+	End If
+End if
+If tf13="" then
+	If Rs("f13") <> "Y" and Rs("f13") <> "9" Then
+	wrkToday=bsYymm & "-13"
+	wrkToday1=bsYymm & "-13"
+	tf13="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf13=""
+	End If
+End if
+If tf14="" then
+	If Rs("f14") <> "Y" and Rs("f14") <> "9" Then
+	wrkToday=bsYymm & "-14"
+	wrkToday1=bsYymm & "-14"
+	tf14="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf14=""
+	End If
+End if
+If tf15="" then
+	If Rs("f15") <> "Y" and Rs("f15") <> "9" Then
+	wrkToday=bsYymm & "-15"
+	wrkToday1=bsYymm & "-15"
+	tf15="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf15=""
+	End If
+End if
+If tf16="" then
+	If Rs("f16") <> "Y" and Rs("f16") <> "9" Then
+	wrkToday=bsYymm & "-16"
+	wrkToday1=bsYymm & "-16"
+	tf16="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf16=""
+	End If
+End if
+If tf17="" then
+	If Rs("f17") <> "Y" and Rs("f17") <> "9" Then
+	wrkToday=bsYymm & "-17"
+	wrkToday1=bsYymm & "-17"
+	tf17="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf17=""
+	End If
+End if
+If tf18="" then
+	If Rs("f18") <> "Y" and Rs("f18") <> "9" Then
+	wrkToday=bsYymm & "-18"
+	wrkToday1=bsYymm & "-18"
+	tf18="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf18=""
+	End If
+End if
+If tf19="" then
+	If Rs("f19") <> "Y" and Rs("f19") <> "9" Then
+	wrkToday=bsYymm & "-19"
+	wrkToday1=bsYymm & "-19"
+	tf19="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf19=""
+	End If
+End if
+If tf20="" then
+	If Rs("f20") <> "Y" and Rs("f20") <> "9" Then
+	wrkToday=bsYymm & "-20"
+	wrkToday1=bsYymm & "-20"
+	tf20="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf20=""
+	End If
+End if
+If tf21="" then
+	If Rs("f21") <> "Y" and Rs("f21") <> "9" Then
+	wrkToday=bsYymm & "-21"
+	wrkToday1=bsYymm & "-21"
+	tf21="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf21=""
+	End If
+End if
+If tf22="" then
+	If Rs("f22") <> "Y" and Rs("f22") <> "9" Then
+	wrkToday=bsYymm & "-22"
+	wrkToday1=bsYymm & "-22"
+	tf22="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf22=""
+	End If
+End if
+If tf23="" then
+	If Rs("f23") <> "Y" and Rs("f23") <> "9" Then
+	wrkToday=bsYymm & "-23"
+	wrkToday1=bsYymm & "-23"
+	tf23="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf23=""
+	End if
+End if
+If tf24="" then
+	If Rs("f24") <> "Y" and Rs("f24") <> "9" Then
+	wrkToday=bsYymm & "-24"
+	wrkToday1=bsYymm & "-24"
+	tf24="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf24=""
+	End If
+End if
+If tf25="" then
+	If Rs("f25") <> "Y" and Rs("f25") <> "9" Then
+	wrkToday=bsYymm & "-25"
+	wrkToday1=bsYymm & "-25"
+	tf25="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf25=""
+	End If
+End if
+If tf26="" then
+	If Rs("f26") <> "Y" and Rs("f26") <> "9" Then
+	wrkToday=bsYymm & "-26"
+	wrkToday1=bsYymm & "-26"
+	tf26="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf26=""
+	End If
+End if
+If tf27="" then
+	If Rs("f27") <> "Y" and Rs("f27") <> "9" Then
+	wrkToday=bsYymm & "-27"
+	wrkToday1=bsYymm & "-27"
+	tf27="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf27=""
+	End If
+End if
+If tf28="" then
+	If Rs("f28") <> "Y" and Rs("f28") <> "9" Then
+	wrkToday=bsYymm & "-28"
+	wrkToday1=bsYymm & "-28"
+	tf28="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf28=""
+	End If
+End if
+If tf29="" then
+	If Rs("f29") <> "Y" and Rs("f29") <> "9" Then
+	wrkToday=bsYymm & "-29"
+	wrkToday1=bsYymm & "-29"
+	tf29="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf29=""
+	End If
+End if
+If tf30="" then
+	If Rs("f30") <> "Y" and Rs("f30") <> "9" Then
+	wrkToday=bsYymm & "-30"
+	wrkToday1=bsYymm & "-30"
+	tf30="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf30=""
+	End If
+End if
+If tf31="" then
+	If Rs("f31") <> "Y" and Rs("f31") <> "9" Then
+	wrkToday=bsYymm & "-31"
+	wrkToday1=bsYymm & "-31"
+	tf31="<small class='label label-danger' onclick=gofinish('"&wrkToday&"','"&wrkToday1&"');>마감하기</small>"
+	Else
+	tf31=""
+	End if
+End If
+If tempCd="" Then
+buf1="<small class='label bg-purple' style='cursor:hand;' onclick='finish();'>마감하기</small>"
+Else
+buf1=""
+End if
+%>
+    [
+						"<%=vLoop%>",
+						"<%=empCd%>",
+						"<%=nmKrn%>",
+						"<%=buf1%>",
+						"<%=Rs("a1")%><%=Rs("f1")%>",
+						"<%=Rs("a2")%><%=Rs("f2")%>",
+						"<%=Rs("a3")%><%=Rs("f3")%>",
+						"<%=Rs("a4")%><%=Rs("f4")%>",
+						"<%=Rs("a5")%><%=Rs("f5")%>",
+						"<%=Rs("a6")%><%=Rs("f6")%>",
+						"<%=Rs("a7")%><%=Rs("f7")%>",
+						"<%=Rs("a8")%><%=Rs("f8")%>",
+						"<%=Rs("a9")%><%=Rs("f9")%>",
+						"<%=Rs("a10")%><%=Rs("f10")%>",
+						"<%=Rs("a11")%><%=Rs("f11")%>",
+						"<%=Rs("a12")%><%=Rs("f12")%>",
+						"<%=Rs("a13")%><%=Rs("f13")%>",
+						"<%=Rs("a14")%><%=Rs("f14")%>",
+						"<%=Rs("a15")%><%=Rs("f15")%>",
+						"<%=Rs("a16")%><%=Rs("f16")%>",
+						"<%=Rs("a17")%><%=Rs("f17")%>",
+						"<%=Rs("a18")%><%=Rs("f18")%>",
+						"<%=Rs("a19")%><%=Rs("f19")%>",
+						"<%=Rs("a20")%><%=Rs("f20")%>",
+						"<%=Rs("a21")%><%=Rs("f21")%>",
+						"<%=Rs("a22")%><%=Rs("f22")%>",
+						"<%=Rs("a23")%><%=Rs("f23")%>",
+						"<%=Rs("a24")%><%=Rs("f24")%>",
+						"<%=Rs("a25")%><%=Rs("f25")%>",
+						"<%=Rs("a26")%><%=Rs("f26")%>",
+						"<%=Rs("a27")%><%=Rs("f27")%>",
+<%If lastday = "28" then%>
+						"<%=Rs("a28")%><%=Rs("f28")%>"
+<%else%>
+						"<%=Rs("a28")%><%=Rs("f28")%>",
+<%End if%>
+<%If lastday > "28" then%>
+			<%If lastday="29" then%>
+						"<%=Rs("a29")%><%=Rs("f29")%>"
+			<%end if%>
+			<%If lastday="30" then%>
+						"<%=Rs("a29")%><%=Rs("f29")%>",
+						"<%=Rs("a30")%><%=Rs("f30")%>"
+			<%End if%>
+			<%If lastday="31" then%>
+						"<%=Rs("a29")%><%=Rs("f29")%>",
+						"<%=Rs("a30")%><%=Rs("f30")%>",
+						"<%=Rs("a31")%><%=Rs("f31")%>"
+			<%End if%>
+<%End if%>
+    ],
+   [
+						" <%'=vLoop%>",
+						"<%'=empCd%>",
+						"연장<%'=nmKrn%>",
+						"<%'=buf1%>",
+						"<%=Rs("ct1")%><%'=Rs("f1")%>",
+						"<%=Rs("ct2")%><%'=Rs("f2")%>",
+						"<%=Rs("ct3")%><%'=Rs("f3")%>",
+						"<%=Rs("ct4")%><%'=Rs("f4")%>",
+						"<%=Rs("ct5")%><%'=Rs("f5")%>",
+						"<%=Rs("ct6")%><%'=Rs("f6")%>",
+						"<%=Rs("ct7")%><%'=Rs("f7")%>",
+						"<%=Rs("ct8")%><%'=Rs("f8")%>",
+						"<%=Rs("ct9")%><%'=Rs("f9")%>",
+						"<%=Rs("ct10")%><%'=Rs("f10")%>",
+						"<%=Rs("ct11")%><%'=Rs("f11")%>",
+						"<%=Rs("ct12")%><%'=Rs("f12")%>",
+						"<%=Rs("ct13")%><%'=Rs("f13")%>",
+						"<%=Rs("ct14")%><%'=Rs("f14")%>",
+						"<%=Rs("ct15")%><%'=Rs("f15")%>",
+						"<%=Rs("ct16")%><%'=Rs("f16")%>",
+						"<%=Rs("ct17")%><%'=Rs("f17")%>",
+						"<%=Rs("ct18")%><%'=Rs("f18")%>",
+						"<%=Rs("ct19")%><%'=Rs("f19")%>",
+						"<%=Rs("ct20")%><%'=Rs("f20")%>",
+						"<%=Rs("ct21")%><%'=Rs("f21")%>",
+						"<%=Rs("ct22")%><%'=Rs("f22")%>",
+						"<%=Rs("ct23")%><%'=Rs("f23")%>",
+						"<%=Rs("ct24")%><%'=Rs("f24")%>",
+						"<%=Rs("ct25")%><%'=Rs("f25")%>",
+						"<%=Rs("ct26")%><%'=Rs("f26")%>",
+						"<%=Rs("ct27")%><%'=Rs("f27")%>",
+<%If lastday = "28" then%>
+						"<%=Rs("ct28")%><%'=Rs("f28")%>"
+<%else%>
+						"<%=Rs("ct28")%><%'=Rs("f28")%>",
+<%End if%>
+<%If lastday > "28" then%>
+			<%If lastday="29" then%>
+						"<%=Rs("ct29")%><%'=Rs("f29")%>"
+            <%End if%>
+			<%If lastday="30" then%>
+						"<%=Rs("ct29")%><%'=Rs("f29")%>",
+						"<%=Rs("ct30")%><%'=Rs("f30")%>"
+			<%End if%>
+			<%If lastday="31" then%>
+						"<%=Rs("ct29")%><%'=Rs("f29")%>",
+						"<%=Rs("ct30")%><%'=Rs("f30")%>",
+						"<%=Rs("ct31")%><%'=Rs("f31")%>"
+			<%End if%>
+<%End if%>
+    ],
+<%
+vLoop=vLoop+1
+Rs.movenext
+Loop
+
+End If
+Rs.close
+Set Rs = Nothing
+
+If tf1="" Then	tf1="마감완"
+If tf2="" Then	tf2="마감완"
+If tf3="" Then	tf3="마감완"
+If tf4="" Then	tf4="마감완"
+If tf5="" Then	tf5="마감완"
+If tf6="" Then	tf6="마감완"
+If tf7="" Then	tf7="마감완"
+If tf8="" Then	tf8="마감완"
+If tf9="" Then	tf9="마감완"
+If tf10="" Then	tf10="마감완"
+If tf11="" Then	tf11="마감완"
+If tf12="" Then	tf12="마감완"
+If tf13="" Then	tf13="마감완"
+If tf14="" Then	tf14="마감완"
+If tf15="" Then	tf15="마감완"
+If tf16="" Then	tf16="마감완"
+If tf17="" Then	tf17="마감완"
+If tf18="" Then	tf18="마감완"
+If tf19="" Then	tf19="마감완"
+If tf20="" Then	tf20="마감완"
+If tf21="" Then	tf21="마감완"
+If tf22="" Then	tf22="마감완"
+If tf23="" Then	tf23="마감완"
+If tf24="" Then	tf24="마감완"
+If tf25="" Then	tf25="마감완"
+If tf26="" Then	tf26="마감완"
+If tf27="" Then	tf27="마감완"
+If tf28="" Then	tf28="마감완"
+If tf29="" Then	tf29="마감완"
+If tf30="" Then	tf30="마감완"
+If tf31="" Then	tf31="마감완"
+%>
+   [
+						"전체",
+						"<%'=empCd%>",
+						"<%'=nmKrn%>",
+						"<%'=buf1%>",
+						"<%'=Rs("a1")%><%=tf1%>",
+						"<%'=Rs("a1")%><%=tf2%>",
+						"<%'=Rs("a1")%><%=tf3%>",
+						"<%'=Rs("a1")%><%=tf4%>",
+						"<%'=Rs("a1")%><%=tf5%>",
+						"<%'=Rs("a1")%><%=tf6%>",
+						"<%'=Rs("a1")%><%=tf7%>",
+						"<%'=Rs("a1")%><%=tf8%>",
+						"<%'=Rs("a1")%><%=tf9%>",
+						"<%'=Rs("a1")%><%=tf10%>",
+						"<%'=Rs("a1")%><%=tf11%>",
+						"<%'=Rs("a1")%><%=tf12%>",
+						"<%'=Rs("a1")%><%=tf13%>",
+						"<%'=Rs("a1")%><%=tf14%>",
+						"<%'=Rs("a1")%><%=tf15%>",
+						"<%'=Rs("a1")%><%=tf16%>",
+						"<%'=Rs("a1")%><%=tf17%>",
+						"<%'=Rs("a1")%><%=tf18%>",
+						"<%'=Rs("a1")%><%=tf19%>",
+						"<%'=Rs("a1")%><%=tf20%>",
+						"<%'=Rs("a1")%><%=tf21%>",
+						"<%'=Rs("a1")%><%=tf22%>",
+						"<%'=Rs("a1")%><%=tf23%>",
+						"<%'=Rs("a1")%><%=tf24%>",
+						"<%'=Rs("a1")%><%=tf25%>",
+						"<%'=Rs("a1")%><%=tf26%>",
+						"<%'=Rs("a1")%><%=tf27%>",
+<%If lastday = "28" then%>
+						"<%'=Rs("a1")%><%=tf28%>"
+<%else%>
+						"<%'=Rs("a1")%><%=tf28%>",
+<%End if%>
+<%If lastday > "28" then%>
+			<%If lastday="29" then%>
+						"<%'=Rs("a30")%><%=tf29%>"
+			<%End if%>
+			<%If lastday="30" then%>
+						"<%'=Rs("a29")%><%=tf29%>",
+						"<%'=Rs("a30")%><%=tf30%>"
+			<%End if%>
+			<%If lastday="31" then%>
+						"<%'=Rs("a29")%><%=tf29%>",
+						"<%'=Rs("a30")%><%=tf30%>",
+						"<%'=Rs("a31")%><%=tf31%>"
+			<%End if%>
+<%End if%>
+    ]
+]
+}

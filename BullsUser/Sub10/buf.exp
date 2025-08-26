@@ -1,0 +1,730 @@
+<!--#include virtual="/include/head.exp"-->
+<body class="hold-transition skin-blue sidebar-mini">
+<div class="wrapper">
+<!--header===========================================================================================================================================-->
+<!--include virtual="/include/header.exp"-->
+<!--header===========================================================================================================================================-->
+
+<!--leftmenu===========================================================================================================================================-->
+<!--#include virtual="/include/aside.exp"-->
+<!--leftmenu===========================================================================================================================================-->
+
+  <script language="javascript" runat="server" src="JSON_JS.asp"></script>
+
+<!--contents begin : 서브페이지 영역-->
+
+<!--include virtual="/include/top.exp"-->
+
+<%'#######################내용 시작###########################%>
+<div class="list_header">
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = -1
+Response.Buffer = true 
+%>
+<script>
+function SetChecked()
+{
+	frm=document.form ;
+    len = frm.elements.length;
+    var i=0;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked==true)
+			{
+				frm.elements[i].checked=false;
+			} else {
+				frm.elements[i].checked=true;
+			}
+        }
+	}document.form.elements
+}
+function search() {
+	frm=document.form
+		frm.submit();
+		return;
+}
+
+function personalMailSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value=en;
+	 if (confirm("작성된 계약서 안내메일을 보내시겠습니까?")){
+		frm.action="aa7_sendMail.exp";
+		frm.submit();
+	}
+}
+function personalSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value=en;
+	 if (confirm("작성된 계약서 안내문자를 보내시겠습니까?")){
+		frm.action="aa7_sendSms.exp";
+		frm.submit();
+	}
+}
+function allMailSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 안내메일을 전체로 보내시겠습니까?")){
+		frm.action="aa7_sendMail.exp";
+		frm.submit();
+	}
+}
+function allKakao(en) {
+alert("데모버젼은 선택카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 알림톡을 보내시겠습니까?")){
+		frm.action="aa7_sendKakao.exp";
+		frm.submit();
+	}
+}
+function allSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 안내문자를 전체로 보내시겠습니까?")){
+		frm.action="aa7_sendSms.exp";
+		frm.submit();
+	}
+}
+function partMailSend(en) {
+//alert("데모버젼은 카톡발송만 가능 합니다.");
+//return;
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 안내메일을 보내시겠습니까?")){
+		frm.action="aa7_sendMail.exp";
+		frm.submit();
+	}
+
+}
+function partSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+	
+	
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 안내문자를 보내시겠습니까?")){
+		frm.action="aa7_sendSms.exp";
+		frm.submit();
+	}
+}
+function partKakao(en) {
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+	
+	
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 알림톡을 보내시겠습니까?")){
+		frm.action="aa7_sendKakao.exp";
+		frm.submit();
+	}
+}
+
+function setPhoneNumber(val){
+    var numList = val.split("\-");
+    document.smsForm.sphone1.value=numList[0];
+    document.smsForm.sphone2.value=numList[1];
+    document.smsForm.sphone3.value=numList[2];
+}
+</script>
+<%
+
+
+Work_State_Type = MyIf(MyRequest(Request("Work_State_Type"),"x"),"","All",MyRequest(Request("Work_State_Type"),"x"))
+Work_State = MyRequest(Request("Work_State"),"x")
+If Work_State="" Then
+Work_State="A001"
+End if
+Work_State_S = MyRequest(Request("Work_State_S"),"x")
+If Work_State_S="" Then
+Work_State_S="A001"
+End if
+
+Search_Dept = MyRequest(Request("Search_Dept"),"x")
+
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+%>
+
+<form name="form" action="aa7_list.exp" method="post">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="all" value="">
+<input type="hidden" name="empCd" value="">
+<input type="hidden" name="returnurl" value="aa7_list.exp">
+<input type="hidden" name="action" value="go">
+<input type="hidden" name="rphone" value="010-2104-2663">
+<input type="hidden" name="rdate" value="">
+<input type="hidden" name="rtime" value="">
+<input type="hidden" name="destination" value="" size=80>
+<input type="hidden" name="testflag" maxlength="1" value="N">
+<input type="hidden" name="nointeractive" maxlength="1">
+<input type="hidden" name="repeatFlag" value="">
+<input type="hidden" name="repeatNum" value="">
+<input type="hidden" name="repeatTime" value="">
+<input type="hidden" name="smsType" value="S">
+<textarea name="msg" cols="0" rows="0" style="display:none;">이건 asp 테스트페이지입니다</textarea>
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+      <h1>
+        서비스 이용계약
+      </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">서바스이용현황</li>
+      </ol>
+    </section>
+
+<div class="right_side11">
+
+<!--current location -->
+<!--	<div class="location_wrap">
+    	<a class="loc_nav" href="#"></a> <span>인사관리</span><span>전자근로계약</span><span class="fbold">표준근로계약</span>
+	</div>-->
+<!--contents begin -->
+<div class="box-footer"> 
+<%
+				sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y'"
+				Set Rs = Dbcon.Execute (sDef)
+
+%>
+      <div class="row">
+        <div class="col-md-6">
+			<div class="nav-tabs-custom">
+			<!--tab menu -->
+			<ul class="nav nav-tabs">
+				<!--<li class="current"><span><a href="#">표준근로계약</a></span></li>-->
+				<li class=""><span><a href="aa7_upload.exp">대량업로드</a></span></li>
+				<li class="active"><span><a href="aa7_list.exp">계약진행사항</a></span></li>
+						<% 	While Not Rs.EOF 
+							no=Rs("no")
+							title=Rs("title")			
+						%>
+				<li class=""><span><a href="aa70.exp?no=<%=no%>"><%=title%></a></span></li>
+						<%
+								Rs.MoveNext 
+							wEnd 
+							Set Rs = Nothing	
+						%>
+				<!--<li class=""><span><a class="tab" href="aa72.exp">5인이하근로계약</a></span></li>
+				<li class=""><span><a class="tab" href="aa73.exp">임금근로계약</a></span></li>-->
+			</ul>
+			</div>
+		</div>
+	</div>
+<!--tab menu end-->
+<div class="box-body">
+
+
+
+<!--search box -->
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="input-group">
+						<input type="text" name="schName" class="form-control" placeholder="성명">
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+                <div class="col-lg-4">
+                  <div class="input-group">
+                        <input type="text" name="schTel"  class="form-control" placeholder="전화번호">
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+                <div class="col-lg-4">
+                  <div class="input-group">
+                        <input type="radio" name="signYN" value="Y">서명완료 <input type="radio" name="signYN" value="N">미서명
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+              </div>
+              <!-- /.row -->
+              <div class="row">
+                <div class="col-lg-4">
+                  <div class="form-group">
+					  <label>부서</label>
+					  <select class="form-control" name="dprCd_S" title="부서">
+						<option value = "">전체</option>
+						<%
+						sDef = ""
+						sDef = sDef & "	Select "
+						sDef = sDef & "			 dprCd"
+						sDef = sDef & "			,dprNm "
+						sDef = sDef & "	From "
+						sDef = sDef & " 		tbl_m_haad "
+						sDef = sDef & "	Where "
+						sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+						Set Rs1 = Dbcon.Execute(sDef)
+			
+						While Not Rs1.EOF
+						%>
+						  <option value="<%=Rs1("dprCd")%>" <% If Rs1("dprCd") = dprCd_s Then Response.Write "selected" End If %>><%=Rs1("dprNm")%></option>
+						<%
+							Rs1.MoveNext
+						Wend
+			
+						Set Rs1 = Nothing
+						%>
+					  </select>
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+                <div class="col-lg-4">
+                  <div class="form-group">
+					  <label>근무여부</label>
+					  <select class="form-control" name="Work_State_S">
+							<option value=""></option>
+							<%
+								sDef = ""
+								sDef = sDef & " Select "
+								sDef = sDef & "			smlCd,smlNm "
+								sDef = sDef & "	From "
+								sDef = sDef & "			tbl_m_hada "
+								sDef = sDef & "	Where "
+								sDef = sDef & "			lrgCd='Work_State' "
+								sDef = sDef & "		and cmpCd = 'Pubc'"
+								
+								Set Rs1 = Dbcon.Execute(sDef)
+								
+								If Not (Rs1.EOF or Rs1.BOF) Then
+								
+									While Not Rs1.EOF
+									%>
+									<option value="<%=Trim(Rs1("smlCd"))%>" <% If Work_State_S = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+									<%
+									Rs1.MoveNext
+									Wend
+								
+								End If
+								
+								Set Rs1 = Nothing
+							%>
+					</select>
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+                <div class="col-lg-4">
+                  <div class="form-group">
+					  <label>문서종류</label>
+					  <select class="form-control" name="docno" title="문서명">
+							<option value = "">전체</option>
+							<%
+							sDef = ""
+							sDef = sDef & "	Select "
+							sDef = sDef & "			 no,title "
+							sDef = sDef & "	From "
+							sDef = sDef & " 		tbl_t_doc "
+							sDef = sDef & "	Where "
+							sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+							Set Rs1 = Dbcon.Execute(sDef)
+				
+							While Not Rs1.EOF
+							%>
+							  <option value="<%=Rs1("no")%>" <% If Rs1("no") = docno Then Response.Write "selected" End If %>><%=Rs1("title")%></option>
+							<%
+								Rs1.MoveNext
+							Wend
+				
+							Set Rs1 = Nothing
+							%>
+					  </select>
+                  </div>
+                  <!-- /input-group -->
+                </div>
+                <!-- /.col-lg-6 -->
+              </div>
+              <!-- /.row -->
+              </div>
+              <!-- /.box-body -->
+              <div class="box-footer">
+                <button type="submit" class="btn btn-info pull-right" onclick="javascript:search();">조회</button>
+              </div>
+</div>
+
+<div class="list_header mt20">
+	<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+	<!--<span class="s2 text_bold text_blue f15" style="margin-top:5px">계약대상자(메일과 문자발송 테스트는 인사기초에서 메일주소와 핸드폰번호를 변경한후 테스트 바랍니다)</span>  --> 
+	<span class="s2 text_bold text_red f15" style="margin-top:5px">정식버젼에서는 작성과 사인이 완료된 계약서는 선택 할 수 없습니다.</span>   
+</div>
+
+<% 
+schName=request("schName")
+schTel=request("schTel")
+signYN=request("signYN")
+dprCd_S=request("dprCd_S")
+docno=request("docno")
+		
+		'/*********************** 메인 쿼리 시작*********************/
+		rDef = ""
+		rDef = rDef & " (Select "
+		rDef = rDef & " 		A.cmpCd, A.empCd			,A.nmKrn			,A.Jumin_No "
+		rDef = rDef & " 		,A.dprCd 		,A.Dept_Name 		,A.Jik_We_Name		,A.Enter_Date "
+		rDef = rDef & " 		,A.Retire_Date		,A.Address ,A.Hand_Phone ,A.Work_State "
+		rDef = rDef & " 		,Case When Substring(A.Jumin_No,8,1) in (''1'',''3'',''5'') Then ''남''"
+		rDef = rDef & " 		 	  When Substring(A.Jumin_No,8,1) in (''2'',''4'',''6'') Then ''여''"
+		rDef = rDef & " 		 	  Else '''' End as Gender "
+		rDef = rDef & " 		, isnull(B.signImg,0) as a21			, isnull(B.signImg1,0) as a22			, isnull(B.signImg2,0) as a23 "
+		'rDef = rDef & " 		, isnull(C.signImg,0) as a31			, isnull(C.signImg1,0) as a32			, isnull(C.signImg2,0) as a33 "
+		'rDef = rDef & " 		, isnull(D.signImg,0) as a41			, isnull(D.signImg1,0) as a42			, isnull(D.signImg2,0) as a43 "
+		rDef = rDef & " 		, isnull(B.contractYY,'''') as startDt1 "
+		'rDef = rDef & " 		, c.title as title "
+		rDef = rDef & " 		, isnull(b.docno,'''') as docno "
+		rDef = rDef & " 		, isnull(c.title,'''') as title "
+		rDef = rDef & " 		, isnull(b.docid,'''') as docid "
+		'rDef = rDef & " 		, isnull(C.swYY,'''') as startDt2 "
+		'rDef = rDef & " 		, isnull(D.swYY,'''') as startDt3 "
+		rDef = rDef & " From "
+		rDef = rDef & " 		Vw1001 A "
+		rDef = rDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+		rDef = rDef & " left outer join tbl_t_doc c on a.cmpCd=c.cmpCd and b.docno=c.no"
+'		rDef = rDef & " left outer join tbl_t_contract b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and b.docno=''A001''"
+'		rDef = rDef & " left outer join tbl_t_contract c on a.cmpCd=c.cmpCd and a.empCd=c.empCd and c.docno=''A002''"
+'		rDef = rDef & " left outer join tbl_t_contract d on a.cmpCd=d.cmpCd and a.empCd=d.empCd and d.docno=''A003''"
+		rDef = rDef & " Where "
+		'rDef = rDef & " 		A.cmpCd = ''"& cmpCd &"'' and isnull(B.contractYY,'''')<>''''"
+		rDef = rDef & " 		A.cmpCd = ''"& cmpCd &"''"
+		'rDef = rDef & " and		A.empCd like ''000%''"',''000002'',''000003'',''000004'',''000005'',''000006'',''000007'',''000008'',''000009'',''000010'')"
+	
+		If schName <> "" Then
+			rDef = rDef & "	and	A.nmKrn like ''%"& schName &"%''"
+		End If
+		If dprCd_S <> "" Then
+			rDef = rDef & "	and	A.dprCd = ''"& dprCd_S &"''"
+		End If
+		If docno <> "" Then
+			rDef = rDef & "	and	b.docno = ''"& docno &"''"
+		End If
+		If Work_State_S <> "" Then
+			rDef = rDef & "	and	A.Work_State = ''"& Work_State_S &"''"
+		End If
+		If schTel <> "" Then
+			rDef = rDef & "	and	A.Hand_Phone like ''%"& schTel &"%''"
+		End If
+		If signYN ="Y" Then
+			rDef = rDef & "	and	(len(isnull(B.signImg,0)) > 100 or len(isnull(B.signImg1,0)) > 100)"
+		End If
+		If signYN ="N" Then
+			rDef = rDef & "	and	(len(isnull(B.signImg,0)) <= 100 and len(isnull(B.signImg1,0)) <= 100)"
+		End If
+
+		rDef = rDef & ") A"
+
+		'/***********************// 메인 쿼리 끝*********************/
+
+'Response.write rDef
+'Response.end
+
+		'/*********** 레코드 페이징 갯수 ***********/
+		
+		PageSize = 10	
+
+		'/************** 페이징 관련 프로시져 *********************/
+		
+		sDef = ""
+		sDef = sDef & " Exec SELECT_WITH_PAGING  "	
+		sDef = sDef & "				 'A.*'"					'/*** 반환할 필드
+		sDef = sDef & "				,'A.empCd'"				'/*** Not in 조건 사용시 필요한 PK
+		sDef = sDef & "				,'"& rDef & "'"			'/*** 검색할 테이블명
+		sDef = sDef & "				," & Page 				'/*** 현재 페이지 번호
+		sDef = sDef & "				," & PageSize			'/*** 페이징할 레코드수
+		sDef = sDef & "				,1"						'/*** 전체페이지수 반환여부
+		sDef = sDef & "				,1"						'/*** 전체레코드수 반환여부
+		sDef = sDef & "				,''"					'/*** 검색 조건 
+		
+		sDef = sDef & "				,'A.empCd'"			'/*** 정렬 조건
+		sDef = sDef & "				,''"					'/*** 그룹 조건
+
+'Response.write sDef
+'Response.end
+		
+		Set Rs = Dbcon.Execute (sDef)
+		%>	    
+    <!-- Main content -->
+    <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <div class="box">
+            <div class="box-header">
+              <h3 class="box-title">Hover Data Table</h3>
+            </div>
+            <!-- /.box-header -->
+            <div class="box-body">
+             
+			  
+			  <table id="example2" class="table table-bordered table-hover">
+		<caption>사번</caption>
+		<colgroup>
+			<col style="width:1%">
+			<col style="width:15%">
+			<col style="width:9%">
+			<col style="width:10%">
+			<col style="width:12%">
+			<col style="width:12%">
+			<col style="width:25%">
+			<col style="width:8%">
+			<col style="width:8%">
+		</colgroup>
+		<thead>
+			<tr>
+				<th><input type="checkbox" name="All" onClick="javascript:SetChecked();"></th>
+				<th>문서번호</th>
+				<th>성명</th>
+				<th>생년월일</th>
+				<th>입사일자</th>
+				<th>전화번호</th>
+				<th>문서명</th>
+				<th>작성</th>
+				<th>서명</th>
+			</tr>
+		</thead>
+	<tbody>
+		<%
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td class="text-center" colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+			While Not Rs.EOF
+
+			'vSql = "Select isnull(a.mailCnt,0) as mailCnt,isnull(a.smsCnt,0) as smsCnt"
+			'vSql = vSql & " ,isnull(a.signImg,0) as a21			, isnull(a.signImg1,0) as a22			, isnull(a.signImg2,0) as a23"
+			'vSql = vSql & " ,isnull(a.swYY,'') as startDt1 "
+			'vSql = vSql & " ,title as title "
+			'vSql = vSql & " ,no as no "
+			'vSql = vSql & " ,docNo as docNo "
+			'vSql = vSql & " ,c.Hand_Phone as Hand_Phone "
+			'vSql = vSql & " from tbl_t_doc b "
+			'vSql = vSql & " left outer join tbl_t_baab c on b.cmpCd=c.cmpCd and c.empCd='"&Rs("empCd")&"'"
+			'vSql = vSql & " left outer join tbl_t_contract a on b.cmpCd=a.cmpCd and b.no=a.docNo and a.empCd=c.empCd "
+
+			''vSql = vSql & " left outer join tbl_t_contract a on b.cmpCd=a.cmpCd and b.no=a.docNo  and a.empCd='"&Rs("empCd")&"'"
+			''vSql = vSql & " left outer join tbl_t_baab c on b.cmpCd=c.cmpCd and a.empCd=c.empCd"
+			'vSql = vSql & " where b.cmpCd='"&Rs("cmpCd")&"' and b.useYN='Y'"
+			'Set Rs1 = Dbcon.Execute (vSql)
+			'Response.write vSql
+			chkYN="0"
+			If Rs("startDt1") <> "" Then
+				If Len(Rs("a21")) <= 100 And Len(Rs("a22")) <= 100 then
+					chkYN="1"
+				End If
+			End If
+			
+			If Rs("docno")="" Then
+			docno=cmpCd
+			Else
+			docno=Rs("docno")
+			End if
+
+		%>
+		<tr>
+			<td class="text-center"><%If chkYN="1" then%><input type="checkbox" name="chk" value="<%=Rs("docid")%>"><%else%>X<%End if%></td>
+			<td class="text-center"><%=Rs("docid")%></td>
+			<td class="text-center"><%=Rs("nmKrn")%></td>
+			<td class="text-center"><%=Left(Rs("Jumin_No"),6)%></td>
+			<!--<td class="text-center"><%'=Rs("Dept_Name")%></td>-->
+			<td class="text-center"><%=Rs("Enter_Date")%></td>
+			<td class="text-center"><%=Rs("Hand_Phone")%></td>
+			<td class="text-center"><%=Rs("title")%></td>
+			<td class="text-center">
+				<a href="aa70.exp?empCd=<%=Rs("empCd")%>&nmKrn=<%=Rs("nmKrn")%>&no=<%=docno%>"><font color="red"><%If Rs("startDt1") <> "" then%>O<%else%>x<%End if%></font></a><br>
+			</td>
+			<td class="text-center"><%If Len(Rs("a21")) > 50 Or Len(Rs("a22")) > 50 then%>o<%else%>x<%End if%></td>
+			
+		</tr>
+		<%
+				Rs.MoveNext
+			Wend
+		End If
+	
+		Set Rs = Rs.NextRecordSet
+
+		TotalPage = Rs("PageCount")				'/* 총페이지수
+		
+		Rs.Close
+		Set Rs = Nothing
+
+		%>
+	</tbody>
+	</table>
+</div> 
+</div> 
+</div> 
+</div> 
+</section>
+</div>
+<div class="searchbox">
+<ul>	
+    <li><button type="button" class="btn_yellow ml5" onclick="javascript:partKakao();"><i class="icon-bubbles5" style="vertical-align:-2px; color:#000"></i> 카톡 보내기</button></li> 
+    <li><button type="button" class="btn_blue ml5" onclick="javascript:partMailSend();"><i class="icon-mail-send" style="vertical-align:-2px; color:#fff"></i> 메일 보내기</button></li> 
+    <!--<li><button type="button" class="btn_sky ml5" onclick="javascript:partSmsSend();"><i class="icon-mobile2" style="vertical-align:-2px; color:#fff"></i> 선택 문자</button></li> 
+    <li></li> 
+    <li><button type="button" class="btn_yellow ml5" onclick="javascript:allKakao();"><i class="icon-bubbles5" style="vertical-align:-2px; color:#000"></i> 전체카톡</button></li> 
+    <li><button type="button" class="btn_blue ml5" onclick="javascript:allMailSend();"><i class="icon-mail-send" style="vertical-align:-2px; color:#fff"></i> 전체메일</button></li> 
+    <li><button type="button" class="btn_sky ml5" onclick="javascript:allSmsSend();"><i class="icon-mobile2" style="vertical-align:-2px; color:#fff"></i> 전체문자</button></li> -->
+</ul>
+</div>
+<!--paging begin --> 
+<div class="pagination mt30" title="페이지 수 매기기">
+	<span class="control">
+		<% If Cint(Page) > 1 Then %>
+			<span class="m prev" title="이전 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page-1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">‹</i></a></span>
+		<% End if%>
+	</span>
+
+	<span class="pages">
+		<% If TotalPage > 0 Then %>
+				<span class="m on"><a href="#"><%=Page%></a></span> / <span class="m"><a href="#"><%=TotalPage%></a></span>
+		<% End if%>
+	</span>
+
+	<span class="control">
+		 <% If Cint(Page) < TotalPage Then %>
+			<span class="m next" title="다음 페이지"><a href="<%=request.servervariables("script_name")%>?Page=<%=Page+1%>&Search_Dept=<%=Search_Dept%>&Work_State=<%=Work_State%>&Work_State_Type=<%=Work_State_Type%>"><i class="ic">›</i></a></span>
+		<% End if%>
+	</span>
+</div>
+<!--paging end --> 
+
+</div>
+<!--<input type="text" name="sphone1" >
+<input type="text" name="sphone2" >
+<input type="text" name="sphone3" >-->
+<%
+Set ServerXmlHttp = Server.CreateObject("MSXML2.ServerXMLHTTP.6.0")
+Dim PostData
+PostData = "userId=ymr6101"
+PostData = PostData & "&passwd=7e901289a06d3f1ca95da6b9ab667d75"
+
+ServerXmlHttp.open "POST", "https://sslsms.cafe24.com/smsSenderPhone.php"
+ServerXmlHttp.setRequestHeader "Content-Type", "application/x-www-form-urlencoded"
+ServerXmlHttp.setRequestHeader "Content-Length", Len(PostData)
+ServerXmlHttp.send PostData
+
+If ServerXmlHttp.status = 200 Then
+    TextResponse = ServerXmlHttp.responseText
+    'XMLResponse = ServerXmlHttp.responseXML
+    'StreamResponse = ServerXmlHttp.responseStream
+    
+    Dim jsonData  : Set jsonData  = JSON.parse(TextResponse)
+    IF jsonData.result  = "Success" THEN 
+        Dim jsonDataList : Set jsonDataList = jsonData.list
+        Dim selectText 
+        'selectText = "<select name=""sendPhone"" onchange=""setPhoneNumber(this.value)"">"
+'        selectText = selectText & "<option value="""">발신번호를 선택해 주세요</option>"
+        'For i = 0 To jsonDataList.Length - 1
+             selectText = "<input type=""hidden"" name=""sphone1"" value=""" & Left(jsonDataList.Get(0),3) & """>"
+             selectText = selectText & "<input type=""hidden"" name=""sphone2"" value=""" & Mid(jsonDataList.Get(0),5,4) & """>"
+             selectText = selectText &  "<input type=""hidden"" name=""sphone3"" value=""" & Right(jsonDataList.Get(0),4) & """>"
+            ' selectText = selectText & jsonDataList.Get(i) & "</option>"
+       ' Next
+       ' selectText = selectText & "</select>"
+        Response.Write selectText
+    ELSE
+        '발신번호 조회오류
+    END IF
+
+Else
+    ' 접속오류
+End If
+Set ServerXmlHttp = Nothing
+
+%>    
+</form>
+</div>
+<%'#######################내용 끝###########################%>
+
+</div> 
+<!--하단 푸터 인클루드 -->
+<!--include virtual="/include/footer.exp"-->
+		<!--<div class="f_box">
+
+            <div class="un_addr">
+                <p>서울시 영등포구 은행로 29 (여의도동) 정우빌딩 8층 <br />Tel : 02) 761-5800</p>
+            </div>
+            
+        </div>-->
+  <footer class="main-footer">
+    <div class="pull-right hidden-xs">
+      <b>Version</b> 1.1.0
+    </div>
+    <strong>Copyright &copy; 2018 UniqueCompany.</strong> All rights
+    reserved.
+	<p>서울시 영등포구 은행로 29 (여의도동) 정우빌딩 8층 <br />Tel : 02) 761-5800</p>
+  </footer>
+</div> <!--leftmenu /wrap -->
+</body>
+</html>

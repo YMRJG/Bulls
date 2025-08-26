@@ -1,0 +1,49 @@
+							  <%If scmpCd="" then%>
+								<select class="form-control select2" name='scmpCd' id="tscmpCd"  title="매장">
+
+								</select>      
+							  <%else%>
+								  <select class="form-control select2" name='scmpCd' id="tscmpCd"  title="매장">
+								  <%
+								  sDef="select * from tbl_m_haah where cmpCd='C107' and  scmpCd='"&scmpCd&"'"
+								  Set sRs = Dbcon.execute(sDef)
+								  If Not(sRs.eof And sRs.bof) Then
+								  %>
+								  <option value="<%=sRs("scmpCd")%>"><%=sRs("scmpNm")%></option>
+								  <%
+								  End If
+								  sRs.close
+								  Set sRs = nothing		  
+								  %>				
+								  </select>
+							  <%End If%>
+
+<script>
+	$("#tscmpCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_scmpCd.kmf?scmpCd=<%=scmpCd%>',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "매장을 선택하세요",
+
+		allowClear: true
+
+
+	});
+</script>

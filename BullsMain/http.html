@@ -1,0 +1,278 @@
+<%
+	nowprotocol = Request.ServerVariables("HTTPS")
+	sn=Request.ServerVariables("server_name")
+session("nowprotocol")=nowprotocol
+'Response.write "aa" & session("nowprotocol") & nowprotocol
+	If nowprotocol = "off" then
+%>
+<script language="javascript">
+	//parent.location.href="https://bulls.paybell.kr"
+</script>
+<%
+End if
+%>  
+<!DOCTYPE html>
+<html lang="en">
+<!--#include virtual="/ip.html"-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="keywords" content="">
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <link rel="icon" href="/assets/images/favlogo.png" type="image/png">
+  <title><!--#include virtual="/include/title.ini"--></title>
+   <link href="/assets/css/icons.css" rel="stylesheet">
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/responsive.css" rel="stylesheet">
+    
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+          <script src="js/html5shiv.min.js"></script>
+          <script src="js/respond.min.js"></script>
+    <![endif]-->
+<script>
+
+function goJoin() {
+var frm = document.form;
+frm.action="join.html";
+frm.submit();
+}
+function SendCheck(type) {
+
+	if (document.form.userId.value == "") {
+		alert("아이디를 입력하지 않았습니다. 아이디를 입력해 주십시요.");
+		document.form.userId.focus();
+		return false;
+	}
+
+
+	if (document.form.userPw.value == "" && type == 2 ) {
+		alert("비밀번호를 입력하지 않았습니다. 비밀번호를 입력해 주십시요");
+		document.form.userPw.focus();
+		return false;
+	}
+
+	if (document.form.saveid.checked)
+	{
+		saveLogin(document.form.userId.value,document.form.userPw.value);
+	}
+	else saveLogin('','');
+
+		//document.form.action = "PayLog_Proc.asp";
+		document.form.action = "Login_Ok.kmf";
+		document.form.submit();	
+
+}
+// 쿠키에 로그인 정보 저장
+function saveLogin(id,id1)
+{
+	 if(id != "")
+	 {
+	  // userid 쿠키에 id 값을 7일간 저장
+	  setCookie("userId", id, 30);
+	  setCookie("userPw", id1, 30);
+	 }else{
+	  // userid 쿠키 삭제
+	  setCookie("userId", id, -1);
+	  setCookie("userPw", id1, -1);
+	 }
+}
+
+function confirmSave(checkbox)
+{
+  var isRemember;
+//alert('aa');
+  // 로그인 정보 저장한다고 선택할 경우
+  if(!checkbox.checked)
+  {
+    isRemember = confirm("로그인상태를 유지 하시겠습니까? \n\nPC에서 이용시 개인정보가 유출될수 있으니 주의해주세요!");
+
+    if(!isRemember)
+      checkbox.checked = false;
+  }
+}
+
+// 쿠키에서 로그인 정보 가져오기
+function getLogin()
+{
+ var frm = document.form;
+
+ // userid 쿠키에서 id 값을 가져온다.
+ var id = getCookies("userId");
+ var userPw = getCookies("userPw");
+
+ if ((document.form.Check.value == "Y") || (document.form.Check.value == "")) {
+
+	 // 가져온 쿠키값이 있으면
+	 if(id != "")
+	 {
+	  frm.userId.value = id;
+	  frm.userPw.value = userPw;
+	  frm.saveid.checked = true;
+	  //frm.submit();
+	 }
+ }
+
+}
+function setCookie( name, value, expiredays ) {
+var todayDate = new Date();
+todayDate.setDate( todayDate.getDate() + expiredays );
+document.cookie = name + "=" + escape( value ) + "; path=/; expires=" + todayDate.toGMTString() + ";"
+}
+
+function getCookies( name )
+{
+  var nameOfCookie = name + "=";
+  var x = 0;
+  while ( x <= document.cookie.length )
+  {
+    var y = (x+nameOfCookie.length);
+    if ( document.cookie.substring( x, y ) == nameOfCookie ) {
+      if ( (endOfCookie=document.cookie.indexOf( ";", y )) == -1 )
+        endOfCookie = document.cookie.length;
+      return unescape( document.cookie.substring( y, endOfCookie ) );
+    }
+    x = document.cookie.indexOf( " ", x ) + 1;
+    if ( x == 0 )
+      break;
+  }
+  return "";
+}
+
+
+</script>
+<style>
+h1 {
+  font-size:43px;font-family: 'Noto Sans KR', sans-serif;color:#000;font-weight:700;
+}
+.mainBg {
+//background-color:#eddc90;
+background-image: url('/images/mainBg.png');
+background-repeat:no-repeat;
+background-size:cover;
+overflow-y:hidden;
+}
+</style>
+</head>
+
+<body class="sticky-header mainBg" onLoad="getLogin();" >
+ <!--Start login Section-->
+  <section class="login-section">
+       
+  
+                        <div style="margin:13% 0 0 0;"></div>
+		
+  </section>
+ <!--End login Section-->
+
+ <!--Start login Section-->
+  <section>
+       <div class="container">
+           <div class="row" >
+               <div class="login-wrapper">
+                   <div class="login-inner11">
+                       
+                       <div class="form-group text-center">
+					   
+                           	   <h1><font color="#000">불스원 서비스 ERP</font></h1>
+
+                       </div>
+                       <div class="form-group text-center" style="margin-top : 20px;">
+					   
+                           	   <img src="/images/mainLogo.png">
+
+                       </div>
+
+                       <form name="form" method="POST" action="Login_ok.kmf">
+							  	<input type="hidden" name="Check" value="<%=SaveID%>">
+                           <div class="form-group has-feedback">
+                               <input type="text" name="userId" id="userId" class="form-control"  placeholder="아이디를 입력하세요" >
+								<span class="glyphicon glyphicon-envelope form-control-feedback"></span>
+                           </div>
+                           
+                           <div class="form-group has-feedback">
+                               <input type="password" name="userPw" id="userPw"  class="form-control"   placeholder="비밀번호를 입력하세요" >
+							   <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+                           </div>
+
+							<div class="form-group ">
+								<div class="row">
+									<div class="col-lg-12" style="padding-right:3px;">
+									   <input type="button" style="HEIGHT: 54px;" value="로그인" onClick="javascript:SendCheck(2);" class="btn btn-warning-login btn-block">
+									</div>
+									<!--<div class="col-lg-6" style="padding-left:3px;">
+									   <input type="button" style="HEIGHT: 54px;" value="회원가입" onClick="javascript:goJoin(2);" class="btn btn-primary-login btn-block" >
+								   </div>  -->
+							   </div>
+                           </div>                          
+
+							<div class="form-group">
+							   <div class="pull-left">
+								<div class="checkbox primary">
+								  <input type="checkbox" name="saveid" id="saveid" onClick="confirmSave(this)">
+								  <label for="saveid">아이디저장</label>
+								</div>
+							</div>
+                           
+                           <div class="pull-right">
+                           	   <a href="reset-password.html" class="a-link">
+                               <!--/ 비밀번호찾기-->
+                               </a>
+                           </div>
+                           <div class="pull-right">
+                           	   <a href="reset-password.html" class="a-link">
+                               <!--<i class="fa fa-unlock-alt"></i> 아이디찾기-->
+                               </a>
+                           </div>
+                         </div>
+ 						<!--<div class="form-group">
+                           <div class="pull-left">
+                            <div class="primary">
+                           
+                              <label for="saveid">아이디 : test , 비밀번호 : 1111</label>
+                            </div>
+                           </div>
+                         </div>
+                          
+						  <!-- <div class="form-group text-center">
+                              <input type="button" value="회원가입" class="btn btn-danger btn-block" onclick="javascript:goJoin();">
+                           </div>->
+  						<div class="form-group">
+                           <div class="pull-right">
+                           	   <span><font color="#4E91BB">KOMEF Tel : 1544-2992</font></span>
+                           </div>
+                         </div>
+  						<div class="form-group">
+                           <div class="pull-right">
+                           	   <font color="#4E91BB"><i class="fa fa-envelope"></i></font> hong@naver.com
+                           </div>
+                         </div>-->
+                          
+                       </form>
+                     
+
+                   </div>
+               </div>
+               
+           </div>
+       </div>
+  </section>
+ <!--End login Section-->
+<!--Start login Section-->
+ 
+ <!--End login Section-->
+
+
+
+
+    <!--Begin core plugin -->
+    <script src="/assets/js/jquery.min.js"></script>
+    <script src="/assets/js/bootstrap.min.js"></script>
+    <!-- End core plugin -->
+
+</body>
+
+</html>

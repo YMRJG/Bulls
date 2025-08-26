@@ -1,0 +1,233 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--include virtual="/Common_Files/sysAdoConn.html" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+Dim	Search_M_Code,		sDef,				Rs,			Rs1,			i
+Dim Limit,				Page,				Temp,		sPage
+Dim Last,				SearchParam,		Num
+Dim lrgCd,			Large_Name
+Dim Search_Code,		Search_Name,		Search_S_Name
+Dim Medium_Code,		cmpCd
+
+cmpCd = Request("cmpCd")
+lrgCd = Request("lrgCd")
+Large_Name = Request("Large_Name")
+Search_M_Code = Request("Search_M_Code")
+Search_Code = Request("Search_Code")
+Search_Name = Request("Search_Name")
+Search_S_Name = Request("Search_S_Name")
+
+SearchParam = SearchParam & "&Search_M_Code=" & Search_M_Code & "&Search_S_Name=" & Search_S_Name
+
+If Request("page")="" Then 
+	Page = 1  '넘어온 페이지 값이 없으면 현재 페이지에 1을 넣어준다
+Else
+	Page = CInt(Request("Page")) '넘어온 페이지 값이 있으면 현재 페이지에 그 값을 사용
+End If
+
+''중분류 코드가 없으면 한글 검색으로 써치
+sDef = ""
+sDef = sDef & " Select Distinct "
+sDef = sDef & "			Medium_Code "
+sDef = sDef & "	From "
+sDef = sDef & "			tbl_m_hada "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+sDef = sDef & "			And lrgCd = '" & lrgCd & "'"
+sDef = sDef & "			And IsNull(Use_Yn,'N') = 'Y'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF or Rs.BOF) Then
+	Medium_Code = Rs("Medium_Code")
+End If
+
+Set Rs = Nothing
+
+%>
+<html>
+<head>
+<title><%=Large_Name%></title>
+<script language="javascript">
+function SendIt(smlCd,smlNm) {
+	
+	opener.form.<%=Search_Code%>.value = smlCd;
+	opener.form.<%=Search_Name%>.value = smlNm;
+
+	self.close();
+}
+</script>
+<style type="text/css">
+tbody {font-size:9pt}
+</style>
+<link rel="stylesheet" type="text/css" href="../Style.css">
+<body bgcolor=F6F5EF topmargin=0 leftmargin=0>
+<center>
+<form name="form" action="Search.html" method="post">
+<input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+<input type="hidden" name="lrgCd" value="<%=lrgCd%>">
+<input type="hidden" name="Search_Code" value="<%=Search_Code%>">
+<input type="hidden" name="Search_Name" value="<%=Search_Name%>">
+<table border="1" cellpadding="2" cellspacing="0" bgcolor="#FFFFFF" bordercolor="#64598E" style="border-collapse: collapse" width="370">
+	<tr>
+		<td bgcolor="F6F5EF" align="center"><%=Large_Name%>검색</td>
+	</tr>
+	
+<% If Medium_Code <> "" Then %>
+	<tr>
+		<td align="center" bgcolor="F6F5EF">
+		<select name="Search_M_Code" style="width:300;" onchange="javascript:form.submit()">
+				<option value=""></option>
+				<%
+				sDef = ""
+				sDef = sDef & " Select "
+				sDef = sDef & "			Medium_Code"
+				sDef = sDef & "	From "
+				sDef = sDef & "			tbl_m_hada "
+				sDef = sDef & "	Where "
+				sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+				sDef = sDef & "			And lrgCd = '" & lrgCd & "'"
+				sDef = sDef & "			And IsNull(Use_Yn,'N') = 'Y'"
+				sDef = sDef & " Group By "
+				sDef = sDef & "			Medium_Code "
+
+				Set Rs1 = Dbcon.Execute(sDef)
+
+				%>
+					<option value="" <%If Search_M_Code = "" Then Response.Write "Selected" End If%>>
+					전체</option>
+				<%
+					While Not Rs1.EOF 
+				%>        	
+					<option value="<%=Rs1("Medium_Code")%>" <%If Search_M_Code = Trim(Rs1("Medium_Code")) Then Response.Write "Selected" End If%>><%=Rs1("Medium_Code")%></option>	
+				<%
+					Rs1.MoveNext
+					Wend
+
+				Set Rs1 = Nothing
+				%>
+			</select>
+	</tr>
+<% End If %>
+	<tr>
+		<td align="center" bgcolor="F6F5EF">
+			<input type="text" name="Search_S_Name" size="40" style="border:1px solid #B0B0B0;" value="<%=Search_S_Name%>">
+			<input type="submit" value="검색" style="border: 1px solid #B0B0B0; background-color: #FFFFFF">
+		</td>
+	</tr>
+
+	<tr>
+		<td bgcolor="F6F5EF" align="center"><%=Large_Name%> 결과</td>
+	</tr>
+	<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			smlCd,"
+	sDef = sDef & "			smlNm "
+	sDef = sDef & "	From "
+	sDef = sDef & "			tbl_m_hada "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+	sDef = sDef & "			And lrgCd = '" & lrgCd & "'"
+	sDef = sDef & "			And IsNull(Use_Yn,'N') = 'Y'"
+	sDef = sDef & "		and Medium_Code Like '%"& Search_M_Code &"%'"
+	sDef = sDef & "		and smlNm Like '%"& Search_S_Name &"%'"
+'Response.write sDef
+	Set Rs = Dbcon.Execute(sDef)
+	
+	Rs.PageSize = 15
+	Last = Rs.PageCount
+	
+	If Not Rs.BOF or Not Rs.EOf Then
+	
+		i = 0
+			Rs.AbsolutePage = Page
+
+			If 	(Page = Last) and Not((Rs.RecordCount Mod Rs.PageSize) = 0) Then
+				Num = (Rs.RecordCount Mod Rs.PageSize)
+			Else
+				Num = (Rs.RecordCount - (Cint(Page)-1)*Rs.PageSize) 
+			End If
+
+			While Not Rs.EOF and i < Rs.PageSize
+	%>
+		<tr onMouseOver="javascript:this.style.backgroundColor='#F0F0F0'" onMouseOut="javascript:this.style.backgroundColor=''">
+			<td height="20">&nbsp;&nbsp;&nbsp;<a href="javascript:SendIt('<%=Rs("smlCd")%>','<%=Rs("smlNm")%>');"><% Response.Write Rs("smlNm") %></a></td>
+		</tr>
+	<%
+		Num = Num - 1
+		i = i + 1
+
+		Rs.MoveNext
+		Wend
+	
+	Else
+	%>
+	<tr>
+		<td align="center" height="40"><%=Large_Name%>검색 결과가 없습니다.</td>
+	</tr>
+	<%
+	End If
+	
+	Set Rs = Nothing
+	%>
+	<table border="0">
+			  <tr>
+				<td align="center">
+<%
+					i = 1
+					Limit = 15
+					Temp = (Cint(Page) - 1) Mod Limit
+					sPage = Cint(Page) - Cint(Temp)
+
+ 					If (sPage + Limit <= Last) Then
+						
+						If (sPage > Limit ) Then					
+%> 
+							[<a href="Search.html?Page=<%=sPage-Limit%>&<%=SearchParam%>&cmpCd=<%=cmpCd%>&lrgCd=<%=lrgCd%>&Search_Code=<%=Search_Code%>&Search_Name=<%=Search_Name%>">이전 10개</a>] 
+<%
+						End If
+						
+						For i = sPage To (sPage + Limit-1) 
+							If i = CInt(Page) Then
+								Response.Write "<font color='Red'>" & i & "</font>"
+							Else
+%>
+								<a href="Search.html?Page=<%=i%>&<%=SearchParam%>&cmpCd=<%=cmpCd%>&lrgCd=<%=lrgCd%>&Search_Code=<%=Search_Code%>&Search_Name=<%=Search_Name%>"><%=i%></a>
+<%
+							End If
+						Next
+%>
+							[<a href="Search.html?Page=<%=sPage+Limit%>&<%=SearchParam%>&cmpCd=<%=cmpCd%>&lrgCd=<%=lrgCd%>&Search_Code=<%=Search_Code%>&Search_Name=<%=Search_Name%>">다음 10개</a>] 
+<%
+					Else
+						
+						If ( sPage > Limit ) Then					
+%> 
+							[<a href="Search.html?Page=<%=sPage-Limit%>&<%=SearchParam%>&cmpCd=<%=cmpCd%>&lrgCd=<%=lrgCd%>&Search_Code=<%=Search_Code%>&Search_Name=<%=Search_Name%>">이전 10개</a>] 
+<%
+						End If
+						
+						For i = sPage To Last 
+							If i = CInt(Page) Then
+								Response.Write "<font color='Red'>" & i & "</font>"
+							Else
+%>
+								<a href="Search.html?Page=<%=i%>&<%=SearchParam%>&cmpCd=<%=cmpCd%>&lrgCd=<%=lrgCd%>&Search_Code=<%=Search_Code%>&Search_Name=<%=Search_Name%>"><%=i%></a>
+<%
+							End If
+						Next
+					End If
+%>
+				</td>
+			  </tr>
+			</table>
+
+	<tr>
+		<td bgcolor="#F5F5F5" align="center">
+    <input type="button" onclick="self.close();" value="닫기" style="border: 1px solid #B0B0B0; background-color: #FFFFFF"></td>
+    </tr>
+</table>
+</form>
+</body>
+</html>

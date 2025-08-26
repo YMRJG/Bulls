@@ -1,0 +1,478 @@
+<%
+
+bsYymm = chkRequest(Request("bsYymm"),"x")
+prvYymm = chkRequest(Request("prvYymm"),"x")
+idTaxType = chkRequest(Request("idTaxType"),"x")
+printDt = chkRequest(Request("printDt"),"Date")
+
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(taxYn,'A001')"
+sDef = sDef & " From "
+sDef = sDef & "			tbl_m_haab "
+sDef = sDef & " Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF And Rs.BOF) Then
+	taxYn = Rs(0)
+Else
+	taxYn = "A001"
+End If
+
+
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			IsNull(Count(*),0) "
+sDef = sDef & "	From "
+sDef = sDef & "			tbl_t_cbef "
+sDef = sDef & "	Where "
+sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+sDef = sDef & "		And idTaxType = '"& idTaxType &"'"
+If (bsYymm <> "" and prvYymm <> "") Then 
+	sDef = sDef & "		And bsYymm = '"& bsYymm &"'"
+	sDef = sDef & "		And prvYymm = '"& prvYymm &"'"
+Else
+	sDef = sDef & "		And printDt = '"& printDt &"'"	
+End IF
+
+Set Rs = Dbcon.Execute(sDef)
+
+If Not (Rs.EOF and Rs.BOF) Then
+	TCnt = Rs(0)
+Else 
+	TCnt = 0
+End If
+
+Set Rs = Nothing
+
+
+If TCnt > 0 Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			'choise' as Process               "
+	sDef = sDef & "			,cmpCd                         "
+	sDef = sDef & "			,bsYymm                        "
+	sDef = sDef & "			,prvYymm                       "
+	sDef = sDef & "			,idTaxType                   "
+	sDef = sDef & "			,TAX_CNT                          "
+	sDef = sDef & "			,TF_CNT                           "
+	sDef = sDef & "			,TOT_CNT                          "
+	sDef = sDef & "			,TAX_AMT                          "
+	sDef = sDef & "			,TF_AMT                           "
+	sDef = sDef & "			,TOT_AMT                          "
+	sDef = sDef & "			,RESULT_TAX                       "
+	sDef = sDef & "			,prvDt                       "
+	sDef = sDef & "			,printDt                       "
+	sDef = sDef & "			,wrker                           "
+	sDef = sDef & "			,wrkTime                        "
+	sDef = sDef & "			,ISNULL(adtTaxAmt,0) AS adtTaxAmt "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_cbef "
+	sDef = sDef & " Where "
+	sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+	sDef = sDef & "		And idTaxType = '"& idTaxType  &"'"	
+	If (bsYymm <> "" and prvYymm <> "") Then 
+		sDef = sDef & "		And bsYymm = '"& bsYymm &"'"
+		sDef = sDef & "		And prvYymm = '"& prvYymm &"'"
+	Else
+		sDef = sDef & "		And printDt = '"& printDt &"'"	
+	End IF
+Else
+
+	sDef = ""
+	sDef = sDef & " Exec sp_gadb "
+	sDef = sDef & " 			 '"& Process		&"'"
+	sDef = sDef & " 			,'"& cmpCd 		&"'"	
+	sDef = sDef & " 			,'"& bsYymm 		&"'"	
+	sDef = sDef & " 			,'"& prvYymm 	&"'"
+	sDef = sDef & " 			,'"& taxYn 	&"'"
+	sDef = sDef & " 			,'"& idTaxType &"'"
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,0"
+	sDef = sDef & " 			,0"	
+	sDef = sDef & " 			,'"& printDt &"'"
+	sDef = sDef & " 			,'"& User_ID	&"'"
+End If
+
+
+Set Rs = Dbcon.Execute(sDef)
+
+IF Not (Rs.EOF and Rs.BOF) Then
+	Process = Rs("Process")
+	bsYymm = Rs("bsYymm")
+	prvYymm = Rs("prvYymm")
+	printDt = Rs("printDt")
+	Tot_Cnt = Convert_FormatNumber(Rs("Tot_Cnt"))
+	Tax_Cnt = Convert_FormatNumber(Rs("Tax_Cnt"))
+	TF_Cnt 	= Convert_FormatNumber(Rs("TF_Cnt"))
+	Tot_Amt = Convert_FormatNumber(Rs("Tot_Amt"))
+	Tax_Amt = Convert_FormatNumber(Rs("Tax_Amt"))
+	TF_Amt 	= Convert_FormatNumber(Rs("TF_Amt"))
+	Result_Tax = Convert_FormatNumber(Rs("Result_Tax"))
+	
+	adtTaxAmt = Convert_FormatNumber(Rs("adtTaxAmt"))	
+
+Else
+	Tot_Cnt = ""
+	Tax_Cnt = ""
+	TF_Cnt 	= ""
+	Tot_Amt = ""
+	Tax_Amt = ""
+	TF_Amt 	= ""
+	Result_Tax = ""
+	printDt = ""
+	Process =  ""
+	
+	adtTaxAmt = ""
+End If
+
+Set Rs = Nothing
+
+%>
+<script language="javascript">
+function SendIt() {
+
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (confirm("사업소득세를 저장하시겠습니까?")) {
+		document.sform.process.value = "Insert";
+		document.sform.action = "aa23_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function UpdateIt() {
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}else if (document.sform.printDt.value == "") {
+		alert("제출일자는 필수입력 사항입니다.");
+		document.sform.printDt.focus();
+		return;	
+	}	
+	
+	if (confirm("사업소득세를 수정하시겠습니까?")) {
+		document.sform.process.value = "Update";
+		document.sform.action = "aa23_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function ReFreshIt() {
+
+	if (document.sform.idTaxType.value == "") {
+		alert("납부처구분은 필수입력사항입니다.");
+		document.sform.Jumin_Office.focus();
+		return
+	}else if (document.sform.bsYymm.value == "") {
+		alert("귀속년월은 필수입력 사항입니다.");
+		document.sform.bsYymm.focus();
+		return;
+	}else if (document.sform.prvYymm.value == "") {
+		alert("지급년월은 필수입력 사항입니다.");
+		document.sform.prvYymm.focus();
+		return;
+	}
+	
+	if (confirm("초기화하시겠습니까?")) {
+		document.sform.process.value = "init";
+		document.sform.action = "aa23_ok.kmf"
+		document.sform.submit();
+	}
+
+}
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+   
+    $( "#printDt" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,    
+	  changeYear: true  
+    });
+
+});
+
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사업소세 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">사업소세</li>
+      </ol>
+   </section>
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa21.kmf">원천세</a></span></li>
+					<li class=""><span><a class="tab" href="aa22.kmf">지방소득세</a></span></li>
+					<li class="current"><span><a class="tab" href="aa23.kmf">사업소세</a></span></li>
+					<li class=""><span><a class="tab" href="aa24.kmf">기타소득</a></span></li>
+					<li class=""><span><a class="tab" href="aa25.kmf">사업소득</a></span></li>
+					<li class=""><span><a class="tab" href="aa28.kmf">이자배당소득</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+										
+					<form Name="sform" action="aa23.kmf" method="post">
+					<input Type="hidden" name="process">
+					<div class="searchbox">
+					<ul>	
+						<li><span>■ 지방세구분</span> 								
+							<% If taxYn = "A001" Then %>
+								<Select name="idTaxType" class=select_s_35>
+									<option value=""></option>
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+									<%
+									  sDef = ""
+									  sDef = sDef & " Select "
+									  sDef = sDef & "			fctCd ,fctNm"
+									 sDef = sDef & " From "
+									sDef = sDef & "			tbl_m_haac"
+									  sDef = sDef & " Where "
+									  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+									  
+									Set Rs = Dbcon.Execute(sDef)
+											
+									While Not Rs.EOF
+									%>
+										<Option value="<%=Rs("fctCd")%>" <% If idTaxType = Rs("fctCd") Then Response.Write "Selected" %>><%=Rs("fctNm")%></option>
+									<%
+										Rs.MoveNext
+									wEnd
+											
+									Set Rs = Nothing
+									%>
+								</select>
+							<% Else %>
+								<Select name="idTaxType">
+									<option value=""></option>
+									<option value="ALL" <% If idTaxType = "ALL" Then Response.Write "Selected" End If %>>전체</option>
+									<%
+									sDef = ""
+									sDef = sDef & " Select "
+									sDef = sDef & "			Small_Code,Small_Name "
+									sDef = sDef & " From "
+									sDef = sDef & "			ASP_Common.dbo.TB7030"
+									sDef = sDef & " Where "
+									sDef = SDef & "			cmpCd = '"& cmpCd &"' "
+									sDef = sDef & "		And Large_Code = 'idTaxType'"
+									Set Rs = Dbcon.Execute(sDef)
+											
+									While Not Rs.EOF
+									%>
+									<option value="<%=Rs("Small_Code")%>" <% If Rs("Small_Code") = idTaxType Then Response.Write "selected" End If %>><%=Rs("Small_Name")%></option>
+									<%
+										Rs.MoveNext
+									wEnd
+											
+									Set Rs = Nothing
+									%>
+								</select>
+							<% End If %>&nbsp;
+						</li> 
+						<li><span>■ 귀속년월</span> <input class="input_s_30" onkeyup="javascirpt:Convert_Yymm(this);" name="bsYymm" value="<%=bsYymm%>" id="bsYymm" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa23.kmf');">&nbsp;<input type="button" id="btn_bsYymm" value="" /></li> 
+						<li><span>■ 지급년월</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Yymm(this);" name="prvYymm" value="<%=prvYymm%>" id="prvYymm" size="8" maxlength="7" onkeypress="javascript:Check_Enter(sform,'aa23.kmf');">&nbsp;<input type="button" id="btn_prvYymm" value="" /></li> 
+						<li><span>■ 제출일자</span> <input class="input_s_30"  onkeyup="javascirpt:Convert_Date(this);" name="printDt" id="printDt" value="<%=printDt%>" size="10" maxlength="10" onkeypress="javascript:Check_Enter(sform,'aa23.kmf');">&nbsp;
+						<button type="submit" class="btn btn-default" onclick="javascript:Check_Search(sform,'aa23.kmf');">조회</button></li> 
+					</ul>
+					</div>
+					<h2 class="page-header">*사업소세</h2>
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:14%;">
+							<col style="width:14%;">
+							<col style="width:14%;">
+							<col style="width:14%;">
+						</colgroup>
+						<tbody>
+						<tr>
+							<th HEIGHT="22" colspan="3">종업원수(명)</td>
+							<th HEIGHT="22" colspan="3">과세표준액(원)</td>
+							<th HEIGHT="22" rowspan="2">가산세</td>
+						</tr>
+						<tr>
+							<th HEIGHT="22">총계</td>
+							<th HEIGHT="22">과세대상</td>
+							<th HEIGHT="22">비과세대상</td>
+							<th HEIGHT="22">급여총액</td>
+							<th HEIGHT="22">과세대상액</td>
+							<th HEIGHT="22">비과세대상액</td>
+						</tr>
+						<tr>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="Tot_Cnt" SIZE="10" VALUE="<%=Tot_Cnt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="Tax_Cnt" SIZE="10" VALUE="<%=Tax_Cnt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="TF_Cnt" SIZE="10" VALUE="<%=TF_Cnt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="Tot_Amt" SIZE="17" VALUE="<%=Tot_Amt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="Tax_Amt" SIZE="17" VALUE="<%=Tax_Amt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="TF_Amt" SIZE="17" VALUE="<%=TF_Amt%>"></td>
+							<td HEIGHT="22" class="text-center">
+							<input class="input_s" onkeyup="javascript:Convert_Num(this);" name="adtTaxAmt" SIZE="17" VALUE="<%=adtTaxAmt%>"></td>							
+						</tr>
+						</table>
+					</div>
+					<div class="list_header mt20">
+							<% If Display_Yn = "Y" Then %>
+						<span class="pull-right">
+						<button type="button" class="btn btn-info" onclick="<% If Rw_Type = "Y" Then %>javascript:ReFreshIt();<% Else %>#<% End If %>;"> 초기화</button>
+									<% If Process = "init" Then %>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:SendIt();<% Else %>#<% End If %>;"> 저장</button>
+									<% ElseIf  Process = "choise" Then  %>
+						<button type="button" class="btn btn-success" onclick="<% If Rw_Type = "Y" Then %>javascript:UpdateIt();<% Else %>#<% End If %>;"> 수정</button>
+									<% End If %>
+						</span>
+							<% End If %>
+					</div>
+					</form>  
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+    $('#prvYymm').monthpicker(options);
+
+   $('#btn_prvYymm').bind('click', function () {
+      $('#prvYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+#btn_prvYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>
+

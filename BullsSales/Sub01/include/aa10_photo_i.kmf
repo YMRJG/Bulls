@@ -1,0 +1,206 @@
+<%
+	empCd = chkRequest(Request("empCd"),"x")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		Emp_img "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd ='"& cmpCd &"'"
+	sDef = sDef & " 	and	empCd ='"& empCd &"'"
+
+	Set Rs = Dbcon.Execute(sDef)
+
+	If Not (Rs.EOF and Rs.BOF) Then
+		Emp_img = Rs("Emp_img")
+	End If
+%>
+
+<%
+	
+%>
+<script language="javascript">
+function Photo_Change(){
+	if (document.sform.Photoup.value != "") {
+		if (document.sform.Emp_img != null){
+			document.sform.Emp_img.src = document.sform.Photoup.value ;
+		}
+	}
+}
+
+function SendIt(Process){
+	if (Process == "Insert" && document.sform.Photoup.value == ""){
+		alert("등록할 사진을 선택해주세요");
+		return;
+	}
+		
+	if (Process == "Delete"){
+		<% If Trim(Emp_img) = "" Then %>
+			alert("삭제할 사진이 없습니다.");
+			return;
+		<% End If %>
+	}
+	document.sform.Process.value = Process
+	sform.submit();	
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>인사리스트 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인사리스트</li>
+      </ol>
+    </section>
+
+<form name="sform" method="post" id="form" action = "aa10_photo_ok.kmf" Enctype = "multipart/form-data">
+<input Type="hidden" name="empCd" value="<%=empCd%>">
+<input Type="hidden" name="Process" value="">
+
+	<section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+		
+		<!--사진시작-->
+		<ul class="btn_area" style="margin-top:-10px">
+		<li class="left" style="width:188px">
+			<div style="border:1px solid #ccc; background:#f8fafc; height:161px; text-align:center; margin-right:10px;">
+				<span class="text-center f13" onclick="javascript:photoup();">
+					<img src="<% If Trim(Emp_img) <> "" Then %>/Photo/<%=cmpCd%>/<%=Emp_img%> <%Else%>/image/Noimage.gif <% End If %>" name="Emp_Img" style="border:1px solid #000; margin-top:5px">
+				</span>
+			</div>
+		</li>
+		<!--사진끝-->
+				
+		<!--table1 기초정보-->
+		<li class="right">
+			<div class="tbox" style="width:500px">
+				<span class="text_blue">
+					※100K 미만의 파일만 등록할 수 있습니다.<br />
+					※gif 또는 jpeg, jpg 만 등록 가능하며, 최적사이즈는 120 x 150 입니다.<br />
+					<% If Trim(Emp_img) <> "" Then %> 
+							 현재 등록된 파일 : <%=Emp_img%>
+					<% Else %>
+						현재 등록된 파일이 없습니다.  	
+					<% End If %>
+				</span>
+			</div><br>
+			<div class="tb_list" style="width:560px">
+				<table>
+					<caption>사진등록</caption>
+					<colgroup>
+						<col style="width:20%;">
+						<col style="width:80%;">
+
+					</colgroup>
+					<tbody>
+						<tr>
+							<th>사진등록</th>
+							<td>
+								<input style="width:300px" type="file" id="Photoup" name="Photoup" class="file" onChange="javascript:Photo_Change(this);">
+								<!--<button type="button" class="btn_blue_s" onclick="form.submit();">조회</button>-->
+							</td>
+							
+						</tr>		 
+					</tbody>
+				</table>
+			</div>
+		</li>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+
+			</div><!--<div class="box-body">-->	
+			<div class="box-footer">	   
+				<li style="text-align:center">
+					<button type="button" class="btn_blue ml10" onclick="javascript:SendIt('Insert');">저장</button>
+					<% If Trim(Emp_img) <> "" Then %> 
+						<button type="button" class="btn_orange ml10" onclick="javascript:SendIt('Delete')();">삭제</button>
+					<% End If %>
+					<button type="button" class="btn_green ml10" onclick="javascript:window.close();">닫기</button>
+				</li>	
+
+			</div>
+
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+
+	</div><!--<div class="row">-->
+
+
+</section>
+<!--#########################################################################################################-->
+
+	<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+	  <div class="modal-dialog">
+		<div class="modal-content">
+		  <div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			  <span aria-hidden="true">&times;</span></button>
+			<h4 class="modal-title">검진기관&패키지 대량 업로드</h4>
+		  </div>
+		  <div class="modal-body">
+
+
+           <div class="d-open-reg-excel">
+ 
+                <div class="top-txt">
+                    <h3>검진기관&패키지 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+                </div>
+
+                <div class="reg-excel-wrap">
+                    <div class="reg-box">
+                        <p class="txt1">1. 검진기관&패키지 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 검진기관&패키지 정보를 입력 후 파일을 저장하세요.</p>
+                        <div class="download-btn">
+                            <a href="/down/down.asp?file=exam_sample.xlsx"><img src="/Images/excel2.png">검진기관&패키지 등록 양식 다운로드</a>
+                        </div>
+                    </div>
+
+                    <div class="reg-box mt40" style="padding-bottom:50px;">
+                            <p class="txt1">2. 작성하신 검진기관&패키지 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+                            <input type="hidden" name="IsPublic" value="True" />
+                            <div class="upload-file mt20">
+                                <input id="file" name="file" type="file" />
+							</div>
+                    </div>
+                </div>
+			</div>
+
+		  </div><!--modal body-->
+		  <div class="modal-footer">
+			<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+			<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>
+		  </div>
+		</div>
+		<!-- /.modal-content -->
+	  </div>
+	  <!-- /.modal-dialog -->
+	</div>
+	<!-- /.modal -->
+ <!--#########################################################################################################-->
+</form>
+</div>
+<script>
+
+  $(function () {
+  
+    $('#sub01aa30list').DataTable({
+
+        "ajax": "/data/sub01aa30list_query.kmf?cmpCd=<%=cmpCd%>"
+    })
+  })
+
+  
+</script>

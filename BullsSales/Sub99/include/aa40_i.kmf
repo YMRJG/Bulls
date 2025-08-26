@@ -1,0 +1,195 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--상단 인클루드 -->
+<script language="javascript">
+function SendIt(Jiguk,empCd) {
+
+//	document.location="01payslip_detail.html?lmenu=1&Jiguk_Yymm="+Jiguk+"&empCd="+empCd
+	
+}
+</script>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<% 
+ 
+   Dim ForumID 
+
+	cmpCd = session("cmpCd")'U001 고정
+	ForumID = Trim(request("ForumID"))
+	If ForumID = "" Then
+		ForumID = "A010"
+	End If
+	Select Case ForumID
+		Case "A030"
+			qnaName="제품교육자료"
+			mode="0"
+		Case "A040"
+			qnaName="할인점 보고서 피드백"
+			mode="1"
+		Case "A041"
+			qnaName="대리점 보고서 피드백"
+			mode="1"
+		Case "A042"
+			qnaName="세일즈톡"
+			mode="1"
+		Case "A043"
+			qnaName="SP 제안제도"
+			mode="1"
+	End Select
+	'Response.write qnaFile
+%>
+
+<script LANGUAGE="javascript">
+//<!--
+
+function reload(){
+	document.sform.submit();
+}
+
+//-->
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1><%=qnaName%></h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">마이페이지</a></li>
+        <li class="active"><%=qnaName%></li>
+      </ol>
+    </section>
+    <section class="content">
+
+<form name="sform" id="sform" method="post" action="aa40.kmf">
+<input type="hidden" name="ForumID" value="<%=ForumID%>">
+	 
+</form>
+	
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+			<!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+			<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li <%If ForumID="A030" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A030">제품교육교재</a></span></li>
+					<li <%If ForumID="A040" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A040">할인점 보고서 피드백</a></span></li>
+					<li <%If ForumID="A041" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A041">대리점 보고서 피드백</a></span></li>
+					<li <%If ForumID="A042" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A042">세일즈톡</a></span></li>
+					<li <%If ForumID="A043" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A043">SP제안제도</a></span></li>
+					<!--<li <%If ForumID="A030" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A030">회원사공지</a></span></li>
+					 <li <%If ForumID="A040" then%>class="current"<%End if%>><span><a class="tab" href="aa40.kmf?ForumID=A040">개인공지</a></span></li> -->
+				</ul>  
+			</div>						
+            <div class="box-body">
+
+            <table id="sub99aa40" class="table table-bordered table-striped">
+			   <thead>
+					<tr>
+						<th></th> 
+						<th>번호</th> 
+						<th>부서</th>
+						<th>제목</th>
+						<th>첨부</th>
+						<th>글쓴이</th>
+						<th>날짜</th>
+					</tr>
+					</thead>
+				</table>
+
+<!-- 처음,이전,다음,끝,글쓰기 -->
+				<table class="table table-bordered">
+				  <tr>
+					<td align="right">
+					
+				    <button type="button" class="btn btn-danger ml5 pull-left" onclick="delOk();">삭제</button> 
+					  <button type="button"  class="btn btn-block bg-navy btn-sm" style="width:100px" onclick="javascript:window.location.href='aa40_write.kmf?cmpCd=<%=cmpCd%>&ForumID=<%=ForumID%>';">등록</button>
+
+					</td>
+				  </tr>
+				</table>
+				</div><!--box-body-->
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->
+<script>
+$(function () {
+    $('#sub99aa40').DataTable({
+
+       "ajax": "/data/sub99aa40_query.kmf?cmpCd=<%=cmpCd%>&dprCd=<%=dprCd%>&ForumID=<%=ForumID%>",
+		"dom": 'Bfrtip',
+		"pageLength": 12,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+		]
+ ,"order": [[ 1, "desc" ]]
+    })	
+})	
+ function delOk() {
+
+if ($('input:checkbox[name=chk]:checked').length==0)
+{
+	alert("적어도 한개는 선택하셔야 됩니다.");
+	return false;
+}
+if(confirm("삭제 하시겠습니까?")) {
+
+var tdArr = new Array();
+var checkbox = $("input[name=chk]:checked");
+			// 체크된 체크박스 값을 가져온다
+			checkbox.each(function(i) {
+	
+				// checkbox.parent() : checkbox의 부모는 <td>이다.
+				// checkbox.parent().parent() : <td>의 부모이므로 <tr>이다.
+				var tr = checkbox.parent().parent().eq(i);
+				var td = tr.children();
+				// td.eq(0)은 체크박스 이므로  td.eq(1)의 값부터 가져온다.
+				var idx = $(this).val();
+				//var ForumId = "<%=ForumID%>";
+				// 체크된 row의 모든 값을 배열에 담는다.
+				//console.log(tr.text());
+				// 가져온 값을 배열에 담는다.
+			
+			   $.ajax({
+					type: "POST",
+					url: "/Sub99/aa40_del1.kmf",
+					data: "idx="+idx,
+				//	dataType:"json",
+					async: false,
+					cache: false,
+					success: function (data) {			
+						//alert(data.ResultMessage);	
+						//alert("삭제 되었습니다.");	
+							
+					}, 
+					error : function(){
+						alert('삭제중 오류!!');
+					}
+				});
+
+			});
+
+
+
+location.reload();   
+		
+	}
+	
+}
+</script>

@@ -1,0 +1,60 @@
+<!--#include file="./Uniqueinc/dbcon.asp" -->
+<!--#include virtual="/include/fctCommon.html" -->
+<%
+userId = chkRequest(Request("userId"),"x")
+userPw = chkRequest(Request("userPw"),"x")
+
+
+
+		sDef = ""
+		sDef = sDef & " Select "
+		sDef = sDef & " 		 hosCd	"
+		sDef = sDef & " 		 ,userId	"
+		sDef = sDef & " 		 ,userPw	"
+		sDef = sDef & " 		 ,ISNULL(nmKrn,'')	AS nmKrn	"
+		sDef = sDef & " 		 ,ISNULL(email,'')	AS email	"
+		'sDef = sDef & " 		 ,ISNULL(userYn,'')	AS userYn	"
+		'sDef = sDef & " 		 ,ISNULL(power,'')	AS power	"
+		sDef = sDef & " 		 ,ISNULL(idLev,'')	AS idLev	"
+		sDef = sDef & " From "
+		sDef = sDef & "			tbl_t_hospitalstaff "
+		sDef = sDef & "	Where 	1=1 "
+		sDef = sDef & "		and userId = '"& userId &"'"
+		'sDef = sDef & "		and userPw = '"& userPw &"'"
+'Response.write sDef
+'Response.end
+
+		Set Rs = Dbcon.Execute(sDef)
+		
+		If Not (Rs.BOF and Rs.EOF) Then
+		
+			Session("cmpCd") = UCase(Rs("hosCd"))
+			Session("hosCd") = UCase(Rs("hosCd"))
+			Session("empCd") = Rs("userId")
+			Session("userId") = Rs("userId")
+			Session("userPw") = Rs("userPw")
+			Session("nmKrn") = Rs("nmKrn")
+			Session("email") = Rs("email")
+			'Session("userYn") = Rs("userYn")
+			'Session("power") = Rs("power")
+			Session("idLev") = Rs("idLev")
+			'Session("userLev") = "top"
+
+			Ip = Request("REMOTE_ADDR")
+			SvIp = Request.ServerVariables("LOCAL_ADDR")
+
+			'------------- 로그정보 넣기
+
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_s_loginlog("
+			sDef = sDef & "						cmpCd,		empCd,			nmKrn,			Log_Date,	User_Ip, Server_Ip)"
+			sDef = sDef & "				Values("
+			sDef = sDef & "						'"& Session("hosCd") &"','"& Session("userId") &"','"& Session("nmKrn") &"',GetDate(),'"& ip &"','ajax')"
+
+			Dbcon.Execute(sDef)
+
+	Else
+	dbcon1.close
+	End If 
+ %>
+

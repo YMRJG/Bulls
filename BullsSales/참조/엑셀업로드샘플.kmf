@@ -1,0 +1,144 @@
+<% 
+	Session.CodePage = 65001
+	Response.Charset = "utf-8"
+	Response.Expires = 0 
+
+	Response.buffer = true
+	Response.Expires = 0
+ 
+	If Len(tMonth) = 1 Then
+		tMonth = "0" & tMonth
+	End If 
+ 
+	Const MAX_SIZE = 10240000      '최대 업로드 크기
+
+
+	Set Fso = CreateObject("Scripting.FilesystemObject")	
+
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.MaxUploadSize= 1024 * 1024 * 100
+	UploadForm.AbsolutePath = True 
+	UploadForm.Overwrite = True 
+	UploadForm.CodePage  = 65001    '한글파일 가능하게
+
+	Dim ExcelCon   : Set ExcelCon = Server.CreateObject("ADODB.Connection")
+	Dim strExcCon, ExcelRs, SQL, subSQL
+	Dim arrInsertSQL()	 
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	Path1 = SERVER.MapPath("\upload\" & cmpCd)
+
+	cmpCd = UploadForm("cmpCd")
+	yyyy = UploadForm("yyyy")
+	mm = UploadForm("mm")
+
+	If Fso.FolderExists(Path1) = "False" Then
+		Fso.CreateFolder(Path1)
+	End If  
+
+	Set theFields = UploadForm("file")(1)
+
+	Rcount=0
+
+	IF theFields.FileExists then
+		filename1 = theFields.RawFileName
+
+		if InStrRev(filename1, ".") <> 0 then
+		  FileOnly = Left(filename1, InStrRev(filename1, ".") - 1)
+		  ExtOnly  = Mid(filename1, InStrRev(filename1, "."))
+		else
+		  FileOnly = filename1
+		  ExtOnly  = ""
+		end If
+
+		File_NameTemp = Path1 & "\" & filename1
+
+		Path2 = Path1 & "\"  & FileOnly & ExtOnly
+
+		if Fso.FileExists(Path2) then
+		  RCount = 5
+		  Do While (1)
+			Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+			File_NameTemp = Path2
+			If Not Fso.FileExists(Path2) Then Exit Do
+			RCount = RCount + 1
+		  Loop
+		end If
+
+		If RCount >= 2 then
+			filename1= FileOnly & "[" & RCount & "]" & ExtOnly
+		Else
+			filename1= FileOnly & ExtOnly
+		End if
+		
+		theFields.Save Path2
+	End If
+
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+ 
+	If ExtOnly = ".xlsx" Then
+		strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Path2 &";Extended Properties=""Excel 12.0 Xml;HDR=Yes;"""
+	Else
+		strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Path2 & ";Extended Properties=""Excel 8.0;HDR=Yes;"""
+	End If
+ 
+	ExcelCon.Open strExcCon
+ 
+	SQL = " SELECT * FROM [Sheet1$] "
+
+	rs.Open SQL, ExcelCon, 1, 1
+
+	'엑셀자료 입력
+	Do until rs.eof
+			
+		SQL = "INSERT INTO tbl_t_plan ( cmpCd, fctCd, empCd, Num, YYMM, eduDate, sTime, eTime, eduTime, scmpCd, eduBunya, eduCourse, totPerson, regDate, nmKrn, hak, ban, smYn, matchDate, operGb, bossYn  ) VALUES ('"
+
+		SQL = SQL & rs.fields.item(0).value & "', '"	' 회사코드
+		SQL = SQL & rs.fields.item(1).value & "', '"	' 운영기관 코드
+		SQL = SQL & rs.fields.item(2).value & "', '"	' 강사사번
+		SQL = SQL & rs.fields.item(3).value & "', '"	' 차시
+		SQL = SQL & rs.fields.item(4).value & "', '"	' 강의년월
+		SQL = SQL & rs.fields.item(5).value & "', '"	' 수행일자
+		SQL = SQL & rs.fields.item(6).value & "', '"	' 강의시작시간
+		SQL = SQL & rs.fields.item(7).value & "', '"	' 강의종료시간
+		SQL = SQL & rs.fields.item(8).value & "', '"	' 교육시간
+		SQL = SQL & rs.fields.item(9).value & "', '"	' 수요처코드
+		SQL = SQL & rs.fields.item(10).value & "', '"	' 교육분야
+		SQL = SQL & rs.fields.item(11).value & "', '"	' 과정명
+		SQL = SQL & rs.fields.item(12).value & "', '"	' 신청인원
+		SQL = SQL & rs.fields.item(13).value & "', '"	' 등록일자
+		SQL = SQL & rs.fields.item(14).value & "', '"	' 강사명		
+		SQL = SQL & rs.fields.item(15).value & "', '"	' 학년
+		SQL = SQL & rs.fields.item(16).value & "', '"	' 반
+		SQL = SQL & rs.fields.item(17).value & "', '"	' 설문작성여부
+		SQL = SQL & rs.fields.item(18).value & "', '"	' 매칭일자
+		SQL = SQL & rs.fields.item(19).value & "', '"	' 운영구분
+		SQL = SQL & rs.fields.item(20).value & "' "	' 대표강사여부		
+		SQL = SQL & ")"
+ 
+		response.flush
+		rs.movenext
+	 
+		Dbcon.Execute(SQL)		
+
+	Loop
+
+%>
+  
+<!--#include virtual="/include/dbClose.html" -->
+<script>
+var chk_name = "<%=chk_name%>";
+	if (chk_name != "")
+	{
+<% if cmpCd="C017" then %>
+		alert("사원번호 중복으로 <%=chk_name%> 사번의 정보는 입력되지 않았습니다.");
+<% elseif cmpCd="C018" or cmpCd="C020" then %>
+		alert("전화번호 중복으로 <%=chk_name%> 님의 정보는 입력되지 않았습니다.");
+<% end if %>
+	}else{
+		alert("엑셀입력이 완료되었습니다.1111");
+	}
+	location.href = "aa34_ma4.exp";
+</script>

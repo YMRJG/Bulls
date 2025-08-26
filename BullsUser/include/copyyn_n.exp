@@ -1,0 +1,60 @@
+<%
+	sDef = ""
+	sDef = sDef & " Select top 1 "
+	sDef = sDef & "  a.* "
+	sDef = sDef & "	From tbl_t_baab b "
+	sDef = sDef & " left outer join  tbl_t_answer a on A.cmpCd=b.cmpCd and a.empCd=b.empCd and A.docNo = '" & docno &"' "
+	'sDef = sDef & " left outer join  tbl_m_haad c on b.cmpCd=c.cmpCd and b.dprCd=c.dprCd "
+	sDef = sDef & " left outer join  tbl_m_hada f on b.cmpCd=f.cmpCd and b.pst = f.smlcd and f.lrgCd='pst' "
+	sDef = sDef & " left outer join  tbl_m_hada e on b.cmpCd=e.cmpCd and b.rank = e.smlcd and e.lrgCd='rank' "
+	sDef = sDef & "	Where "
+	sDef = sDef & "			b.cmpCd = '"& cmpCd & "'"
+	sDef = sDef & " 	and b.empCd = '" & empCd &"'"
+	'sDef = sDef & " 	order by contractNo desc "
+	
+	If (Request.ServerVariables("REMOTE_ADDR") = session("ip")) or (Request.ServerVariables("REMOTE_ADDR") = "125.187.19.67")  Then		
+		'Response.write sDef & "<br>"
+		'Response.end
+	End if  
+
+
+	Set Rs = Dbcon.Execute (sDef)
+
+	dPayAmt=0
+	mPayAmt=0
+	hPayAmt=0
+	yPayAmt=0
+	
+	If Not (Rs.EOF or Rs.BOF) Then
+	
+		Process = "Save"
+		empCd = Rs("empCd")
+		nmKrn = Rs("nmKrn")
+		empCd=Rs("empCd")
+		txt01=Rs("txt01")
+		txt02=Rs("txt02")
+		txt03=Rs("txt03")
+		txt04=Rs("txt04")
+		txt05=Rs("txt05")
+		txt06=Rs("txt06")
+		txt07=Rs("txt07")
+		txt08=Rs("txt08")
+		txt09=Rs("txt09")
+		txt10=Rs("txt10")
+
+		rd01=Rs("rd01")
+		rd02=Rs("rd02")
+		rd03=Rs("rd03")
+		rd04=Rs("rd04")
+
+		chk01=Rs("chk01")
+		chk02=Rs("chk02")
+		chk03=Rs("chk03")
+		chk04=Rs("chk04")
+
+	End If
+	'Response.write "aa" & docid
+	'Response.end
+	Rs.Close
+	Set Rs = Nothing
+%>

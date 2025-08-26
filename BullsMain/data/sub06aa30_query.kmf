@@ -1,0 +1,130 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+bsYymm = Request("bsYymm")
+fctCd = Request("fctCd")
+dprCd = Request("dprCd")
+payCd = Request("payCd")
+empCd = Request("empCd")
+If dprCd="부서선택" Then
+dprCd=""
+End if
+sDef=""
+'Response.write "aa" & onlya005
+
+
+					sDef = ""
+					sDef = sDef & " Select"
+					sDef = sDef & " 		A.empCd,"
+					sDef = sDef & "			B.nmKrn,"
+					sDef = sDef & "			d.dprNm,"
+					sDef = sDef & " 		A.Normal_Work,"
+					sDef = sDef & " 		A.Rest_Day,"
+					sDef = sDef & " 		A.Week_Time,"
+					sDef = sDef & " 		A.Absence,"
+					sDef = sDef & " 		A.Late,"
+					sDef = sDef & " 		A.Leave_Early,"
+					sDef = sDef & " 		A.Exten_Time,"
+					sDef = sDef & " 		A.Midngt_Time,"
+					sDef = sDef & " 		A.Holi_Time,"
+					sDef = sDef & " 		A.Holi_Exten,"
+					sDef = sDef & " 		A.Month_Holi,"
+					sDef = sDef & " 		A.Year_Holi,"
+					sDef = sDef & " 		A.Mense,"
+					sDef = sDef & "			A.prv_Year_Holi,"
+					sDef = sDef & "			A.prv_Month_Holi,"
+					sDef = sDef & "			A.Etc,"
+					sDef = sDef & "			A.Paid_Holiday,"
+					sDef = sDef & "			A.Paid_Layoff,"
+					sDef = sDef & "			A.UnPaid_Holiday,"
+					sDef = sDef & "			A.UnPaid_Layoff,"
+					sDef = sDef & "			A.sp_time,"
+					sDef = sDef & "			A.ka1_time,"
+					sDef = sDef & "			A.ka2_time,"
+					sDef = sDef & "			A.ka3_time,"
+					sDef = sDef & "			A.db2_time,count(*) over() as tcnt"
+					sDef = sDef & " From"
+					sDef = sDef & " 		tbl_t_eaba A"
+					sDef = sDef & "			Left Outer Join tbl_t_baab B"
+					sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+					sDef = sDef & "		and	A.empCd = B.empCd"
+					sDef = sDef & "			Left Outer Join tbl_t_caab C"
+					sDef = sDef & "		On	A.cmpCd = C.cmpCd"
+					sDef = sDef & "		and	A.empCd = C.empCd"
+					sDef = sDef & "			Left Outer Join tbl_m_haad D"
+					sDef = sDef & "		On	A.cmpCd = d.cmpCd"
+					sDef = sDef & "		and	B.dprCD = d.dprCd"
+					sDef = sDef & " Where"
+					sDef = sDef & " 		A.cmpCd = '" & cmpCd & "'"
+					sDef = sDef & "		and	A.bsYymm = '" & bsYymm & "'"
+
+					If empCd <> "" Then
+						sDef = sDef & "	and	A.empCd = '" & empCd & "'"
+					End If
+
+					If fctCd <> "" Then
+							sDef = sDef & "	and	B.fctCd = '" & fctCd & "'"
+
+							If dprCd <> "" Then
+								sDef = sDef & "	and	B.dprCd = '" & dprCd & "'"
+							End If
+					End If
+
+					If payCd <> "" Then
+						sDef = sDef & "	and	C.payCd = '" & payCd & "'"
+					End If
+
+
+					Set Rs = dbcon.execute(sDef)
+vLoop=1
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("tcnt")
+
+						Do until Rs.EOF
+						aa="<a href='#' onclick=javascript:Item_Select('"&Rs("empCd")&"');>"&Rs("empCd")&"</a>"
+						bb="<a type=button class='btn btn-info'  data-toggle='modal' href='#modal-view'  onclick=goGoto('"&Rs("empCd")&"','"&Rs("nmKrn")&"','"&bsYymm&"')>바로가기</a>"
+%>
+    [
+						"<%=aa%>",
+						"<%=bb%>",
+						"<%=Rs("nmKrn")%>",
+						"<%=Rs("dprNm")%>",
+						"<%=Rs("Normal_Work")%>",
+						"<%=Rs("Rest_Day")%>",
+						"<%=Rs("Week_Time")%>",
+						"<%=Rs("Absence")%>",
+						"<%=Rs("Late")%>",
+						"<%=Rs("Leave_Early")%>",
+						"<%=Rs("Exten_Time")%>",
+						"<%=Rs("Midngt_Time")%>",
+						"<%=Rs("Holi_Time")%>",
+						"<%=Rs("Holi_Exten")%>",
+						"<%=Rs("Mense")%>",
+						"<%=Rs("Year_Holi")%>",
+						"<%=Rs("Month_Holi")%>",
+						"<%=Rs("prv_Year_Holi")%>",
+						"<%=Rs("prv_Month_Holi")%>",
+						"<%=Rs("Paid_Holiday")%>",
+						"<%=Rs("Paid_Layoff")%>",
+						"<%=Rs("UnPaid_Holiday")%>",
+						"<%=Rs("UnPaid_Layoff")%>",
+						"<font color='red'><b><%=Rs("Etc")%></b></font>",
+						"<%=Rs("sp_time")%>",
+						"<%=Rs("ka1_time")%>",
+						"<%=Rs("ka2_time")%>",
+						"<%=Rs("ka3_time")%>",
+						"<%=Rs("db2_time")%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				 End If
+				   Rs.Close
+				   Set Rs = Nothing
+%>
+  ]
+
+}

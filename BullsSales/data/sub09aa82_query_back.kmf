@@ -1,0 +1,95 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 	 a.cmpCd as cmpCd, a.dprCd as dprCd "
+	sDef = sDef & " 		 	 , ( select dprNm from tbl_m_haad where cmpCd = 'C007' and dprCd = a.dprCd ) as dprNm "
+	sDef = sDef & " 		 	 , a.fctCd as fctCd "
+	sDef = sDef & " 		 	 , c.fctNm as fctNm "
+	sDef = sDef & " 		 	, a.contract_kind as contract_kind  "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'contract_Gubun' and cmpCd = 'C007' and smlCd = a.contract_kind ) as contract_kindNm "
+	sDef = sDef & " 		 	, a.contract_Div as contract_Div "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'supervisior_type' and cmpCd = 'C007' and smlCd = a.contract_kind ) as contract_DivNm "
+	sDef = sDef & " 		 	, a.contract_Gubun as contract_Gubun "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'contract_Div' and cmpCd = 'C007' and smlCd = a.contract_Gubun ) as contract_GubunNm "
+	sDef = sDef & " 		 	, a.contract_Num as contract_Num  "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'Handicap_div' and cmpCd = 'C007' and smlCd = a.contract_Num ) as contract_NumNm "
+	sDef = sDef & " 		 	, a.contract_Order as contract_Order, a.contract_Nm as contract_Nm "
+	sDef = sDef & " 		 	, a.contract_No as contract_No, a.contract_Money as contract_Money , a.stake as stake, a.contract_from as contract_from, a.contract_to as contract_to "
+	sDef = sDef & " 		 	, a.contract_year as contract_year "
+	sDef = sDef & " 		 	, a.vacation as vacation  "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'vacation' and cmpCd = 'C007' and smlCd = a.vacation ) as vacationNm "
+	sDef = sDef & " 		 	, a.retirement_grants as retirement_grants "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'retirement_grants' and cmpCd = 'C007' and smlCd = a.retirement_grants ) as retirement_grantsNm "
+	sDef = sDef & " 		 	, a.area_dprCd as area_dprCd, a.house_zone as house_zone "
+	sDef = sDef & " 		 	, a.house_hold as house_hold , a.house_block as house_block, a.house_area as house_area "
+	sDef = sDef & " 		 	, a.supervisior_type as supervisior_type "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'supervisior_type' and cmpCd = 'C007' and smlCd = a.supervisior_type ) as supervisior_typeNm "
+	sDef = sDef & " 		 	, a.supervisior as supervisior "
+	sDef = sDef & " 		 	, a.special_div1 as special_div1 " 
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'special_div1' and cmpCd = 'C007' and smlCd = a.special_div1 ) as special_div1Nm "
+	sDef = sDef & " 		 	, a.special_div_content1 as special_div_content1 "
+	sDef = sDef & " 		 	, a.special_div2 as special_div2 "
+	sDef = sDef & " 		 	, ( select smlNm from tbl_m_hada where lrgCd = 'special_div1' and cmpCd = 'C007' and smlCd = a.special_div2 ) as special_div2Nm "
+	sDef = sDef & " 		 	, a.special_div_content2 as special_div_content2 "
+	sDef = sDef & " 		 	, a.tmpType as tmpType " 
+	sDef = sDef & " 		 	, case a.tmpType  when '1' then '저장' else '임시저장' end as tmpTypeNm,  count(*) over() as cnt "
+	sDef = sDef & " From tbl_d_contract a"
+	sDef = sDef & "		left outer join tbl_m_haac c on a.cmpCd = c.cmpCd and a.fctCd = c.fctCd " 
+	sDef = sDef & " Where A.cmpCd = '" &  session("cmpCd") & "' "
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   dprNm=oRs("dprNm")
+					   fctNm=oRs("fctNm")
+					   contract_kindNm=oRs("contract_kindNm")
+					   contract_DivNm=oRs("contract_DivNm")
+					   contract_numNm=oRs("contract_numNm")
+					   contract_Order=oRs("contract_Order")
+					   contract_Nm=oRs("contract_Nm")
+					   contract_from=oRs("contract_from")
+					   contract_to=oRs("contract_to")
+						tmpTerm = contract_from & " ~ " & contract_to
+
+
+						contract_year=oRs("contract_year")
+					   area_dprCd=oRs("area_dprCd")
+					   tmpTypeNm=oRs("tmpTypeNm")
+	%>
+
+
+    [
+
+		"<%=dprNm%>",
+		"<%=fctNm%>",
+      "<%=Left(contract_kindNm,4)%>",
+      "<%=contract_DivNm%>",
+      "<%=contract_numNm%>",
+      "<%=contract_Order%>",
+      "<%=contract_Nm%>",
+      "<%=tmpTerm%>",
+      "<%=contract_year%>",
+      "<%=area_dprCd%>",
+		"<%=tmpTypeNm%>",
+		"<%=tmpTypeNm%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

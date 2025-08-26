@@ -1,0 +1,288 @@
+<%
+
+empCd = chkRequest(Request("empCd"),"x")
+nmKrn = chkRequest(Request("nmKrn"),"x")
+Retire_dateS = chkRequest(Request("Retire_dateS"),"Date")
+Retire_dateE = chkRequest(Request("Retire_dateE"),"Date")
+
+
+Page = chkRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+
+
+If empCd <> "" and nmKrn = "" Then
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & " 		tbl_t_baab "
+	sDef = sDef & " Where "
+	sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+	sDef = sDef & " 	And empCd = '"& empCd &"'"
+	
+	Set Rs = Dbcon.Execute(sDef)
+	
+	If Not (Rs.EOF and Rs.BOF) Then
+		nmKrn = Rs("nmKrn")
+	Else
+		nmKrn = ""
+	End If
+	
+	Set Rs = Nothing
+ElseIf empCd = "" Then
+	nmKrn = ""
+End If
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			 A.empCd "
+sDef = sDef & "			,B.nmKrn "
+sDef = sDef & "			,B.idNmb "
+sDef = sDef & "			,d.dprNm "
+sDef = sDef & "			,A.enter_date "
+sDef = sDef & "			,A.Retire_date "
+sDef = sDef & "			,A.Type_date"
+sDef = sDef & "			,IsNull(A.Actual_Amt,0) as Actual_Amt  "
+sDef = sDef & "			,IsNull(A.RP_TAXDELAY_AMT,0) as RP_TAXDELAY_AMT  "
+sDef = sDef & "			,IsNull(A.RP_cmpNm,'') as RP_cmpNm  "
+sDef = sDef & "			,IsNull(A.RP_REGI_NO,'') as RP_REGI_NO  "
+
+sDef = sDef & "			,(IsNull(A.Cur_Gpay,0) - IsNull(A.Cur_Honr_Gpay,0) - IsNull(A.Ad_Notice_Allow,0))    as  Gpay "
+sDef = sDef & "			,IsNull(A.TAX2016,0) as TAX2016  "
+sDef = sDef & "			,Floor(IsNull(A.TAX2016,0) / 10) as TAX2016_JUMIN  "
+
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_faab A"
+sDef = sDef & "			Left Outer Join tbl_t_baab B"
+sDef = sDef & "			On	A.cmpCd = B.cmpCd "
+sDef = sDef & "			And A.empCd   = B.empCd "
+
+sDef = sDef & "			Left Outer Join tbl_m_haad d"
+sDef = sDef & "			On	b.cmpCd = d.cmpCd "
+sDef = sDef & "			And b.dprCd   = d.dprCd "
+
+sDef = sDef & " Where "
+sDef = sDef & "			A.empCd In (B.empCd) "
+sDef = sDef & "		And B.cmpCd = '"& cmpCd &"' and isnull(finishYn,'')='Y'"
+
+If Not (Trim(empCd) = "" or Trim(empCd) = "*") Then
+	sDef = sDef & "	And A.empCd = '"& empCd &"'"	
+End IF
+
+If Not (Trim(Retire_dateS) = "" or Trim(Retire_dateE) = "") Then
+	sDef = sDef & "	And A.Retire_date Between '"& Retire_dateS &"' and '"& Retire_dateE &"'"	
+End IF
+
+sDef = sDef & "	Order by A.Retire_date desc"
+
+Set Rs = Server.CreateObject("ADODB.RecordSet")
+
+Rs.PageSize = 10
+Rs.Open sDef,Dbcon,1	
+%>
+<script language="javascript">
+
+function Prev_Page(Page){
+	if (Page < 1) {
+		form.Page.value = 1;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(form.TotalPage.value)){
+		form.Page.value = form.TotalPage.value;
+	} else {
+		form.Page.value = Page;
+	}
+	form.submit();
+}
+
+function Go_Page(Page){
+	form.Page.value = Page;
+	form.submit();
+}
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+$( function() {
+    $( "#Retire_dateS" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'  
+    });
+});
+
+$( function() {
+
+    $( "#Retire_dateE" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'
+    });
+    
+});
+
+</script>
+<style>
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+	<script src="//cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+	<script src="//cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+	<link rel="stylesheet" href="//cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+	<link rel="stylesheet" href="//cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
+
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>퇴직금계산 현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">퇴직</a></li>
+        <li class="active">퇴직금계산 현황</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					
+			 <form Name="form"  method="post" action = "aaF41.kmf">
+			 <input type="hidden" name="blank" value="N">
+              <div class="table-responsive">
+
+					<div class="right_content"> 
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:10%;">
+								<col style="width:30%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input type="text" class="form-control" id="schempCd" name="schempCd" value="<%=schempCd%>"></td>
+							  <th>성명</th>
+							  <td><input type="text" class="form-control" id="schnmKrn" name="schnmKrn" value="<%=schnmKrn%>"></td>
+							  <th>퇴직일자</th>
+							  <td>
+								<div class="col-xs-6">
+								   <div  class="input-group date">
+									<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+									<input type="text" class="form-control" Name="Retire_dateS"  id="Retire_dateS" value="<%=Retire_dateS%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+								  </div>
+								  </div>
+								  <div class="col-xs-6">
+								   <div  class="input-group date">
+									<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+									<input type="text" class="form-control" Name="Retire_dateE"  id="Retire_dateE" value="<%=Retire_dateE%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+								  </div>
+								  </div>
+							   </td>
+
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</form>
+					</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="javascript:Check_Search(form,'aaF41.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+            <div class="box-body table-responsive">
+
+					<h2 class="page-header">*퇴직금계산 현황</h2>
+
+
+							<!--<div class="my-3">-->
+					<div class="left_side mt20" style="height:50%;overflow:scroll;">
+							<table id="sub04aa41" class="table-bordered row-border order-column" style="font-size:0.8em;width:150%;">
+								
+								<thead>
+								<tr> 
+									<th>지급구분</td>
+									<th>계산방법</td>
+									<th>사번</td>
+									<th>성명</td>
+									<th>부서</td>
+									<th>주민번호</td>
+									<th>입사일자</td>
+									<th>퇴직일자</td>
+									<th>퇴직금</td>
+									<th>소득세</td>
+									<th>지방소득세</td>
+									<th>차감지급액</td>
+									<th>이연여부</td>
+									<th>은행명</td>
+									<th>계좌번호</td>
+								</tr>
+								</thead>
+
+							</table>
+							</div>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script>
+  $(function () {
+    $('#sub04aa41').DataTable({
+        "ajax": "/data/sub04aa41_query.kmf?empCd=<%=bsYymm%>&nmKrn=<%=fctCd%>&Retire_dateS=<%=Retire_dateS%>&Retire_dateE=<%=Retire_dateE%>",
+		  "dom": 'Bfrtip',
+	     "fixedColumns": {
+			left: 4
+		  },
+		  "paging": false,
+		  "scrollCollapse": true,
+		  "scrollX": true,
+		  "scrollY": 400,
+          "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

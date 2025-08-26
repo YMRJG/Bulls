@@ -1,0 +1,52 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+schcusNm=request("schcusNm")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.cusCd, A.cusNm,A.cusRegiNo, A.cusbossNm,A.manager,A.managerBuseo,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_m_haaa A "
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+If schcusNm<>"" Then
+	sDef = sDef & " and  (A.cusCd like '%" & cusCd & "%' or A.cusNm like '%" & cusCd & "%')"
+End if
+sDef = sDef & " Order by A.cusCd asc "
+
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					cusCd="<a href='#' onclick=javascript:Item_Select('"&Rs("cusCd")&"');>"&Rs("cusCd")&"</a>"
+					cusNm=Rs("cusNm")
+					cusRegiNo=Rs("cusRegiNo")
+					cusbossNm=Rs("cusbossNm")
+					manager=Rs("manager")
+					managerBuseo=Rs("managerBuseo")
+%>
+    [
+      "<%=cusCd%>",
+      "<%=cusNm%>",
+      "<%=cusRegiNo%>",
+      "<%=cusbossNm%>",
+      "<%=manager%>",
+      "<%=managerBuseo%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

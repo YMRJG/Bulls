@@ -1,0 +1,141 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<%
+	cmpCd = Request("cmpCd")
+	empCd1 = request("empCd1")
+	emp_Page = request("emp_Page")
+	wrkToday = request("wrkToday")
+	wrkToday1 = request("wrkToday1")
+	wrkToday2 = request("wrkToday2")
+'Response.write "aa" & cmpCd
+'Response.end
+	finishYn = request("finishYn")
+	'ddd=datediff("d",wrkToday,wrkToday1)
+
+	gngHour = request("gngHour")
+	If gngHour ="" Then
+	gngHour=" "
+	End if
+	qtngHour = request("qtngTime")
+	If qtngHour ="" Then
+	qtngHour=" "
+	End if
+	addsTime = request("addsTime")
+	If addsTime ="" Then
+	addsTime=" "
+	End if
+	addeTime = request("addeTime")
+	If addeTime ="" Then
+	addeTime=" "
+	End if
+	workPatten = request("workPatten")
+	workPattenbuf = request("workPattenbuf")
+'	pinchHitter = request("pinchHitter")
+	
+'	pinchHitterNm = request("pinchHitterNm")
+'	If pinchHitter ="" Then
+'	pinchHitter=" "
+'	pinchHitterNm=" "
+'	End if
+
+	idx = request("idx")
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+	empCd1 = Split(empCd1,", ")
+	wrkToday2 = Split(wrkToday2,", ")
+	'workPatten = Split(workPatten,", ")
+	arworkPattenbuf = Split(workPattenbuf,", ")
+	gngHour = Split(gngHour,", ")
+	qtngHour = Split(qtngHour,", ")
+	araddsTime = Split(addsTime,", ")
+	araddeTime = Split(addeTime,", ")
+	arworkPatten = Split(workPatten,", ")
+'	arpinchHitter = Split(pinchHitter,", ")
+'	arpinchHitterNm = Split(pinchHitterNm,", ")
+	idx = Split(idx,", ")
+
+'
+	mdfer = Session("userId")
+	'받아온 항목 배열로 작업
+
+
+	cnt = UBound(empCd1)
+'Response.write "aa" & cnt
+'Response.end
+	For i = 0 To cnt 
+
+		sDef = ""
+		sDef = sDef & " Update absnAndTrdn "
+		sDef = sDef & " Set finishYn = '" & finishYn & "', bigo1='sub06/aa60_finish/1수정'"
+		sDef = sDef & " ,mdfer = '" & mdfer & "'"
+		sDef = sDef & " ,mdfDt = '" & now() & "'"
+		sDef = sDef & " Where cmpCd = '" & session("cmpCd") & "'"
+		sDef = sDef & " And empCd = '" & empCd1(i) & "'"
+		sDef = sDef & " And wrkToday = '" & wrkToday2(i) & "'"
+		'Response.write sDef & "<br>"
+		'Response.end
+		dbcon.execute(sDef)
+
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+	'wk=wrkToday
+
+
+
+
+
+'If session("fctCd") = "A011" Or session("fctCd") = "A004" then 
+'aa = Right(wrkToday,2)
+
+'If aa >= "21" Then
+'wrkTodayq = dateadd("m",1,wrkToday)
+'Else
+'wrkTodayq=Left(wrkToday,7)
+'End if
+'yymm=Left(wrkTodayq,7)
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update_C107_25 'C107','','"&yymm&"'"
+'sDef=sDef&" Exec sp_absnToeaba_update_C107 'C107','','"&yymm&"'"
+'Else
+yymm=Left(wrkToday,7)
+sDef=""
+sDef=sDef&" Exec sp_absnToeaba_update_C107 'C107','','"&yymm&"'"
+'End if
+If request.servervariables("remote_addr")=session("ip") Then
+'Response.write sDef
+'Response.end
+End if
+dbcon.execute(sDef)
+
+'If session("fctCd") = "A011" Or session("fctCd") = "A004" then 
+sDef=""
+sDef=sDef&" Exec sp_vctToabsn 'C107','"&session("fctCd")&"','"&yymm&"','"&session("userId")&"'"
+'Else
+'sDef=""
+'sDef=sDef&" Exec sp_absnToeaba_update_C107 'C107','','"&Left(wrkToday,7)&"'"
+'End if
+
+dbcon.execute(sDef)
+'Response.write "aa" & sDef
+'Response.end
+
+%>
+<form name="form">
+<input type='hidden' name='wrkToday' value="<%=wrkToday%>"/>
+<input type='hidden' name='wrkToday1' value="<%=wrkToday1%>"/>
+<input type='hidden' name='emp_Page' value="<%=emp_Page%>"/>
+<input type='hidden' name='empCd' value="<%=request("empCd")%>"/>
+<input type='hidden' name='nmKrn' value="<%=request("nmKrn")%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		If finishYn="Y" then
+		Response.write "alert ('출퇴근 마감 하였습니다.');"
+		else
+		Response.write "alert ('마감 취소 하였습니다.');"
+		End if
+		Response.write "form.action='aaF60_list.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

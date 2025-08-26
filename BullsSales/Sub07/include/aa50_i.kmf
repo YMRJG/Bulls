@@ -1,0 +1,215 @@
+<script language="javascript">
+function goPage(val){
+	sform.action=val;
+	sform.submit();
+}
+function Row_New(f) {
+	if(confirm("매장을 신규 입력하시겠습니까?")) {
+		//sform.cusCd.value = "";
+		//sform.scmpCd.value = "";
+		sform.cusCd.value = f;
+		sform.action = "aa50_detail.kmf";
+		sform.submit();
+	}
+	return;
+}
+
+function Item_Select(cusCd,scmpCd) {
+	sform.cusCd.value = cusCd;
+	sform.scmpCd.value = scmpCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa50_detail.kmf";
+	sform.submit();
+}
+function Row_upload() {
+var fileCheck = $('#file').val();
+if(!fileCheck){
+        alert("파일을 첨부해 주세요");
+        return false;
+}
+
+	var msg="파일을 업로드 하시겠습니까?";
+
+	if (!confirm(msg))
+	{
+		return false;
+	} else {
+		//alert($("#file"+vloop).val());
+		document.sform.encoding = "multipart/form-data";
+		document.sform.action="up_ok.kmf";
+		document.sform.submit();
+		showLoadingBar();
+	}
+}
+function coordi_update() {
+//alert('aa');
+	if (confirm("좌표업데이트 작업 진행 하시겠습니까?"))
+	{
+		document.sform.action="coordi_update.kmf";
+		document.sform.submit();
+		showLoadingBar();
+	}
+}
+function showLoadingBar() {
+    var maskHeight = $(document).height();
+    var maskWidth = window.document.body.clientWidth;
+
+    var mask = "<div id='mask' style='position:absolute; z-index:9000; background-color:#000000; display:none; left:0; top:0;'></div>";
+    var loadingImg = '';
+
+    loadingImg += "<div id='loadingImg' style='position:absolute; left:50%; top:40%; display:none; z-index:10000;'>";
+    loadingImg += "    <img src='/img/loading.gif'/>";
+    loadingImg += "</div>";
+
+    $('body').append(mask).append(loadingImg);
+
+    $('#mask').css({
+        'width' : maskWidth
+        , 'height': maskHeight
+        , 'opacity' : '0.3'
+    });
+
+    $('#mask').show();
+    $('#loadingImg').show();
+}
+function hideLoadingBar() {
+    $('#mask, #loadingImg').hide();
+    $('#mask, #loadingImg').remove();
+}
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>매장관리<%'=cusCd%> </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">기본설정</a></li>
+        <li class="active">매장관리</li>
+      </ol>
+   </section>
+
+   <form name="sform" name="aa50.kmf" method="post">
+   <input type="hidden" name="scmpCd" id="scmpCd" value="">
+   <input type="hidden" name="cusCd" id="cusCd" value="">
+   <section class="content">
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+				<!--<div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li <%If cusCd="A001" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A001">불스원</a></span></li>
+					<li <%If cusCd="A002" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A002">휘슬러</a></span></li>
+					<li <%If cusCd="A003" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A003">제스프리</a></span></li>
+					<li <%If cusCd="A004" then%>class="current"<%End if%>><span><a class="tab" href="aa50.kmf?cusCd=A004">크린랩</a></span></li>
+				</ul>  
+				</div>-->
+
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="sub07aa50" class="table table-bordered">
+							<caption>매장관리</caption>
+							<colgroup>
+								<col style="width:7%">
+								<col style="width:12%">
+								<col style="width:6%">
+								<col style="width:7%">
+								<col style="width:5%"">
+								<col style="width:5%">
+								<col style="width:8%">
+								<col style="width:10%">
+								<col style="width:8%">
+								<col style="width:8%">
+								<col style="width:*">
+							</colgroup>
+							<thead>
+								<tr>
+									<th>매장코드</th>
+									<th>매장명</th>
+									<th>지역</th>
+									<th>분류</th>
+									<th>지점</th>
+									<th>channel</th>
+									<th>store</th>
+									<th>지역2</th>
+									<th>구분</th>
+									<th>좌표유무</th>
+									<th>주소</th>
+								</tr>
+							</thead>
+
+						</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer">	   
+				   <button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info"  onclick="javascript:coordi_update();"> 좌표업데이트</button>
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_New('<%=cusCd%>');">신규</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<div class="modal fade" id="modal-upload" style="margin-top:200px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+	<div class="modal-content">
+	  <div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+		  <span aria-hidden="true">&times;</span></button>
+		<h4 class="modal-title">매장 대량 업로드</h4>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+				 <div class="top-txt">
+					  <h3>매장업로드 엑셀 양식에 맞추어 대량 등록 화면 입니다.</h3>
+				 </div>
+				 <div class="reg-excel-wrap">
+					  <div class="reg-box">
+							<p class="txt1">1. 매장 정보 등록 양식을 다운로드 받은 후 양식에 맞추어 매장 정보를 입력 후 파일을 저장하세요.</p>
+							<div class="download-btn">
+								 <a href="/Down/down.asp?file=store_sample.xlsx"><img src="/Images/excel2.png">매장 등록 양식 다운로드</a>
+							</div>
+					  </div>
+					  <div class="reg-box mt40" style="padding-bottom:50px;">
+						 <p class="txt1">2. 작성하신 매장 정보 파일을 첨부하신 후, [등록하기] 버튼을 클릭 해 주세요.</p>
+						 <input type="hidden" name="IsPublic" value="True" />
+						 <div class="upload-file mt20">
+							<input id="file" name="file" type="file" />
+						 </div>
+					  </div>
+				 </div>
+			</div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-left" data-dismiss="modal">닫기</button>
+		<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+<!--#########################################################################################################-->
+</div>
+</form>
+<script>
+  $(function () {
+	//showLoadingBar();
+    $('#sub07aa50').DataTable({
+        "ajax": "/data/sub07aa50_query.kmf",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+	//hideLoadingBar();
+  })
+</script>

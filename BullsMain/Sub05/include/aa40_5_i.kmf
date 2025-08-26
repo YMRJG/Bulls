@@ -1,0 +1,151 @@
+<script language="JavaScript">
+function SaveExcel() {
+
+	var bsYymm = "";
+	var prvYymm = "";
+	var fctCd = "";
+	var Jumin_Tax_Type = "";
+
+
+		bsYymm = document.sform.bsYymm.value;
+		fctCd = document.sform.fctCd.value;
+
+		if (bsYymm=="") {
+			alert("귀속년월은 필수입력사항 입니다.")
+			document.sform.bsYymm.focus();
+			return;
+		}
+
+		if (fctCd == "") {
+			alert("사업장구분은 필수입력사항 입니다.")
+			document.sform.fctCd.focus();
+			return;
+		}
+	
+		ur = "https://<%=Request.ServerVariables("HTTP_HOST")%>/down/sub05/Excel/aa05.kmf?bsYymm="+ bsYymm +"&fctCd="+fctCd + "&Ref=" + window.location
+		open(ur,"d","scrollbaRs=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+		
+	
+	}
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기타소득징수내역받기 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">기타소득징수내역받기</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+<!--#include file="tab.kmf"-->
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+									
+				<form Name="sform" action="aa40_5.kmf" method="post">	
+					<h2 class="page-header">*기타소득징수내역  엑셀 받기</h2>	
+					<div class="tb_list">
+					<table>
+						<caption>인사정보</caption>
+						<colgroup>
+							<col style="width:50%;">
+							<col style="width:50%;">
+						</colgroup>
+						<tbody>
+						  <tr> 
+						  <tr> 
+							 <th class="text-center">귀속년월 </td>
+							<td>
+							 <input size="8" class=input_s_30 id="bsYymm" name="bsYymm" onkeyup="return Convert_Yymm(this);" Tabindex = "19">&nbsp;<input type="button" id="btn_bsYymm" value="" />
+						  </tr>
+						 <td class="text-center" colspan="2">사업장	
+								<Select	name="fctCd" style="width:80px;"  Tabindex = "20" class=select_s_30>
+								<%
+								  sDef = ""
+								  sDef = sDef & " Select "
+								  sDef = sDef & "			fctCd	,fctNm"
+								 sDef = sDef & " From "
+								sDef = sDef & "			tbl_m_haac"
+								  sDef = sDef & " Where "
+								  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+						
+								Set Rs = Dbcon.Execute(sDef)
+								%>
+									<Option Selected Value = "ALL">전체</option>
+								<%
+								While Not Rs.EOF
+								%>
+									<Option value="<%=Rs("fctCd")%>" <% If fctCd = Rs("fctCd") Then Response.Write "Selected" %>><%=Rs("fctNm")%></option>
+								<%
+								Rs.MoveNext
+								Wend
+						
+								Set Rs= Nothing
+								%>
+							  </Select>
+							 </td>
+						  </tr>
+						</table>
+					</div>
+					<%If Display_Yn="Y" then%>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-success" onclick="javascript:SaveExcel();">엑셀받기</button>
+					</div>
+					<%End if%>
+				</form>
+
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

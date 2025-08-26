@@ -1,0 +1,918 @@
+<%
+wrkToday=request("wrkToday")
+If wrkToday="" Then
+wrkToday=Left(Date(),10)
+End If
+Page = MyRequest(MyIf(Request("Page"),"","1",Request("Page")),"9")
+
+sDef=""
+sDef=sDef&" exec sp_baabTocaab_batch 'C107','' "
+dbcon.execute(sDef)
+
+%>
+<script>
+		 exportFileSave = function(val,val2,val1)
+		 {	
+			 //alert(val2);
+			 var _exportStartDate = new Date();
+
+
+			var _params = {PROJECT_NAME:"DONGWOO_NEW",FORM_ID:"dairyC200001_C107",METHOD_NAME:"exportServerSide",CALL:"VIEWER5",FILE_TYPE:"exec"}; 
+
+			var _ubparams = {};
+			_params.UB_EXPORT_FILE_PATH = "";			//저장할 파일 경로
+			_params.UB_EXPORT_FILE_NAME = "";			//파일명 TEST.xlsx, TEST.ppt, TEST,pdf
+			_params.PDF_EXPORT_TYPE = "PDF";			//WORD, EXCEL, PPT, PDF
+			_params.CIRCULATION = "1";					//부수
+			_params.FILE_NAME = "Mview.ubx";
+				_ubparams.cmpCd=val; //파라미터 
+				_ubparams.manager=val2; //파라미터 
+				_ubparams.wrkToday=val1; //파라미터 
+			var _jsonParams = JSON.stringify(_ubparams);
+			_params.UBPARAMS = _jsonParams;
+				
+			var _url = "//report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+
+			 $.ajax({
+					url:_url,
+					type:'post',
+					data:_params,
+					success:function(data){
+						var _date = new Date();
+						
+						var diff = _date.getTime() - _exportStartDate.getTime();
+						var diffSec = Math.floor( diff / 1000% 60 );         
+						var diffMin = Math.floor( diff / (60 * 1000)% 60 );   
+						
+						var _time = diffMin + ":" + diffSec + "." + Math.floor(diff%1000);
+						var _item = JSON.parse(  decodeURIComponent(data) );
+						var _data = _item.Data;
+						// data : jsonObject형태로 리턴 Result: 결과 코드 전달,  Data: 저장된 경로 및 파일명을 전달 
+						//{"Result":{"Code":"0000"},"Data":{"filePath":"D:\/Web\/","fileName":"TEST.doc"}}
+						$("#test").append( " :  Time : " + _time + "	FileName : " + _data.fileName );
+					   
+						getDownLoadFile( _data.filePath.replace(/\+/g, " ") + _data.fileName);
+						console.log(_data.filePath + _data.fileName);
+						//getDownLoadFile2( _data.filePath + _data.fileName);
+					}
+			 });
+		 };
+		 
+		// UBIFORNM 다운로드 메소드를 호출하여 저장된 파일을 호출 하도록 하는 샘플
+		getDownLoadFile = function(_path)
+		{
+
+			//alert('==getDownLoadFile =A998000042==');
+
+			var _params = {METHOD_NAME:"downloadFile",CALL:"VIEWER5",FILE_TYPE:"exec"};
+			_params.URL = base64Encode(_path);										// 유비폼 파일 다운로드 URL전달시에는  BASE64인코딩된 문자로 전달해야 서버에서 Decode하여 파일을 로드하기 때문에 Base64Encode 처리 
+			
+				var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";			// 유비폼 URL
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile");
+		};
+		
+		// 샘플로 작성된 파일다운로드 서비스를 호출하여 다운로드 받는 샘플
+		getDownLoadFile2 = function(_path)
+		{
+
+			//alert('==getDownLoadFile2 =A998000042==');
+
+			var _params = {};
+			_params.URL = encodeURIComponent(_path);
+			console.log('_path');
+				var _url = "https://report.uniquepay.co.kr:8443/UBIE-FORM/ubiform.do";
+			
+			OpenWindowWithPost(_url, _params);
+			console.log("getDownLoadFile2");
+		}
+
+		
+		//  IFRAME에서 받아서 오픈할수 잇도록 서비스 호출  
+		function OpenWindowWithPost(url, params)
+		{
+
+			//alert('==OpenWindowWithPost =A998000042==');
+			//alert('==OpenWindowWithPost =A998000042==' + url);
+			//alert('==OpenWindowWithPost =A998000042==' + params);
+
+			console.log("OpenWindowWithPost");
+			// 서버에 전송할 Parameter 처리 
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", url);
+		    
+			for (var i in params)
+			{
+				if (params.hasOwnProperty(i))
+				{
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = i;
+					input.value = params[i];
+					form.appendChild(input);
+				}
+			}
+
+			document.body.appendChild(form);
+			
+			// PDF파일을 받을수 있도록 IFrame를 Form에 Target로 지정
+			form.setAttribute("target", "pdfIframe");					// 생성되어 있는 IFrame의 이름으로 지정
+			
+			// FORM 전송
+			form.submit();
+			
+			// 전송 완료후 Form 제거 
+			document.body.removeChild(form);
+
+			console.log("OpenWindowWithPost");
+		}
+		
+		// BASE64 인코딩 처리 
+		function initBase64() {
+		    enc64List = new Array();
+		    dec64List = new Array();
+		    var i;
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(65 + i);
+		    }
+		    for (i = 0; i < 26; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(97 + i);
+		    }
+		    for (i = 0; i < 10; i++) {
+		        enc64List[enc64List.length] = String.fromCharCode(48 + i);
+		    }
+		    enc64List[enc64List.length] = "+";
+		    enc64List[enc64List.length] = "/";
+		    for (i = 0; i < 128; i++) {
+		        dec64List[dec64List.length] = -1;
+		    }
+		    for (i = 0; i < 64; i++) {
+		        dec64List[enc64List[i].charCodeAt(0)] = i;
+		    }
+		}
+		
+		function base64Encode(str) {
+			initBase64();
+			var c, d, e, end = 0;
+			var u, v, w, x;
+			var ptr = -1;
+			var input = str.split("");
+			var output = "";
+			while(end == 0) {
+			c = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end = 1) ? 0 : 0);
+			d = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end += 1) ? 0 : 0);
+			e = (typeof input[++ptr] != "undefined") ? input[ptr].charCodeAt(0) : 
+			((end += 1) ? 0 : 0);
+			u = enc64List[c >> 2];
+			v = enc64List[(0x00000003 & c) << 4 | d >> 4];
+			w = enc64List[(0x0000000F & d) << 2 | e >> 6];
+			x = enc64List[e & 0x0000003F];
+			if (end >= 1) {x = "=";}
+			if (end == 2) {w = "=";}
+			if (end < 3) {output += u + v + w + x;}
+			}
+			var formattedOutput = "";
+			var lineLength = 76;
+			while (output.length > lineLength) {
+			formattedOutput += output.substring(0, lineLength) + "\n";
+			output = output.substring(lineLength);
+			}
+			formattedOutput += output;
+			return formattedOutput;
+		}
+
+
+		function fncCommon(_paramStr) {
+		//alert(_paramStr);
+			var aesUtil = new AesUtil(128);
+			var _encodeAesStr = aesUtil.encode( _paramStr);
+			//_params["UB_ENC_PARAM"] = encodeURIComponent( _encodeAesStr );
+			var _params = {UB_ENC_PARAM:encodeURIComponent( _encodeAesStr )}; 
+			//alert(_encodeEmpNO);
+			var _url = "https://report.uniquepay.co.kr:8443/UBIFORM/UView5/index.jsp";
+
+			var form = document.createElement("form");
+			form.setAttribute("method", "post");
+			form.setAttribute("action", _url); 
+			form.setAttribute("target", "ubiform2"); 
+			for (var i in _params)
+			{
+				if (_params.hasOwnProperty(i))
+				{
+					var param = document.createElement('input');
+					param.type = 'hidden';
+					param.name = i;
+					param.value = encodeURI( _params[i] );
+					//alert(param.value);
+					form.appendChild(param);
+				}
+			}
+
+			document.body.appendChild(form);
+
+			var uview = window.open("","ubiform2","width=1100,height=800");
+
+			if( uview ){
+				form.submit();
+				document.body.removeChild(form);
+			}
+			else{
+				console.log("uview is null");
+			}
+		}
+
+	function fncPrint(val,val1,val2,val3){
+						//strUrl = strUrl + "&COM_CODE=<%=COM_CODE%>";				
+						//strUrl = strUrl + "&Fac_Code_To=" + form.Fac_Code_To.value;
+						//strUrl = strUrl + "&Fac_Code_From=" + form.Fac_Code_From.value;
+						//strUrl = strUrl + "&Emp_No1=" + form.Emp_No1.value;
+						//strUrl = strUrl + "&Emp_No2=" + form.Emp_No1.value;
+						//strUrl = strUrl + "&Base_Ymd=" + form.Base_Ymd.value;
+						//strUrl = strUrl + "&Target_All=" + form.Target_All.value;
+						//strUrl = strUrl + "&Print_Page=" + form.Print_Page.value;					
+						//strUrl = strUrl + "&Rcpt_Gubun=" + Rcpt_Gubun;
+						//strUrl = strUrl + "&Year_Len=N"	;
+						//strUrl = strUrl + "&Jumin_Hidden=" + Jumin_hidden;
+		var _params_enc = {projectName:"SIGN_ALL",formName:"contractIDC011_ALL",cmpCd:val,schYM:val1,docno:val2,dprcd:val3}; 
+		var _paramStr= JSON.stringify(_params_enc);
+		fncCommon(_paramStr);
+ 
+	}
+
+	function setDatepickerToday(datepicker) {
+		var d = new Date();
+		datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+	}
+
+	function goPage(fctCd) {
+		location.href="/sub09/aa82.kmf?sfctCd="+fctCd;
+	}
+
+	$.datepicker.setDefaults({
+		dateFormat: 'yy-mm-dd',
+		prevText: '이전 달',
+		nextText: '다음 달',
+		monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		showMonthAfterYear: true,
+		yearSuffix: '년'
+	});
+
+	$( function() {
+			$('#wrkToday').change(function() {
+				location.href="aa10.kmf?wrkToday="+this.value;
+			});
+		$( "#wrkToday" ).datepicker({
+			
+		  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+
+		});
+		
+			<%if wrkToday ="" then%>
+				setDatepickerToday($( "#wrkToday" ));
+			<%end if%>
+	});
+
+// 이전 페이지
+function Prev_Page(Page){
+	if (Page < 1) {
+		sform.Page.value = 1;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+// 다음 페이지
+function Next_Page(Page) {
+	if (parseInt(Page) > parseInt(sform.TotalPage.value)){
+		sform.Page.value = sform.TotalPage.value;
+	} else {
+		sform.Page.value = Page;
+	}
+	sform.submit();
+}
+
+// 선택 페이지
+function Go_Page(Page){
+	sform.Page.value = Page;
+	sform.submit();
+}
+
+</script>
+<style>
+
+.left_side::-webkit-scrollbar {
+	width: 5px; /*스크롤바의 너비*/
+}
+
+.left_side::-webkit-scrollbar-thumb {
+	background-color: #cccccc; /*스크롤바의 색상*/
+}
+
+.left_side::-webkit-scrollbar-track {
+	background-color: white; /*스크롤바 트랙 색상*/
+}
+ 
+  .centered { display: table; margin-left: auto; margin-right: auto; }
+
+</style>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>상황판 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">메인</a></li>
+        <li class="active">상황판</li>
+      </ol>
+    </section>
+
+
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+    <!-- Main content -->
+          <div class="box">
+		  
+            <!-- /.box-header -->
+            <div class="box-body">
+	
+
+
+				<div class="right_content"> 
+
+       <div class="row">
+          <section class="col-lg-6">
+            <div class="box box-success">
+              <div class="box-header">
+                <h5 class="box-title">전체공지사항</h5>
+				<span class="pull-right"><a href="#">더보기</a><!--<a href="/sub99/aa20.kmf?ForumID=A010">더보기</a>--></span>
+              </div>
+              <!-- /.box-header -->
+              <div class="box-body">
+<%
+sDef = ""
+sDef = sDef & " SELECT "
+sDef = sDef & " 			ROW_NUMBER() OVER(ORDER BY ref asc,step desc) AS ROWNUM "
+sDef = sDef & " 			,*													"
+sDef = sDef & " FROM	tbl_t_notice 									"
+sDef = sDef & " where delGu='N' and cmpCd='C107' and qForumID='A010'"
+'If session("idLev")="A003" Then
+'sDef = sDef & " and dprCd='"&session("dprCd")&"'"
+'End if
+sDef = sDef & " order by ref desc,step asc"
+Set Rs = dbcon.execute(sDef)
+
+%>
+                <table class="table  table-bordered table-striped">
+                  <thead>                  
+                    <tr>
+                      <th style="width: 5%">No</th>
+                      <th>제목</th>
+                      <th>작성자</th>
+                      <th style="width: 20%">등록일</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+<%
+		  Do until (Rs.EOF)
+		  num=Rs("rownum")
+		  subject=Rs("subject")
+		  nmKrn=Rs("nmKrn")
+		  regDate=Left(Rs("regDate"),10)
+		  toDay=Left(Date(),10)
+		  newicon=""
+		  If cint(datediff("d", regDate , date())) < 5 Then
+			newicon="<small class='label label-danger'> New</small>"
+		  End if
+%>
+                    <tr>
+                      <td><%=num%></td>
+                      <td><%=subject%></td>
+                      <td><%=nmKrn%></td>
+                      <td><%=regDate%> <%=newicon%></td>
+                    </tr>
+<%
+		Rs.movenext
+		Loop
+Rs.close
+Set Rs = nothing
+%>
+
+                  </tbody>
+                </table>
+              </div>
+              <!-- /.box-body -->
+              
+
+            </div>
+            <div class="box box-success">
+              <div class="box-header">
+                <h5 class="box-title">부서별공지사항</h5>
+				<span class="pull-right"><a href="#">더보기</a><!--<a href="/sub99/aa20.kmf?ForumID=A010">더보기</a>--></span>
+              </div>
+              <!-- /.box-header -->
+              <div class="box-body">
+<%
+sDef = ""
+sDef = sDef & " SELECT "
+sDef = sDef & " 			ROW_NUMBER() OVER(ORDER BY ref asc,step desc) AS ROWNUM "
+sDef = sDef & " 			,*													"
+sDef = sDef & " FROM	tbl_t_notice 									"
+sDef = sDef & " where delGu='N' and cmpCd='C107' and qForumID='A020'"
+If session("idLev")="A003" Then
+sDef = sDef & " and dprCd='"&session("dprCd")&"'"
+End if
+sDef = sDef & " order by ref desc,step asc"
+Set Rs = dbcon.execute(sDef)
+
+%>
+                <table class="table  table-bordered table-striped">
+                  <thead>                  
+                    <tr>
+                      <th style="width: 5%">No</th>
+                      <th>제목</th>
+                      <th>작성자</th>
+                      <th style="width: 20%">등록일</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+<%
+		  Do until (Rs.EOF)
+		  num=Rs("rownum")
+		  subject=Rs("subject")
+		  nmKrn=Rs("nmKrn")
+		  regDate=Left(Rs("regDate"),10)
+		  toDay=Left(Date(),10)
+		  newicon=""
+		  If cint(datediff("d", regDate , date())) < 5 Then
+			newicon="<small class='label label-danger'> New</small>"
+		  End if
+%>
+                    <tr>
+                      <td><%=num%></td>
+                      <td><%=subject%></td>
+                      <td><%=nmKrn%></td>
+                      <td><%=regDate%> <%=newicon%></td>
+                    </tr>
+<%
+		Rs.movenext
+		Loop
+
+%>
+                  </tbody>
+                </table>
+              </div>
+              <!-- /.box-body -->
+              
+
+            </div>
+            <!-- /.box -->
+            <div class="box box-purple">
+              <div class="box-header">
+                <h5 class="box-title">승인권자 미설정자</h5>
+				<span class="pull-right"><a href="/Sub01/aaF10.kmf">더보기</a><!--<a href="/sub99/aa20.kmf?ForumID=A010">더보기</a>--></span>
+              </div>
+              <!-- /.box-header -->
+              <div  class="box-body left_side" style="height:20%;overflow:scroll;">
+                <table class="table  table-bordered table-striped">
+                  <thead>                  
+                    <tr>
+                      <th style="width: 20%">부서</th>
+                      <th style="width: 20%">사번</th>
+                      <th style="width: 20%">성명</th>
+                      <th style="width: 20%">최종승인자</th>
+                      <th style="width: 20%">승인자수</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+
+<%
+'승인권자가 없는지 있는지
+sDef=""
+sDef=sDef&" select a.*,isnull(a.manager1,'') as manager1,isnull(a.manager2,'') as manager2,isnull(a.vtr,'') as manager3 "
+sDef=sDef&" ,isnull(a1.nmKrn,'') as manager1Nm,isnull(a2.nmKrn,'') as manager2Nm,isnull(a3.nmKrn,'') as manager3Nm,d.dprNm as dprNm "
+sDef = sDef & " From tbl_t_baab a "
+sDef = sDef & " Left Outer Join tbl_m_haad d on a.cmpCd = d.cmpCd and a.dprCd=d.dprCd "
+sDef = sDef & " Left Outer Join tbl_t_baab a1 on a.cmpCd = a1.cmpCd and isnull(a.manager1,'')=a1.empCd "
+sDef = sDef & " Left Outer Join tbl_t_baab a2 on a.cmpCd = a2.cmpCd and isnull(a.manager2,'')=a2.empCd "
+sDef = sDef & " Left Outer Join tbl_t_baab a3 on a.cmpCd = a3.cmpCd and isnull(a.vtr,'')=a3.empCd "
+sDef = sDef & " Where a.cmpCd = '" & cmpCd & "' and a.work_state='a001'"
+sDef = sDef & " and (isnull(a.manager1,'')='' or (isnull(a.manager1,'')='' and isnull(a.manager2,'')='' and isnull(a.vtr,'')='')) and dprLevel in ('2','3')"
+
+
+If session("idLev")="A003" Then'매니져권한
+	sDef = sDef & " and A.dprCd='"&session("dprCd")&"'"
+End if
+
+If request.servervariables("remote_addr")=session("ip") then
+'Response.write sDef
+End If
+
+Set eRs = Dbcon.Execute(sDef)
+
+If Not(eRs.eof And eRs.bof) Then
+Do Until eRs.eof
+empCd=eRs("empCd")
+nmKrn=eRs("nmKrn")
+manager1Nm=eRs("manager1Nm")
+manager2Nm=eRs("manager2Nm")
+manager3Nm=eRs("manager3Nm")
+dprNm=eRs("dprNm")
+
+If manager1Nm="" And manager2Nm="" And manager3Nm="" Then
+lastmanager="없음"
+managerCnt="0"
+End if
+If manager1Nm="" And manager2Nm<>""  And manager3Nm<>"" Then
+lastmanager=manager3Nm
+managerCnt="2"
+End if
+If manager1Nm="" Then
+lastmanager="확인필요"
+'managerCnt="0"
+End if
+If manager1Nm<>"" And manager2Nm="" And manager3Nm="" Then
+lastmanager=manager1Nm
+managerCnt="1"
+End if
+If manager1Nm<>"" And manager2Nm<>"" And manager3Nm="" Then
+lastmanager=manager2Nm
+managerCnt="2"
+End if
+If manager1Nm<>"" And manager2Nm<>"" And manager3Nm<>"" Then
+lastmanager=manager3Nm
+managerCnt="3"
+End if
+
+%>
+                    <tr>
+                      <td><a href="/Sub01/aaF10.kmf?empCd=<%=empCd%>"><%=dprNm%></a></td>
+                      <td><a href="/Sub01/aaF10.kmf?empCd=<%=empCd%>"><%=empCd%></a></td>
+                      <td><%=nmKrn%></td>
+                      <td><%=lastmanager%></td>
+                      <td><%=managerCnt%></td>
+                    </tr>
+<%
+vLoop=vLoop+1
+eRs.movenext
+Loop
+End If
+eRs.close
+Set eRs = Nothing
+
+%>
+                  </tbody>
+                </table>
+
+              </div>
+              <!-- /.box-body -->
+              
+
+            </div>
+            <!-- /.box -->
+          </section>
+          <section class="col-lg-6">
+
+           <div class="box box-primary">
+              <div class="box-header">
+                <h5 class="box-title">부서별임직원 근무상황일지</h5>
+              </div>
+              <!-- /.box-header -->
+              <div class="box-body left_side p-0" style="height:70%;overflow:scroll;">
+<%
+weekDate = weekDay(now())
+select case weekDate
+case "1" weekDate = "일요일"
+case "2" weekDate = "월요일"
+case "3" weekDate = "화요일"
+case "4" weekDate = "수요일"
+case "5" weekDate = "목요일"
+case "6" weekDate = "금요일"
+case "7" weekDate = "토요일"
+end Select
+If session("userNm")="김선익" Or session("userNm")="김옥수" Or session("userNm")="김영국" then
+manager=session("userNm")
+Else
+manager=""
+End if
+%>
+        <table class="table  table-bordered table-striped">
+					<colgroup>
+					<col width="32%" />
+					<col width="15%" />
+					<col width="10%" />
+					<col width="10%" />
+					<col width="10%" />
+					<col width="*" />
+					</colgroup>
+
+        <tbody>
+          <tr>
+           <td colspan="5">■ 일시: <input id="wrkToday" name="wrkToday" size="10" maxlength="7" value="<%=wrkToday%>">  <input type="button" id="btn_wrkToday" value="" /></td>
+			<td><a href="#" onclick="javascript:exportFileSave('<%=cmpCd%>','<%=manager%>','<%=wrkToday%>');">PDF</a></td>
+          </tr>
+          <tr>
+            <td rowspan="2" style="text-align:center;">부서명</td>
+            <td rowspan="2" style="text-align:center;">재적인원</td>
+            <!--<td rowspan="2" style="text-align:center;">근무인원</td>-->
+            <td colspan="3" style="text-align:center;">결원</td>
+            <td rowspan="2" style="text-align:center;">비고<br>(결원자 성명)</td>
+          </tr>
+          <tr>
+            <td style="text-align:center;">연차</td>
+            <td style="text-align:center;">반차</td>
+           <!-- <td style="text-align:center;">휴무</td>
+            <td style="text-align:center;">지각</td>-->
+            <td style="text-align:center;">기타</td>
+          </tr>
+<%
+sDef=""
+sDef=sDef& " select b.dprCd,c.dprNm,count(b.cmpCd) as Cnt "
+sDef=sDef& " ,sum(case when isnull(len(gngHour),0) = 5 or isnull(workPatten,'')='근무' then 1 else 0 end) as todayCnt  "
+sDef=sDef& " ,sum(case when isnull(workPatten,'비번')='연차' then 1 else 0 end) as a0  "
+sDef=sDef& " ,sum(case when isnull(workPatten,'비번') in ('반차(오전)','반차(오후)','반전','반후') then 1 else 0 end) as a1  "
+'sDef=sDef& " ,sum(case when isnull(workPatten,'비번') in ('휴무','비번') then 1 else 0 end) as a2  "
+'sDef=sDef& " ,sum(case when isnull(workPatten,'비번')='출장' then 1 else 0 end) as a3  "
+'sDef=sDef& " ,sum(case when isnull(workPatten,'비번')='지각' then 1 else 0 end) as a4  "
+sDef=sDef& " ,sum(case when isnull(workPatten,'비번') in ('포상','공가','경조사','경조','훈련','대휴','유결','산휴','조퇴','돌봄','산재','육휴','결근','출휴','일휴','기타','휴무','상병','공상') then 1 else 0 end) as a5  "
+sDef=sDef& " ,isnull(STUFF((   "
+  
+  
+  
+  
+sDef=sDef& "   SELECT CASE WHEN isnull(a.workPatten,'비번')='연차' THEN ',' + '(연차)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번') IN ('반차(오전)','반차(오후)','반전','반후') THEN ',' + '(반차)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='휴무' THEN ',' + '(휴무)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='공가' THEN ',' + '(공가)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='산휴' THEN ',' + '(산휴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='기타' THEN ',' + '(기타)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='대휴' THEN ',' + '(대휴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='포상' THEN ',' + '(포상)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='조퇴' THEN ',' + '(조퇴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='돌봄' THEN ',' + '(돌봄)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='산재' THEN ',' + '(산재)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='육휴' THEN ',' + '(육휴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='결근' THEN ',' + '(결근)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='출휴' THEN ',' + '(출휴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='일휴' THEN ',' + '(일휴)'+b.nmKrn    "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='경조' THEN ',' + '(경조)'+b.nmKrn   " 
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='훈련' THEN ',' + '(훈련)'+b.nmKrn    "
+ sDef=sDef& "  WHEN isnull(a.workPatten,'비번')='상병' THEN ',' + '(상병)'+b.nmKrn   "
+sDef=sDef& "   WHEN isnull(a.workPatten,'비번')='공상' THEN ',' + '(공상)'+b.nmKrn   " 
+ sDef=sDef& "  WHEN isnull(a.workPatten,'비번')='유결' THEN ',' + '(유결)'+b.nmKrn    "
+  
+  
+sDef=sDef& "   ELSE '' END  "
+  
+sDef=sDef& "   FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn where cmpCd='C107' and wrkToday='"&wrkToday&"' group by cmpCd,empCd,wrkToday  "
+  
+  
+  
+sDef=sDef& "  ) a   "
+sDef=sDef& "   inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd   "
+sDef=sDef& "  where a.cmpCd='C107' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"'   "
+sDef=sDef& "   FOR XML PATH('') ),1,1,''),''  "
+  
+  
+ sDef=sDef& "  ) AS a0Nm  "
+
+'sDef=sDef& " ,isnull('(연차)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='연차' FOR XML PATH('') ),1,1,''),'') AS a0Nm"
+'sDef=sDef& " ,isnull('(반차)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번') in ('반차(오전)','반차(오후)','반전','반후') FOR XML PATH('') ),1,1,''),'') AS a1Nm  "
+'sDef=sDef& " ,isnull('(휴무)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번') = ('휴무') FOR XML PATH('') ),1,1,''),'') AS a2Nm  "
+'sDef=sDef& " ,isnull('(공가)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='공가' FOR XML PATH('') ),1,1,''),'') AS a3Nm  "
+'sDef=sDef& " ,isnull('(산휴)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='산휴' FOR XML PATH('') ),1,1,''),'') AS a4Nm  "
+'sDef=sDef& " ,isnull('(기타)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번') in ('기타') FOR XML PATH('') ),1,1,''),'') AS a5Nm "
+'
+'sDef=sDef& " ,isnull('(대휴)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='대휴' FOR XML PATH('') ),1,1,''),'') AS a6Nm  "
+'sDef=sDef& " ,isnull('(포상)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='포상' FOR XML PATH('') ),1,1,''),'') AS a7Nm  "
+'sDef=sDef& " ,isnull('(조퇴)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='조퇴' FOR XML PATH('') ),1,1,''),'') AS a8Nm  "
+'sDef=sDef& " ,isnull('(돌봄)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='돌봄' FOR XML PATH('') ),1,1,''),'') AS a9Nm  "
+'sDef=sDef& " ,isnull('(산재)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='산재' FOR XML PATH('') ),1,1,''),'') AS a10Nm  "
+'sDef=sDef& " ,isnull('(육휴)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='육휴' FOR XML PATH('') ),1,1,''),'') AS a11Nm  "
+'sDef=sDef& " ,isnull('(결근)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='결근' FOR XML PATH('') ),1,1,''),'') AS a12Nm  "
+'sDef=sDef& " ,isnull('(출휴)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='출휴' FOR XML PATH('') ),1,1,''),'') AS a13Nm  "
+'sDef=sDef& " ,isnull('(경조)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번') in ('경조','경조사') FOR XML PATH('') ),1,1,''),'') AS a14Nm  "
+'sDef=sDef& " ,isnull('(훈련)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='훈련' FOR XML PATH('') ),1,1,''),'') AS a15Nm  "
+'sDef=sDef& " ,isnull('(상병)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='상병' FOR XML PATH('') ),1,1,''),'') AS a16Nm  "
+'sDef=sDef& " ,isnull('(공상)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='공상' FOR XML PATH('') ),1,1,''),'') AS a17Nm  "
+'sDef=sDef& " ,isnull('(유결)'+STUFF(( SELECT ',' + b.nmKrn  FROM    (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten from absnAndTrdn group by cmpCd,empCd,wrkToday) a inner join tbl_t_baab b on a.cmpcd=b.cmpcd and a.empCd=b.empCd where a.cmpCd='"&cmpCd&"' and b.dprCd=c.dprCd and a.wrkToday='"&wrkToday&"' and isnull(a.workPatten,'비번')='유결' FOR XML PATH('') ),1,1,''),'') AS a18Nm  "
+
+
+sDef=sDef& " from tbl_t_baab b  "
+sDef=sDef& "  inner join tbl_m_haad c on b.cmpCd=c.cmpCd and b.dprCd=c.dprCd  "
+If session("userNm")="김선익" Or session("userNm")="김옥수" Or session("userNm")="김영국" then
+sDef=sDef& "  and  manager= '"&session("userNm")&"'"
+End if
+sDef=sDef& "  left outer Join (select cmpCd,empCd,wrkToday,max(workPatten) as workPatten,max(gngHour) as gngHour from absnAndTrdn group by cmpCd,empCd,wrkToday) a On a.cmpCd=b.cmpCd And a.empCd=b.empCd and wrkToday='"&wrkToday&"'"
+sDef=sDef& "  where b.cmpCd='"&cmpCd&"'  "'and  c.dprLevel<>'1' "
+sDef=sDef& "  and (b.work_state in ('A001','A003') or (isnull(b.retire_date,'') >='"&wrkToday&"'))   "
+
+sDef=sDef& "  group by c.dprLevel,b.dprCd,c.dprCd,c.dprNm "
+sDef=sDef& "  order by c.dprLevel desc,b.dprCd,c.dprCd,c.dprNm "
+
+''''sDef=""
+''''sDef=sDef&" select a.fctCd,max(b.fctNm) as fctNm,count(*) as fctcnt,count(*) over() as cnt "
+''''sDef=sDef&" from tbl_t_baab a "
+''''sDef=sDef&" left outer join tbl_d_haac b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd"
+''''sDef=sDef&" where a.cmpCd='"&cmpCd&"' and b.aptScale='9' "
+''''If session("idLev")="A003" then
+'''''sDef=sDef&" and a.fctCd='"&session("fctCd")&"' "
+''''End if
+''''sDef=sDef&" and a.work_state='A001' "
+''''sDef=sDef&" group by a.fctCd "
+If request.servervariables("REMOTE_ADDR")=session("ip") then
+'Response.write sDef
+'Response.end
+End if
+Set Rs = dbcon.execute(sDef)
+
+
+Do Until Rs.eof
+a0Nm=""
+a1Nm=""
+a2Nm=""
+a3Nm=""
+a4Nm=""
+a5Nm=""
+a6Nm=""
+a7Nm=""
+a8Nm=""
+a9Nm=""
+a10Nm=""
+a11Nm=""
+a12Nm=""
+a13Nm=""
+a14Nm=""
+a15Nm=""
+a16Nm=""
+a17Nm=""
+a18Nm=""
+aNm=""
+dprCd=Rs("dprCd")
+dprNm=Rs("dprNm")
+dprCnt=Rs("cnt")
+
+todaycnt=Rs("todaycnt")
+a0=Rs("a0")'연차
+a1=Rs("a1")'반차
+'a2=Rs("a2")'휴무
+
+'a4=Rs("a4")'지각
+a5=Rs("a5")'기타
+a0Nm=Rs("a0Nm")'결원자
+'a1Nm=Rs("a1Nm")'결원자
+'a2Nm=Rs("a2Nm")'결원자
+
+'a4Nm=Rs("a4Nm")'결원자
+'a5Nm=Rs("a5Nm")'결원자
+'a6Nm=Rs("a6Nm")'결원자
+'a7Nm=Rs("a7Nm")'결원자
+'a8Nm=Rs("a8Nm")'결원자
+'a9Nm=Rs("a9Nm")'결원자
+'a10Nm=Rs("a10Nm")'결원자
+'a11Nm=Rs("a11Nm")'결원자
+'a12Nm=Rs("a12Nm")'결원자
+'a13Nm=Rs("a13Nm")'결원자
+'a14Nm=Rs("a14Nm")'결원자
+'a15Nm=Rs("a15Nm")'결원자
+'a16Nm=Rs("a16Nm")'결원자
+'a17Nm=Rs("a17Nm")'결원자
+'a18Nm=Rs("a18Nm")'결원자
+
+aNm=a0Nm & a1Nm & a2Nm & a4Nm & a5Nm & a6Nm & a7Nm & a8Nm & a9Nm & a10Nm & a11Nm & a12Nm & a13Nm & a14Nm & a15Nm & a16Nm & a17Nm & a18Nm
+
+tdprCnt = CInt(tdprCnt) + CInt(dprCnt)
+ttodaycnt = CInt(ttodaycnt) + CInt(todaycnt)
+
+ta0 = CInt(ta0) + CInt(a0)
+ta1 = CInt(ta1) + CInt(a1)
+'ta2 = CInt(ta2) + CInt(a2)
+'ta4 = CInt(ta4) + CInt(a4)
+ta5 = CInt(ta5) + CInt(a5)
+If todaycnt=0 Then todaycnt=""
+If a0=0 Then a0=""
+If a1=0 Then a1=""
+'If a2=0 Then a2=""
+'If a4=0 Then a4=""
+If a5=0 Then a5=""
+
+
+%>
+<tr>
+<td style="text-align:left;font-size:0.9em"><%=dprNm%></td>
+<td style="text-align:center;"><%=dprcnt%></td>
+<!--<td style="text-align:center;"><%'=todaycnt%></td>-->
+<td style="text-align:center;"><%=a0%></td>
+<td style="text-align:center;"><%=a1%></td>
+<!--<td style="text-align:center;"><%'=a2%></td>
+<td style="text-align:center;"><%'=a4%></td>-->
+<td style="text-align:center;"><%=a5%></td>
+<td style="text-align:center;font-size:0.9em"><%=aNm%></td>
+</tr>
+<%
+Rs.movenext
+vLoop=vLoop+1
+Loop
+Rs.close
+Set Rs = Nothing
+If ttodaycnt=0 Then ttodaycnt=""
+If ta0=0 Then ta0=""
+If ta1=0 Then ta1=""
+If ta2=0 Then ta2=""
+If ta4=0 Then ta4=""
+If ta5=0 Then ta5=""
+%>
+
+        </tbody>
+        </table>
+              </div>
+			  <div class="bax-footer">
+       <table class="table  table-bordered table-striped">
+					<colgroup>
+					<col width="32%" />
+					<col width="15%" />
+					<col width="10%" />
+					<col width="10%" />
+					<col width="10%" />
+					<col width="*" />
+					</colgroup>
+
+        <tbody>
+<tr>
+<td style="text-align:left;font-size:1em">합계</td>
+<td style="text-align:center;"><%=tdprcnt%></td>
+<!--<td style="text-align:center;"><%'=ttodaycnt%></td>-->
+<td style="text-align:center;"><%=ta0%></td>
+<td style="text-align:center;"><%=ta1%></td>
+<!--<td style="text-align:center;"><%'=ta2%></td>
+<td style="text-align:center;"><%'=ta4%></td>-->
+<td style="text-align:center;"><%=ta5%></td>
+<td style="text-align:center;font-size:0.2em"></td>
+</tr>
+        </tbody>
+        </table>
+			  </div>
+              <!-- /.box-body -->
+            </div>
+
+
+
+            <!-- /.box -->
+          </section>
+
+          <!-- /.col-md-6 -->
+        </div>
+        <!-- /.row -->
+
+				</div>
+				<!--right_content-->
+
+			</div><!--box-body-->
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+
+</div>
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+ 
+
+	$('#btn_wrkToday').bind('click', function () {
+		$('#wrkToday').datepicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_wrkToday {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>

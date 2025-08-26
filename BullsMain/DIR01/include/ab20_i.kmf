@@ -1,0 +1,289 @@
+<script language="javascript">
+function goPage(val){
+	form.action=val;
+	form.submit();
+}
+function Row_New(f) {
+	if(confirm("일괄생성 하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.dprCd.value = "";
+		//form.divCd.value = f;
+		form.action = "abF20_detail.kmf";
+		form.submit();
+	}
+	return;
+}
+function makeCnt(val,val1) {
+	if(confirm("연차생성을 하시겠습니까?")) {
+		//form.bubCd.value = "";
+		form.dprCd.value = val;
+		form.empCd.value = val1;
+		form.action = "ab20_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+function makeCntAll() {
+	if(confirm("연차일괄생성을 하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.dprCd.value = "";
+		//form.divCd.value = f;
+		form.action = "ab20_ok.kmf";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(dprCd) {
+	//form.tbubCd.value = bubCd;
+	form.dprCd.value = dprCd;
+	//form.divCd.value = divCd;
+	form.action = "abF20_detail.kmf";
+	form.submit();
+}
+function chgchk(val) {
+if (val=="1")
+{
+form.onlya005.checked=false;
+}
+if (val=="2")
+{
+form.anda005.checked=false;
+}
+}
+</script>
+<%
+sdprCd=request("sdprCd")
+'If sdprCd<>"" Then
+'session("dprCd")=sdprCd
+'End if
+'If session("idLev")="A003" Then
+'sdprCd=session("dprCd")
+
+nmKrn=request("nmKrn")
+anda005=request("anda005")
+onlya005=request("onlya005")
+startDay=request("startDay")
+endDay=request("endDay")
+nomake=request("nomake")
+bsYr=request("bsYr")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End if
+%>
+
+
+	<script src="//cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+	<script src="//cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+	<link rel="stylesheet" href="//cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+	<link rel="stylesheet" href="//cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
+
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>연차내역및생성 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">연차관리</a></li>
+        <li class="active">연차내역및생성</li>
+      </ol>
+   </section>
+
+   <form name="form" name="ab20.kmf" method="post">
+   <input type="hidden" name="dprCd"  value="">
+   <input type="hidden" name="empCd"  value="">
+   <section class="content">
+  	<div class="row">
+        <div class="col-xs-12">
+
+    
+          <div class="box box-info">
+            <div class="box-header with-border">
+              
+              <div class="box-tools pull-right">
+                <button type="button" class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+              </div>
+            </div>
+            <div class="box-body">
+
+						<table class="table table-bordered">
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:23%;">
+								<col style="width:10%;">
+								<col style="width:24%;">
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>기준년도</th>
+							  <td><select name="bsYr" class="form-control">
+							  <option <%If bsYr="2025" then%>selected<%End if%> value="2025">2025</option>
+							  <option <%If bsYr="2024" then%>selected<%End if%> value="2024">2024</option>
+							  <option <%If bsYr="2023" then%>selected<%End if%> value="2023">2023</option>
+							  </select>
+							  </td>
+
+							  <th>부서명</th>
+							  <td>
+								<%If sdprCd="" then%>
+								<select class="form-control select2" name="sdprCd" id="tdprCd"style='width:100%;' onchange="goPage('ab20.kmf');">
+													
+								</select>
+								<%else%>
+									<select class="form-control select2" name="sdprCd" id="tdprCd" style='width:100%;' onchange="goPage('ab20.kmf');">
+									<%
+										sDef="select * from tbl_m_haad where cmpCd='"&cmpCd&"' and dprLevel<>'9'"
+										Set Rs = Dbcon.execute(sDef)
+										If Not(Rs.eof And Rs.bof) Then
+										Do Until Rs.eof
+									%>
+									<option value="<%=Rs("dprCd")%>"<%If sdprCd= Rs("dprCd") then%>selected<%End if%>><%=Rs("dprNm")%></option>
+									<%
+										Rs.movenext
+										Loop
+										End If
+										Rs.close
+										Set Rs = nothing
+									%>		  
+									</select>
+								<%End if%>
+							  </td>
+							  <th>성명</th>
+							  <td>
+								<input type="text" class="form-control" name="nmKrn" value="">
+							  </td>
+							 
+							</tr>
+							<tr align="center">
+							  <th> <input type="checkbox" class="zoom:1.5;" name="anda005" <%If anda005="Y" then%>checked<%End if%> value="Y" onclick="chgchk('1');">퇴직자포함
+							  <th> <input type="checkbox" class="zoom:1.5;" name="onlya005" <%If onlya005="Y" then%>checked<%End if%> value="Y" onclick="chgchk('2');">퇴직자만조회
+							  <th>퇴직기간</th>
+							  <td colspan="2">
+									<div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="startDay"  id="startDay" value="<%=startDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+									  <div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="endDay"  id="endDay" value="<%=endDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+							  </td>
+							  <th> <input type="checkbox" class="zoom:1.5;" name="nomake" <%If nomake="Y" then%>checked<%End if%> value="Y">발생휴가 미입력자만
+							</tr>
+							</tbody>
+						</table>
+			</div>
+            <div class="box-footer">
+<a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+<a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('ab20.kmf');">조회</a>
+			</div>
+
+		  </div>
+		</div>
+	  </div>
+     <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body">
+			<div class="my-3">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						<table id="dir01ab20"  class="table table-bordered stripe row-border order-column" style="width:130%">
+							
+							<thead>
+								<tr>
+									<th>사번</th>
+									<th>성명</th>
+									<th>입사일자</th>
+									<th>기준일자</th>
+									<th>이월갯수</th>
+									<th>생성갯수</th>
+									<th>사용갯수</th>
+									<th>남은갯수</th>
+									<th>사용촉진</th>
+									<th>정산일자</th>
+									<th>근무개월</th>
+									<th>생성</th>
+								</tr>
+							</thead>
+
+						</table>
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<%If Display_Yn="Y" then%>
+				<div class="box-footer" align="right">	   
+					<button type="button" class="btn btn-success" onclick="javascript:Row_New('1');">일괄생성</button>
+				</div>
+				<%End if%>
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+</form>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+ 
+	$("#tdprCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_dprCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "부서을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>
+<script>
+  $(function () {
+    $('#dir01ab20').DataTable({
+        "ajax": "/data/dir01ab20_query.kmf?bsYr=<%=bsYr%>&dprCd=<%=sdprCd%>&nmKrn=<%=nmKrn%>&anda005=<%=anda005%>&onlya005=<%=onlya005%>&startDay=<%=startDay%>&endDay=<%=endDay%>&nomake=<%=nomake%>",
+		  "dom": 'Bfrtip',
+		  "paging": false,
+		  "scrollCollapse": true,
+		  "scrollX": true,
+		  "scrollY": 400,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>

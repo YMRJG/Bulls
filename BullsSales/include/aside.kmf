@@ -1,0 +1,678 @@
+<%
+sn = request.servervariables("script_name")
+qs = request.servervariables("QUERY_STRING")
+ip = request.servervariables("remote_addr")
+
+sDef=""
+sDef=sDef&" select * from tbl_m_haab where cmpCd='C007'"
+
+Set Rs = dbcon.execute(sDef)
+If Not(Rs.eof And Rs.bof) Then
+cmpNm=Rs("cmpNm")
+End If
+Rs.close
+Set Rs = Nothing
+
+%>
+
+  <!-- Left side column. contains the logo and sidebar -->
+  <aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+
+        <div class="form-group">
+			<select Name = "cmpCd"  class="form-control">
+								<option><%=cmpNm%></option>
+			</select>
+        </div>
+		<ul class="sidebar-menu" data-widget="tree">
+        <!--<li class="header">전체메뉴</li>-->
+<%If  InStr(UCase(sn),"/SUB00/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s0010=""
+s0011=""
+s0020=""
+s0030=""
+s0040=""
+If  InStr(UCase(sn),"/SUB00/AA10") > 0 Then
+s0010="active"
+End if
+%>
+
+          
+            <a href="#"><i class="fa fa-handshake-o fa-fx"></i> <span>메인</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s0010%>"><a href="/SUB00/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 메인페이지</a></li>
+            <!--<li class="<%'=s0030%>"><a href="/SUB00/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i> 자료실</a></li>-->
+          </ul>
+          
+        </li>
+<%If  InStr(UCase(sn),"/SUB20/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+<%
+s2010=""
+s2020=""
+s2030=""
+
+If  InStr(UCase(sn),"/SUB20/AA10") > 0 Then
+s2010="active"
+End if
+If  InStr(UCase(sn),"/SUB20/AA11") > 0 Then
+s2011="active"
+End if
+If  InStr(UCase(sn),"/SUB20/AA20") > 0 Then
+s2020="active"
+End if
+If  InStr(UCase(sn),"/SUB20/AA30") > 0 Then
+s2030="active"
+End if
+%>
+            <a href="#"><i class="fa fa-files-o fa-fx"></i> <span>채용관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+<%If session("idLev")="A003" then%>
+            <li class="<%=s2010%>"><a href="/SUB20/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i>면접제의</a></li>
+            <li class="<%=s2020%>"><a href="/SUB20/aa20_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>정보입력</a></li>
+<%End if%>
+            <li class="<%=s2030%>"><a href="/SUB20/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i>정보확인(팀장)</a></li>
+          </ul>
+
+        </li>
+<!--<li class="header">전체메뉴</li>-->
+<%If  InStr(UCase(sn),"/SUB01/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s1010=""
+s1011=""
+s1020=""
+s1030=""
+s1040=""
+s1050=""
+s1060=""
+s1070=""
+If  InStr(UCase(sn),"/SUB01/AAF10") > 0 Or  InStr(UCase(sn),"/SUB01/AAF11") > 0 Or  InStr(UCase(sn),"/SUB01/AAF15") > 0 Or  InStr(UCase(sn),"/SUB01/AAF90") > 0  Or  InStr(UCase(sn),"/SUB01/AAF91") > 0 Or  InStr(UCase(sn),"/SUB01/AAF81") > 0 Then
+s1010="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA25") > 0 Then
+s1020="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA31") > 0 Then
+s1030="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AA54") > 0 Then
+s1050="active"
+End if
+If  InStr(UCase(sn),"/SUB01/AAF52") > 0 Or InStr(UCase(sn),"/SUB01/AA52") > 0 Then
+s1070="active"
+End if
+
+%>
+         
+            <a href="#"><i class="fa fa-user-plus fa-fx"></i> <span>인사관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s1010%>"><a href="/SUB01/aaF10.kmf"><i class="glyphicon glyphicon-menu-right"></i>기초등록</a></li>
+			<!--<li class="<%=s1020%>"><a href="/SUB01/aa25.kmf"><i class="glyphicon glyphicon-menu-right"></i>사원히스토리</a></li>-->
+            <li class="<%=s1030%>"><a href="/SUB01/aa31.kmf"><i class="glyphicon glyphicon-menu-right"></i>인사현황</a></li>
+            <!--<li class="<%=s1060%>"><a href="/SUB01/aa62.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장별조회</a></li>-->
+            <li class="<%=s1050%>"><a href="/SUB01/aa54.kmf"><i class="glyphicon glyphicon-menu-right"></i>증명서 신청/발급</a></li>
+            <!--<li class="<%=s1040%>"><a href="/SUB01/aa40.kmf"><i class="glyphicon glyphicon-menu-right"></i>엑셀받기</a></li>-->
+            <li class="<%=s1070%>"><a href="/SUB01/aaF52.kmf"><i class="glyphicon glyphicon-menu-right"></i>개별증명서 출력</a></li>
+          </ul>
+
+        </li>
+<%If  InStr(UCase(sn),"/TUB01/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+t1010=""
+t1011=""
+t1020=""
+t1030=""
+t1040=""
+t1050=""
+t1060=""
+t1070=""
+If  InStr(UCase(sn),"/TUB01/AAF1") > 0 Then
+t1010="active"
+End if
+If  InStr(UCase(sn),"/TUB01/AAF7") > 0 or InStr(UCase(sn),"/TUB01/AA7") > 0 Then
+t1020="active"
+End if
+If  InStr(UCase(sn),"/TUB01/AAF3") > 0 Then
+t1030="active"
+End if
+If  InStr(UCase(sn),"/TUB01/AAF4") > 0 Then
+t1040="active"
+End if
+If  InStr(UCase(sn),"/TUB01/AAF5") > 0 Then
+t1050="active"
+End if
+
+%>
+         
+            <a href="#"><i class="fa fa-user-plus fa-fx"></i> <span>단기사원관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=t1010%>"><a href="/TUB01/aaF10.kmf"><i class="glyphicon glyphicon-menu-right"></i>인사기초</a></li>
+            <li class="<%=t1050%>"><a href="/TUB01/aaF50.kmf"><i class="glyphicon glyphicon-menu-right"></i>출퇴근관리</a></li>
+            <li class="<%=t1020%>"><a href="/TUB01/aaF7_ing_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>전자근로계약</a></li>
+			<li class="<%=t1030%>"><a href="/TUB01/aaF30.kmf"><i class="glyphicon glyphicon-menu-right"></i>급여</a></li>
+            <li class="<%=t1040%>"><a href="/TUB01/aaF40.kmf"><i class="glyphicon glyphicon-menu-right"></i>개별증명서 출력</a></li>
+          </ul>
+
+        </li>
+<%If  InStr(UCase(sn),"/SUB02/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+<%
+s2010=""
+s2020=""
+s2030=""
+
+If  InStr(UCase(sn),"/SUB02/AA10") > 0 Then
+s2010="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA11") > 0 Then
+s2011="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA20") > 0 Then
+s2020="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA21") > 0 Then
+s2021="active"
+End if
+If  InStr(UCase(sn),"/SUB02/AA30") > 0 Then
+s2030="active"
+End if
+%>
+            <a href="#"><i class="fa fa-files-o fa-fx"></i> <span>매장관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s2010%>"><a href="/SUB02/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장코드관리</a></li>
+			<%If session("dprCd")="A037" then%>
+            <li class="<%=s2011%>"><a href="/SUB02/aa11.kmf"><i class="glyphicon glyphicon-menu-right"></i>제스프리매장관리</a></li>
+			<%End if%>
+            <li class="<%=s2020%>"><a href="/SUB02/aa20.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장배정관리</a></li>
+            <li class="<%=s2021%>"><a href="/SUB02/aa21.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장별담당현황</a></li>
+            <!--<li class="<%=s2030%>"><a href="/SUB02/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장이관관리</a></li>-->
+          </ul>
+
+        </li>
+<%If  InStr(UCase(sn),"/SUB12/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s1211=""
+s1212=""
+If  InStr(UCase(sn),"/SUB12/AAF60") > 0 Or InStr(UCase(sn),"/SUB12/AA60") > 0 Then
+s2111="active"
+End if
+If  InStr(UCase(sn),"/SUB12/AAF61") > 0 Or InStr(UCase(sn),"/SUB12/AA61") > 0 Then
+s2112="active"
+End if
+%>
+         
+            <a href="#"><i class="fa fa-usd fa-fx"></i> <span>급여</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s2111%>"><a href="/SUB12/aaF60.kmf"><i class="glyphicon glyphicon-menu-right"></i>급/상여관리</a></li>
+            <li class="<%=s2112%>"><a href="/SUB12/aaF61.kmf"><i class="glyphicon glyphicon-menu-right"></i>급/상여마감관리</a></li>
+            <!--<li class="<%=s2140%>"><a href="/SUB12/ab10_1.kmf"><i class="glyphicon glyphicon-menu-right"></i>엑셀받기</a></li>
+            <li class="<%=s2150%>"><a href="/SUB12/ab21.kmf"><i class="glyphicon glyphicon-menu-right"></i>출력물</a></li>-->
+          </ul>
+
+        </li>
+<%If  InStr(UCase(sn),"/SUB06/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s6000=""
+s6010=""
+s6011=""
+s6020=""
+s6030=""
+s6040=""
+s6050=""
+s6060=""
+s6070=""
+If  InStr(UCase(sn),"/SUB06/AAF60_LIST") > 0 Then
+s6000="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AAF60") > 0  Then
+s6000="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AAF62") > 0 Or InStr(UCase(sn),"/SUB06/AA62") > 0 Then
+s6011="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AA64") > 0 Or InStr(UCase(sn),"/SUB06/AAF64") > 0 Then
+s6021="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AA65") > 0 Or InStr(UCase(sn),"/SUB06/AAF65") > 0 Then
+s6022="active"
+End if
+
+If  InStr(UCase(sn),"/SUB06/AA66") > 0 Or InStr(UCase(sn),"/SUB06/AAF66") > 0 Then
+s6023="active"
+End if
+
+If  InStr(UCase(sn),"/SUB06/AAF70") > 0 Or InStr(UCase(sn),"/SUB06/AA70") > 0 Then
+s6070="active"
+End if
+If  InStr(UCase(sn),"/SUB06/AAF30") > 0 Or InStr(UCase(sn),"/SUB06/AA30") > 0 Then
+s6030="active"
+End if
+
+%>
+
+         
+            <a href="#"><i class="fa  fa-hourglass-end fa-fx"></i> <span>근태및보고서</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s6000%>"><a href="/SUB06/aaF60_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>출퇴근관리</a></li>
+            <!--<li class="<%=s6010%>"><a href="/SUB06/aa60.kmf"><i class="glyphicon glyphicon-menu-right"></i>근태등록</a></li>-->
+            <li class="<%=s6030%>"><a href="/SUB06/aaF30.kmf"><i class="glyphicon glyphicon-menu-right"></i>근태생성</a></li>
+            <li class="<%=s6011%>"><a href="/SUB06/aaF62.kmf"><i class="glyphicon glyphicon-menu-right"></i>경비관리</a></li>
+            <li class="<%=s6021%>"><a href="/SUB06/aaF64.kmf"><i class="glyphicon glyphicon-menu-right"></i>보고서관리</a></li>
+            <li class="<%=s6023%>"><a href="/SUB06/aaF66.kmf"><i class="glyphicon glyphicon-menu-right"></i>샘플링보고서관리(진행중)</a></li>
+<%If session("dprCd")="A037" Or session("dprCd")="A032" then%>
+            <li class="<%=s6022%>"><a href="/SUB06/aaF65.kmf"><i class="glyphicon glyphicon-menu-right"></i>체크리스트관리</a></li>
+<%End if%>
+			<li class="<%=s6070%>"><a href="/SUB06/aaF70.kmf"><i class="glyphicon glyphicon-menu-right"></i>휴가신청승인</a></li>
+          </ul>
+
+        </li>
+
+<%If  InStr(UCase(sn),"/SUB16/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s6100=""
+s6110=""
+s6111=""
+s6120=""
+s6130=""
+s6140=""
+s6150=""
+s6160=""
+s6170=""
+
+If  InStr(UCase(sn),"/SUB16/AAF05") > 0 or InStr(UCase(sn),"/SUB16/AA10") > 0  or InStr(UCase(sn),"/SUB16/AA20") > 0 or InStr(UCase(sn),"/SUB16/AA21") > 0 or InStr(UCase(sn),"/SUB16/AA24") > 0 Then
+s6120="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AA26") > 0 Then
+s6130="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AAF27") > 0 Then
+s6135="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AAF28") > 0 Then
+s6140="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AAF29") > 0 Then
+s6145="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AAF40_1") > 0 Then
+s6150="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AA50_1") > 0 Then
+s6160="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AA70") > 0 Then
+s6170="active"
+End if
+If  InStr(UCase(sn),"/SUB16/AA80") > 0 Then
+s6180="active"
+End if
+%>
+
+         
+            <a href="#"><i class="fa  fa-hourglass-end fa-fx"></i> <span>근태현황</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s6120%>"><a href="/SUB16/aaF05.kmf"><i class="glyphicon glyphicon-menu-right"></i>근태현황</a></li>
+            <!--<li class="<%=s6130%>"><a href="/SUB16/aaF26.kmf"><i class="glyphicon glyphicon-menu-right"></i>월마감자료확정</a></li>-->
+			<li class="<%=s6135%>"><a href="/SUB16/aaF27.kmf"><i class="glyphicon glyphicon-menu-right"></i>GPS 조회기능</a></li>
+            <li class="<%=s6140%>"><a href="/SUB16/aaF28.kmf"><i class="glyphicon glyphicon-menu-right"></i>영업순회 매장 방문 계획</a></li>
+			<li class="<%=s6145%>"><a href="/SUB16/aaF29.kmf"><i class="glyphicon glyphicon-menu-right"></i>영업순회 월별 방문 일정</a></li>
+            <li class="<%=s6150%>"><a href="/SUB16/aaF40_1.kmf"><i class="glyphicon glyphicon-menu-right"></i>순회영업 콜플랜</a></li>
+            <!--<li class="<%=s6060%>"><a href="/SUB06/aa50_1.kmf"><i class="glyphicon glyphicon-menu-right"></i>출력물</a></li>-->
+          </ul>
+
+        </li>
+		<!--
+<%If  InStr(UCase(sn),"/SUB07/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s0710=""
+s0711=""
+s0720=""
+s0730=""
+s0740=""
+s0750=""
+s0760=""
+s0770=""
+If  InStr(UCase(sn),"/SUB07/AA7_LIST") > 0 Then
+s0710="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA7_LIST.KMF?RETIRE") > 0 Then
+s0720="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA7_ATTACH_LIST") > 0 Then
+s0730="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA80") > 0 Then
+s0740="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA50") > 0 Then
+s0750="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA60") > 0 Then
+s0760="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA70") > 0 Then
+s0770="active"
+End if
+%>
+         
+            <a href="#"><i class="fa fa-files-o fa-fx"></i> <span>매출관리</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s0710%>"><a href="/SUB07/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i>매출현황</a></li>
+          </ul>
+
+        </li>-->
+<%If  InStr(UCase(sn),"/SUB10/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%
+s1010=""
+s1011=""
+s1020=""
+s1030=""
+s1040=""
+s1050=""
+s1060=""
+s1070=""
+If  InStr(UCase(sn),"/SUB10/AAF7_LIST") > 0 Then
+s1010="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA7_LIST.KMF?RETIRE") > 0 Then
+s1020="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AAF7_ATTACH_LIST") > 0 Then
+s1030="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA80") > 0 Then
+s1040="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA50") > 0 Then
+s1050="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA60") > 0 Then
+s1060="active"
+End if
+If  InStr(UCase(sn),"/SUB10/AA70") > 0 Then
+s1070="active"
+End if
+%>
+         
+            <a href="#"><i class="fa fa-files-o fa-fx"></i> <span>전자근로계약</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <li class="<%=s1010%>"><a href="/SUB10/aaF7_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>전자근로계약</a></li>
+            <!--<li class="<%=s1020%>"><a href="/SUB10/aaF7_list.kmf?retireGu=Y"><i class="glyphicon glyphicon-menu-right"></i>사직원</a></li>-->
+            <li class="<%=s1030%>"><a href="/SUB10/aaF7_attach_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>첨부파일관리</a></li>
+            <li class="<%=s1040%>"><a href="/SUB10/aa80.kmf"><i class="glyphicon glyphicon-menu-right"></i>계약만료예정</a></li>
+          </ul>
+
+        </li>
+	<%If  InStr(UCase(sn),"/SUB09/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+<%If  InStr(UCase(sn),"/SUB07/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+<%
+s7010=""
+s7011=""
+s7020=""
+s7030=""
+s7040=""
+s7050=""
+s7060=""
+s7070=""
+s7080=""
+s7090=""
+s7100=""
+
+If  InStr(UCase(sn),"/SUB07/AA10") > 0 Then
+s7010="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA20") > 0 Then
+s7020="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA30") > 0 Then
+s7030="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA40") > 0 Then
+s7040="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA50") > 0 Then
+s7050="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA60") > 0 Then
+s7060="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA70") > 0 Then
+s7070="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA7") > 0 Then
+s7074="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA80") > 0 Then
+s7080="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AA90") > 0 Then
+s7090="active"
+End if
+If  InStr(UCase(sn),"/SUB07/AB10") > 0 Then
+s7100="active"
+End if
+If  InStr(UCase(sn),"/SUB07/ABF20") > 0 Then
+s7101="active"
+End if
+%>
+            <a href="#"><i class="fa fa-files-o fa-fx"></i> <span>코드설정</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+			</a>
+          <ul class="treeview-menu">
+            <!--<li class="<%=s7010%>"><a href="/SUB07/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i>회사정보</a></li>
+            <li class="<%=s7020%>"><a href="/SUB07/aa20.kmf"><i class="glyphicon glyphicon-menu-right"></i>고객사관리</a></li>
+            <li class="<%=s7030%>"><a href="/SUB07/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i>부서관리</a></li>-->
+            <!--<li class="<%=s7030%>"><a href="/SUB07/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i>지점관리</a></li>-->
+            <li class="<%=s7040%>"><a href="/SUB07/aa40.kmf"><i class="glyphicon glyphicon-menu-right"></i>채널관리</a></li>
+            <!--<li class="<%=s7030%>"><a href="/SUB07/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i>Store Pull 관리</a></li>
+            <li class="<%=s7050%>"><a href="/SUB07/aa50.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장관리</a></li>-->
+            <!--<li class="<%=s7060%>"><a href="/SUB07/aa60.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장담당자관리</a></li>
+            <li class="<%=s7061%>"><a href="/SUB07/aa61.kmf"><i class="glyphicon glyphicon-menu-right"></i>매장이관관리</a></li>-->
+            <li class="<%=s7070%>"><a href="/SUB07/aa70.kmf"><i class="glyphicon glyphicon-menu-right"></i>상품관리</a></li>
+            <!--<li class="<%=s7074%>"><a href="/SUB07/aa74.kmf"><i class="glyphicon glyphicon-menu-right"></i>코드관리</a></li>-->
+			<!--<li class="<%=s7100%>"><a href="/SUB07/ab10.kmf"><i class="glyphicon glyphicon-menu-right"></i>메뉴관리</a></li>-->
+			<!--<li class="<%=s7101%>"><a href="/SUB07/abF20.kmf"><i class="glyphicon glyphicon-menu-right"></i>권한관리</a></li>-->
+			<li class="<%=s7090%>"><a href="/SUB07/aa90.kmf"><i class="glyphicon glyphicon-menu-right"></i>설문관리</a></li>
+<%If session("dprCd")="A037" Or session("dprCd")="A032" then%>
+			<li class="<%=s7080%>"><a href="/SUB07/aa80.kmf"><i class="glyphicon glyphicon-menu-right"></i>체크리스트등록</a></li>
+<%End if%>
+			<%If ip=" 221.151.132.196" then%>
+            <li class="<%=s7070%>"><a href="/SUB07/contract_list.kmf"><i class="glyphicon glyphicon-menu-right"></i>자체계약서등록</a></li>
+			<%End if%>
+            <!--<li class="<%=s7080%>"><a href="/SUB07/aa91.kmf"><i class="glyphicon glyphicon-menu-right"></i>4대보험요율및최저시급관리</a></li>-->
+          </ul>
+
+        </li>
+
+<%If  InStr(UCase(sn),"/SUB99/") > 0 Then%>
+        <li class="treeview active">
+<%ELSE%>
+        <li class="treeview">
+<%End IF%>
+
+<%
+s9910=""
+s9920=""
+s9930=""
+s9940=""
+s9950=""
+s9960=""
+If  InStr(UCase(sn),"/SUB99/AA10") > 0 Then
+s9910="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA20") > 0 Then
+s9920="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA30") > 0 Then
+s9930="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA40") > 0 Then
+s9940="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA50") > 0 Then
+s9950="active"
+End if
+If  InStr(UCase(sn),"/SUB99/AA60") > 0 Then
+s9960="active"
+End if
+
+'회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/회원사 미답변 갯수/
+sDef = ""
+sDef = sDef & " SELECT *,count(*) over() as cnt "
+sDef = sDef & " FROM	tbl_t_notice "
+sDef = sDef & " where delGu='N' and cmpCd='U001' and qForumID='A020'"
+'sDef = sDef & " order by ref desc,step asc"
+Set ooRs = dbcon.execute(sDef)
+ccnt=0
+If Not(ooRs.eof And ooRs.bof) Then
+ccnt=ooRs("cnt")
+End If
+ooRs.close
+Set ooRs = Nothing
+If ccnt = 0 Or isnull(ccnt) Then
+stat=""
+else
+stat="<span class='label label-danger pull-right'>"&ccnt&"</span>"
+End if
+
+%>
+<!--
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>마이페이지</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 공지사항<%=stat%></a></li>
+            <li class="<%=s9930%>"><a href="/Sub99/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의보기<%=stat1%></a></li>
+            <li class="<%=s9950%>"><a href="/Sub99/aa50.kmf"><i class="glyphicon glyphicon-menu-right"></i> 개인정보</a></li>
+            <li class="<%=s9940%>"><a href="/Sub99/aa40.kmf"><i class="glyphicon glyphicon-menu-right"></i> 비밀번호변경</a></li>
+            <li><a href="/Sub99/Logout.kmf"><i class="glyphicon glyphicon-menu-right"></i> 로그아웃</a></li>
+          </ul>
+-->
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span>기타</span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9920%>"><a href="/Sub99/aa20.kmf?ForumId=A020"><i class="glyphicon glyphicon-menu-right"></i> 공지사항</a></li>
+            <li class="<%=s9940%>"><a href="/Sub99/aa40.kmf?ForumId=A030"><i class="glyphicon glyphicon-menu-right"></i> 자료실</a></li>
+            <li class="<%=s9930%>"><a href="/Sub99/aa30.kmf"><i class="glyphicon glyphicon-menu-right"></i> 비밀번호변경</a></li>
+            <li><a href="/Logout.html"><i class="glyphicon glyphicon-menu-right"></i> 로그아웃</a></li>
+          </ul>
+        </li>
+<%
+'Response.write "aa" & ip
+If Trim(ip)=Trim(session("ip")) then%>
+        <li class="treeview">
+          <a href="#">
+            <i class="fa fa-desktop fa-fx"></i>  <span><%=sn%></span>
+            <span class="pull-right-container">
+              <i class="fa fa-angle-left pull-right"></i>
+            </span>
+          </a>
+          <ul class="treeview-menu">
+            <li class="<%=s9910%>"><a href="/Sub99/aa10.kmf"><i class="glyphicon glyphicon-menu-right"></i> 문의 관리</a></li>
+          </ul>
+        </li>
+<%End if%>
+      </ul>
+	 </section>
+    <!-- /.sidebar -->
+  </aside>

@@ -1,0 +1,29 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Process = chkRequest(Request("Process"),"x")
+bsYymm = chkRequest(Request("bsYymm"),"x")
+Calcu_From = chkRequest(Request("Calcu_From"),"Date")
+Calcu_To = chkRequest(Request("Calcu_To"),"Date")
+prvDtType = chkRequest(Request("Normal_Work"),"x")
+
+sDef = ""
+sDef = sDef & " Exec sp_eaca "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "				,'" & bsYymm & "'"
+sDef = sDef & "				,'" & Calcu_From & "'"
+sDef = sDef & "				,'" & Calcu_To & "'"
+sDef = sDef & "				,'" & prvDtType & "'"
+sDef = sDef & "				,'" & Session("User_ID") & "'"
+
+Dbcon.Execute (sDef)
+%>
+<!--#include virtual="/include/dbclose.html" -->
+<form name="form" action="aa28.kmf" method="post">
+<input type="hidden" name="bsYymm" value="<%=bsYymm%>">
+</form>
+<script langauge="javascript">
+form.submit();
+</script>

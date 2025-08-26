@@ -1,0 +1,188 @@
+<%
+cmpCd = session("cmpCd")
+scmpCd = session("scmpCd")
+empCd= Trim(request("empCd"))
+strNm = session("userNm")
+gngHour = Trim(request("gnghr"))
+gngOut = Trim(request("gngOu"))
+qtngTime = Trim(request("qtngTi"))
+rtrn = Trim(request("rtr"))
+gngOut2 = Trim(request("gngOu2"))
+rtrn2 = Trim(request("rtr2"))
+process = Trim(request("process"))
+'위치
+latitude = Trim(request("latitude"))
+'경도
+longitude = Trim(request("longitude"))
+'정확도 
+accuracy = Trim(request("accuracy"))
+idx = Trim(request("idx"))
+'Response.write gngHour
+'Response.end
+
+
+sDef = ""
+sDef = sDef & " select * " 
+sDef = sDef & " from absnAndTrdn "
+sDef = sDef & " where idx = '"& idx &"'"
+
+Set Rs = 	DbCon.Execute (sDef)
+
+If Rs.eof And Rs.bof then
+
+	If   process = "gngHour"  Then 
+		sDef = ""
+		sDef = sDef & " insert into absnAndTrdn ("
+		sDef = sDef & "								bigo1,strNm"
+		sDef = sDef & "								,gngHour"
+		sDef = sDef & "								,empCd"
+		sDef = sDef & "								,cmpCd"
+		sDef = sDef & "								,scmpCd"
+		sDef = sDef & "								,wrkToday"
+		sDef = sDef & "								,latitude"
+		sDef = sDef & "								,longitude"
+		sDef = sDef & "								,accuracy"
+		sDef = sDef & "								,crtMng"
+		sDef = sDef & "								,mdfer"
+		sDef = sDef & "								,mdfDt"
+		sDef = sDef & "								,regId"
+		sDef = sDef & "								,regDate"
+		sDef = sDef & " ) Values ("
+		sDef = sDef & " 				    'mbulls/sub01/aa10_night_ok/1','"& strNm &"'"
+		'sDef = sDef & " 				    , (select " 
+		'sDef = sDef & " 				     case when  convert(varchar(5), getdate(), 24) < cmpGngHour then cmpGngHour " 
+		'sDef = sDef & " 				     else  convert(varchar(5), getdate(), 24)"
+		'sDef = sDef & " 				     end "
+		'sDef = sDef & " 				     from tbl_m_haab where cmpCd = '"& cmpCd &"')"
+		sDef = sDef & " 				    , convert(varchar(5), getdate(), 24)"
+		sDef = sDef & " 				    ,'"& empCd &"'"
+		sDef = sDef & " 				    ,'"& cmpCd &"'"
+		sDef = sDef & " 				    ,'"& scmpCd &"'"
+		sDef = sDef & " 				    , convert(varchar(10), getdate(), 120)"
+		sDef = sDef & " 				    ,'"& latitude &"'"
+		sDef = sDef & " 				    ,'"& longitude &"'"
+		sDef = sDef & " 				    ,'"& accuracy &"'"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,''"
+		sDef = sDef & " 				    ,'"& session("userId") &"'"
+		sDef = sDef & " 				    , convert(varchar(20), getdate(), 120))"
+
+		'If cmpCd="C018" Then
+		'Response.write sDef
+		'response.end 
+		'End If
+		DbCon.Execute (sDef)
+	 End If
+else
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 gngHour  =  case when isnull(gngHour,'')  =  '' then  convert(varchar(5), getdate(), 24) else  isnull(gngHour,'') end "
+	sDef = sDef & "	 , crtMng  =  case when isnull(crtMng,'')  =  'Y' then '' else crtMng end "
+
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+End If
+
+
+If	process="gngOut" Then
+	
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 gngOut  =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+	'Response.write sDef
+	'Response.End 
+
+End If
+
+If  process="rtrn" Then
+	
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 rtrn  =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+	'Response.write sDef
+	'Response.End 
+
+
+End If
+
+If process = "gngOut2" Then 
+
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 gngOut2  =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+
+End If 
+
+If  process="rtrn2" Then
+	
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 rtrn2  =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+	'Response.write sDef
+	'Response.End 
+
+
+End If
+
+If process = "gngOut3" Then 
+
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 gngOut3  =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+
+End If 
+
+If  process="rtrn3" Then
+	
+	sDef = ""
+	sDef = sDef & " Update absnAndTrdn Set "
+	sDef = sDef & "	 rtrn3 =  convert(varchar(5), getdate(), 24) "
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+	'Response.write sDef
+	'Response.End 
+
+
+End If
+
+If process="qtngTime" then
+	sDef = ""
+	sDef = sDef & "Update absnAndTrdn Set"
+	sDef = sDef & "	 qtngTime  =  convert(varchar(5), getdate(), 24), edate = getdate() "
+	sDef = sDef & "	 ,qtnglatitude  =  '"&latitude&"'"
+	sDef = sDef & "	 ,qtnglongitude  =  '"&longitude&"'"
+	sDef = sDef & "	 ,qtngaccuracy  =  '"&accuracy&"'"
+	sDef = sDef & "	 ,wrkToday2  =  '"&Date()&"'"
+	sDef = sDef & " Where idx = '"& idx &"'"
+
+	DbCon.Execute (sDef)
+	
+
+End If
+
+'Response.write sDef
+'Response.end
+%>
+
+<script type="text/javascript">
+/*alert("요청을 완료하였습니다.");*/
+location.href="aa10_night.exp";
+</script>

@@ -1,0 +1,62 @@
+<script>
+function fnValidCheck() {
+	//유효성 체크
+	if (fnEmptyCheck("uuserId", "아이디를 정확하게 입력해주세요.")) {
+		return false;
+	}
+
+	check = true;
+
+	$.ajax({
+		type: "POST",
+		url: "/include/CheckID.kmf",
+		data: { 'uuserId': $('#uuserId').val()},
+		dataType:"json",
+		async: false,
+		cache: false,
+		success: function (data) {
+			canSubmit = data.ResultType;
+			tmpId = $('#uuserId').val();
+
+			if (data.ResultType != "Y") {
+				alert(data.ResultMessage);
+			}
+		}
+	});
+}
+/************************************************
+// 아이디 확인 (회사명 확인, 아이디 확인)
+************************************************/
+function snCheckID() {
+
+	$("#IsCheck").val(false);
+	IsNeed = false;
+//alert($('#uuserId').val());
+	if ($('#uuserId').val().length < 8)
+	{
+		alert("아이디는 8자 이상 입력 바랍니다.");
+		return false;
+	}
+
+	fnValidCheck();
+
+	if (canSubmit != "Y") return false;
+
+	$("#IsCheck").val(true);
+	alert("가입이 가능합니다. 계속 진행해주세요.");
+	$("#userPass").focus();
+	$("#uuserId").attr("readonly",true);
+	
+
+	$("#uuserId").css("background-color","#e4e4e4");
+
+}
+</script>
+<tr>
+										<th>아이디</th>
+										<td>
+									<input type="text" id="uuserId" name="uuserId"  value="<%=snsEmail%>" <%If snsEmail <>  "" Then %>readonly <%End If %> placeholder="아이디를 입력해주세요"/>
+									<button type="button" name="CheckID" onclick="return snCheckID();">중복검사</button><%If snsEmail = "" Then 'sns로 가입시 회원아이디 입력 안함%><button type="button" class="gray" name="resetID" onclick="return snReset();">다시하기</button><%End If %>
+											
+										</td>
+									</tr>

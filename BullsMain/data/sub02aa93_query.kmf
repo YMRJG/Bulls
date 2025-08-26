@@ -1,0 +1,66 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+{
+  "data": [
+<%
+empCd=request("empCd")
+prvYymm=request("prvYymm")
+
+
+						  sDef = ""
+						  sDef = sDef & "Select A.*	,isnull(b.cmpCd,'') as cmpCd1	,count(*) over() as cnt,IsNull(A.Etc_TF_Amt,0) + IsNull(A.Ngt_Wrk_TF_Amt,0) + IsNull(A.Frgn_TF_Amt,0)+IsNull(A.Frgn_Wrk_TF_Amt,0) + IsNull(A.NO_RETURN_TF_Amt,0) + IsNull(A.Upbring_TF_Amt,0) + IsNull(A.RD_TF_Amt,0) as All_TF_Amt	"
+						  sDef = sDef & "				 	From	tbl_t_cbab A"
+						  sDef = sDef & "	left outer join		tbl_t_cbac B on a.cmpCd=b.cmpCd and a.prvYymm=b.prvYymm and a.empCd=b.empCd"
+						  sDef = sDef & "				Where"
+						  sDef = sDef & "						A.cmpCd = '"& session("cmpCd") &"'"
+						  sDef = sDef & "					and A.prvYymm = '"& prvYymm &"'"
+						  If empCd<>"" then
+						  sDef = sDef & "					and A.empCd = '"& empCd &"'"
+						  End if
+						  'Response.write sDef
+
+						  Set Rs = Dbcon.Execute(sDef)
+
+				  vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+						empCd=Rs("empCd")
+						nmKrn=Rs("nmKrn")
+						prvTotal=Convert_FormatNumber(Rs("prvTotal"))
+						deduTotal=Convert_FormatNumber(Rs("deduTotal"))
+						remain_amt=Convert_FormatNumber(Rs("remain_amt"))
+						all_tf_amt=Convert_FormatNumber(Rs("all_tf_amt"))
+						cmpCd1=Rs("cmpCd1")
+						If cmpCd1="" Then
+						btn="마감전"
+						Else
+						btn="마감완료"
+						End if
+
+					%>
+    [
+      "<%=chkbx%>",
+      "<%=empCd%>",
+      "<%=nmKrn%>",
+      "<%=prvYymm%>",
+      "<%=prvTotal%>",
+	  "<%=deduTotal%>",
+	  "<%=remain_amt%>",
+	  "<%=all_tf_amt%>",
+	  "<%=btn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

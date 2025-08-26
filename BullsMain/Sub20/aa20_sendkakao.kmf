@@ -1,0 +1,314 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+	<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+	<script type="text/javascript" src="/js/common.js"></script>
+	<script language="javascript" src="/js/pubCommon.js"></script>
+	<script src="/js/jquery-1.11.3.min_xxx.js" ></script>
+	<script type="text/javascript" src="/js/json2.js"></script>
+</head>
+<body>
+<!--#include virtual="/aesLibrary.asp"-->
+<form onsubmit="return false;">
+<%
+hand_phone = Replace(request("hand_phone"),"-","")
+cmpCd=session("cmpCd")
+nmKrn = request("nmKrn")
+empCd = request("empCd")
+fctCd = request("fctCd")
+dprCd = request("dprCd")
+psf = request("psf")
+pst = request("pst")
+upmu = request("upmu")
+route = request("route")
+hobong = request("hobong")
+jobGrp = request("jobGrp")
+
+enter_date = request("enter_date")
+mPayAmt = Replace(request("mPayAmt"),",","")
+sudangAmt1 = Replace(request("sudangAmt1"),",","")
+sudangAmt2 = Replace(request("sudangAmt2"),",","")
+sudangAmt3 = Replace(request("sudangAmt3"),",","")
+If mPayAmt="" Then
+mPayAmt=0
+End if
+If sudangAmt1="" Then
+sudangAmt1=0
+End if
+If sudangAmt2="" Then
+sudangAmt2=0
+End if
+If sudangAmt3="" Then
+sudangAmt3=0
+End if
+
+demandFile = request("demandFile")
+'Response.write "aa" & demandFile
+'Response.end
+ardemandFile = split(demandFile,",")
+
+'전자근로계약서 생성로직start===================================================================================================================================================
+
+
+
+
+'전자근로계약서 생성로직end===================================================================================================================================================
+
+
+'				for i=vLoop to ubound(shp)
+'					Hand_Phone = Trim(shp(i))
+'				next
+'Response.write request("demandFile")
+'R'esponse.end
+
+'				en_nmKrn = nmKrn
+'				en_idNmb1 = AESEncrypt(idNmb1,"dkagh")
+'				en_idNmb2 = AESEncrypt(idNmb2,"dkagh")
+				en_Pay_Pass = AESEncrypt(hand_phone,"dkagh")'내용이 없으면 에러남
+'en_Pay_Pass="aa"
+				'url="http://mvp.uniquepay.co.kr/sso.exp?cmpCd=" & cmpCd & "&empCd=" & empCd & "&en_idNmb1=" & en_idNmb1 & "&en_idNmb2=" & en_idNmb2 & "&en_Pay_Pass=" & en_Pay_Pass & vbCrLf
+				url="http://goto.paybell.kr/sso_y.exp?pass=Y&en_Pay_Pass=" & en_Pay_Pass & vbCrLf
+
+
+'msg = nmKrn& "님 안녕하세요?"
+'msg = msg & "귀하의 면접제의 접속 URL은 "
+'msg = msg & url
+'msg = msg & "입니다." 
+'msg = msg & "접속하시어 필요한 서류를 제출 바랍니다."
+msg = "축하드립니다."
+msg = msg & "귀하께서는 불스원서비스(주)에 최종 합격하셨습니다."
+msg = msg & "근로계약과 관련하여 아래의 안내 사항을 잘 숙지하여 첨부해 주시기 바랍니다."
+msg = msg & url
+msg = msg & "로 접속하시고 다음 작업 바랍니다."
+msg = msg & "1. 사이트 내 첨부 서류는 해당사항이 있는 것만 체크하여 첨부해 주시면 됩니다."
+msg = msg & "2. 필수 서류(1개월 이내 발급) : 주민등록등본(최근 1개월 이내 발급) 주민번호 전부 표시"
+msg = msg & "구비서류는 수신일로부터 3일 이내에 제출 부탁드립니다."
+msg = msg & "감사합니다."
+%>
+<input type="hidden" size="20" class="box" name="userId" id="userId" value="uniqcompany">
+<input type="hidden" size="20" class="box" name="message_type" id="message_type" value="at">
+<%If cmpCd="C0111111" then'테스트 반호%>
+<input type="hidden" size="20" class="box" name="phn" id="phn<%=vLoop%>" value="821021042663">
+<%else%>
+<input type="hidden" size="20" class="box" name="phn" id="phn<%=vLoop%>" value="82<%=Right(hand_phone,10)%>">
+<%End if%>
+<input type="hidden" size="20" class="box" name="profile" id="profile" value="f0e016d0dd0a905372cc7638ec613028bb5fbb72">
+<input type="hidden" size="20" class="box" name="tmplId" id="tmplId" value="bulls000003">
+<input type="hidden" size="20" class="box" name="response<%=vLoop%>" id="response<%=vLoop%>" value="">
+<input type="hidden" size="20" class="box" name="response1<%=vLoop%>" id="response1<%=vLoop%>" value="">
+<textarea cols="75" rows="5" class="box" name="msg" id="msg<%=vLoop%>" style="display:none;">축하드립니다.
+
+귀하께서는 불스원서비스(주)에 최종 합격하셨습니다.
+
+근로계약과 관련하여 아래의 안내 사항을 잘 숙지하여 첨부해 주시기 바랍니다.
+
+<%=url%>
+
+로 접속하시고 다음 작업 바랍니다.
+
+1. 사이트 내 첨부 서류는 해당사항이 있는 것만 체크하여 첨부해 주시면 됩니다.
+
+2. 필수 서류(1개월 이내 발급) : 주민등록등본(최근 1개월 이내 발급) 주민번호 전부 표시
+
+구비서류는 수신일로부터 3일 이내에 제출 부탁드립니다.
+
+감사합니다.</textarea>
+<script type="text/javascript">
+/*
+<?php
+
+$curl = curl_init();
+
+curl_setopt_array($curl, array(
+  CURLOPT_URL => "https://dev-alimtalk-api.bizmsg.kr:1443/v2/sender/report?profile=89823b83f2182b1e229c2e95e21cf5e6301eed98&msgid=msgid",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_ENCODING => "",
+  CURLOPT_MAXREDIRS => 10,
+  CURLOPT_TIMEOUT => 30,
+  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+  CURLOPT_CUSTOMREQUEST => "GET",
+  CURLOPT_HTTPHEADER => array(
+    "content-type: application/json", "userId: prepay_user"
+  )
+));
+
+$response = curl_exec($curl);
+$err = curl_error($curl);
+
+curl_close($curl);
+
+if ($err) {
+  echo "cURL Error #:" . $err;
+} else {
+  echo $response;
+}
+*/
+
+//    function sendTalk() {
+var chk=0;
+		var request_method = "POST";    
+		/* 운영서버 :  https://alimtalk-api.bizmsg.kr/v2/sender/send */
+		//var request_url = "https://dev-alimtalk-api.bizmsg.kr:1443/v2/sender/send";
+		var request_url = "https://alimtalk-api.bizmsg.kr/v2/sender/send";
+		var request_isAsync = false;
+		var request;
+        var userId = "uniqcompany";//document.getElementById("userId").value;
+        var message_type = "at";//document.getElementById("message_type").value;
+        var phn = document.getElementById("phn"+"<%=vLoop%>").value;
+        var profile = "f0e016d0dd0a905372cc7638ec613028bb5fbb72";//document.getElementById("profile").value;
+        var tmplId = "bulls000003";//document.getElementById("tmplId").value;
+        var msg = document.getElementById("msg"+"<%=vLoop%>").value;
+		var smsOnly = "N";
+		var smsKind = "L";
+		var msgSms = document.getElementById("msg"+"<%=vLoop%>").value;
+		var smsSender = "027615800";
+		var smsLmsTit = "합격통보 입니다";
+//alert(msg);
+        // 버튼이 있을 경우에만 순서대로 입력(url_pc,url_mobile은 웹링크만 입력, scheme_ios,scheme_android는 앱링크만 입력)
+        // var button1 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button2 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button3 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button4 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+        // var button5 = {"type":"버튼타입","name":"버튼이름","url_pc":"웹 PC링크","url_mobile":"웹 모바일링크","scheme_ios":"앱 ios스킴","scheme_android":"앱 android스킴"};
+ 
+        var sendArray = [];
+        var sendObj = {};
+
+        sendObj['userId'] = userId;
+        sendObj['message_type'] = message_type;
+        sendObj['phn'] = phn;
+        sendObj['profile'] = profile;
+        sendObj['tmplId'] = tmplId;
+        sendObj['msg'] = msg;
+        // 버튼이 있을 경우
+        // sendObj['button1'] = button1;
+        // sendObj['button2'] = button2;
+        // sendObj['button3'] = button3;
+        // sendObj['button4'] = button4;
+        // sendObj['button5'] = button5;
+
+        sendArray.push(sendObj);
+        var sendData = JSON.stringify(sendArray);        
+		//alert(sendData);
+		$.support.cors = true;
+
+        $.ajax({
+            type : "POST",
+            dataType : "json",
+            headers: {
+                'Content-Type':'application/json',
+                'userid': userId
+            },
+            url : request_url,
+            data : sendData,
+            success : function(data) {
+                document.getElementById("response<%=vLoop%>").value = JSON.stringify(data);
+            },
+            error : function(data) {
+               document.getElementById("response1<%=vLoop%>").value = "error:"+phn+"<%=nmKrn%>";
+            }
+        }); 
+		
+ //   }
+// alert(chk);
+// if (chk==1)
+// {
+
+// } else {
+// }
+</script>
+<%
+'카운터 업데이트
+'		vSql = "Update tbl_t_contract set smsCnt = isnull(smsCnt,0)+1"
+'		vSql = vSql & " where cmpCd='"&cmpCd&"' and empCd = '" & empCd & "'"
+'		Dbcon.execute vSql
+'면접요청로그
+		sDef = ""
+		sDef = sDef & " select *,isnull(smsCnt,0) as smsCnt from tbl_t_pass where cmpCd='"&session("cmpCd")&"' and replace(hand_phone,'-','')='"&replace(hand_phone,"-","")&"'"
+
+		Set sRs = dbcon.execute(sDef)
+
+		If Not(sRs.eof And sRs.bof) Then
+			sDef = ""
+			sDef = sDef & " update a set "
+			sDef = sDef & "		smsCnt = smsCnt + 1 from tbl_t_pass a"
+			sDef = sDef & "		where cmpCd='"&session("cmpCd")&"' and replace(hand_phone,'-','')='"&replace(hand_phone,"-","")&"'"
+			'Response.write sDef
+			'Response.end
+			Dbcon.execute sDef
+		Else
+			sDef = ""
+			sDef = sDef & " Insert Into tbl_t_pass (cmpCd, empCd, fctCd, dprCd, nmKrn, hand_phone, demandFile, route, upmu, ofcRsp, psf, pst, rank, jobGrp,mPayAmt, sudangAmt1, sudangAmt2, sudangAmt3,manager1, smsCnt, wrker, sendDate ) Values"
+			sDef = sDef & "						("
+			sDef = sDef & "					'" & session("cmpCd") & "',"
+			sDef = sDef & "					'" & empCd & "',"
+			sDef = sDef & "					'" & fctCd & "',"
+			sDef = sDef & "					'" & dprCd & "',"
+			sDef = sDef & "					'" & nmKrn & "',"
+			sDef = sDef & "					'" & hand_phone & "',"
+			sDef = sDef & "					'" & demandFile & "',"
+			sDef = sDef & "					'" & route & "',"
+			sDef = sDef & "					'" & upmu & "',"
+			sDef = sDef & "					'" & ofcRsp & "',"
+			sDef = sDef & "					'" & psf & "',"
+			sDef = sDef & "					'" & pst & "',"
+			sDef = sDef & "					'" & rank & "',"
+			sDef = sDef & "					'" & jobGrp & "',"
+			sDef = sDef & "					" & mPayAmt & ","
+			sDef = sDef & "					" & sudangAmt1 & ","
+			sDef = sDef & "					" & sudangAmt2 & ","
+			sDef = sDef & "					" & sudangAmt3 & ","
+			sDef = sDef & "					'" & session("nmKrn") & "',"
+			sDef = sDef & "					1,"
+			sDef = sDef & "					'" & session("userId") & "',"
+			sDef = sDef & "					Convert(Varchar(20),GetDate(),120)"
+			sDef = sDef & "						)"
+			'Response.write sDef
+			'Response.end
+			Dbcon.execute sDef
+		End if
+'면접요청로그
+'보낸로그
+		sDef = ""
+		sDef = sDef & " Insert Into tbl_t_send (cmpCd, empCd, yymm, sendID, contents, gubun,nmKrn,hand_phone,docid) Values"
+		sDef = sDef & "						("
+		sDef = sDef & "					'" & session("cmpCd") & "',"
+		sDef = sDef & "					'" & empCd & "',"
+		sDef = sDef & "					Left(Convert(Varchar(20),GetDate(),120),7),"
+		sDef = sDef & "					'" & session("userId") & "',"
+		sDef = sDef & "					'" & msg & "',"
+		sDef = sDef & "					'kakao',"
+		sDef = sDef & "					'" & nmKrn & "',"
+		sDef = sDef & "					'" & hand_phone & "',"
+		sDef = sDef & "					''"
+		sDef = sDef & "						)"
+		'Response.write sDef
+		'Response.end
+		Dbcon.execute sDef
+'보낸로그
+sDef=""
+sDef=sDef&" update a set work_state='A004' from tbl_t_baab a where cmpCd='"&session("cmpCd")&"' and empCd='"&empCd&"'"
+
+'Response.write sDef
+'Response.end
+			'Set oRs = nothing
+Dbcon.execute sDef
+sDef=""
+sDef=sDef&" update a set passYn='Y' from tbl_t_interview a where cmpCd='"&session("cmpCd")&"' and replace(hand_phone,'-','')='"&replace(hand_phone,"-","")&"'"
+
+'Response.write sDef
+'Response.end
+			'Set oRs = nothing
+Dbcon.execute sDef
+%>
+</form>
+</body>
+</html>
+<script>
+ 				alert("정상적으로 발송 되었습니다"+"/건수:<%=vLoop%>");
+				location.href="/sub20/aa20_list.kmf";
+
+</script>

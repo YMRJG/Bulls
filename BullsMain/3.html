@@ -1,0 +1,106 @@
+<%
+Function GetLastDayOfMonth(year, month)
+    GetLastDayOfMonth = DatePart("d", DateAdd("d", -1, DateSerial(year, month + 1, 1)))
+End Function
+
+Function GetRandomWeekdays(year, month)
+    Dim weekdaysArray(), randomDays(), totalDays, i, randomIndex
+    Dim currentDay, excludeDate1, excludeDate2
+
+    excludeDate1 = DateSerial(2024, 10, 3)
+    excludeDate2 = DateSerial(2024, 10, 9)
+
+    ' 평일 저장할 배열 초기화
+    ReDim weekdaysArray(-1)
+    ReDim randomDays(-1)
+
+    totalDays = GetLastDayOfMonth(year, month)
+
+    ' 평일만 배열에 추가
+    For i = 1 To totalDays
+        currentDay = DateSerial(year, month, i)
+        If Weekday(currentDay, vbSunday) <> 1 And Weekday(currentDay, vbSunday) <> 7 Then
+            If currentDay <> excludeDate1 And currentDay <> excludeDate2 Then
+                If UBound(weekdaysArray) = -1 Then
+                    ReDim weekdaysArray(0)
+                Else
+                    ReDim Preserve weekdaysArray(UBound(weekdaysArray) + 1)
+                End If
+                weekdaysArray(UBound(weekdaysArray)) = currentDay
+            End If
+        End If
+    Next
+
+    ' 랜덤으로 3일 선택
+    Randomize
+    Dim selectedIndexes()
+    ReDim selectedIndexes(-1)
+    
+    For i = 1 To 4
+        Do
+            randomIndex = Int((UBound(weekdaysArray) + 1) * Rnd)
+        Loop Until Not IsInArray(randomIndex, selectedIndexes)
+
+        If UBound(randomDays) = -1 Then
+            ReDim randomDays(0)
+        Else
+            ReDim Preserve randomDays(UBound(randomDays) + 1)
+        End If
+        randomDays(UBound(randomDays)) = weekdaysArray(randomIndex)
+
+        If UBound(selectedIndexes) = -1 Then
+            ReDim selectedIndexes(0)
+        Else
+            ReDim Preserve selectedIndexes(UBound(selectedIndexes) + 1)
+        End If
+        selectedIndexes(UBound(selectedIndexes)) = randomIndex
+    Next
+'Response.write "aa" & randomDays(0) & randomDays(1) & randomDays(0)
+'Response.end
+    ' 정렬
+	Dim myArray
+	myArray = Array(Right(randomDays(0),2), Right(randomDays(1),2), Right(randomDays(2),2), Right(randomDays(3),2))
+    myArray = BubbleSort(myArray)
+
+    GetRandomWeekdays = myArray
+End Function
+
+Function BubbleSort(arr)
+    Dim i, j, temp
+    Dim arrLength
+
+    arrLength = UBound(arr) + 1 ' 배열의 길이 계산
+    For i = 0 To arrLength - 2
+        For j = 0 To arrLength - 2 - i
+            ' 숫자로 변환하여 비교
+            If CInt(arr(j)) > CInt(arr(j + 1)) Then
+                ' 값 교환
+                temp = arr(j)
+                arr(j) = arr(j + 1)
+                arr(j + 1) = temp
+            End If
+        Next
+    Next
+
+    BubbleSort = arr ' 정렬된 배열 반환
+End Function
+
+Function IsInArray(value, arr)
+    Dim i
+    IsInArray = False
+    For i = 0 To UBound(arr)
+        If arr(i) = value Then
+            IsInArray = True
+            Exit Function
+        End If
+    Next
+End Function
+
+' 예시: 2024년 10월에서 랜덤 평일 3일 추출
+Dim result, day
+result = GetRandomWeekdays(2024, 10)
+
+For Each day In result
+    Response.Write Right(day, 2) & "<br>"
+Next
+%>

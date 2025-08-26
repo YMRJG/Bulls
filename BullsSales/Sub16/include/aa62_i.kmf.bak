@@ -1,0 +1,384 @@
+
+<script language="javascript">
+function goPage(val){
+	//form.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+function goClear(val){
+	//form.fctCd.value="";
+	form.empCd.value="";
+	form.nmKrn.value="";
+	form.action=val;
+	form.submit();
+}
+function Row_New() {
+if (form.feeDate.value=="")
+{
+alert("일자를 등록하세요!!");
+form.feeDate.focus();
+return false;
+}
+
+	if(confirm("경비를 등록하시겠습니까?")) {
+		//form.bubCd.value = "";
+		//form.fctCd.value = f;
+		//form.divCd.value = f;
+		form.action = "aa13_ok.exp";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(fctCd) {
+	//form.tbubCd.value = bubCd;
+	form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.action = "aa20_detail.exp";
+	form.submit();
+}
+function go_edit(psf,pst,rank,tc) {
+	//alert('aa');
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	form.Process.value="Save";
+	form.ppsf.value=psf;
+	form.ppst.value=pst;
+	form.rrank.value=rank;
+	form.totCnt.value=tc;
+	form.action = "aaF62.kmf";
+	form.submit();
+}
+function go_del(psf,pst,rank,psfNm,pstNm,rankNm,totcnt) {
+	//alert(psf);
+	//form.fctCd.value = fctCd;
+	//form.divCd.value = divCd;
+	if (confirm(psfNm+"/"+pstNm+"/"+rankNm+"을 정말 삭제 하시겠습니까?"))
+	{
+		form.Process.value="Delete";
+		form.ppsf.value=psf;
+		form.ppst.value=pst;
+		form.rrank.value=rank;
+		form.totCnt.value=totcnt;
+		form.action = "aa13_ok.exp";
+		form.submit();
+	} else {
+		return false;
+	}
+}
+
+</script>
+<%
+yymm=request("yymm")
+If yymm="" Then
+yymm=Left(Date(),7)
+End If
+empCd=request("empCd")
+nmKrn=request("nmKrn")
+%>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>경비등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">경비등록</li>
+      </ol>
+   </section>
+
+  <form name="form" method="post" id="form" action = "aaF62.kmf">
+  
+  <input type="hidden" name="Process" value="Save">
+  <input type="hidden" name="psf" value="">  
+  <input type="hidden" name="pst" value="">  
+  <input type="hidden" name="ofcRsp" value="">
+  <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td><input id="yymm" name="yymm" value="<%=yymm%>" size="10" maxlength="7" onkeypress="return Check_yymm(this)" onKeyUp="return Convert_Yymm(this)"> 
+							<input type="button" id="btn_yymm" value="" /></td>
+							  <th><!--매장명--></th>
+							  <td>						
+
+								 
+									<!--<select class="form-control select2" name='scmpCd' id="scmpCd"  title="매장">
+
+									</select>-->     
+								  
+								  		
+								</td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF62.kmf');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF62.kmf');">초기화</a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="javascript:void(0)" class="btn btn-success btn-flat pull-left" onclick="goExcel('aa62_excel.kmf');">엑셀받기</a>
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:12%;">
+								<col style="width:6%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:6%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th rowspan="2">일자</th>
+									<th colspan="2">유류대</th>
+									<th rowspan="2">통행료</th>
+									<th rowspan="2">시내교통비</th>
+									<th rowspan="2">소모품비</th>
+									<th rowspan="2">택배비</th>
+									<th rowspan="2">우편료</th>
+									<th rowspan="2">복리후생비</th>
+									<th rowspan="2">기타</th>
+									<th rowspan="3">
+										<button type="button" class="btn btn-success" data-target="#modal-upload"  onClick="goAttach();">파일첨부</button>									
+									</th>
+									<th rowspan="3">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									</th>
+								</tr>
+								<tr align="center">
+									<th>KM</th>
+									<th>금액</th>
+								</tr>
+								<tr>
+									<td >
+										<div class="form-group" style="margin: auto 0;">
+											 <div class="input-group date">
+												<div class="input-group-addon">
+												  <i class="fa fa-calendar"></i>
+												</div>
+												<input type="text" class="form-control" name="feeDate" id="feeDate" maxlength="10" value="<%=feeDate%>">
+											 </div>
+											 <!-- /.input group -->
+										  </div>
+									</td>
+									<td><input type="text" class="form-control" name="oilKm" value=""></td>
+									<td><input type="text" class="form-control" name="oilAmt" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt1" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt2" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt3" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt4" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt5" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt6" value=""></td>
+									<td><input type="text" class="form-control" name="feeAmt7" value=""></td>
+								</tr>
+
+							</table>
+						</div><br><br>
+
+        
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+
+sDef=""
+sDef=sDef&" select a.*,b.nmKrn"
+sDef=sDef&" from tbl_t_fee a "
+sDef=sDef&" inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' "
+If empCd<>"" then
+sDef=sDef&" and a.empCd='"&empCd&"' "
+End if
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+sDef=sDef&" and left(feeDate,7)='"&yymm&"'"
+
+Set Rs = dbcon.execute(sDef)
+
+%>
+						<div class="tb_list">
+							<table>
+								<colgroup>
+								<col style="width:7%;">
+								<col style="width:6%;">
+								<col style="width:6%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:9%;">
+								<col style="width:*;">
+								</colgroup>
+
+								<tr align="center">
+									<th rowspan="2">일자</th>
+									<th rowspan="2">성명</th>
+									<th colspan="2">유류대</th>
+									<th rowspan="2">통행료</th>
+									<th rowspan="2">시내교통비</th>
+									<th rowspan="2">소모품비</th>
+									<th rowspan="2">택배비</th>
+									<th rowspan="2">우편료</th>
+									<th rowspan="2">복리후생비</th>
+									<th rowspan="2">기타</th>
+									<th rowspan="2">첨부파일</th>
+								</tr>
+								<tr align="center">
+									<th>KM</th>
+									<th>직책</th>
+								</tr>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+Do Until Rs.eof
+%>
+								<tr>
+									<td><%=Rs("feeDate")%></td>
+									<td><%=Rs("nmKrn")%></td>
+									<td><%=convert_formatnumber(Rs("oilKm"))%>km</td>
+									<td><%=convert_formatnumber(Rs("oilAmt"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt1"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt2"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt3"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt4"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt5"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt6"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt7"))%>원</td>
+									<td></td>
+								</tr>
+<%
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+
+							</table>
+
+
+						</div>
+				</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<!--<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>
+				</div>-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+    </form>
+<!--#########################################################################################################-->
+<!--include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</form>
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#yymm').monthpicker(options);
+
+	$('#btn_yymm').bind('click', function () {
+		$('#yymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_yymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+<script>
+$( function() {
+
+		$( "#feeDate" ).datepicker({
+		format: 'yyyy-mm-dd',
+		  showOn: "button",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  autoclose: true,
+		  buttonText: "날짜를선택하세요!!",
+		  changeMonth: true,  
+		  changeYear: true    
+		});
+});
+</script>

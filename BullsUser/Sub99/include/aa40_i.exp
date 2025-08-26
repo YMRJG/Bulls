@@ -1,0 +1,209 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--상단 인클루드 -->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+	ForumId=request("ForumId")
+	Select Case ForumId
+	Case "A030"
+	ForumNm="제품교육자료"
+	Case "A040"
+	ForumNm="할인점 보고서 피드백"
+	Case "A041"
+	ForumNm="대리점 보고서 피드백"
+	Case "A042"
+	ForumNm="세일즈톡"
+	Case "A043"
+	ForumNm="SP제안제도"
+	Case Else
+	End select
+%>
+<script LANGUAGE="javascript">
+<!--
+// 선택 페이지
+function Go_page1(page){
+	location.href="aa40.exp?pcity=<%=pcity%>&page="+page;
+}
+//-->
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>자료실 (<%=ForumNm%>)</h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">커뮤니티</a></li>
+        <li class="active">자료실</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+
+
+ <% 
+SearchType = request("SearchType")
+SearchKey = request("SearchKey")
+
+SDEF = ""
+SDEF = SDEF & " SELECT "
+SDEF = SDEF & " 			ASP_COMMON.DBO.F_COMNAME(A.cmpCd) AS COM_NAME	"
+'SDEF = SDEF & " 			,B.SUBMIT_DATE										"
+SDEF = SDEF & " 			,A.*													"
+SDEF = SDEF & " FROM															"
+SDEF = SDEF & " 			tbl_t_notice A											"
+'SDEF = SDEF & "				LEFT OUTER JOIN tbl_t_iabd B ON ( A.cmpCd = B.cmpCd AND B.IDX = A.REF )"
+SDEF = SDEF & " where A.cmpCd='"&session("cmpCd")&"' and view_Yn='Y' and qForumId='"&&ForumId"'"
+
+if SearchKey <>"" then
+	sDef = sDef & " and (Subject like '%" & SearchKey & "%'"
+	sDef = sDef & " or nmKrn like '%" & SearchKey & "%'"
+	sDef = sDef & " or Content like '%" & SearchKey & "%'"
+	sDef = sDef & " or Subject like '%" & SearchKey & "%')"
+end if
+
+'sDef = sDef & " order by Ref desc, Step;"
+sDef = sDef & " order by gidx desc,step asc"
+'response.write sDef
+'response.end
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.pagesize = 5
+   oRs.cursorlocation = 3
+   oRs.Open sDef, dbcon, 1
+
+
+%> 
+
+			<form class="form-horizontal" action="aa40.exp" Method="POST" id="qnaform1" name="qnaform1">
+			<input type="hidden" name="page" value="<%=page%>">
+			<input type="hidden" name="All">
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+   
+    <!-- Main content -->
+          <div class="box">
+          <!-- Custom Tabs -->
+            <!-- /.box-header -->
+            <div class="box-body">
+                            <table id="example1" class="table table-bordered table-striped">
+			   <thead>
+					<tr>
+						<th>번호</th> 
+						<th>분류</th>
+						<th>제목</th>
+						<th>첨부</th>
+						<th>글쓴이</th>
+						<th>날짜</th>
+					</tr>
+					</thead>
+					<tbody>
+					<%         
+				  if Not oRs.BOF and Not oRs.EOF then
+				  oRs.absolutepage = page
+					Totalpage = oRs.pageCount
+
+					   vLoop = 1
+			   
+					   Do until (oRs.EOF Or (vLoop > oRs.PageSize))
+						  vName = (oRs("nmKrn"))
+						  regDate = (oRs("submit_date"))
+						  vDate = Left(oRs("Submit_Date"), 10)
+						  vSubj = Replace(oRs("Subject"), "&quot;", "'")
+						   
+						  If Len(vSubj) > 30 Then
+							 vSubj = Mid(vSubj, 1, 30) & "..."
+						  End If
+						  qFilename = (oRs("qFilename"))
+						  qForumId = (oRs("qForumId"))
+						  Select Case qForumId
+						  Case "A030"
+						  qForumNM="제품교육교재"
+						  Case "A040"
+						  qForumNM="할인점 보고서 피드백"
+						  Case "A041"
+						  qForumNM="대리점 보고서 피드백"
+						  Case "A042"
+						  qForumNM="세일즈톡"
+						  Case "A043"
+						  qForumNM="SP제안제도"
+						  Case Else
+						  qForumNM="기타"
+						  End select
+					%> 
+					<tr>
+					  <td><% if oRs("step") > 0 then %><%else%><%=oRs("idx")%><%End if%></td>
+					  <td><%=qForumNM%></td>
+					  <td>
+						<a href="aa40_view.exp?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;page=<%=page%>&pcity=<%=pcity%>"><%=vSubj%></a>
+					  </td>
+					  <td><%if qFilename <> "" then%><a href="aa40_view.exp?mode=0&idx=<%=oRs("idx")%>&amp;read=<%=oRs("Hit")%>&amp;page=<%=page%>&pcity=<%=pcity%>"><%=qFilename%></a><%end if%></td>
+					  <!--<td><%if qFilename <> "" then%><a href="https://ssg.uniquepay.co.kr/upload/C017/<%=qfilename%>"><%=qFilename%></a><%end if%></td>-->
+					  <td><%=vName%></td>  
+					  <td><%=regDate%></td>  
+					</tr>
+					<%
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End if
+					%>
+				</tbody>
+				</table>
+<!--- 처음,이전,다음,끝,글쓰기 --->
+				</div><!--box-body-->
+				</form>
+				
+<!--paging begin --> 
+<div style="width:100%;height:40px;text-align:center;overflow:hidden;" title="페이지 수 매기기">
+	<span class="pages">
+		<%
+		If CInt(page) / 10 < 1 Then
+			i = 1
+			page_Limit = 10
+		Else
+			i = (CInt(page) \ 10) * 10
+			page_Limit = ((CInt(page) \ 10) + 1) * 10
+		End If	
+
+		While i <= Totalpage and i <= page_Limit
+			If i = CInt(page) Then
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><button type='button' class='btn btn-block btn-info'><%=i%></button></div>
+		<%
+			Else
+		%>
+			<div style='display:inline-block;vertical-align:middle;'><a href="javascript:Go_page1('<%=i%>');"><button type='button' class='btn btn-block btn-default' style='display:inline;float:left;'><%=i%></button></a></div>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+	</span>
+</div>
+<!--paging end --> 
+
+		</div><!--col-md-12-->
+	  </div>
+	  <!-- /.box -->	
+	  </div>
+	  <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+    </div><!-- class="content-wrapper"-->

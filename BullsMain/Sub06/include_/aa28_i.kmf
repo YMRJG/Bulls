@@ -1,0 +1,220 @@
+<%
+
+empCd = Request("empCd")
+%>
+<script language="javascript">
+function Calcu_Month(){
+	if(sform.bsYymm.value == "") {
+		alert("기준년월은 필수입력 항목입니다.");
+		sform.bsYymm.focus();
+		return;
+	}
+
+	if(sform.Calcu_From.value == "") {
+		alert("대상기간 시작년월일은 필수입력 항목입니다.");
+		sform.Calcu_From.focus();
+		return;
+	}
+
+	if(sform.Calcu_To.value == "") {
+		alert("대상기간 종료년월일은 필수입력 항목입니다.");
+		sform.Calcu_To.focus();
+		return;
+	}
+	
+	if(confirm("근태마감을 하시겠습니까?")) {
+		sform.action = "aa28_ok.exp";
+		sform.submit();
+	}
+	return;
+}
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("setDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+
+$.datepicker.setDefaults({
+    dateFormat: 'yy-mm-dd',
+    prevText: '이전 달',
+    nextText: '다음 달',
+    monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+    dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+    dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+    showMonthAfterYear: true,
+    yearSuffix: '년'
+});
+
+
+$( function() {
+
+    $( "#Calcu_From" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+});
+
+$( function() {
+
+    $( "#Calcu_To" ).datepicker({
+	  autoclose: true,
+	  format: "yyyy-mm-dd",
+	  language: 'ko'   
+    });
+});
+
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:20px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+</style>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>근태집계 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">근태집계</li>
+      </ol>
+   </section>
+
+	<form name="sform" method="post" id="form" action = "">
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+						
+				<form name="sform" action="aa28_ok.exp" method="post">
+				<h2 class="page-header">*근태집계</h2>
+				<p style="font-size:12px;"><i class="icon-bubble5 text_blue f15"></i> 1개월의 근태 및 휴가를 마감하는 화면입니다.</p><br>
+				<div class="tb_list">
+				<table>
+					<caption>인사정보</caption>
+					<colgroup>
+						<col style="width:20%;">
+						<col style="width:30%;">
+						<col style="width:20%;">
+						<col style="width:30%;">
+					</colgroup>
+					<tbody>
+					  <tr> 
+							<th>기준년월</td>
+							<td colspan="3"> 
+							  <div align="left">
+								<input size="14" class=input_s_30 name="bsYymm" id="bsYymm" value="<%=bsYymm%>" maxlength="7" onClick="return CheckSelect(this);" onKeyUp="return Convert_Yymm(this);">&nbsp;<input type="button" id="btn_bsYymm" value="" />
+							  </div>
+							</td>
+						 </tr>
+						 <tr> 
+							<th>급여계산그룹</td>
+							<td colspan="3"> 
+							  <div align="left">
+							  <select name="Jiguk_Date_Type" class=select_s_40>
+							  <option value = "">전체</option> 
+					<%
+						sDef = ""
+						sDef = sDef & " Select"
+						sDef = sDef & "			smlCd,"
+						sDef = sDef & "			smlNm "
+						sDef = sDef & "	From"
+						sDef = sDef & "			tbl_m_hada"
+						sDef = sDef & "	Where"
+						sDef = sDef & "			lrgCd = 'Jiguk_Date_Type'"
+						sDef = sDef & "		and cmpCd = '" & cmpCd & "'"
+		 
+						Set Rs1 = Dbcon.Execute(sDef)
+		 
+						While Not Rs1.EOF
+					%>
+						<option value="<%=Trim(Rs1("smlCd"))%>"><%=Trim(Rs1("smlNm"))%></option>
+					<%
+							Rs1.MoveNext
+						Wend
+		 
+						Set Rs1 = Nothing
+					%>
+							</select>
+							</div>
+						</td>
+					 </tr>
+					 <tr> 
+						<th>시작년월일</td>
+						<td> 
+						  <input size="12" class=input_s_80 name="Calcu_From" id="Calcu_From" value="<%=Cacu_From%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_Date(this);">
+						</td>
+						<th>종료년월일</td>
+						<td> 
+						  <input size="12" class=input_s_80 name="Calcu_To" id="Calcu_To" value="<%=Cacu_To%>" maxlength="10" onClick="return CheckSelect(this);" onKeyUp="return Convert_Date(this);">
+						</td>
+					 </tr>
+				  </table>
+				</div>
+				<div class="list_header mt20">
+					<% If Display_Yn = "Y" Then %>
+						<span class="pull-right">
+							<button type="submit" class="btn btn-default" onclick="<% If Rw_Type = "Y" Then %>javascript:Calcu_Month()<% Else %>#<% End If %>;">집계처리</button>
+						</span>   
+					<% End If %>
+				</div>
+				</form>
+				</div>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+   $('#btn_bsYymm').bind('click', function () {
+      $('#bsYymm').monthpicker('show');
+   });
+
+</script>
+
+
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+   background: url('/images/datepicker.png');
+   border: 0;
+   height: 24px;
+   overflow: hidden;
+   text-indent: 999;
+   width: 24px;
+}
+</style>

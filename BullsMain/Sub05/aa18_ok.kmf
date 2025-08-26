@@ -1,0 +1,101 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+'On Error Resume Next
+
+idx			 = MyRequest(Request("idx"),"9")
+Process		 = MyRequest(Request("Process"),"x")
+Fac_Code     = MyRequest(Request("Fac_Code"),"x")
+Base_Yymm    = MyRequest(Request("Base_Yymm"),"x")
+Jiguk_Date   = MyRequest(Request("Jiguk_Date"),"x")
+nmKrn       = MyRequest(Request("nmKrn"),"x")
+Inout_Gubun3 = MyRequest(Request("Inout_Gubun3"),"x")
+idNmb     = MyRequest(Request("idNmb"),"x")
+Address      = MyRequest(Request("Address"),"x")
+Jiguk_Total  = MyRequest(Request("Jiguk_Total"),"9")
+Tax_Rate     = MyRequest(Request("Tax_Rate"),"9")
+Deci_Income  = MyRequest(Request("Deci_Income"),"9")
+Deci_Jumin   = MyRequest(Request("Deci_Jumin"),"9")
+NP_TF_AMT    = MyRequest(Request("NP_TF_AMT"),"9")
+NHI_TF_AMT   = MyRequest(Request("NHI_TF_AMT"),"9")
+EI_TF_AMT    = MyRequest(Request("EI_TF_AMT"),"9")
+ETC_TF_AMT    = MyRequest(Request("ETC_TF_AMT"),"9")
+Work_Days    = MyRequest(Request("Work_Days"),"9")
+Daily_Paid   = MyRequest(Request("Daily_Paid"),"x")
+PHONE_NUMBER = MyRequest(Request("PHONE_NUMBER"),"x")
+
+Search_Base_Yymm = MyRequest(Request("Search_Base_Yymm"),"x")
+Search_Jiguk_Date = MyRequest(Request("Search_Jiguk_Date"),"x")
+Search_idNmb	= MyRequest(Request("Search_idNmb"),"x")
+Search_nmKrn	= MyRequest(Request("Search_nmKrn"),"x")
+Search_Fac_Code	= MyRequest(Request("Search_Fac_Code"),"x")
+
+
+'/*********************** 메인쿼리 시작 ***********************/
+sDef = ""
+sDef = sDef & "	Exec P_TAX_0017_PROC "
+sDef = sDef & "				 '"& Process		&"'"
+sDef = sDef & "				,'"& idx			&"'"
+sDef = sDef & "				,'"& cmpCd		&"'"
+sDef = sDef & "				,'"& Fac_Code		&"'"
+sDef = sDef & "				,'"& Base_Yymm		&"'"
+sDef = sDef & "				,'"& Jiguk_Date		&"'"
+sDef = sDef & "				,'"& nmKrn			&"'"
+sDef = sDef & "				,'"& Inout_Gubun3	&"'"
+sDef = sDef & "				,'"& idNmb		&"'"
+sDef = sDef & "				,'"& Address		&"'"
+sDef = sDef & "				, "& Jiguk_Total
+sDef = sDef & "				, "& Tax_Rate	
+sDef = sDef & "				, "& Deci_Income
+sDef = sDef & "				, "& Deci_Jumin	
+sDef = sDef & "				, "& NP_TF_AMT
+sDef = sDef & "				, "& NHI_TF_AMT
+sDef = sDef & "				, "& EI_TF_AMT	
+sDef = sDef & "				, "& ETC_TF_AMT	
+sDef = sDef & "				,'"& Daily_Paid		&"'"
+sDef = sDef & "				, "& Work_Days
+sDef = sDef & "				,'"& User_Emp_No	&"'"
+sDef = sDef & "				,'A001'" 
+sDef = sDef & "				,'"& USER_ID		&"'" 
+sDef = sDef & "				,'"& PHONE_NUMBER	&"'" 
+'Response.write sDef
+'Response.end
+Dbcon.Execute(sDef)
+
+
+'/************************ 메인쿼리 끝 ************************/
+%>
+<blockquote>
+	<form name="Searchform" action = "aa18.kmf" method="post">
+		<input type="hidden" name="Page" value="<%=Page%>">
+		<input type="hidden" name="Search_Base_Yymm" value="<%=Search_Base_Yymm%>">
+		<input type="hidden" name="Search_Jiguk_Date" value="<%=Search_Jiguk_Date%>">
+		<input type="hidden" name="Search_idNmb" value="<%=Search_idNmb%>">
+		<input type="hidden" name="Search_nmKrn" value="<%=Search_nmKrn%>">
+		<input type="hidden" name="Search_Fac_Code" value="<%=Search_Fac_Code%>">
+		<input type="hidden" name="IDX" value="<%=IDX%>">
+	</form>
+</blockquote>
+<%
+If Dbcon.Errors.Count > 0 then
+%>
+		<script language="javascript">
+			alert("<%= Dbcon.Errors.item(0).Description %>");
+			history.back();
+		</script>
+<%			Response.End	
+Else %>
+		<script language = "javascript">
+		<% If UCase(Process) <> "UPDATE"  Then %>
+			Searchform.action ="aa18.kmf"
+		<% End If		%>
+			Searchform.submit();
+		</script>
+<%
+End If	'/***  Dbcon.Errors.Count End
+
+
+%>
+<br><br><br>

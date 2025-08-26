@@ -1,0 +1,155 @@
+<% 
+Session.CodePage = 65001
+Response.Expires = 0 
+Response.Charset = "utf-8"
+Response.Expires = 0 
+Response.Buffer = True
+
+Function rndPasswd(intPassLength,aaa)
+      Dim araChars(6) '암호에 사용될 문자들을 저장할 배열 생성
+      araChars(0) = "2"
+      araChars(1) = "3"
+      araChars(2) = "4"
+      araChars(3) = "5"
+      araChars(4) = "6"
+      araChars(5) = "a"
+      araChars(6) = "9"
+      Dim braChars(3) '암호에 사용될 문자들을 저장할 배열 생성
+      braChars(0) = "2"
+      braChars(1) = "3"
+      braChars(2) = "b"
+      braChars(3) = "5"
+
+      Dim strPassword
+
+	  strPassword = aaa & "-"
+
+	  Randomize
+
+	  Do Until Len(strPassword) = intPassLength - 4
+		strPassword = strPassword & araChars(int(rnd()*6))
+      Loop
+      strPassword = strPassword & "-"
+	  Do Until Len(strPassword) = intPassLength + 1
+		strPassword = strPassword & braChars(int(rnd()*3))
+      Loop
+      
+	  rndPasswd = strPassword
+End Function
+
+Process = Trim(request("process"))
+empCd = Trim(request("empCd"))
+cmpCd = Trim(request("cmpCd"))
+docno = Trim(request("docno"))
+docid = Trim(request("docid"))
+'If Process
+nmKrn = Trim(request("nmKrn"))
+workPlace = Trim(request("workPlace"))
+jobContent = Trim(request("jobContent"))
+idNmb1 = Trim(request("idNmb1"))
+Print_Date_Req = Trim(request("Print_Date_Req"))
+If Print_Date_Req <> "" Then
+	ewYY = Left(Print_Date_Req,4)
+	ewMM = Mid(Print_Date_Req,6,2)
+	ewDD = Right(Print_Date_Req,2)
+End If
+Print_Date_Write = Trim(request("Print_Date_Write"))
+If Print_Date_Write <> "" Then
+	swYY = Left(Print_Date_Write,4)
+	swMM = Mid(Print_Date_Write,6,2)
+	swDD = Right(Print_Date_Write,2)
+End If
+
+'Response.write process &"//"&docid
+'Response.End
+
+If process="Insert" And docid = "" Then
+	docid = rndPasswd(16,docno) '7자리 난수 생성
+	'난수중복로직===================================================
+	sDef="select * from tbl_t_contract where docid='"&docid&"'"
+	Set ors = dbcon.execute(sDef)
+	If Not(ors.eof And ors.bof) Then
+		docid = rndPasswd(16,docno)
+		sDef="select * from tbl_t_contract where docid='"&docid&"'"
+		Set oors = dbcon.execute(sDef)
+		If Not(oors.eof And oors.bof) Then
+			docid = rndPasswd(16,docno)
+		End If
+		oors.close
+		Set oors = nothing
+	End If
+	ors.close
+	Set ors = nothing
+	'난수중복로직===================================================
+
+	' 최상위 문서코드라서 문서번호도 동일하게 셋팅
+	groupdocid = docid
+
+	sDef = ""
+	sDef = sDef & " Insert Into tbl_t_contract("
+	sDef = sDef & " 			docno "
+	sDef = sDef & " 			,cmpCd "
+	sDef = sDef & " 			,empCd "
+	sDef = sDef & " 			,swYY "
+	sDef = sDef & " 			,swMM "
+	sDef = sDef & " 			,swDD "
+	sDef = sDef & "				,ewYY "
+	sDef = sDef & " 			,ewMM "
+	sDef = sDef & " 			,ewDD "
+	sDef = sDef & " 			,workPlace "
+	sDef = sDef & " 			,jobContent "
+	sDef = sDef & " 			,docid "
+	sDef = sDef & " 			,contractYY "
+	sDef = sDef & " 			,contractMM "
+	sDef = sDef & " 			,contractDD "
+	sDef = sDef & " 			,regId "
+	sDef = sDef & " 			,groupdocid "
+	sDef = sDef & " 	) Values ("
+	sDef = sDef & "	 			 '" & docno & "'"
+	sDef = sDef & " 			,'" & cmpCd & "'"
+	sDef = sDef & " 			,'" & empCd & "'"
+	sDef = sDef & " 			,'" & swYY & "'"
+	sDef = sDef & " 			,'" & swMM & "'"
+	sDef = sDef & " 			,'" & swDD & "'"
+	sDef = sDef & " 			,'" & ewYY & "'"
+	sDef = sDef & " 			,'" & ewMM & "'"
+	sDef = sDef & " 			,'" & ewDD & "'"
+	sDef = sDef & " 			,'" & workPlace & "'"
+	sDef = sDef & " 			,'" & jobContent & "'"
+	sDef = sDef & " 			,'" & docid & "'"
+	sDef = sDef & " 			,'" & swYY & "'"
+	sDef = sDef & " 			,'" & swMM & "'"
+	sDef = sDef & " 			,'" & swDD & "'"
+	sDef = sDef & " 			,'" & userid & "'"
+	sDef = sDef & " 			,'" & groupdocid & "'"
+	sDef = sDef & " )"
+Else
+	sDef = ""
+	sDef = sDef & " Update tbl_t_contract Set "
+	sDef = sDef & " swYY = '" & swYY & "'"
+	sDef = sDef & " ,swMM = '" & swMM & "'"
+	sDef = sDef & " ,swDD = '" & swDD & "'"
+	sDef = sDef & " ,ewYY = '" & ewYY & "'"
+	sDef = sDef & " ,ewMM = '" & ewMM & "'"
+	sDef = sDef & " ,ewDD = '" & ewDD & "'"
+	sDef = sDef & " ,workPlace = '" & workPlace & "'"
+	sDef = sDef & " ,jobContent = '" & jobContent & "'"
+	sDef = sDef & " ,contractYY = '" & swYY & "'"
+	sDef = sDef & " ,contractMM = '" & swMM & "'"
+	sDef = sDef & " ,contractDD = '" & swDD & "'"
+	sDef = sDef & " ,regId = '" & userid & "'"
+	sDef = sDef & " Where docid = '" & docid & "' and cmpCd = '" & cmpCd & "' and empCd = '" & empCd & "'"
+End If
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+%>
+<script language="javascript">
+alert("사직서가 등록되었습니다.")
+document.location = "aa31.exp"
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

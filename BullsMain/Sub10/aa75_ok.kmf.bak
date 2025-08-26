@@ -1,0 +1,108 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+'###########################################################################
+'// 화면명 : 계약관리 > 계약관리 등록
+'// 최초작성일자 : 2020-10-22
+'// 화면번호 : aa75.kmf
+'// 설명 : 계약관리 등록화면
+'// 작성자 : 박태준
+'###########################################################################
+%>
+<%
+	cmpCd = chkRequest(Request("cmpCd"),"x")									' 회사코드
+	empCd = chkRequest(Request("empCd"),"x")									' 담당자사번
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")					' 법인코드
+	fctCd_div = chkRequest(Request("fctCd_div"),"x")							' 사업장코드
+	contract_kind = chkRequest(Request("contract_kind"),"x")					' 계약형태
+	contract_Div = chkRequest(Request("contract_Div"),"x")					' 계약유형	
+	contract_gubun = chkRequest(Request("contract_gubun"),"x")			' 계약구분
+	contract_Num = chkRequest(Request("contract_Num"),"x")				' 회차
+	contract_Order = chkRequest(Request("contract_Order"),"x")				' 발주처	
+	contract_Nm = chkRequest(Request("contract_Nm"),"x")					' 계약명
+	contract_No = chkRequest(Request("contract_No"),"x")					' 계약번호
+	contract_Money = chkRequest(Request("contract_Money"),"x")			' 계약금액
+	stake = chkRequest(Request("stake"),"x")										' 당사지분율
+	contract_from = chkRequest(Request("contract_from"),"x")				' 계약시작일
+	contract_to = chkRequest(Request("contract_to"),"x")						' 계약종료일
+	contract_year = chkRequest(Request("contract_year"),"x")				' 계약년수
+	vacation = chkRequest(Request("vacation"),"x")								' 연차적립방법
+	base_day = chkRequest(Request("base_day"),"x")							' 연차 기준일수
+	retirement_grants = chkRequest(Request("retirement_grants"),"x")		' 퇴직금적립방법
+	retire_base_money = chkRequest(Request("retire_base_money"),"x")	' 퇴직금 기준금액
+	area_dprCd = chkRequest(Request("area_dprCd"),"x")						' 단지명
+	apartment_zone = chkRequest(Request("apartment_zone"),"x")			' 지회
+	apartment_hold = chkRequest(Request("apartment_hold"),"x")			' 세대수
+	apartment_block = chkRequest(Request("apartment_block"),"x")			' 개동
+	apartment_area = chkRequest(Request("apartment_area"),"x")			' 관리면적
+	supervisior_type = chkRequest(Request("supervisior_type"),"x")			' 관리형태
+	supervisior = chkRequest(Request("supervisior"),"x")						' 관리소장	
+	special_div1 = chkRequest(Request("special_div1"),"x")					' 특약사항1
+	special_div_content1 = chkRequest(Request("special_div_content1"),"x")			' 특약사항1 내용
+	special_div2 = chkRequest(Request("special_div2"),"x")					' 특약사항2
+	special_div_content2 = chkRequest(Request("special_div_content2"),"x")			' 특약사항2 내용
+	ip = Request.ServerVariables("REMOTE_ADDR")								'작성자 ip
+	tmpType =  chkRequest(Request("tmpType"),"x")			' 임시저장
+
+	sDef = ""
+	sDef = sDef & " Exec sp_Tbl_d_contract"
+	sDef = sDef & "					'" & cmpCd & "' "
+	sDef = sDef & "					,'" & empCd & "' "
+	sDef = sDef & "					,'" & Search_Dept & "' "
+	sDef = sDef & "					,'" & fctCd_div & "' "	
+	sDef = sDef & "					,'" & contract_kind & "' "
+	sDef = sDef & "					,'" & contract_Div & "' "
+	sDef = sDef & "					,'" & contract_gubun & "' "
+	sDef = sDef & "					,'" & contract_Num & "' "
+	sDef = sDef & "					,'" & contract_Order & "' "
+	sDef = sDef & "					,'" & contract_Nm & "' "
+	sDef = sDef & "					,'" & contract_No & "' "
+	sDef = sDef & "					,'" & contract_Money & "' "
+	sDef = sDef & "					,'" & stake & "' "
+	sDef = sDef & "					,'" & contract_from  & "' "
+	sDef = sDef & "					,'" & contract_to & "' "
+	sDef = sDef & "					,'" & contract_year & "' "
+	sDef = sDef & "					,'" & vacation & "' "
+	sDef = sDef & "					,'" & base_day & "' "
+	sDef = sDef & "					,'" & retirement_grants & "' "
+	sDef = sDef & "					,'" & retire_base_money & "' "
+	sDef = sDef & "					,'" & area_dprCd & "' "
+	sDef = sDef & "					,'" & apartment_zone & "' "
+	sDef = sDef & "					,'" & apartment_hold & "' "
+	sDef = sDef & "					,'" & apartment_block & "' "
+	sDef = sDef & "					,'" & apartment_area & "' "
+	sDef = sDef & "					,'" & supervisior_type & "' "
+	sDef = sDef & "					,'" & supervisior & "' "
+	sDef = sDef & "					,'" & special_div1 & "' "
+	sDef = sDef & "					,'" & special_div_content1 & "' "
+	sDef = sDef & "					,'" & special_div2 & "' "
+	sDef = sDef & "					,'" & special_div_content2 & "' "
+	sDef = sDef & "					,'" & tmpType & "' "
+	sDef = sDef & "					,'" & ip & "' " 
+ 
+	Dbcon.Execute (sDef)
+
+	'##########################################################################
+	'권한입력
+	'##########################################################################
+'	If cmpCd = "C007" then
+'		sDef = ""
+'		sDef = sDef & " Insert into  tbl_t_empauth (cmpCd, fctCd, dprCd, empCd, upcode, code, auth, LevelAuth,empType) "
+'		sDef = sDef & " Select cmpCd, fctCd, dprCd, '" & empCd & "', upcode, code, auth, LevelAuth,empType " 
+'		sDef = sDef & " From tbl_t_empauth "
+'		sDef = sDef & " Where cmpcd ='C007' and empcd = 'A001000001' "
+'
+'		Dbcon.Execute (sDef)
+'	End if
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa75.kmf" method="post">
+	<input type="hidden" name="empCd" value="<%=empCd%>">
+</form>
+<script langauge="javascript">
+	//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+	document.sform.submit();
+	form.submit();
+</script>

@@ -1,0 +1,70 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+Session.CodePage = 65001
+USERID = session("USERID")
+tdArr = Request("tdArr")
+valueArray = Split(tdArr,"#,")
+arrCnt = UBound(valueArray)
+'Response.write valueArray(1)
+'Response.end
+For i = 1 To arrcnt
+'			sDef = ""
+'			sDef = sDef & " Exec sp_tbltdaac_ins "
+'			sDef = sDef & " 				'"&Split(valueArray(i),",")(0)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(1)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(5)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(6)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(7)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(9)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(10)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(11)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(12)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(13)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(14)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(15)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(16)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(17)&"'"
+'			sDef = sDef & " 				,'"&Split(valueArray(i),",")(18)&"'"
+
+
+'			sDef = sDef & " 				,'"& USERID 			&"'"
+			sDef = ""
+			sDef = sDef & " Exec sp_tbltdaac_ins "
+			sDef = sDef & " 				'"&Split(valueArray(i),",")(0)&"'"'회사코드
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(1)&"'"'사번
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(3)&"'"'년월
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(5)&"'"'전화번호
+			sDef = sDef & " 				,''"'@dataOfLoss
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(7)&"'"'@YearPay 당해년도보수총액
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(9)&"'"'@lossOfPnsnCode 상실부호
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(10)&"'"'@erndTheFrstDay 초일취득,당월상실자납부여부
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(11)&"'"'@hltInsLossOfCode 상실부호
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(12)&"'"'@hltIns3mAvgPay 퇴직전3개월평균보수
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(13)&"'"'@hltInsNowYearMonth 당해연도산정월수
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(14)&"'"'@hltInsLastYearSStlm 전년도정산구분
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(15)&"'"'@hltInsLastYearPay 전년도보수총액
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(16)&"'"'@hltInsLastYearMonth 전년도산정월수
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(17)&"'"'@emplInsrLossOfCode 상실사유
+			sDef = sDef & " 				,'"&Split(valueArray(i),",")(18)&"'"'@emplInsrCncr 구체적상실사유
+			sDef = sDef & " 				,'"& USERID 			&"'"
+			
+If request.servervariables("remote_addr")=session("ip") Then
+'Response.write sDef
+'Response.end
+End if
+			Dbcon.Execute(sDef)
+
+Next
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<form name="sform" action="aa31.kmf" method="post">
+</form>
+<script langauge="javascript">
+//parent.fixture.document.location.href = "/include/Emp_List.kmf";
+document.sform.submit();
+form.submit();
+</script>

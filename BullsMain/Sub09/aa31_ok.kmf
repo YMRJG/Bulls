@@ -1,0 +1,149 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<!--상단 인클루드 -->
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+Response.Expires = -1
+Response.Buffer = true
+'Response.write "**" & request("where") & "&&" & Session("hosCd")
+
+
+Process = Trim(request("process"))
+fctCd = Trim(request("fctCd"))
+contractNo = Trim(request("contractNo"))
+contractNum = Trim(request("contractNum"))
+psf = Trim(request("psf"))
+pst = Trim(request("pst"))
+ofcRsp = Trim(request("ofcRsp"))
+idx = Trim(request("idx"))
+commonYn = Trim(request("commonYn"))
+
+psfpst = Trim(request("psfpst"))
+
+'Response.write "aa:" & commonYn
+'Response.end
+
+If psfpst<>"" then
+
+arrpsfpst = Split(psfpst,"@")
+
+For i=0 To Ubound(arrpsfpst)
+psf=Trim(arrpsfpst(0))
+pst=Trim(arrpsfpst(1))
+ofcRsp=Trim(arrpsfpst(2))
+Next
+Else
+End If
+'중복생성시 로직
+If commonYn="Y" then
+	sDef=""
+	sDef=sDef&" select top 1 totCnt from tbl_t_limit where cmpCd='"&cmpCd&"' and fctCd='"&fctCd&"' and psf='"&psf&"' and pst='"&pst&"'"
+
+	Set commRs = dbcon.execute(sDef)
+	If Not(commRs.eof And commRs.bof) Then
+	totCnt=commRs("totCnt")
+	Else
+	totCnt="1"
+	End If
+	commRs.close
+	Set commRs = Nothing
+Else
+totCnt="1"
+End if
+
+
+smlCd = Split(Request("chk"),", ")
+RowCnt = Split(Request("RowCnt"),", ")
+
+
+'ref_key1 = Split(Request("ref_key1"),", ")
+'ref_key2 = Split(Request("ref_key2"),", ")
+'ref_key3 = Split(Request("ref_key3"),", ")
+'amt = Split(Request("amt"),", ")
+'memo = Split(Request("memo"),", ")
+'bigo = Split(Request("bigo"),", ")
+'lrgClass1 = Split(Request("lrgClass1"),", ")
+
+
+tdArr = Request("tdArr")
+valueArray = Split(tdArr,"#,")
+arrCnt = UBound(valueArray)
+
+If commonYn="Y" then
+	For k=1 To CInt(totCnt)
+
+		For i = 1 To arrcnt
+			sDef = ""
+			sDef = sDef & " Exec sp_tblddetail "
+			sDef = sDef & "	 			 '" & process & "'"
+			sDef = sDef & " 			,'" & fctCd & "'"
+			sDef = sDef & " 			,'" & contractNo & "'"
+			sDef = sDef & " 			,'" & contractNum & "'"
+			sDef = sDef & " 			,'" & psf & "'"
+			sDef = sDef & " 			,'" & pst & "'"
+			sDef = sDef & " 			,'" & ofcRsp & "'"
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(0) & "'"'smlCd
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(1) & "'"'ref_key1
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(2) & "'"'ref_key2
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(3) & "'"'ref_key3
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(4) & "'"'amt
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(5) & "'"'memo
+			sDef = sDef & " 			,'" & Split(valueArray(i),",")(6) & "'"'bigo
+			sDef = sDef & " 			,'" & regId & "'"
+			sDef = sDef & " 			,'" & delGu & "'"
+
+		'Exec sp_tblmhospital 'Save' ,'H004' ,'hhhhhhhh' ,'' ,'' ,',' ,',' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'000001' ,''
+		'Exec sp_tblddetail 'Save' ,'A172' ,'A172-2021-001' ,'1' ,'A002' ,'A021' ,'1' ,'A001' ,'A100' ,'A010' ,'1' ,'2700000' ,'' ,'휴게총5.5시간(근무시간281.5시간) (주2.5시간' ,'' ,''
+		'Response.write sDef & "<br>"
+		'Response.end
+
+
+			Dbcon.Execute(sDef)
+		Next
+	Next
+Else
+	For i = 1 To arrcnt
+		sDef = ""
+		sDef = sDef & " Exec sp_tblddetail "
+		sDef = sDef & "	 			 '" & process & "'"
+		sDef = sDef & " 			,'" & fctCd & "'"
+		sDef = sDef & " 			,'" & contractNo & "'"
+		sDef = sDef & " 			,'" & contractNum & "'"
+		sDef = sDef & " 			,'" & psf & "'"
+		sDef = sDef & " 			,'" & pst & "'"
+		sDef = sDef & " 			,'" & ofcRsp & "'"
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(0) & "'"'smlCd
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(1) & "'"'ref_key1
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(2) & "'"'ref_key2
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(3) & "'"'ref_key3
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(4) & "'"'amt
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(5) & "'"'memo
+		sDef = sDef & " 			,'" & Split(valueArray(i),",")(6) & "'"'bigo
+		sDef = sDef & " 			,'" & regId & "'"
+		sDef = sDef & " 			,'" & delGu & "'"
+
+	'Exec sp_tblmhospital 'Save' ,'H004' ,'hhhhhhhh' ,'' ,'' ,',' ,',' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'' ,'000001' ,''
+	'Exec sp_tblddetail 'Save' ,'A172' ,'A172-2021-001' ,'1' ,'A002' ,'A021' ,'1' ,'A001' ,'A100' ,'A010' ,'1' ,'2700000' ,'' ,'휴게총5.5시간(근무시간281.5시간) (주2.5시간' ,'' ,''
+	'Response.write sDef & "<br>"
+	'Response.end
+
+
+		Dbcon.Execute(sDef)
+	Next
+End if
+
+'Response.End
+%>
+<script language="javascript">
+alert("정상 처리되었습니다.")
+document.location = "aa31.kmf?idx=<%=idx%>&psf=<%=psf%>&pst=<%=pst%>&ofcRsp=<%=ofcRsp%>"//post 방식으로 변경 예정 변경후에는 주석 지울것
+</script>
+<%
+Dbcon.Close
+Set Dbcon = Nothing
+%>

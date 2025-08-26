@@ -1,0 +1,283 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+cmpCd=session("cmpCd")
+dprCd=request("dprCd")
+empCd=request("empCd")
+sDate=request("sDate")
+eDate=request("eDate")
+startDay=request("startDay")
+endDay=request("endDay")
+anda005=request("anda005")
+onlya005=request("onlya005")
+hoKind=request("hoKind")
+
+bsYr=request("bsYr")
+bsYymm=request("bsYymm")
+If bsYr="" Then
+bsYr=Left(Date(),4)
+End If
+sDef=""
+'Response.write "aa" & onlya005
+If request("emp_sdprcd")<>"" Then
+dprCd=emp_sdprcd
+End if
+
+'sDef=""
+'sDef=sDef&" Exec sp_annual_excel_C107 "
+'sDef = sDef & "				 '" & cmpCd & "'"
+'sDef = sDef & "     		,'" & bsYymm & "'"
+'sDef = sDef & "     		,'" & fctCd & "'"
+'sDef = sDef & "     		,'" & dprCd & "'"
+'sDef = sDef & "     		,'" & area & "'"
+'sDef = sDef & "     		,'" & manager1 & "'"
+'sDef = sDef & "     		,'" & salesMan & "'"
+'sDef = sDef & "     		,'" & channel & "'"
+'sDef = sDef & "     		,'" & scmpNm & "'"
+'sDef = sDef & "     		,'" & upmu & "'"
+'sDef = sDef & "     		,'" & startDay & "'"
+'sDef = sDef & "     		,'" & endDay & "'"
+'sDef = sDef & "     		,'" & empCd & "'"
+'sDef = sDef & "     		,'" & session("userId") & "'"
+sDef=""
+sDef=sDef&" select a.cmpCd,a.empCd,a.nmKrn "
+sDef=sDef&" ,Max(case when aaa.gubun='iwol' then aaa.calcnt else 0 end) as iwol "
+sDef=sDef&" ,Max(case when aa.gubun='start' then aa.calcnt+aa.calcnt1 else 0 end) as start "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '01' and right(bb.endDt,2) >= '01') then 1 else 0 end) as a01 "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '02' and right(bb.endDt,2) >= '02') then 1 else 0 end) as a02  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '03' and right(bb.endDt,2) >= '03') then 1 else 0 end) as a03  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '04' and right(bb.endDt,2) >= '04') then 1 else 0 end) as a04  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '05' and right(bb.endDt,2) >= '05') then 1 else 0 end) as a05  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '06' and right(bb.endDt,2) >= '06') then 1 else 0 end) as a06  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '07' and right(bb.endDt,2) >= '07') then 1 else 0 end) as a07  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '08' and right(bb.endDt,2) >= '08') then 1 else 0 end) as a08  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '09' and right(bb.endDt,2) >= '09') then 1 else 0 end) as a09  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '10' and right(bb.endDt,2) >= '10') then 1 else 0 end) as a10  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '11' and right(bb.endDt,2) >= '11') then 1 else 0 end) as a11  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '12' and right(bb.endDt,2) >= '12') then 1 else 0 end) as a12  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '13' and right(bb.endDt,2) >= '13') then 1 else 0 end) as a13  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '14' and right(bb.endDt,2) >= '14') then 1 else 0 end) as a14  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '15' and right(bb.endDt,2) >= '15') then 1 else 0 end) as a15  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '16' and right(bb.endDt,2) >= '16') then 1 else 0 end) as a16  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '17' and right(bb.endDt,2) >= '17') then 1 else 0 end) as a17  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '18' and right(bb.endDt,2) >= '18') then 1 else 0 end) as a18  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '19' and right(bb.endDt,2) >= '19') then 1 else 0 end) as a19  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '20' and right(bb.endDt,2) >= '20') then 1 else 0 end) as a20  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '21' and right(bb.endDt,2) >= '21') then 1 else 0 end) as a21  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '22' and right(bb.endDt,2) >= '22') then 1 else 0 end) as a22  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '23' and right(bb.endDt,2) >= '23') then 1 else 0 end) as a23  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '24' and right(bb.endDt,2) >= '24') then 1 else 0 end) as a24  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '25' and right(bb.endDt,2) >= '25') then 1 else 0 end) as a25  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '26' and right(bb.endDt,2) >= '26') then 1 else 0 end) as a26  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '27' and right(bb.endDt,2) >= '27') then 1 else 0 end) as a27  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '28' and right(bb.endDt,2) >= '28') then 1 else 0 end) as a28  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '29' and right(bb.endDt,2) >= '29') then 1 else 0 end) as a29  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '30' and right(bb.endDt,2) >= '30') then 1 else 0 end) as a30  "
+sDef=sDef&"  ,sum(case when  left(b.calcuDate,7)='"&bsYymm&"' and (right(bb.startDt,2) <= '31' and right(bb.endDt,2) >= '31') then 1 else 0 end) as a31  "
+sDef=sDef&" ,sum(case when b.gubun='use' and left(b.calcuDate,7)='"&bsYymm&"' then b.cnt else 0 end) as tuse "
+sDef=sDef&" ,max(c.smlNm) as pstNm "
+sDef=sDef&" ,max(d.fctNm) as fctNm "
+sDef=sDef&" ,max(dd.dprNm) as dprNm "
+sDef=sDef&" ,max(c.smlNm) as upmu "
+sDef=sDef&" ,max(a.hand_phone) as hand_phone "
+sDef=sDef&" ,max(a.idNmb1) as idNmb1 "
+sDef=sDef&" ,max(a.manager1) as manager1 "
+sDef=sDef&" ,max(f.nmKrn) as manager1Nm,count(*) over() as cnt "
+sDef=sDef&" from tbl_t_baab a  "
+sDef=sDef&" left outer join tbl_t_annual aa on a.cmpCd=aa.cmpCd and a.empCd=aa.empCd and aa.bsYr=left('"&bsYymm&"',4) and aa.gubun='start' "
+sDef=sDef&" left outer join tbl_t_annual aaa on a.cmpCd=aaa.cmpCd and a.empCd=aaa.empCd and aaa.bsYr=left('"&bsYymm&"',4) and aaa.gubun='iwol' "
+sDef=sDef&" left outer join tbl_t_annual b on a.cmpCd=b.cmpCd and a.empCd=b.empCd and left(b.calcuDate,4)='"&Left(bsYymm,4)&"' and b.gubun='use' "
+sDef=sDef&" left outer join vctList bb on b.cmpCd=bb.cmpCd and b.empCd=bb.empCd and b.vctidx=bb.idx "
+sDef=sDef&" Left Outer Join tbl_m_hada ddd on a.cmpCd = ddd.cmpCd and ddd.lrgCd='holyType' and isnull(bb.holyType,'')=ddd.smlCd"
+sDef=sDef&" left outer join tbl_m_hada c on a.cmpCd=c.cmpCd and a.upmu=c.smlCd and c.lrgCd='upmu'   "
+sDef=sDef&" left outer join tbl_m_haac d on a.cmpCd=d.cmpCd and a.fctCd=d.fctCd  "
+sDef=sDef&" left outer join tbl_m_haad dd on a.cmpCd=dd.cmpCd and a.dprCd=dd.dprCd   "
+sDef=sDef&" left outer join tbl_t_baab f on a.cmpCd=f.cmpCd and a.manager1=f.empCd "
+sDef=sDef&" where a.cmpCd='"&cmpCd&"'   "
+sDef=sDef&" and left(aa.calcuDate,4)='"&Left(bsYymm,4)&"'  "
+sDef=sDef&" and  a.fctCd like '%'+'"&fctCd&"'+'%' "
+sDef=sDef&" and  a.dprCd like '%'+'"&dprCd&"'+'%' "
+sDef=sDef&" and a.manager1 like '%'+'"&manager1&"'+'%' "
+sDef=sDef&" and a.empCd like '"&empCd&"'+'%' "
+'sDef=sDef&" --and e.scmpNm like '%'+@scmpNm+'%'
+sDef=sDef&" and a.upmu like '%'+'"&upmu&"'+'%' "
+sDef=sDef&" and (case when '"&session("userId")&"'='C107001' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107001' then 'A003' else '1' end  "
+sDef=sDef&" or case when '"&session("userId")&"'='C107001' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107001' then 'A002' else '1' end)  "
+sDef=sDef&" and case when '"&session("userId")&"'='C107002' then a.fctCd else '1' end = case when '"&session("userId")&"'='C107002' then 'A001' else '1' end "
+
+If onlya005="Y" Then
+	sDef=sDef&" and a.work_state='A005'"
+
+	If startDay<>"" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+	End if
+	If startDay<>"" And endDay="" then
+	sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+	End if
+	If startDay="" And endDay<>"" then
+	sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+	End if
+else
+	If anda005="Y" then
+	sDef=sDef&" and (a.work_state='A001' or a.work_state='A005')"
+		If startDay<>"" And endDay<>"" then
+		sDef=sDef&" and isnull(a.retire_date,'') between '"&startDay&"' and '"&EndDay&"'"
+		End if
+		If startDay<>"" And endDay="" then
+		sDef=sDef&" and isnull(a.retire_date,'') >= '"&startDay&"'"
+		End if
+		If startDay="" And endDay<>"" then
+		sDef=sDef&" and isnull(a.retire_date,'') <= '"&endDay&"'"
+		End if
+	else
+	sDef=sDef&" and a.work_state='A001'"
+	End if
+End If
+					If hoKind<>"" Then
+						sDef = sDef & " And bb.holyType ='"&hoKind&"'"
+					End If
+
+sDef=sDef&" group by a.cmpCd,a.empCd,a.nmKrn  "
+
+If request.servervariables("remote_addr")=session("ip") Then
+
+'Response.write sDef
+'Response.end
+End if
+Set Rs = dbcon.execute(sDef)
+
+vLoop=1
+					If Not(Rs.eof And Rs.bof) Then
+					tcnt=Rs("cnt")
+mcnt=0
+ucnt=0
+rcnt=0
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+fctNm=Rs("fctNm")
+dprNm=Rs("dprNm")
+start=Rs("start")
+iwol=Rs("iwol")
+tuse=Rs("tuse")
+a1=Rs("a01")
+a2=Rs("a02")
+a3=Rs("a03")
+a4=Rs("a04")
+a5=Rs("a05")
+a6=Rs("a06")
+a7=Rs("a07")
+a8=Rs("a08")
+a9=Rs("a09")
+a10=Rs("a10")
+a11=Rs("a11")
+a12=Rs("a12")
+a13=Rs("a13")
+a14=Rs("a14")
+a15=Rs("a15")
+a16=Rs("a16")
+a17=Rs("a17")
+a18=Rs("a18")
+a19=Rs("a19")
+a20=Rs("a20")
+a21=Rs("a21")
+a22=Rs("a22")
+a23=Rs("a23")
+a24=Rs("a24")
+a25=Rs("a25")
+a26=Rs("a26")
+a27=Rs("a27")
+a28=Rs("a28")
+a29=Rs("a29")
+a30=Rs("a30")
+a31=Rs("a31")
+If bsYymm="2024-12" And empCd="800331" Then
+a28=""
+a29=""
+End if
+If a1="0" Then a1=""
+If a2="0" Then a2=""
+If a3="0" Then a3=""
+If a4="0" Then a4=""
+If a5="0" Then a5=""
+If a6="0" Then a6=""
+If a7="0" Then a7=""
+If a8="0" Then a8=""
+If a9="0" Then a9=""
+If a10="0" Then a10=""
+If a11="0" Then a11=""
+If a12="0" Then a12=""
+If a13="0" Then a13=""
+If a14="0" Then a14=""
+If a15="0" Then a15=""
+If a16="0" Then a16=""
+If a17="0" Then a17=""
+If a18="0" Then a18=""
+If a19="0" Then a19=""
+If a20="0" Then a20=""
+If a21="0" Then a21=""
+If a22="0" Then a22=""
+If a23="0" Then a23=""
+If a24="0" Then a24=""
+If a25="0" Then a25=""
+If a26="0" Then a26=""
+If a27="0" Then a27=""
+If a28="0" Then a28=""
+If a29="0" Then a29=""
+If a30="0" Then a30=""
+If a31="0" Then a31=""
+%>
+    [
+					
+					   "<%=vLoop%>",
+						"<%=empCd%>",
+						"<%=nmKrn%>",
+						"<%=dprNm%>",
+						"<%=iwol%>",
+						"<%=start%>",
+						"<%=tuse%>",
+						"<%=a1%>",
+						"<%=a2%>",
+						"<%=a3%>",
+						"<%=a4%>",
+						"<%=a5%>",
+						"<%=a6%>",
+						"<%=a7%>",
+						"<%=a8%>",
+						"<%=a9%>",
+						"<%=a10%>",
+						"<%=a11%>",
+						"<%=a12%>",
+						"<%=a13%>",
+						"<%=a14%>",
+						"<%=a15%>",
+						"<%=a16%>",
+						"<%=a17%>",
+						"<%=a18%>",
+						"<%=a19%>",
+						"<%=a20%>",
+						"<%=a21%>",
+						"<%=a22%>",
+						"<%=a23%>",
+						"<%=a24%>",
+						"<%=a25%>",
+						"<%=a26%>",
+						"<%=a27%>",
+						"<%=a28%>",
+						"<%=a29%>",
+						"<%=a30%>",
+						"<%=a31%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

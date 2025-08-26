@@ -1,0 +1,39 @@
+<!--#include file="../Uniqueinc/dbcon.asp" -->
+<%
+chk = Request("chk")
+arrchk=Split(chk,",")
+cnt = UBound(arrchk)
+result=""
+For i = 0 To cnt 
+arrchk1=Split(arrchk(i),"#")
+If arrchk1(1)="최종승인" Or arrchk1(1)="1차승인" Or arrchk1(1)="2차승인" Then
+else
+	sDef = ""
+	sDef = sDef & " delete from  vctList "
+	sDef = sDef & " Where 1=1 "
+	sDef = sDef & " and idx = '" & Trim(arrchk1(0)) & "'"
+'Response.write sDef
+	dbcon.execute(sDef)
+	result="1"
+End if
+Next
+'Response.end
+%>
+<form name="form">
+<!--<input type='hidden' name='wrkToday' value="<%'=wrkToday(0)%>"/>-->
+</form>
+<%
+If result="1" then
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('삭제 완료 하였습니다.');"
+		Response.write "form.action='aa23.exp';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+Else
+		Response.write "<script language = 'javascript'>"
+		Response.write "alert ('승인된 자료는 삭제 할 수 없습니다.');"
+		Response.write "form.action='aa23.exp';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+End if
+%>

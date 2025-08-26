@@ -1,0 +1,85 @@
+<%
+'Select Case fieldGu
+'Case "1"
+'fieldName="Health_Amt"
+'Case "2"
+'fieldName="Nhi_Month_Amt"
+'Case "3"
+'fieldName="Nhi_Amt"
+'Case "4"
+'fieldName="Np_Month_Amt"
+'End Select
+
+	Set Rs = Server.CreateObject("ADODB.RecordSet")
+ 
+	If ExtOnly = ".xlsx" Then
+		strExcCon = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & Path2 &";Extended Properties=""Excel 12.0 Xml;HDR=Yes;"""
+	Else
+		strExcCon = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & Path2 & ";Extended Properties=""Excel 8.0;HDR=Yes;"""
+	End If
+ 'Response.write strExcCon
+ 'Response.end
+	ExcelCon.Open strExcCon
+ 
+	sDef = ""
+	If fieldGu="1" then
+	sDef = sDef & " SELECT *  FROM [sheet$A1:ZZ2] "
+	Else
+	sDef = sDef & " SELECT *  FROM [Sheet1$A1:ZZ2] "
+	End if
+
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+
+'========================================================================제목만 가져오기
+	If Not(Rs.eof And Rs.bof) then
+		For i=0 To 8
+'			If Not IsNull(trim(rs(i))) then
+				arHead(i)=Trim(rs(i))
+			'Response.write Rs(i) & "<br>"
+'			Else
+			k=i
+'			Exit for
+'			End if
+		Next
+		'Response.end
+	End If
+	Rs.close
+	Set Rs = Nothing
+	
+'========================================================================데이터가져오기
+	sDef = ""
+	If fieldGu="1" then
+	sDef = sDef & " SELECT *  FROM [sheet$A2:I10000] "
+	Else
+	sDef = sDef & " SELECT *  FROM [Sheet1$A2:I10000] "
+	End if
+'Response.write "aa" & sDef
+'Response.end
+	'rs.Open sDef, ExcelCon, 1, 1
+
+	Set rs = ExcelCon.execute(sDef)
+	vLoop=0
+
+	Do until rs.BOF Or rs.eof
+If Len(Rs(2))=14 then
+	sDef=""
+	sDef=sDef&"select * from tbl_t_baab where cmpCd='"&session("cmpCd")&"' and idNmb1+'-'+idNmb2='"&rs(2)&"' and work_state='A001'"
+	Set iRs=dbcon.execute(sDef)
+	If Not(iRs.eof And iRs.bof) Then
+		sDef="update a set Np_Month_Amt="&rs(3)&",Np_Amt="&rs(5)&" from tbl_t_caab a where cmpCd='"&iRs("cmpCd")&"' and empCd='"&iRs("empCd")&"'"
+		dbcon.execute(sDef)
+	End If
+	iRs.close
+	Set iRs = Nothing
+End if
+		vLoop=vLoop+1
+		rs.movenext
+	Loop
+'Response.end
+'sDef=""
+'sDef=sDef&" Exec sp_tbltcaab_upload '"&bufcmpCd&"', '"&fieldGu&"', 'Save'"
+
+'dbcon.execute(sDef)
+%>

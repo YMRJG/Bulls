@@ -1,0 +1,65 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & " 		 	c.*,d.contractNo as contractNo,a.fctCd as fctCd,a.fctNm as fctNm,  count(*) over() as cnt "
+	sDef = sDef & " From tbl_d_haac a"
+	sDef = sDef & "		left outer join tbl_d_contract c on a.cmpCd = c.cmpCd and a.fctCd = c.fctCd " '사업장명
+	sDef = sDef & "		left outer join tbl_d_detail d on a.cmpCd = d.cmpCd and a.fctCd = d.fctCd and c.contractNo = d.contractNo " '사업장명
+	sDef = sDef & " Where A.cmpCd = 'C200' "
+
+   Set oRs = Server.CreateObject("ADODB.Recordset")
+   oRs.Open sDef, dbcon, 1
+	vLoop=1
+				  if Not oRs.BOF and Not oRs.EOF then
+				
+				  tcnt = oRs("cnt")
+		   
+				  Do until (oRs.EOF)
+					   idx=oRs("idx")
+					   fctNm=oRs("fctNm")
+					   fctCd=oRs("fctCd")
+					   contractNo=oRs("contractNo")
+					   contractNum=oRs("contractNum")
+					   contractNm=oRs("contractNm")
+					   contractFrom=oRs("contractFrom")
+					   contractTo=oRs("contractTo")
+					   If isnull(oRs("contractMoney")) = false then
+						contractMoney=FormatNumber(oRs("contractMoney"),0)
+					   Else 
+						contractMoney=""
+					   End if
+					   entryBtn="<button class='btn btn-primary' onclick=Row_New('"&fctCd&"');>신규등록</button>"
+					   If contractNo <> "" then
+					   modBtn="<button class='btn btn-warning' onclick=goPage('aa30.kmf','"&idx&"');>수정</button>"
+					   Else
+					   modBtn=""
+					   End if
+	%>
+
+
+    [
+
+	  "<%=fctNm%>",
+	  "<%=contractNo%>",
+	  "<%=contractNum%>",
+	  "<%=contractNm%>",
+	  "<%=contractFrom%>~<%=contractTo%>",
+	  "<%=contractMoney%>",
+	  "<%=entryBtn%>",
+	  "<%=modBtn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+						  oRs.MoveNext 
+						  vLoop = vLoop + 1  
+					   loop
+					   oRs.Close
+					   Set oRs = Nothing
+					 End If
+%>
+  ]
+
+}

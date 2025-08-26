@@ -1,0 +1,93 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+	Process = Request("Process")
+	seq = Request("seq")
+	empCd = Request("empCd")
+	scmpCd = Request("scmpCd")
+	memo = Request("memo")
+	chk = Request("chk")
+'Response.write "aa" & chk
+'Response.end
+If Process="Save" then
+
+arscmpCd=Split(scmpCd,",")
+
+For i=0 To ubound(arscmpCd)
+
+	sDef=""
+	sDef=sDef&" select isnull(max(seq),'0') as seq from tbl_t_damdang where cmpCd='"&cmpCd&"' and empCd='"&empCd&"'"
+	'Response.write sDef
+	'Response.end
+	Set eRs = dbcon.execute(sDef)
+	If Not(eRs.eof And eRs.bof) Then
+	seq=CInt(eRs("seq"))+1
+	Else
+	seq="1"
+	End if
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltdamdang "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& Trim(arscmpCd(i)) &"'"
+			sDef = sDef & " 				   ,'"& seq &"'"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,'"& memo &"'"
+			sDef = sDef & " 				   ,'"& spboss &"'"
+			sDef = sDef & " 				   ,'"& session("dprCd") &"'"
+			sDef = sDef & " 				   ,'"& session("dprNm") &"'"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,'"& Process &"'"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+
+Next
+ElseIf Process="Delete" Then
+
+archk=Split(chk,",")
+
+For i=0 To ubound(archk)
+
+
+			sDef = ""
+			'sDef = sDef & " Exec sp_tbltplan_ins "
+			sDef = sDef & " Exec sp_tbltdamdang "
+			sDef = sDef & " 				   '"& cmpCd &"'"
+			sDef = sDef & " 				   ,'"& empCd &"'"
+			sDef = sDef & " 				   ,'"& Trim(archk(i)) &"'"
+			sDef = sDef & " 				   ,''"
+			sDef = sDef & " 				   ,''"'sTime
+			sDef = sDef & " 				   ,''"'eTime
+			sDef = sDef & " 				   ,''"'km
+			sDef = sDef & " 				   ,'"& memo &"'"
+			sDef = sDef & " 				   ,'"& spboss &"'"
+			sDef = sDef & " 				   ,'"& session("dprCd") &"'"
+			sDef = sDef & " 				   ,'"& session("dprNm") &"'"
+			sDef = sDef & " 				   ,'"& session("UserId") &"'"
+			sDef = sDef & " 				   ,'"& Process &"'"'delete
+
+			'Response.write sDef & "<br>"
+			DbCon.Execute (sDef)
+Next
+
+End if
+
+			'Response.end
+
+%>
+<!--#include virtual="/include/dbClose.html" -->
+<script>
+<%if Process="Save" then%>
+alert("정상등록 되었습니다.");
+<%else%>
+alert("정상삭제 되었습니다.");
+<%end if%>
+location.href="aaF20_write.kmf?empCd=<%=empCd%>";
+</script>

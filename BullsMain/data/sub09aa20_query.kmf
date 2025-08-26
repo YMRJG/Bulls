@@ -1,0 +1,67 @@
+
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+bubCd=request("bubCd")
+schfctNm=request("schfctNm")
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			A.fctCd,"
+sDef = sDef & "			A.fctNm,"
+sDef = sDef & "			A.fctFNm,"
+sDef = sDef & "			A.fctRegi_No,"
+sDef = sDef & "			A.fctBoss_Name,"
+sDef = sDef & "			A.bubCd,"
+sDef = sDef & "			A.aptScale,"
+'sDef = sDef & "			B.smlNm As Jumin_Tax_Name, "
+sDef = sDef & "			C.bubCd, C.bubNm,count(*) over() as cnt "
+sDef = sDef & "	From  tbl_d_haac A "
+'sDef = sDef & "			Left Outer Join tbl_m_hada B On	A.cmpCd = B.cmpCd and	A.idTax_Type = B.smlCd and	B.lrgCd = 'idTax_Type' "
+sDef = sDef & "			Left Outer Join tbl_d_haaa C On A.cmpCd = C.cmpCd and A.bubCd = C.bubCd "
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+If bubCd<>"" Then
+	sDef = sDef & " and  (A.bubCd like '%" & bubCd & "%' or A.bubNm like '%" & bubCd & "%')"
+End if
+If schfctNm<>"" Then
+	sDef = sDef & " and  (A.fctNm like '%" & schfctNm & "%')"
+End if
+sDef = sDef & " Order by a.fctCd desc "
+
+Set Rs = Dbcon.Execute (sDef)
+
+	vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+
+					'bubCd="<a href='#' onclick=javascript:Item_Select('"&Rs("bubCd")&"','"&Rs("fctCd")&"');>"&Rs("bubCd")&"</a>"
+					bubNm=Rs("bubNm")
+					fctCd="<a href='#' onclick=javascript:Item_Select('"&Rs("fctCd")&"');>"&Rs("fctCd")&"</a>"
+					fctNm="<a href='#' onclick=javascript:Item_Select('"&Rs("fctCd")&"');>"&Rs("fctNm")&"</a>"
+					fctRegi_No=Rs("fctRegi_No")
+					fctBoss_Name=Rs("fctBoss_Name")
+					aptScale=Rs("aptScale")
+%>
+    [
+      "<%=fctCd%>",
+      "<%=fctNm%>",
+      "<%=fctRegi_No%>",
+      "<%=fctBoss_Name%>",
+      "<%=aptScale%>",
+      "<%=bubNm%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

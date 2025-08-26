@@ -1,0 +1,33 @@
+<!--#include virtual="/UniqueInc/dbcon.asp"-->
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Buffer = true 
+
+sDef=""
+sDef=sDef&" select a.smlCd,a.smlNm,a.ref_key1,isnull(b.smlNm,'') as bunryuNm "
+sDef=sDef&" from tbl_m_hada a "
+sDef=sDef&" left outer join tbl_m_hada b on a.cmpCd=b.cmpCd and b.lrgCd='bunryu' and a.ref_key1=b.smlCd "
+sDef=sDef&" where a.cmpCd='"&session("cmpCd")&"' and a.lrgCd='channel' and a.smlCd='"&request("channel")&"'"
+
+Set Rs = Dbcon.execute(sDef)
+ResultType=""
+if Not(rs.eof And Rs.bof) Then
+
+ref_key1=Rs("ref_key1")
+bunryuNm=Rs("bunryuNm")
+
+	If rs("bunryuNm")<>"" then
+		ResultType="Y"
+		ResultMessage=rs("bunryuNm") & " 입니다."
+	Else
+		ResultType="N"
+		ResultMessage="분류구분이 없습니다."
+	End if
+else
+	ResultType="X"
+	ResultMessage="자료확인요망"
+End if
+Rs.close
+Set Rs = nothing
+%>{"ResultType":"<%=ResultType%>","ResultMessage":"<%=ResultMessage%>","ResultDataNm":"<%=bunryuNm%>","ResultData":"<%=ref_key1%>"}

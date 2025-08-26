@@ -1,0 +1,229 @@
+<%
+bsYr = chkRequest(MyIf(Request("bsYr"),"",Left(Now(),4),Request("bsYr")),"x")
+empCd = chkRequest(Request("empCd"),"x")
+
+sDef = ""
+sDef = sDef & " Select "
+sDef = sDef & "			empCd,"
+sDef = sDef & "			nmKrn "
+sDef = sDef & " From "
+sDef = sDef & "			tbl_t_baab "
+sDef = sDef & "	Where "
+sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+Set Rs1 = Dbcon.Execute (sDef)
+
+If Rs1.EOF or Rs1.BOF Then
+	empCd = ""
+	nmKrn = ""	
+Else
+	empCd = Rs1("empCd")
+	nmKrn = Rs1("nmKrn")
+End If
+
+Rs1.Close
+Set Rs1 = Nothing
+%>
+<script language="javascript">
+function Row_New() {
+	if(form.empCd.value == "") {
+		alert("사번은 필수선택 항목입니다.");
+		return;
+	}
+
+	if(confirm("신규 입력하시겠습니까?")) {
+		form.Holi_Type.value = "";
+		form.action = "aa10_detail.kmf";
+		form.submit();
+	}
+	return;
+}
+
+function Item_Select(empCd,Holi_Type,bsYr) {
+	form.empCd.value = empCd;
+	form.Holi_Type.value = Holi_Type;
+	form.bsYr.value = bsYr;
+	form.action = "aa10_detail.kmf";
+	form.submit();
+}
+
+function excel() {
+
+	var cmpCd = document.form.cmpCd.value;
+	var bsYr = document.form.bsYr.value;
+	var empCd = document.form.empCd.value;
+
+	open("http://<%=Request.ServerVariables("HTTP_HOST")%>/Down/Sub06/excel/aa07.kmf?cmpCd="+cmpCd+"&bsYr="+bsYr+"&empCd="+empCd+"&Ref=" + window.location,"d","scrollbars=auto,center=yes,border=thin,help=no,status=no,toolbar=no,menubar=yes,resizable=yes");
+	return;
+}
+
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>휴가정산 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">휴가정산</li>
+      </ol>
+    </section>
+
+   <section class="content">
+
+      <div class="row">
+        <div class="col-xs-12">
+
+          <!-- nav-tabs-custom -->
+  
+    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa05.kmf">휴일정보</a></span></li>
+					<li class="current"><span><a class="tab" href="aa10.kmf">휴가정산</a></span></li>
+					<li class=""><span><a class="tab" href="aa21.kmf">휴가등록</a></span></li>
+					<li class=""><span><a class="tab" href="aa24.kmf">휴가내역</a></span></li>
+				</ul>  
+				</div>	
+		  
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+								
+				<form name="form" action="aa10.kmf" method="post">
+
+				<div class="searchbox">
+				<ul>	
+					<li><span>■ 기준년도</span> <input size="6" class=input_s_30 name="bsYr" value="<%=bsYr%>" maxlength="4" onkeypress="javascript:Check_Enter(this.form,'aa10.kmf')">&nbsp;</li> 
+					<li><span>■ 사원번호</span> <input size="12" class=input_s_30 name="empCd" value="<%=empCd%>" onkeypress="javascript:Check_Enter(this.form,'aa10.kmf')">
+						<input size="12" class=input_s_30 name="nmKrn" value="<%=nmKrn%>" readonly> &nbsp;</li> 
+				</ul>
+				</div>
+				<h2 class="page-header">*휴가정산</h2>
+				<div class="list_header mt20">
+					<span class="pull-right">
+						<button type="submit" class="btn btn-default" onclick="javascript:excel();">엑셀다운로드</button>
+					</span>   
+				</div>
+
+				  
+				<div class="left_list mt20">
+					<table>
+						<caption>사번</caption>
+						<colgroup>
+							<col style="width:6%">
+							<col style="width:7%">
+							<col style="width:6%">
+							<col style="width:8%">
+							<col style="width:6%">
+							<col style="width:6%">
+							<col style="width:8%">
+							<col style="width:14%">
+							<col style="width:14%">
+							<col style="width:5%">
+							<col style="width:5%">
+							<col style="width:5%">
+							<col style="width:5%">
+							<col style="width:5%">
+						</colgroup>
+						<thead>    
+					<tr align="center" bgcolor="e4e4e4">
+						<td>기준<br>년도</td>
+						<td>사번</td>
+						<td>성명</td>
+						<td>휴가구분</td>
+						<td>전기<br>적치</td>
+						<td>발생분</td>
+						<td>사용가능<br>일수</td>
+						<td>사용기간<br>시작</td>
+						<td>사용기간<br>끝</td>
+						<td>사용<br>누계</td>
+						<td>잔여<br>일수</td>
+						<td>정산<br>일수</td>
+						<td>적치분</td>
+						<td>정산반영월</td>
+					 </tr>
+					 <%
+					 sDef = ""
+					 sDef = sDef & " Select"
+					 sDef = sDef & "			A.empCd, "
+					 sDef = sDef & "			DBO.fncNmKrn(A.cmpCd,A.empCd) AS nmKrn, "
+					 sDef = sDef & "			A.bsYr, "
+					 sDef = sDef & "			A.Holi_Type,"
+					 sDef = sDef & "			B.Holi_Name,"
+					 sDef = sDef & "			A.Prev_Save,"
+					 sDef = sDef & "			A.Generate,"
+					 sDef = sDef & "			A.Prev_Save + A.Generate	as Poss_Value,"
+					 sDef = sDef & "			A.prf_Date_From,"
+					 sDef = sDef & "			A.prf_Date_To,"
+					 sDef = sDef & "			A.Use_Value,"
+					 sDef = sDef & "			A.Prev_Save + A.Generate - A.Use_Value as Left_Value,"
+					 sDef = sDef & "			A.Acc_Value,"
+					 sDef = sDef & "			A.Prev_Save + A.Generate - A.Use_Value - A.Acc_Value as Next_Save,"
+					 sDef = sDef & "			A.Acc_Yymm"
+					 sDef = sDef & " From"
+					 sDef = sDef & "			tbl_t_eabf A"
+					 sDef = sDef & "			Left Outer Join tbl_m_hadb B"
+					 sDef = sDef & "		On	A.cmpCd = B.cmpCd"
+					 sDef = sDef & "		and	A.Holi_Type = B.Holi_Code"
+					 sDef = sDef & " Where"
+					 sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+					 sDef = sDef & "		and	A.bsYr = '" & bsYr & "'"
+					 sDef = sDef & "		and A.empCd = Case When '" & empCd & "' = '' Then A.empCd Else '" & empCd & "' End "
+					
+					 Set Rs = Dbcon.Execute (sDef)
+					 
+					If Not(Rs.EOF or Rs.BOF) Then
+						While Not Rs.EOF
+					 %>
+					 <tr onmouseout="javascript:this.style.backgroundColor=''" onmouseover="javascript:this.style.backgroundColor='#F5F6EF'" style="cursor:hand" onclick="javascript:Item_Select('<%=Rs("empCd")%>','<%=Rs("Holi_Type")%>','<%=Rs("bsYr")%>');"> 
+						<td class="text-center"><%=Rs("bsYr")%></td>
+						<td class="text-center"><%=Rs("empCd")%></td>
+						<td class="text-center"><%=Rs("nmKrn")%></td>
+						<td class="text-center"><%=Rs("Holi_Name")%></td>
+						<td class="text-center"><%=Rs("Prev_Save")%></td>
+						<td class="text-center"><%=Rs("Generate")%></td>
+						<td class="text-center"><%=Rs("Poss_Value")%></td>
+						<td class="text-center"><%=Rs("prf_Date_From")%></td>
+						<td class="text-center"><%=Rs("prf_Date_To")%></td>
+						<td class="text-center"><%=Rs("Use_Value")%></td>
+						<td class="text-center"><%=Rs("Left_Value")%></td>
+						<td class="text-center"><%=Rs("Acc_Value")%></td>
+						<td class="text-center"><%=Rs("Next_Save")%></td>
+						<td width="34" align="center"><%=Rs("Acc_Yymm")%></td>
+					 </tr>
+					 <%
+							Rs.MoveNext
+						Wend
+
+					End If
+					Set Rs = Nothing
+					 %>
+					 </table>
+				</div>
+					<input type="hidden" name="Holi_Type" value=""><input type="hidden" name="Idx" value="">
+							<div class="list_header mt20">
+								<span class="pull-right">
+									<button type="submit" class="btn btn-default" onclick="<% If Rw_Type = "Y" Then %>javascript:Row_New()<% Else %>#<% End If %>;">신규</button>
+								</span>   
+							</div>
+							<input type='hidden' name='cmpCd' value="<%=cmpCd%>"/>
+				</form>
+
+				</div>
+
+				</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			</div><!--<div class="box-body">-->	
+		</div><!--<div class="box">-->
+	</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>

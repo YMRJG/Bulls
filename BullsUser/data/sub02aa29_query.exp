@@ -1,0 +1,130 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+{
+  "data": [
+<%
+
+empCd=request("empCd")
+fDate=request("fDate")
+tDate=request("tDate")
+'		sDef = ""
+'		'sDef = sDef & " SELECT A.*,ROW_NUMBER() OVER(ORDER BY a.idx asc) AS rownum ,count(*) over() as cnt"
+'		sDef = sDef & " SELECT b.nmKrn,e.scmpNm,A.*,count(*) over() as cnt"
+'		sDef = sDef & " FROM	tbl_t_zesplan A											"
+'		sDef = sDef & " left outer join tbl_m_haad c ON ( A.cmpCd = c.cmpCd AND a.dprCd=c.dprCd )"
+'		sDef = sDef & " left outer join tbl_m_haah e ON ( A.cmpCd = e.cmpCd AND a.scmpCd=e.scmpCd)"
+'		sDef = sDef & " left outer join tbl_t_baab b ON ( A.cmpCd = b.cmpCd AND a.empCd=b.empCd)"
+
+'		sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' and ingGu<>'취소'"
+'		If empCd<>"" then
+'			sDef = sDef & " and isnull(A.empCd,'')='"&empCd&"' "
+'		End if
+'
+'		If fDate<>"" And tDate<>"" then
+'			sDef = sDef & " and isnull(A.samDate,'') between '"&fDate&"' and '"&tDate&"' "
+'		End if
+
+
+sDef=""
+sDef=sDef&" select a.*,isnull(aa.MJSipyn,'') as MJSipyn,isnull(aa.JUNfilename1,'') as filename"
+sDef=sDef&" ,b.nmKrn,e.scmpNm,c.gngHour,c.wrkToday ,count(*) over() as cnt"
+sDef=sDef&" from tbl_t_planbulls a "
+sDef=sDef&" left outer join tbl_t_workbulls aa on a.matchNum=aa.matchNum"
+sDef=sDef&" left outer join tbl_m_haah e on a.cmpCd=e.cmpCd and a.scmpCd=e.scmpCd"
+sDef=sDef&" left outer join tbl_t_baab b ON ( A.cmpCd = b.cmpCd AND a.empCd=b.empCd)"
+sDef=sDef&" left outer join absnAndTrdn c ON ( A.cmpCd = c.cmpCd AND a.empCd=c.empCd AND a.arDate=c.wrkToday)"
+sDef=sDef&" where a.cmpCd='"&session("cmpCd")&"' "
+sDef=sDef&" and a.empCd='"&session("empCd")&"' "
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+If fDate<>"" And tDate<>"" Then
+	sDef = sDef & " And a.arDate between '"&fDate&"' and '"&tDate&"'"
+End if
+
+		'If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+		'response.write sDef
+		'response.end
+		'End If
+
+
+	Set Rs = dbcon.execute(sDef)
+
+	vLoop=1
+MJSipyn=""
+filename=""
+ok1=""
+  if Not Rs.BOF and Not Rs.EOF then
+	  
+	  tcnt = Rs("cnt")
+
+	  Do until (Rs.EOF)
+
+			matchNum=Rs("matchNum")
+
+				MJSipyn=Rs("MJSipyn")
+				filename=Rs("filename")
+				If MJSipyn="" And filename="" Then
+					ok1=""
+				End if
+				If MJSipyn<>"" And filename="" Then
+					ok1="1"
+				End if
+				If MJSipyn="" And filename<>"" Then
+					ok1="2"
+				End if
+				If MJSipyn<>"" And filename<>"" Then
+					ok1="3"
+				End if
+'						<th>방문시간</th>
+'						<th>주차</th>
+'						<th>방문계획일자</th>
+'						<th>팀</th>
+'						<th>매장</th> 
+'						<th>매장명(영문)</th> 
+'						<th>매장주소</th> 
+'						<th>매장연락처</th> 
+'						<th>도매시장</th>
+'						<th>청과시장</th>
+'						<th>청과점포명</th>
+'						<th>작성</th>
+gngHour=Rs("wrkToday") & " " & Rs("gngHour")
+weekCnt="43"
+arDate=Rs("arDate")
+team="1"
+scmpNm=Rs("scmpNm")
+
+			Select Case ok1
+			Case ""
+							btn = "<button class='btn btn-info' onclick='Row_New("&matchNum&")'>보고서작성</button>"
+			Case "1"
+							btn = "<button class='btn btn-warning' onclick='Row_New("&matchNum&")'>보고서작성(사진)</button>"
+			Case "2"
+							btn = "<button class='btn btn-success' onclick='Row_New("&matchNum&")'>보고서작성(정보)</button>"
+			Case "3"
+							btn = "<button class='btn btn-primary' onclick='Row_New("&matchNum&")'>보고서입력완료(수정)</button>"
+			End select
+%>
+		 [
+			"<%=gngHour%>",
+			"<%=weekCnt%>",
+			"<%=arDate%>",
+			"<%=team%>",
+			"<%=scmpNm%>",
+			"<%'=dayCnt%>",
+			"<%'=shapeCd%>",
+			"<%'=albaNm%>",
+			"<%'=dayPay%>",
+			"<%'=albaHp%>",
+			"<%'=albaIdnmb%>",
+			"<%=btn%>"
+		 ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+ok1=""
+		  Rs.MoveNext 
+		  vLoop = vLoop + 1  
+		loop
+		Rs.Close
+		Set Rs = Nothing
+	 End If
+%>
+	 ]
+
+}

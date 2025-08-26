@@ -1,0 +1,254 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<%
+
+Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+Work_State = chkRequest(Request("Work_State"),"x")
+Search_Dept = chkRequest(Request("Search_Dept"),"x")
+
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+%>
+
+<script language="javascript">
+function check_Convert_Yymm(frm) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (frm.Keyword_Date1.value.length == 7) {
+			frm.Keyword_Date2.focus();
+			frm.Keyword_Date2.select();
+		}
+		if (frm.Keyword_Date1.value.length == 4) {
+			frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+		} 
+	}
+
+	return;
+}
+</script>
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>사원명부 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">인사</a></li>
+        <li class="active">인원통계</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--탭-->
+				  <div class="nav-tabs-custom">
+					<ul class="nav nav-tabs">
+					  <li class="active"><a href="aa20.exp">사원명부</a></li>
+					  <li><a href="aa21.exp">인원현황</a></li>
+					  <li><a href="aa22.exp">월별현황</a></li>
+					</ul>
+				  </div>
+<!--탭-->
+<!--검색-->
+				<div class="well">
+				  <form class="form-inline" name="sform" method="post" action="aa20.exp">
+					<div class="form-group">
+					  <label for="Work_State">근무상태별:</label>
+						<% 
+							sDef = ""
+							sDef = sDef & " Select "
+							sDef = sDef & " 		smlCd, smlNm "
+							sDef = sDef & " From "
+							sDef = sDef & " 		tbl_m_hada "
+							sDef = sDef & " Where "
+							sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+							sDef = sDef & " 	and lrgCd = 'Work_State'"
+							
+							Set Rs = Dbcon.Execute (sDef)
+						%>
+						<select name="Work_State" onchange="javascript:sform.submit();"  class="form-control">
+							<option value = "">전체</option>
+						<% 	While Not Rs.EOF %>
+							<option value="<%=Rs("smlCd")%>" <% If Work_State = Rs("smlCd") Then Response.Write "Selected" End If %>><%=Rs("smlNm")%></option>
+						<% 		Rs.MoveNext 
+							wEnd 
+						Set Rs = Nothing	
+						%>
+						</select>
+					</div>
+					<div class="form-group">
+					  <label for="Search_Dept">부서명:</label>
+					<% 
+						sDef = ""
+						sDef = sDef & " Select "
+						sDef = sDef & " 		 dprCd "
+						sDef = sDef & " 		,dprNm "
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_m_haad "
+						sDef = sDef & " Where "
+						sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+						sDef = sDef & "		and Expire_Date = ''"
+						
+						Set Rs = Dbcon.Execute (sDef)
+						%>
+						<select name="Search_Dept" onchange="javascript:sform.submit();" class="form-control"> 
+							<option value=""></option>
+						<% 	While Not Rs.EOF %>
+								<option value="<%=Rs("dprCd")%>" <% If Search_Dept = Rs("dprCd") Then Response.Write "Selected" End If %>><%=Rs("dprNm")%></option>
+						<% 		Rs.MoveNext 
+							wEnd 
+						Set Rs = Nothing	
+						%>	
+				</select>
+					</div>
+					<button type="submit" class="btn bg-navy">조회</button>
+				  </form>
+				</div>
+<!--검색-->
+<!--내용-->
+<% 
+		rDef = ""
+		rDef = rDef & " (Select "
+		rDef = rDef & " 		 A.empCd			,A.nmKrn			,A.idNmb "
+		rDef = rDef & " 		,A.dprNm 		,A.pst_Name		,A.Enter_Date "
+		rDef = rDef & " 		,A.Retire_Date		,A.Address "
+		rDef = rDef & " 		,Case When Substring(A.idNmb,8,1) in (''1'',''3'',''5'') Then ''남''"
+		rDef = rDef & " 		 	  When Substring(A.idNmb,8,1) in (''2'',''4'',''6'') Then ''여''"
+		rDef = rDef & " 		 	  Else '''' End as Gender "
+		rDef = rDef & " From "
+		rDef = rDef & " 		viewbaab A"
+		rDef = rDef & " Where "
+		rDef = rDef & " 		A.cmpCd = ''"& cmpCd &"''"
+	
+		If Not (Search_Dept = "") Then
+			rDef = rDef & "	and	A.dprCd = ''"& Search_Dept &"''"
+		End If
+
+		If Work_State <> "" Then
+			rDef = rDef & "	and	A.Work_State = ''"& Work_State &"''"
+		End If
+
+		rDef = rDef & ") A"
+
+		
+		PageSize = 100000	
+		
+		sDef = ""
+		sDef = sDef & " Exec sp_paging  "	
+		sDef = sDef & "				 'A.*'"					
+		sDef = sDef & "				,'A.empCd'"				
+		sDef = sDef & "				,'"& rDef & "'"			
+		sDef = sDef & "				," & Page 			
+		sDef = sDef & "				," & PageSize			
+		sDef = sDef & "				,1"					
+		sDef = sDef & "				,1"					
+		sDef = sDef & "				,''"					
+		
+		sDef = sDef & "				,'A.empCd'"			
+		sDef = sDef & "				,''"					
+		
+		Set Rs = Dbcon.Execute (sDef)
+		%>	  
+					<form class="form-horizontal" action="list.asp" Method="POST" id="qnaform1" name="qnaform1">
+					<input type="hidden" name="GoToPage" value="<%=intGoToPage%>">
+					<input type="hidden" name="ForumID" value="<%=intForumID%>">
+					<input type="hidden" name="All">
+					<table id="example2"  class="table table-bordered">
+						<colgroup>
+							<col style="width:9%">
+							<col style="width:7%">
+							<col style="width:5%">
+							<col style="width:13%">
+							<col style="width:11%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:9%">
+							<col style="width:28%">
+						</colgroup>
+						<thead>
+							<tr>
+								<th class="well well-sm no-shadow text-center">사원번호</th>
+								<th class="well well-sm no-shadow text-center">성명</th>
+								<th class="well well-sm no-shadow text-center">성별</th>
+								<th class="well well-sm no-shadow text-center">주민번호</th>
+								<th class="well well-sm no-shadow text-center">소속</th>
+								<th class="well well-sm no-shadow text-center">직위</th>
+								<th class="well well-sm no-shadow text-center">입사일자</th>
+								<th class="well well-sm no-shadow text-center">퇴사일자</th>
+								<th class="well well-sm no-shadow text-center">주소</th>
+							</tr>
+						</thead>
+					<tbody>
+						<%
+						If Rs.EOF and Rs.BOF Then
+						%>
+						<tr>
+							<td class="text-center" colspan="9">자료가 없습니다.</td>
+						</tr>
+						<% 
+						Else
+							While Not Rs.EOF
+						%>
+						<tr>
+							<td class="text-center"><%=Rs("empCd")%></td>
+							<td class="text-center"><%=Rs("nmKrn")%></td>
+							<td class="text-center"><%=Rs("Gender")%></td>
+							<td class="text-center"><%=Left(Rs("idNmb"),6)%>-xxxxxxx</td>
+							<td class="text-center"><%=Rs("dprNm")%></td>
+							<td class="text-center"><%=Rs("pst_Name")%></td>
+							<td class="text-center"><%=Rs("Enter_Date")%></td>
+							<td class="text-center"><%=Rs("Retire_Date")%></td>
+							<td class="text-center"><%=Rs("Address")%></td>
+						</tr>
+						<%
+								Rs.MoveNext
+							Wend
+						End If
+					
+						Set Rs = Rs.NextRecordSet
+
+						TotalPage = Rs("PageCount")				
+						
+						Rs.Close
+						Set Rs = Nothing
+
+						%>
+					</tbody>
+					</table>
+					</form>
+<!--내용-->
+			</div><!--box-body-->
+
+	      </div> <!-- /.box -->	
+	    </div><!--col-md-12-->
+	  </div> <!-- /.row -->	
+    </section><!-- class="content"-->
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+<script>
+  $(function () {
+    $('#example1').DataTable()
+    $('#example2').DataTable({
+      'paging'      : true,
+      'lengthChange': false,
+      'searching'   : false,
+      'ordering'    : true,
+      'info'        : true,
+      'autoWidth'   : false
+    })
+  })
+</script>

@@ -1,0 +1,55 @@
+<!--#include virtual="/PayrollInc/dbcon.asp"-->
+<%
+'Response.write "aa" & cmpCd
+'Response.end
+	finishYn = request("finishYn")
+	prvYymm = request("prvYymm")
+	chk=request("chk")
+	'ddd=datediff("d",wrkToday,wrkToday1)
+
+
+
+	wrker = Session("userId")
+	'받아온 항목 배열로 작업
+	'cmpCd = Split(cmpCd,", ")
+	archk = Split(chk,", ")
+	'받아온 항목 배열로 작업
+
+
+	cnt = UBound(archk)
+'Response.write "aa" & cnt
+'Response.end
+	For i = 0 To cnt 
+
+		sDef = ""
+		sDef = sDef & " Update tbl_t_cbaf "
+		sDef = sDef & " Set finishYn = '" & finishYn & "'"
+		sDef = sDef & " ,wrker = '" & wrker & "'"
+		sDef = sDef & " ,wrkTime = '" & Date() & "'"
+		sDef = sDef & " Where cmpCd = '" & session("cmpCd") & "'"
+		sDef = sDef & " And empCd = '" & archk(i) & "'"
+		sDef = sDef & " And prvYymm = '" & prvYymm & "'"
+		'Response.write sDef & "<br>"
+		'Response.end
+		dbcon.execute(sDef)
+
+	Next
+	'Response.write "aa" & request("empCd1")
+	'Response.end
+	'wk=wrkToday 
+
+%>
+<form name="form">
+<input type='hidden' name='prvYymm' value="<%=prvYymm%>"/>
+</form>
+<%
+		Response.write "<script language = 'javascript'>"
+		If finishYn="Y" then
+		Response.write "alert ('급여 마감 하였습니다.');"
+		else
+		Response.write "alert ('마감 취소 하였습니다.');"
+		End if
+		Response.write "form.action='aaF61.kmf';"
+		Response.write "form.submit(); "
+		Response.write "</script>"
+%>

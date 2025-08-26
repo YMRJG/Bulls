@@ -1,0 +1,784 @@
+<%
+idx = chkRequest(Request("idx"),"x")
+'/********************** 검색 변수 **********************/
+Search_nmKrn	= chkRequest(Request("Search_nmKrn"),"x")
+Search_Brackets_ID_No = chkRequest(Request("Search_Brackets_ID_No"),"x")
+Search_bsYymm= chkRequest(Request("Search_bsYymm"),"x")
+Search_fctCd	= chkRequest(Request("Search_fctCd"),"x")
+
+'/-- 현재 페이지번호 
+If Request("Page") = "" Then
+	Page = 1
+Else 
+	Page = chkRequest(Request("Page"),"9")
+End IF
+
+'/================================================================================
+'공통코드 Combo Tag 생성 함수
+'================================================================================/
+
+Function InnerCombo(arg1,arg2,arg3)
+
+        sDef = ""
+        sDef = sDef & " SELECT 	 A.smlCd AS CODE"
+        sDef = sDef & "			,A.smlNm AS NAME"
+        sDef = sDef & "			,A.REF_KEY1 "   '세무(소득구분116)에 소득구분코드로 사용됨
+        sDef = sDef & "			,A.REF_KEY2 " 	'세무(소득구분116)에 세율로 사용됨               
+        sDef = sDef & "	   		,CASE WHEN A.smlCd = '"& arg3 &"' THEN 'Selected' ELSE '' END AS COMBO_METHOD"
+
+		'/** 소득구분의 경우는 소득구분코드 및 세율을 위해서 SELECT 할때 TAG 조합해서 SELECT 한다.
+        sDef = sDef & "			,CASE WHEN A.lrgCd = '116' THEN 'tax_code = ''' + A.REF_KEY1 + '''  security_value=''' + A.REF_KEY2 + '''' ELSE '' END AS SELF_TAG "
+   	    sDef = sDef & " FROM	tbl_m_hada A"
+        sDef = sDef & " WHERE	1 = 1 "
+        sDef = sDef & "			AND cmpCd   = '"& arg1 &"'"
+        sDef = sDef & "			AND lrgCd = '"& arg2 &"'"
+        	
+       	Set Rs1 = Dbcon.Execute(sDef)
+
+		If Not (Rs1.EOF and Rs1.BOF) Then
+
+	       	While Not Rs1.EOF
+				       	
+		       	Response.Write chr(13) & "<option " & Rs1("SELF_TAG") & " value='" & Rs1("CODE") & "' " & Rs1("COMBO_METHOD") & "> " & Rs1("NAME") & "</option>"
+		       	Rs1.MoveNext
+			Wend
+        	
+		End If
+
+       	Rs1.close 
+
+End Function 
+
+'/********************** 메인쿼리 시작 **********************/
+
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			 idx					  as idx "
+sDef = sDef & "			,IsNull(fctCd,'')	  as fctCd "
+sDef = sDef & "			,IsNull(bsYymm,'')     as bsYymm "
+sDef = sDef & "			,IsNull(prvDt,'')    as prvDt "
+sDef = sDef & "			,IsNull(nmKrn,'')        as nmKrn "
+sDef = sDef & "			,Case When IsNull(inoutYn1,'') = '' Then 'A001'  Else inoutYn1 End  as inoutYn1 "
+sDef = sDef & "			,Case When IsNull(inoutYn2,'') = '' Then 'KR' Else inoutYn2 End  as inoutYn2 "
+sDef = sDef & "			,Case When IsNull(inoutYn3,'') = '' Then 'A001'  Else inoutYn3 End  as inoutYn3 "
+sDef = sDef & "			,IsNull(idNmb1,'')     as idNmb1 "
+sDef = sDef & "			,IsNull(idNmb2,'')     as idNmb2 "
+sDef = sDef & "			,IsNull(Regi_No,'')       as Regi_No "
+sDef = sDef & "			,IsNull(Address,'')       as Address "
+sDef = sDef & "			,IsNull(Tax_Code,'')      as Tax_Code "
+sDef = sDef & "			,IsNull(Tax_Section,'')   as Tax_Section "
+sDef = sDef & "			,IsNull(Trade_Person_Section,'')	as Trade_Person_Section "
+sDef = sDef & "			,IsNull(prvTotal,0)    as prvTotal "
+sDef = sDef & "			,IsNull(Req_Amt,0)        as Req_Amt "
+sDef = sDef & "			,IsNull(Req_Rate,0)       as Req_Rate"
+sDef = sDef & "			,IsNull(Income_Total,0)   as Income_Total "
+sDef = sDef & "			,IsNull(Tax_Rate,0)       as Tax_Rate "
+sDef = sDef & "			,IsNull(Deci_Income,0)    as Deci_Income "
+sDef = sDef & "			,IsNull(Deci_Jumin,0)     as Deci_Jumin "
+sDef = sDef & "			,IsNull(Deci_Law,0)       as Deci_Law "
+sDef = sDef & "			,IsNull(Deci_Afdc,0)      as Deci_Afdc "
+sDef = sDef & " From "
+sDef = sDef & " 		tbl_t_ccbb "
+sDef = sDef & " Where"
+sDef = sDef & " 		cmpCd = '"& cmpCd &"'"
+sDef = sDef & " 	And idx = '"& idx &"'"
+
+Set Rs = Dbcon.Execute (sDef)
+
+IF Not (Rs.EOF and Rs.BOF) Then
+		Process		 = "Update"
+		idx			 = Rs("idx")
+		fctCd     = Rs("fctCd")
+		prvDt_Y = Mid(Rs("prvDt"),1,4)
+		prvDt_M = Mid(Rs("prvDt"),6,2)
+		prvDt_D = Mid(Rs("prvDt"),9,2)
+		bsYymm_Y	 = Mid(Rs("bsYymm"),1,4)
+		bsYymm_M	 = Mid(Rs("bsYymm"),6,2)
+		nmKrn       = Rs("nmKrn")       
+		inoutYn1 = Rs("inoutYn1")
+		inoutYn2 = Rs("inoutYn2")
+		inoutYn3 = Rs("inoutYn3")
+		idNmb1    = Rs("idNmb1")
+		idNmb2    = Rs("idNmb2")
+		Address      = Rs("Address")
+		Tax_Code     = Rs("Tax_Code")
+		Tax_Section	 = Rs("Tax_Section")
+		Trade_Person_Section = Rs("Trade_Person_Section")
+		Regi_No		 = Rs("Regi_No")		
+		
+		prvTotal  = Convert_FormatNumber(Rs("prvTotal"))
+		Req_Amt      = Convert_FormatNumber(Rs("Req_Amt"))
+		Req_Rate     = Convert_FormatNumber(Rs("Req_Rate"))		
+		Income_Total = Convert_FormatNumber(Rs("Income_Total"))
+		Tax_Rate     = Convert_FormatNumber(Rs("Tax_Rate"))
+		Deci_Income  = Convert_FormatNumber(Rs("Deci_Income"))
+		Deci_Jumin   = Convert_FormatNumber(Rs("Deci_Jumin"))
+		Deci_Law	 = Convert_FormatNumber(Rs("Deci_Law"))
+		Deci_Afdc    = Convert_FormatNumber(Rs("Deci_Afdc"))
+Else
+		Process		 = "Insert"
+		idx			 = ""
+		fctCd     = ""
+		prvDt_Y = ""
+		prvDt_M = ""
+		prvDt_D = ""
+		bsYymm_Y	 = ""
+		bsYymm_M	 = ""
+		nmKrn       = ""
+		inoutYn1 = "A001"
+		inoutYn2 = "KR"
+		inoutYn3 = "A001"
+		idNmb1    = ""
+		idNmb2    = ""
+		Address      = ""
+		Tax_Code     = ""
+		Tax_Section	 = ""
+		Trade_Person_Section = "A200"
+		Regi_No		 = ""		
+		prvTotal  = ""
+		Req_Amt      = ""
+		Req_Rate     = ""
+		Income_Total = ""
+		Tax_Rate     = "20"
+		Deci_Income  = ""
+		Deci_Jumin   = ""
+		Deci_Law	 = ""
+		Deci_Afdc    = ""		
+End If
+
+%>
+<script language="javascript">
+// 상실코드 레이어 스크립트 
+<!--
+// 구형 브라우저 에러 방지
+if (!document.layers && !document.all) {
+                event = "nope"
+}
+
+function doTooltip(evt,tipbox) {
+
+	// 레이어 객체 체크
+	// Netscape 4+
+	if (document.layers) {
+      	document.Taxtooltip.visibility = "show"
+      	if (document.Taxtooltip.visibility == "show"){
+      		document.Taxptooltip.visibility = "hide";
+		}
+	}
+	// IE 4+        
+	if (document.all) {
+      	document.all.Taxtooltip.style.visibility = "visible"
+      	if (document.all.Taxtooltip.visibility == "visible"){
+      		document.all.Taxtooltip.visibility = "hidden";
+		}
+	}
+	document.all.tipbox.value = tipbox;
+}
+
+function hideTip() {
+		if (document.layers) {
+			document.Taxtooltip.visibility = "hide"  
+		}
+
+		if (document.all) {
+			document.all.Taxtooltip.style.visibility = "hidden"  
+		}
+
+}
+//-->
+// 업종코드 입력
+function Code(c_Num,c_Section,c_Rate){
+	var txtcode = document.all.tipbox.value;
+
+	document.sform.Tax_Code.value = c_Num;
+	document.sform.Tax_Section.value = c_Section;	
+	document.sform.Tax_Rate.value = c_Rate;
+	
+	if (document.sform.inoutYn1.value == "A001" &&  c_Num == "61"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "71"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "72"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "73"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "74"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "75"){
+		document.sform.Req_Rate.checked = true;
+	} else if (document.sform.inoutYn1.value == "A001" &&  c_Num == "76"){
+		document.sform.Req_Rate.checked = true;
+	}else{
+		document.sform.Req_Rate.checked = false;
+	}	
+
+	
+	if ((document.sform.inoutYn1.value == "A001" &&  c_Num == "61")||(document.sform.inoutYn1.value == "A001" &&  c_Num == "60")){
+		document.sform.Req_Amt.readOnly = true;
+	}		
+	else{
+		document.sform.Req_Amt.readOnly = false;
+	}		
+	
+	Caculation(document.sform,'1');	
+	
+	hideTip();
+}
+
+
+//등록
+function SendIt(Getform){
+
+	Getform.inoutYn2.value = Getform.inoutYn2.value.toUpperCase();
+
+	if (Getform.Trade_Person_Section.value == ""){
+		alert("법인/개인구분은 필수사항입니다.");
+		Getform.Trade_Person_Section.focus();
+		return;
+	}
+	
+	if (Space_Del(Getform.Tax_Section.value).length == 0 || Space_Del(Getform.Tax_Code.value).length ==0){
+		alert("소득구분은 필수사항입니다.")
+		Getform.Tax_Code.focus();
+		return;
+	}
+
+	if (Getform.nmKrn.value ==""){
+		alert("성명을 입력해주시기 바랍니다.");
+		Getform.nmKrn.focus();
+		return;		
+	}
+	
+	
+	if (Getform.Trade_Person_Section.value == "A100" && Space_Del(Getform.Regi_No.value).length==0){
+		alert("사업자 번호는 필수사항입니다.");
+		Getform.Regi_No.focus();
+		return;
+	}
+
+	if (Getform.Trade_Person_Section.value == "A200" && Space_Del(Getform.idNmb1.value).length==0){
+		alert("주민번호를 입력해주시기 바랍니다.");
+		Getform.idNmb1.focus();
+		return;		
+	}
+	
+	if (Getform.Trade_Person_Section.value == "A200" && Space_Del(Getform.idNmb2.value).length==0){
+		alert("주민번호를 입력해주시기 바랍니다.");
+		Getform.idNmb2.focus();
+		return;		
+	}
+
+	if (Getform.inoutYn1.value == "A002" && Space_Del(Getform.inoutYn2.value).length == 0 ){
+		alert("거주지국 코드는 필수입력사항입니다.\n\n거주자 : KR ,비거주자는 국제표준화기구(ISO)의 홈페이지 참조(www.iso.ch)  ");
+		return;
+	}
+	
+	if ((Getform.inoutYn1.value == "A001" && Space_Del(Getform.inoutYn2.value) != "KR" )||(Getform.inoutYn1.value == "A002" && Space_Del(Getform.inoutYn2.value) == "KR" )){
+		alert("올바른 거주지국 코드를 입력해주세요");
+		Getform.inoutYn2.focus();
+		return;
+	}
+
+//	if ((Getform.inoutYn1.value == "A001")&&(Getform.Tax_Code.value != "60")){
+//		alert("거주자는 기타소득(소득구분 60)만 신고 가능합니다. ");
+//		Getform.inoutYn2.focus();
+//		return;
+//	}
+	
+	if ((Getform.inoutYn1.value == "A002")&&(Getform.Tax_Code.value == "60")){
+		alert("비거주자는 기타소득(소득구분 60)을 신고 할 수 없습니다. ");
+		Getform.inoutYn2.focus();
+		return;
+	} 
+
+
+	if (Getform.Trade_Person_Section.value == "A200" && Getform.inoutYn3.value == "A001"){
+		//  주민번호 오류 체크 / 내국인
+		if (JuminID_Check(Getform.idNmb1.value,Getform.idNmb2.value) == false){
+			alert("올바른 주민번호를 입력해주세요");
+			Getform.idNmb1.focus();
+			return;	
+		}
+		//----------------------------------------
+	}
+
+	if (Getform.prvDt_Y.value =="" || Space_Del(Getform.prvDt_Y.value).length == 0){
+		alert("지급일자를 올바르게 입력해주시기 바랍니다.");
+		Getform.prvDt_Y.focus();
+		return;		
+	}
+
+	if (Getform.prvDt_M.value =="" || Space_Del(Getform.prvDt_M.value).length == 0 || Getform.prvDt_M.value > 12){
+		alert("지급일자를 올바르게 입력해주시기 바랍니다.");
+		Getform.prvDt_M.focus();
+		return;		
+	}	
+
+	if (Getform.prvDt_D.value =="" || Space_Del(Getform.prvDt_D.value).length == 0 || Getform.prvDt_D.value > 31){
+		alert("지급일자를 올바르게 입력해주시기 바랍니다.");
+		Getform.prvDt_D.focus();
+		return;		
+	}
+
+	if (Getform.bsYymm_Y.value =="" || Space_Del(Getform.bsYymm_Y.value).length == 0){
+		alert("귀속년월을 올바르게 입력해주시기 바랍니다.");
+		Getform.bsYymm_Y.focus();
+		return;		
+	}
+	
+	if (Getform.bsYymm_M.value =="" || Space_Del(Getform.bsYymm_M.value).length == 0 || Getform.bsYymm_M.value > 12){
+		alert("귀속년월을 올바르게 입력해주시기 바랍니다.");
+		Getform.bsYymm_M.focus();
+		return;		
+	}
+	
+	if (Space_Del(Getform.prvTotal.value).length ==0 || StrToNum(Getform.prvTotal.value) == 0){
+		alert("지급총액은 필수사항입니다.")
+		Getform.prvTotal.focus();
+		return;
+	}
+	
+	if (Getform.Req_Rate.checked == true){
+		Getform.Req_Rate.value = "80";
+	} else {
+		Getform.Req_Rate.value = "<%=Req_Rate%>";
+	}
+
+	sform.action = "aa24_ok.kmf?Search_idNmb1=<%=Search_idNmb1%>&Search_idNmb2=<%=Search_idNmb2%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=Search_fctCd%>&Search_nmKrn=<%=Search_nmKrn%>";
+	sform.submit();
+}
+
+//소액부징수 
+function Tax_Non_Collect(Income_Total,Tax_Rate,inoutYn1,Trade_Person_Section){
+	
+	if (Income_Total <= 50000 ){
+	
+		if ((inoutYn1 == "A001") &&  (Trade_Person_Section == "A200")) {	
+	
+			//Tax_Rate = "0" ; 
+
+		} else {
+	
+			Tax_Rate = Tax_Rate;		
+		}		
+		
+	} else {
+		Tax_Rate = Tax_Rate;
+	}	
+	
+	return Tax_Rate;
+}
+
+
+
+//자동계산
+function Caculation(Getform,Gubun){
+	var Income, Jumin ;
+	var Tax_Rate = new Number(StrToNum(Getform.Tax_Rate.value));
+	var prvTotal = new Number(StrToNum(Getform.prvTotal.value));
+	var Income_Total = new Number(StrToNum(Getform.Income_Total.value));
+	var Deci_Income ;
+	var Deci_Jumin= new Number(StrToNum(Getform.Deci_Jumin.value));	
+	var Req_Amt = new Number(StrToNum(Getform.Req_Amt.value));
+	
+	var inoutYn1 = Getform.inoutYn1.value;
+	var Trade_Person_Section = Getform.Trade_Person_Section.value;	
+
+	var prvTotal_str = new String(prvTotal);
+	Getform.prvTotal.value = Convert_float(prvTotal_str);
+
+	if (Getform.Trade_Person_Section.value =="A100"){
+		Deci_Income = new Number(StrToNum(Getform.Deci_Law.value));
+	} else {
+		Deci_Income = new Number(StrToNum(Getform.Deci_Income.value));
+	}
+
+	if (Gubun=='1'){
+
+		if (prvTotal >= 0){
+
+			if (Getform.Req_Rate.checked == true){
+				// 필요경비 적용율 80%
+				Req_Amt = Math.floor((prvTotal*Getform.Req_Rate.value)/1000)*10;
+				
+			} else {
+				Req_Amt = 0
+			}
+
+			Income_Total = prvTotal - Req_Amt;
+			Tax_Rate = Tax_Non_Collect(Income_Total,Tax_Rate,inoutYn1,Trade_Person_Section);
+			
+			Income =  Math.floor(Income_Total*(Tax_Rate/1000))*10;
+			Jumin = Math.floor(Income/100)*10;
+		}
+		
+	} else if (Gubun=='2'){
+
+		if (prvTotal >= 0 && Req_Amt >= 0){
+			Income_Total = prvTotal - Req_Amt;
+		
+
+			Tax_Rate = Tax_Non_Collect(Income_Total,Tax_Rate,inoutYn1,Trade_Person_Section);
+
+			Income =  Math.floor(Income_Total*(Tax_Rate/1000))*10;
+			Jumin = Math.floor(Income/100)*10;
+
+		}
+		
+	} else if(Gubun=='3'){
+			if (event.srcElement.name != "Tax_Rate") {
+				Tax_Rate = Tax_Non_Collect(Income_Total,Tax_Rate,inoutYn1,Trade_Person_Section);
+			}
+
+			Income =  Math.floor(Income_Total*(Tax_Rate/1000))*10;
+			Jumin = Math.floor(Income/100)*10;
+			
+
+	} else if(Gubun=='4'){
+		Income =  Deci_Income;
+		if ( Deci_Jumin >= 0){
+			Jumin = Math.floor(Deci_Income/100)*10;
+		}
+	}
+	
+	if ((inoutYn1 == "A001") && (Trade_Person_Section == "A200")) {	
+		if (Income_Total <= 50000 ){
+			Income = 0 ; 
+			Jumin = 0;
+			Tax_Rate = 20;
+		}
+	}
+
+	var Income_Total_str = new String(Income_Total);
+	var Req_Amt_str = new String(Req_Amt);
+	var Income_str = new String(Income);
+	var Jumin_str = new String(Jumin);
+
+	Getform.Tax_Rate.value = Tax_Rate;
+	Getform.Income_Total.value = Convert_float(Income_Total_str);
+	Getform.Req_Amt.value =  Convert_float(Req_Amt_str);
+
+	if (Getform.Trade_Person_Section.value =="A100"){
+		// 법인 : 법인세, 주민세
+		Getform.Deci_Law.value = Convert_float(Income_str);
+		if (Getform.inoutYn1.value !="A001"){
+			//내국법인의 경우 주민세 없음 
+			Getform.Deci_Jumin.value = Convert_float(Jumin_str);
+		} else {
+			Getform.Deci_Jumin.value = "0";
+		}
+		Getform.Deci_Income.value = "0";
+		Getform.Deci_Afdc.value = "0";
+	} else {
+		// 개인 : 소득세, 주민세
+		Getform.Deci_Income.value =  Convert_float(Income_str);
+		Getform.Deci_Jumin.value =  Convert_float(Jumin_str);
+		Getform.Deci_Law.value = "0";
+		Getform.Deci_Afdc.value = "0";
+	}
+
+}
+
+function DelIt(){
+	if (confirm("삭제하시겠습니까?")==true){
+		document.sform.Process.value = "Delete";
+		document.sform.submit();
+	}
+	return;
+}
+
+
+function inoutYn(){
+
+	if (document.sform.inoutYn1.value == "A001"){
+			document.sform.inoutYn2.value = "KR"
+	} else {
+			document.sform.inoutYn2.value = "" 
+	}
+	
+	Tax_Change();	
+	
+}
+
+function Trade_Change(frm){
+	if (frm.Trade_Person_Section.value == "A100") {
+		//법인일때
+		document.getElementById("Jumin_Div").style.display = "none";
+		document.getElementById("Regi_Div").style.display = "";
+		frm.idNmb1.disabled = true;
+		frm.idNmb2.disabled = true;
+		frm.Regi_No.disabled = false;
+	} else if (frm.Trade_Person_Section.value == "A200"){
+		//개인일때
+		document.getElementById("Jumin_Div").style.display = "";
+		document.getElementById("Regi_Div").style.display = "none";
+		frm.Regi_No.disabled = true;
+		frm.idNmb1.disabled = false;
+		frm.idNmb2.disabled = false;
+	} else {
+		document.getElementById("Jumin_Div").style.display = "none";
+		document.getElementById("Regi_Div").style.display = "none";
+		frm.Regi_No.disabled = true;
+		frm.idNmb1.disabled = true;
+		frm.idNmb2.disabled = true;	
+	}
+	
+	Tax_Change();	
+}
+
+function Tax_Change(){
+
+	document.iform_code.tform.inoutYn1.value = document.sform.inoutYn1.value;
+	document.iform_code.tform.inoutYn3.value = document.sform.inoutYn3.value;
+	document.iform_code.tform.Trade_Person_Section.value = document.sform.Trade_Person_Section.value;
+	document.iform_code.tform.Tax_Code.value ="<%=Tax_Code%>";
+	document.iform_code.tform.Tax_Section.value ="<%=Tax_Section%>";
+
+	if (event.srcElement != null){
+		document.sform.Deci_Income.value = "";
+		document.sform.Deci_Law.value = "";
+		document.sform.Deci_Jumin.value = "";
+		document.sform.Deci_Afdc.value = "";
+		
+		if (document.sform.Trade_Person_Section.value == ""){
+			document.sform.Trade_Person_Section.focus();
+			hideTip();
+			alert("법인/개인구분을 선택해주십시오");
+			return;
+		} else if (document.sform.Trade_Person_Section.value == "A100" && document.sform.inoutYn1.value =="A001") {
+			document.sform.Tax_Code.value = "";
+			event.srcElement.focus();
+			hideTip();
+			alert("내국법인(거주-법인)의 소득은 등록하실 수 없습니다.");
+			return;
+		} else {
+			doTooltip(event,1);
+		}
+	} 
+	
+	document.iform_code.tform.submit();
+}
+
+function Field_ReadOnly(){
+
+	if ((document.sform.inoutYn1.value == "A001" && document.sform.Tax_Code.value == "60")||(document.sform.inoutYn1.value == "A001" && document.sform.Tax_Code.value == "61")){
+		document.sform.Req_Amt.readOnly = true;
+	}		
+	else{
+		document.sform.Req_Amt.readOnly = false;
+	}
+}	
+</script>
+
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>기타소득 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">세무</a></li>
+        <li class="active">기타소득</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa21.kmf">원천세</a></span></li>
+					<li class=""><span><a class="tab" href="aa22.kmf">지방소득세</a></span></li>
+					<li class=""><span><a class="tab" href="aa23.kmf">사업소세</a></span></li>
+					<li class="current"><span><a class="tab" href="aa24.kmf">기타소득</a></span></li>
+					<li class=""><span><a class="tab" href="aa25.kmf">사업소득</a></span></li>
+					<li class=""><span><a class="tab" href="aa28.kmf">이자배당소득</a></span></li>
+				</ul>  
+				</div>	
+		      <!-- /.box-header -->
+				<input Type = "hidden" name = "tipbox" value = "">
+				<DIV ID="Taxtooltip" STYLE="position:absolute; visibility:hidden; z-index:100; left:232px; top:262px; width:154;">
+					<table border=0 cellpadding=0 cellspacing=0 height="75" width="154" style="border-collapse: collapse; border: 1px solid #D5D4CE" bgcolor="#FFFFFF" bordercolor="#64598e">
+						<tr>
+							<td height="10" width="233" align="center" bgcolor="#F4F1E0" class=font8><font color="#AA4F04"><b>&nbsp;소득구분코드</b></font></td>
+							<td height="10" width="52" align="center" bgcolor="#F4F1E0"><a href="javascript:hideTip('Np');">
+								<img src="../image/zipcode_close.gif" border="0" width="49" height="11"></a></td>
+						</tr>
+						<tr>
+							<td width="285" style="padding-left:5;font-size:8pt;" colspan="2">
+								<DIV ID="Tax_Code_Change"></DIV>	
+							</td>
+						</table>
+				</DIV>
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<h2 class="page-header">*기타소득</h2>	
+					<form name="sform" action="aa24_ok.kmf" method="post">
+					<input Type="hidden" name="Process" value="<%=Process%>">
+					<input Type="hidden" name="idx" value="<%=idx%>">
+					<input Type="hidden" name="Page" value="<%=Page%>">
+
+					<input Type="hidden" name="Tax_Section" value="<%=Tax_Section%>">
+						<div class="left_list mt20">
+							<table>
+								<tr > 
+									<td rowspan='6'>소득자</td>
+								</tr>
+								<tr> 
+									<td>신고구분(사업장)</td>
+									<td> &nbsp;<Select	name="fctCd" style="width:202;height:202">
+													<%
+													  sDef = ""
+													  sDef = sDef & " Select "
+													  sDef = sDef & "			fctCd	,fctNm"
+													 sDef = sDef & " From "
+													sDef = sDef & "			tbl_m_haac"
+													  sDef = sDef & " Where "
+													  sDef = sDef & "			cmpCd = '"& cmpCd &"'"
+											
+													Set Rs1 = Dbcon.Execute(sDef)
+													%>
+														<Option Selected Value = "">전체</option>
+													<%
+													While Not Rs1.EOF
+													%>
+														<Option value="<%=Rs1("fctCd")%>" <% If fctCd = Rs1("fctCd") Then Response.Write "Selected" %>><%=Rs1("fctNm")%></option>
+													<%
+													Rs1.MoveNext
+													Wend
+											
+													Set Rs1= Nothing
+													%>
+													</Select></td>
+									<td> 
+									법인/개인구분</td>
+									<td>  
+											&nbsp;<select name="Trade_Person_Section" onchange="javascript:Trade_Change(this.form);">
+											<option Selected Value = "">선택</option>
+											<% Call InnerCombo("PUBC","115",Trade_Person_Section) %>
+										</select></td>
+								</tr>
+								<tr> 
+									<td>성명</td>
+									<td> &nbsp;<input size="30" maxLength="30" class='input_s' name="nmKrn" value="<%=nmKrn%>"></td>
+									<td rowspan='2'> 주민번호(사업자번호)</td>
+									<td rowspan='2'> 
+									<div id="Jumin_Div" <%If Trade_Person_Section="A100" Then Response.write "style='display:none'" End if%>><input size="6" maxLength="6" class='input_s_30' name="idNmb1" value="<%=idNmb1%>" onkeyup="return checkidNmb(document.sform);"> 
+										 -<input size="7" maxLength="7" class='input_s_30' name="idNmb2" value="<%=idNmb2%>"  onkeyup="return CheckNext(idNmb2,Address,7);"></div>
+										 <div id="Regi_Div" <%If Trade_Person_Section="A200" Then Response.write "style='display:none'" End if%>>&nbsp;<input size="16" maxLength="20" class='input_s' name="Regi_No" value="<%=Regi_No%>"></div>
+							</td>
+								</tr>
+								<tr> 
+									<td>주소</td>
+									<td> &nbsp;<input size="60" class='input_s' name="Address" value="<%=Address%>">　</td>
+								</tr>
+								<tr> 
+									<td>
+										 거주구분</td>
+									<td> &nbsp;   
+											<select name="inoutYn1" onchange="javascript:inoutYn();">
+											  <option value="A001" <% If inoutYn1 = "A001" Then Response.Write "Selected" End If %>>거주</option>
+											  <option value="A002" <% If inoutYn1 = "A002" Then Response.Write "Selected" End If %>>비거주</option> 
+											</select>&nbsp; 거주지국 코드 <input size="2" maxLength = "2" class='input_s_10' name="inoutYn2" value="<%=inoutYn2%>"  onkeyup="javascript:this.value=this.value.toUpperCase();"></td>
+									<td> 내외국인</td>
+									<td>   
+											<select name="inoutYn3" style="z-index:200">
+											  <option value="A001" <% If inoutYn3 = "A001" Then Response.Write "Selected" End If %>>내국인</option>
+											  <option value="A002" <% If inoutYn3 = "A002" Then Response.Write "Selected" End If %>>외국인</option> 
+											</select>
+									</td>
+								</tr>
+								<tr> 
+									<td>
+									소득구분</td>
+									<td> &nbsp;<input size="5" maxLength="7" class='input_s' name="Tax_Code" value="<%=Tax_Code%>" onfocus = "javascript:Tax_Change();" onpropertychange = "javascript:Caculation(document.sform,'1');" readonly ></td>
+									<td> 　</td>
+									<td>   
+											　</td>
+								</tr>
+							</table></div><br>
+							<div class="left_list mt20">
+							<table>
+								<tr> 
+									<td colspan="14"></td>
+								</tr>
+								<tr> 
+									<td rowspan="3">
+										 징<br>
+										 수<br>
+										 내<br>
+										 역</td>
+									<td colspan="3">지급일자</td>
+									<td colspan="2"> 
+										 소득귀속</td>
+									<td rowspan="2"> 지급총액　</td>
+									<td rowspan="2"> 필요경비<input Type="hidden" style="width:15; height:20" onclick="Caculation(document.sform,'1');" name ="Req_Rate" value= "80" <% If Req_Rate = "80" Then Response.Write "checked" End If %> ></td>
+									<td rowspan="2"> 
+										 소득금액</td>
+									<td rowspan="2"> 세율　</td>
+									<td colspan="4"> 원천징수세액</td>
+								</tr>
+								<tr align="left"> 
+									<td>연	</td>
+									<td >월	</td>
+									<td >일	</td>
+									<td >연	</td>
+									<td>월	</td>
+									<td>소득세</td>
+									<td>법인세</td>
+									<td >
+									지방<br>
+									소득세</td>
+									<td >농특세</td>
+								</tr>
+								<tr align="left"> 
+									<td> <input size="4" maxLength="4" class=input_s name="prvDt_Y" value="<%=prvDt_Y%>" onkeyup="return CheckNext(prvDt_Y,prvDt_M,4);"></td>
+									<td> <input size="2" maxLength="2" class=input_s name="prvDt_M" value="<%=prvDt_M%>" onkeyup="return CheckNext(prvDt_M,prvDt_D,2);"></td>
+									<td> <input size="2" maxLength="2" class=input_s name="prvDt_D" value="<%=prvDt_D%>" onkeyup="return CheckNext(prvDt_D,bsYymm_Y,2);"></td>
+									<td> <input size="4" maxLength="4" class=input_s name="bsYymm_Y" value="<%=bsYymm_Y%>" onkeyup="return CheckNext(bsYymm_Y,bsYymm_M,4);"></td>
+									<td> <input size="2" maxLength="2" class=input_s name="bsYymm_M" value="<%=bsYymm_M%>" onkeyup="return CheckNext(bsYymm_M,prvTotal,2);"></td>
+									<td> <input size="10" maxLength="12" class=input_s name="prvTotal" value="<%=prvTotal%>" onblur="javascript:Caculation(document.sform,'1');" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> <input size="12" maxLength="12" class=input_s name="Req_Amt" value="<%=Req_Amt%>"  onblur="javascript:Caculation(document.sform,'2');" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> <input size="10" maxLength="12" class=input_s name="Income_Total" value="<%=Income_Total%>" onblur="javascript:Caculation(document.sform,'3');" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> 
+										 <input size="2"  maxLength="2" class=input_s name="Tax_Rate" value="<%=Tax_Rate%>" onblur="javascript:Caculation(document.sform,'3');"></td>
+									<td> 
+										 <input size="8" maxLength="12" class=input_s name="Deci_Income" value="<%=Deci_Income%>" onblur="javascript:Caculation(document.sform,'4');" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> 
+										 <input size="8" maxLength="12" class=input_s name="Deci_Law" value="<%=Deci_Law%>" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> 
+										 <input size="8" maxLength="12" class=input_s name="Deci_Jumin" value="<%=Deci_Jumin%>" Onkeyup="javascript:Convert_Num(this);"></td>
+									<td> 
+										 <input size="8" maxLength="12" class=input_s name="Deci_Afdc" value="<%=Deci_Afdc%>" Onkeyup="javascript:Convert_Num(this);"></td>
+								</tr>
+							</table>
+							</div>
+							<br>2021-02-19
+							<span class="pull-right">
+							
+							<% If Process="Insert" Then %>
+								<button type="button" class="btn btn-success onclick="javascript:SendIt(document.sform);"> 저장</button>&nbsp; 
+							<% Else %>
+								<button type="button" class="btn btn-success onclick="javascript:SendIt(document.sform);"> 수정</button>&nbsp; 
+								<button type="button" class="btn btn-danger" onclick="javascript:DelIt(document.sform);"> 삭제</button>
+							<% End If %>
+								<button type="button" class="btn btn-info" onclick="location.href='aa24.kmf?Search_Brackets_ID_No=<%=Search_Brackets_ID_No%>&Search_bsYymm=<%=Search_bsYymm%>&Search_fctCd=<%=Search_fctCd%>&Search_nmKrn=<%=Search_nmKrn%>&Page=<%=Page%>'"> 리스트</button>
+							</span> 
+					</form>
+					<!--*********************************************** 소득구분 Display ***********************************************-->
+					<iframe id="iform_code" name="iform_code" src="aa24_select_change.kmf" width="0" height="0"></iframe>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+
+</div>

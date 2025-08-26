@@ -1,0 +1,210 @@
+<!--#include virtual="/uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/sysPubFunction.html"-->
+<!--#include virtual="/include/fctCommon.html"-->
+<!--#include virtual="/include/lgCommon.html" -->
+<%
+
+'Session.CodePage = 65001
+'Response.Charset = "utf-8"
+'Response.kmfires = 0 
+'Response.Buffer = true
+
+	Const MAX_SIZE = 10240     
+   
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.Codepage = 65001
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	Path1 = SERVER.MapPath("\upload\")
+
+	cmpCd = UploadForm("cmpCd")(1)
+	cmpNm = UploadForm("cmpNm")(1)
+	Regi_No = UploadForm("Regi_No")(1)
+	Boss_Name = UploadForm("Boss_Name")(1)
+	bsnCnd = UploadForm("bsnCnd")(1)
+	sct = UploadForm("sct")(1)
+	evn = UploadForm("evn")(1)
+	Build_Day = UploadForm("Build_Day")
+	Com_Tel = UploadForm("Com_Tel")(1)
+	artPrsNmb = UploadForm("artPrsNmb")(1)
+	pstCd = UploadForm("pstCd")(1)
+	Boss_Addr = UploadForm("Boss_Addr")(1)
+	bossIdNmb = UploadForm("boss_idNmb1")(1) & UploadForm("boss_idNmb2")(1)
+	user_Nm = UploadForm("user_Nm")(1)
+	User_Email = UploadForm("User_Email")(1)
+	User_Tel = UploadForm("User_Tel")(1)
+	Start_Day = UploadForm("Start_Day")(1)
+	Boss_Tel = UploadForm("Boss_Tel")(1)
+	Pay_Use = UploadForm("Pay_Use")(1)
+	bossPstCd = UploadForm("bossPstCd")(1)
+	Address = UploadForm("Address")(1)
+	Print_FNum = UploadForm("Print_FNum")(1)
+	prvDt = UploadForm("prvDt")(1)
+	YearResult_Open = UploadForm("YearResult_Open")(1)
+	Informality_Pay_Yn = UploadForm("Informality_Pay_Yn")(1)
+	YearAcc_Fin = UploadForm("YearAcc_Fin")(1)
+	Submit_Dept = UploadForm("Submit_Dept")(1)
+	Submit_Term = UploadForm("Submit_Term")(1)
+	Check_Term = UploadForm("Check_Term")(1)
+	Result_Open = UploadForm("Result_Open")(1)
+	Feedback = UploadForm("Feedback")(1)
+	Last_Final = UploadForm("Last_Final")(1)
+	taxYn = UploadForm("taxYn")(1)
+	Display_Yymm = UploadForm("Display_Yymm")(1)
+	Sms_Type = UploadForm("Sms_Type")(1)
+	Pw_Alert = UploadForm("Pw_Alert")(1)
+	charge_Nm = UploadForm("charge_Nm")(1)
+	charge_Dpr_Nm = UploadForm("charge_Dpr_Nm")(1)
+	Charge_Tel = UploadForm("Charge_Tel")(1)
+
+
+
+	cmpNm_Eng = UploadForm("com_Nm_Eng")(1)
+	Com_Addr_Eng = UploadForm("Com_Addr_Eng")(1)
+	boss_Nm_Eng = UploadForm("boss_Nm_Eng")(1)
+
+	pblCvlSrvOtp = UploadForm("pblCvlSrvOtp")(1)
+
+	YEAR_Payshow_OPEN_DATE = UploadForm("YEAR_Payshow_OPEN_DATE")
+	Submit_Term = UploadForm("Submit_Term")(1)
+	Check_Term = UploadForm("Check_Term")(1)
+	YearAcc_Open_Year = UploadForm("YearAcc_Open_Year")
+	FeedBack = UploadForm("FeedBack")
+	Result_Open = UploadForm("Result_Open")(1)
+	YearEdit_OpenDate = UploadForm("YearEdit_OpenDate")
+	group_main = UploadForm("group_main")(1)
+	If group_main="on" Then
+	group_main="Y"
+	End if
+	group_code = UploadForm("group_code")
+	cmnCdYn = UploadForm("cmnCdYn")(1)
+	cmpGngHour = UploadForm("cmpGngHour")(1)
+	cmpQtngHour = UploadForm("cmpQtngHour")(1)
+	flcNhi = UploadForm("flcNhi")(1)
+	yearIwolRule = UploadForm("yearIwolRule")(1)
+
+
+
+	sDef = " Exec sp_tblmhaab "
+	sDef = sDef & " 		'" & cmpCd & "',"
+	sDef = sDef & " 		'" & cmpNm & "',"
+	sDef = sDef & " 		'" & Regi_No & "',"
+	sDef = sDef & " 		'" & Build_Day & "',"
+	sDef = sDef & " 		'" & artPrsNmb & "',"
+	sDef = sDef & " 		'" & Boss_Name & "',"
+	sDef = sDef & " 		'" & bsnCnd & "',"
+	sDef = sDef & " 		'" & sct & "',"
+	sDef = sDef & " 		'" & evn & "',"
+	sDef = sDef & " 		'" & Com_Tel & "',"
+	sDef = sDef & " 		'" & Boss_Addr & "',"
+	sDef = sDef & " 		'" & bossIdNmb & "',"
+	sDef = sDef & " 		'" & pstCd & "',"
+	sDef = sDef & " 		'" & user_Nm & "',"
+	sDef = sDef & " 		'" & User_Tel & "',"
+	sDef = sDef & " 		'" & User_Email & "',"
+	sDef = sDef & " 		'" & Start_Day & "',"
+	sDef = sDef & " 		'" & Boss_Tel & "',"
+	sDef = sDef & " 		'" & Pay_Use & "',"
+	sDef = sDef & " 		'" & bossPstCd & "',"
+	sDef = sDef & " 		'" & Address & "',"
+	sDef = sDef & " 		'" & Print_Fnum & "',"
+	sDef = sDef & " 		'" & prvDt & "',"
+	sDef = sDef & " 		'" & Informality_Pay_Yn & "',"
+	sDef = sDef & " 		'" & taxYn & "',"
+	sDef = sDef & " 		'" & charge_Nm & "',"
+	sDef = sDef & " 		'" & charge_Dpr_Nm & "',"
+	sDef = sDef & " 		'" & Charge_Tel & "',"
+	sDef = sDef & " 		'" & cmpNm_Eng & "',"
+	sDef = sDef & " 		'" & Com_Addr_Eng & "',"
+	sDef = sDef & " 		'" & boss_Nm_Eng & "',"
+	sDef = sDef & " 		'" & pblCvlSrvOtp & "',"
+	sDef = sDef & "			'" & YEAR_Payshow_OPEN_DATE & "',"
+	sDef = sDef & "			'" & Submit_Term & "',"
+	sDef = sDef & "			'" & Check_Term & "',"
+	sDef = sDef & "			'" & YearAcc_Open_Year & "',"
+	sDef = sDef & "			'" & FeedBack & "',"
+	sDef = sDef & "			'" & Result_Open & "',"
+	sDef = sDef & "			'" & YearEdit_OpenDate & "',"
+	sDef = sDef & "			'" & group_main & "',"
+	sDef = sDef & "			'" & group_code & "',"
+	sDef = sDef & "			'" & cmnCdYn & "',"
+	sDef = sDef & "			'" & cmpGngHour & "',"
+	sDef = sDef & "			'" & cmpQtngHour & "',"
+	sDef = sDef & "			'" & flcNhi &"',"
+	sDef = sDef & "			'" & goods &"',"
+	sDef = sDef & "			'" & User_Id & "'"
+
+	'Response.write sDef
+	'Response.end
+	Dbcon.Execute(sDef)
+
+	sDef="update a set yearIwolRule='"&yearIwolRule&"' from tbl_m_haab a where cmpCd='"&cmpCd&"'"
+	Dbcon.Execute(sDef)
+
+  Set theFields = UploadForm("filename")(1)
+
+  if theFields.FileExists  and theFields.ImageType <> 0 then
+	filename = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(filename, ".") <> 0 then
+      FileOnly = Left(filename, InStrRev(filename, ".") - 1)
+      ExtOnly  = Mid(filename, InStrRev(filename, "."))
+    else
+      FileOnly = filename
+      ExtOnly  = ""
+    end if
+  
+    Path2 = Path1 & "\" & filename
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+
+    end If
+    
+	sDef = "SELECT * FROM tbl_m_haab WHERE cmpCd='"&cmpCd&"'"
+	Set oRs = Server.CreateObject("ADODB.Recordset")
+	oRs.Open sDef, Dbcon, 1, 3
+    if not(oRs.eof and oRs.bof) then
+        oRs("filename") = filename
+		oRs.Update
+	End if
+	oRs.Close
+	set oRs=nothing
+
+  end If
+
+  if theFields.FileExists  and theFields.ImageType <> 0 then
+	FileSize = theFields.Length / 1024
+
+	sDef = "SELECT * FROM tbl_m_haab WHERE cmpCd='"&cmpCd&"'"
+	Set oRs = Server.CreateObject("ADODB.Recordset")
+	oRs.Open sDef, Dbcon, 1, 3
+    if not(oRs.eof and oRs.bof) then
+        oRs("Jik_In_Pic") = theFields.Data
+	oRs.Update
+	End if
+	oRs.Close
+
+	set oRs=nothing
+
+
+  end If
+%>
+<!--#include virtual="/include/dbclose.html" -->
+<script langauge="javascript">
+self.location.href = "aa10.kmf";
+</script>

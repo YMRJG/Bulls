@@ -1,0 +1,239 @@
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<%
+	Response.CharSet="utf-8"
+	Session.CodePage="65001"
+	Response.codepage="65001"
+	Response.ContentType="text/html;charset=utf-8"
+'************************************파일 업로드******************************************
+Function FileAdd(File)
+
+Dim upd_clone, FileNameTemp_clone, AddFileNameTemp_clone
+
+
+'upd="F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd_clone ="D:\My_App\Custom\FD08\NewFiles\"&cmpCd&"\"
+'Path1 = "F:\New_App\Payroll_Customer\upload\"&cmpCd&"\"
+'upd="F:\Dong_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+'Path1 = "F:\New_App\NewMain\upload\"&cmpCd&"\"&Replace(Left(Date(),7),"-","")&"\"
+
+Path1 = SERVER.MapPath("\upload\bogo\" & session("empCd") & "\")'사번폴더
+Set Fso = CreateObject("Scripting.FilesystemObject")	'디렉토리가 없으면 생성한다
+'Response.write Path1
+'Response.end
+If Fso.FolderExists(Path1) = "False" Then
+	Fso.CreateFolder(Path1)
+End If
+
+   Set theFields = File ' UploadForm("afile")(1)
+
+	qFileName = theFields.RawFileName
+
+   FileSize = theFields.Length / 1024
+
+	if InStrRev(qFileName, ".") <> 0 then
+		FileOnly = Left(qFileName, InStrRev(qFileName, ".") - 1)
+		ExtOnly  = Mid(qFileName, InStrRev(qFileName, "."))
+	else
+		FileOnly = qFileName
+		ExtOnly  = ""
+	end If
+
+  Path2 = Path1 & "\" & qFileName
+
+'Response.write Path2&"^"&qFileName & "<br>"
+'Response.End 
+
+  if theFields.FileExists then
+    afile = theFields.RawFileName
+    FileSize = theFields.Length / 1024
+  
+    if InStrRev(afile, ".") <> 0 then
+      FileOnly = Left(afile, InStrRev(afile, ".") - 1)
+      ExtOnly  = Mid(afile, InStrRev(afile, "."))
+    else
+      FileOnly = afile
+      ExtOnly  = ""
+    end If
+
+	If Ucase(Process) <> "DELETE" Then
+		If afile <> "" Then
+			If Not (Lcase(ExtOnly) = ".xls" or Lcase(ExtOnly) = ".ppt" or Lcase(ExtOnly) = ".doc" or Lcase(ExtOnly) = ".csv" or Lcase(ExtOnly) = ".jpg" or Lcase(ExtOnly) = ".bmp" or Lcase(ExtOnly) = ".gif" or Lcase(ExtOnly) = ".png" or Lcase(ExtOnly) = ".psd" or Lcase(ExtOnly) = ".zip" or Lcase(ExtOnly) = ".rar" or Lcase(ExtOnly) = ".alz" or Lcase(ExtOnly) = ".pst" or Lcase(ExtOnly) = ".pdf" or Lcase(ExtOnly) = ".hwp" or Lcase(ExtOnly) = ".txt" or Lcase(ExtOnly) = ".xlsx" or Lcase(ExtOnly) = ".pptx" or Lcase(ExtOnly) = ".docx" or Lcase(ExtOnly) = ".xlsb" or Lcase(ExtOnly) = ".xlt") Then
+				response.write "<script language='javascript'>"
+				response.write "alert('등록할 수 없는 확장자명입니다.');"
+	'			response.write "history.back();"
+				response.write "</script>"
+				response.end
+			End If
+		End If  
+	End If
+
+    Path2 = Path1 & "\" & afile
+  
+    if FS.FileExists(Path2) then
+      RCount = 2
+      Do While (1)
+        Path2 = Path1 & "\" & FileOnly & "[" & RCount & "]" & ExtOnly
+        If Not FS.FileExists(Path2) Then Exit Do
+        RCount = RCount + 1
+      Loop
+	  afile = FileOnly & "[" & RCount & "]" & ExtOnly
+    end If
+        
+    if FileSize > MAX_SIZE Then
+      Response.Write "파일의 크기는 " & (MAX_SIZE / 1024) & "MB 를 넘을 수 없습니다."
+    else  
+      theFields.Save Path2
+      'Response.Write Path2 & " 저장완료"
+	  'response.end
+    end if
+  end If
+
+	If UploadForm("mode") = "0" Then'문의 처음 쓸때
+		'idx=iMaxidx
+		email=session("Email")
+		empCd=session("empCd")
+	 else'답변달때
+		email=UploadForm("email")
+		empCd=UploadForm("empCd")
+	 End if
+	'파일끝
+
+	FileAdd = qFileName
+
+End Function
+'************************************  각 프로세스별 작업  ******************************************
+
+	idx = Request("idx")
+
+	If Process = "" Then
+		Process = Request("Process")
+	End If
+
+
+	Const MAX_SIZE = 200000240      '최대 업로드 크기
+
+	set FS         = SERVER.CreateObject("Scripting.FileSystemObject")
+	set UploadForm = SERVER.CreateObject("ABCUpload4.XForm")
+
+	UploadForm.AbsolutePath = True
+	UploadForm.OverWrite    = True
+	UploadForm.CodePage    = 65001
+	UploadForm.MaxUploadSize = 1024 * 1024 * 100
+	Path1 = SERVER.MapPath("\upload")
+
+	If Process = "" Then
+		Process = UploadForm("Process")
+	End If
+
+
+	matchNum = UploadForm("matchNum")(1)
+
+cmpCd=session("cmpCd")
+fctCd=session("fctCd")
+dprCd=session("dprCd")
+workDate=UploadForm("workDate")(1)
+scmpCd=UploadForm("scmpCd")(1)
+empCd=UploadForm("empCd")(1)
+
+	fee1 = UploadForm("fee1")(1)
+	fee2 = UploadForm("fee2")(1)
+	fee3 = UploadForm("fee3")(1)
+	fee4 = UploadForm("fee4")(1)
+	fee5 = UploadForm("fee5")(1)
+	fee6 = UploadForm("fee6")(1)
+
+
+	filename1 = FileAdd(UploadForm("filename1")(1))
+	filename2 = FileAdd(UploadForm("filename2")(1))
+	filename3 = FileAdd(UploadForm("filename3")(1))
+	filename4 = FileAdd(UploadForm("filename4")(1))
+	filename5 = FileAdd(UploadForm("filename5")(1))
+	filename6 = FileAdd(UploadForm("filename6")(1))
+
+If Process<>"DELETE" Then
+	sDef=""
+	sDef=sDef&" select * from tbl_t_zeswork where matchNum='"&matchNum&"'"
+	'Process=""
+	Set Rs = dbcon.execute(sDef)
+	If Not(Rs.eof And Rs.bof) Then
+	Process="UPDATE"
+	Else
+	Process="INSERT"
+	End If
+	Rs.close
+	Set Rs = nothing
+End If
+	
+Select Case UCase(Process)
+
+	Case "INSERT"
+	
+		WriteDate = Now()
+		
+		sDef = "INSERT INTO tbl_t_zeswork (cmpCd, fctCd, dprCd, workDate, scmpCd, empCd,matchNum,fee1,fee2,fee3,fee4,fee5,fee6,filename1,filename2,filename3,filename4,filename5,filename6"
+		sDef = sDef & " ,regId,regDate) VALUES "
+		sDef = sDef & "('" & cmpCd & "'"
+		sDef = sDef & ",'" & fctCd & "'"
+		sDef = sDef & ",'" & dprCd & "'"
+		sDef = sDef & ",'" & workDate & "'"
+		sDef = sDef & ",'" & scmpCd & "'"
+		sDef = sDef & ",'" & empCd & "'"
+		sDef = sDef & ",'" & matchNum & "'"
+		sDef = sDef & ",'" & fee1 & "'"
+		sDef = sDef & ",'" & fee2 & "'"
+		sDef = sDef & ",'" & fee3 & "'"
+		sDef = sDef & ",'" & fee4 & "'"
+		sDef = sDef & ",'" & fee5 & "'"
+		sDef = sDef & ",'" & fee6 & "'"
+		sDef = sDef & ",'" & filename1 & "' " 
+		sDef = sDef & ",'" & filename2 & "' " 
+		sDef = sDef & ",'" & filename3 & "' " 
+		sDef = sDef & ",'" & filename4 & "' " 
+		sDef = sDef & ",'" & filename5 & "' " 
+		sDef = sDef & ",'" & filename6 & "' " 
+		sDef = sDef & ",'" & session("userId") & "' "
+		sDef = sDef & ",convert(varchar(10),getdate(),121) "
+		sDef = sDef & ") "
+
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+	Case "UPDATE"
+		
+		sDef = ""
+		sDef = sDef & " Update tbl_t_zeswork Set "
+	
+		sDef = sDef & " fee1='" & fee1 & "'"
+		sDef = sDef & ", fee2='" & fee2 & "'"
+		sDef = sDef & ", fee3='" & fee3 & "'"
+		sDef = sDef & ", fee4='" & fee4 & "'"
+		sDef = sDef & ", fee5='" & fee5 & "'"
+		sDef = sDef & ", fee6='" & fee6 & "'"
+		sDef = sDef & ", filename1='" & filename1 & "'"
+		sDef = sDef & ", filename2='" & filename2 & "'"
+		sDef = sDef & ", filename3='" & filename3 & "'"
+		sDef = sDef & ", filename4='" & filename4 & "'"
+		sDef = sDef & ", filename5='" & filename5 & "'"
+		sDef = sDef & ", filename6='" & filename6 & "'"
+		sDef = sDef & " Where"
+		sDef = sDef & " 			matchNum = '"& matchNum & "'"
+'Response.write sDef
+'Response.end
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+
+	Case "DELETE"
+
+		sDef = ""
+		sDef = sDef & " Delete From tbl_t_zeswork  "
+		sDef = sDef & " Where idx = '" & idx & "'"
+		Dbcon.Execute(sDef)
+
+		Dbcon.Close
+		Set Dbcon = nothing
+
+End Select
+%>

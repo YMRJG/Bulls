@@ -1,0 +1,806 @@
+
+<%
+modalOpen=request("modalOpen")
+empCd=session("empCd")
+feeDate=request("feeDate")
+oilkm=request("oilkm")
+oilEkm=request("oilEkm")
+oilAmt=request("oilAmt")
+feeAmt1=request("feeAmt1")
+feeAmt2=request("feeAmt2")
+feeAmt3=request("feeAmt3")
+feeAmt4=request("feeAmt4")
+feeAmt5=request("feeAmt5")
+feeAmt6=request("feeAmt6")
+feeAmt7=request("feeAmt7")
+fDate=request("fDate")
+If fDate="" Then
+fDate=Date()
+End if
+tDate=request("tDate")
+If tDate="" Then
+tDate=Date()
+End if
+%>
+<script language="javascript">
+
+	//콤마찍기
+	function numberFormat(num) {
+		num = unNumberFormat(num);
+		var pattern = /(-?[0-9]+)([0-9]{3})/;
+		while(pattern.test(num)) {                    
+			num = num.replace(pattern,"$1,$2");
+		}
+		return num;
+	}
+
+	//콤마제거
+	function unNumberFormat(num) {
+		return (num.replace(/\,/g,""));
+	}
+	function IsNumber() {
+		if ((event.keyCode<48)||(event.keyCode>57)) {
+			alert("숫자로만 입력해 주십시요");
+			event.returnValue=false;
+		}
+	}
+function goPage(val){
+	//sform.fctCd.value=val1;
+	sform.action=val;
+	sform.submit();
+}
+function goClear(val){
+	sform.fctCd.value="";
+	sform.action=val;
+	sform.submit();
+}
+function Row_New() {
+
+	if (document.sform.feeDate.value=="")
+	{
+	alert("일자를 등록하세요!!");
+	document.sform.feeDate.focus();
+	return false;
+	}
+
+	var oilkm = unNumberFormat(sform.oilkm.value);
+	var oilekm = unNumberFormat(sform.oilEkm.value);
+	var oilamt = unNumberFormat(sform.oilAmt.value);
+	//oilamt=27777;
+	if (oilekm=="")
+	{
+		oilekm=0;
+	}
+	var tkm = oilekm - oilkm;
+	var aa = tkm * 250;
+	if (oilamt != aa)
+	{
+	alert("계산금액과 입력 금액이 다릅니다.\n\n유류대 금액을 확인 하시기 바랍니다.");
+	return false;
+	}
+	
+
+	if(confirm("경비를 등록하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = f;
+		//sform.divCd.value = f;
+		document.sform.action = "aa13_ok.exp";
+		document.sform.submit();
+	}
+	return;
+}
+function Row_Del(empcd,feedate) {
+
+
+	if(confirm("경비를 삭제 하시겠습니까?")) {
+		//sform.bubCd.value = "";
+		//sform.fctCd.value = f;
+		//sform.divCd.value = f;
+		sform.action = "aa13_del_ok.exp?empCd="+empcd+"&feeDate="+feedate;
+		sform.submit();
+	}
+	return;
+}
+
+function amtCalcu() {//자차
+	//alert('aa');
+	var oilkm = unNumberFormat(sform.oilkm.value);
+	var oilekm = unNumberFormat(sform.oilEkm.value);
+	if (oilekm=="")
+	{
+		oilekm=0;
+	}
+	var tkm = oilekm - oilkm;
+	sform.oilAmt.value = tkm * 250;
+	sform.oilAmt.value = numberFormat(sform.oilAmt.value);
+}
+function amtCalcu1() {//대중교통
+	//alert('aa');
+	var oilkm = unNumberFormat(sform.oilkm.value);
+	sform.oilAmt.value = oilkm * 250;
+	sform.oilAmt.value = numberFormat(sform.oilAmt.value);
+}
+function Item_Select(fctCd) {
+	//sform.tbubCd.value = bubCd;
+	sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.action = "aa20_detail.exp";
+	sform.submit();
+}
+function go_edit(psf,pst,rank,tc) {
+	//alert('aa');
+	//sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	sform.Process.value="Save";
+	sform.ppsf.value=psf;
+	sform.ppst.value=pst;
+	sform.rrank.value=rank;
+	sform.totCnt.value=tc;
+	sform.action = "aa13.exp";
+	sform.submit();
+}
+function go_del(psf,pst,rank,psfNm,pstNm,rankNm,totcnt) {
+	//alert(psf);
+	//sform.fctCd.value = fctCd;
+	//sform.divCd.value = divCd;
+	if (confirm(psfNm+"/"+pstNm+"/"+rankNm+"을 정말 삭제 하시겠습니까?"))
+	{
+		sform.Process.value="Delete";
+		sform.ppsf.value=psf;
+		sform.ppst.value=pst;
+		sform.rrank.value=rank;
+		sform.totCnt.value=totcnt;
+		sform.action = "aa13_ok.exp";
+		sform.submit();
+	} else {
+		return false;
+	}
+}
+function selectFee(feedate,oilkm,oilamt,feeamt1,feeamt2,feeamt3,feeamt4,feeamt5,feeamt6,feeamt7,oilEkm,process) {
+	document.sform.feeDate.value=feedate;
+	document.sform.oilkm.value=oilkm;
+	document.sform.oilEkm.value=oilEkm;
+	document.sform.oilAmt.value=oilamt;
+	document.sform.feeAmt1.value=feeamt1;
+	document.sform.feeAmt2.value=feeamt2;
+	document.sform.feeAmt3.value=feeamt3;
+	document.sform.feeAmt4.value=feeamt4;
+	document.sform.feeAmt5.value=feeamt5;
+	document.sform.feeAmt6.value=feeamt6;
+	document.sform.feeAmt7.value=feeamt7;
+	document.sform.Process.value=process;
+	document.sform.carMethod.value='자차';
+    document.sform.submit();
+}
+function selectFee1(feedate,oilkm,oilamt,feeamt1,feeamt2,feeamt3,feeamt4,feeamt5,feeamt6,feeamt7,process) {
+	document.sform.feeDate.value=feedate;
+	document.sform.oilkm.value=oilkm;
+	document.sform.oilAmt.value=oilamt;
+	document.sform.feeAmt1.value=feeamt1;
+	document.sform.feeAmt2.value=feeamt2;
+	document.sform.feeAmt3.value=feeamt3;
+	document.sform.feeAmt4.value=feeamt4;
+	document.sform.feeAmt5.value=feeamt5;
+	document.sform.feeAmt6.value=feeamt6;
+	document.sform.feeAmt7.value=feeamt7;
+	document.sform.Process.value=process;
+	document.sform.carMethod.value='대중교통';
+    document.sform.submit();
+}
+$( function() {
+<%if modalOpen="Y" then%>
+
+//alert("aa");
+	goAttach();
+
+<%end if%>
+});
+</script>
+<style>
+.modal-dialog.modal-fullsize {
+  width: 100%;
+  height: 100%;
+  margin: auto 0;
+  padding: 0;
+}.modal-content.modal-fullsize {
+  height: auto;
+  min-height: 100%;
+  border-radius: 0; 
+}
+.modal.modal-center {
+  text-align: center;
+}
+
+@media screen and (min-width: 768px) { 
+  .modal.modal-center:before {
+    display: inline-block;
+    vertical-align: middle;
+    content: " ";
+    height: 100%;
+  }
+}
+</style>
+<%
+feeDate=request("feeDate")
+If feeDate="" Then
+feeDate=Date()
+End If
+
+yymm=request("yymm")
+If yymm="" Then
+yymm=Left(Date(),7)
+End If
+Process=request("process")
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h2>경비등록<%'=modalOpen%> </h2>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">경비등록</li>
+      </ol>
+   </section>
+
+  <form name="sform" method="post" id="form" action = "aa13.exp">
+  <input type="hidden" name="Process" value="Save">
+  <input type="hidden" name="cmpCd" value="<%=cmpCd%>">
+  <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+<!--include file="tab.kmf"-->	
+<!--검색------------------------------------------------------------------------------------------------------------------------>
+             <div class="box-body">
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:40%;">
+								<col style="width:10%;">
+								<col style="width:40%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							<tr align="center">
+							  <th>기준년월</th>
+							  <td colspan="3">
+<input size="10" name="fDate" id="fDate" value="<%=fDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_fyymm" value="" /> ~ <input size="10" name="tDate" id="tDate" value="<%=tDate%>"  autocomplete="off">&nbsp;<input type="button" id="btn_tyymm" value="" />										</td>
+							</tr>
+							  <th>사번</th>
+							  <td><input id="empCd" name="empCd" value="<%=empCd%>" readonly class="form-control"> </td>
+							  <th>성명</th>
+							  <td><input id="nmKrn" name="nmKrn" value="<%=nmKrn%>" readonly class="form-control"> </td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aa13.exp');">조회</a>&nbsp;&nbsp;&nbsp;&nbsp;
+              <!--<a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aa13.exp');">초기화</a>&nbsp;&nbsp;&nbsp;&nbsp;-->
+            </div>
+<!--검색끝-------------------------------------------------------------------------------------------------------------------->
+<%
+'2023-03-23 수정
+carMethod=request("carMethod")
+If carMethod="" then
+	sDef=""
+	sDef=sDef&" select top 1carMethod "
+	sDef=sDef&" from tbl_t_fee "
+	sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+	sDef=sDef&" and empCd='"&session("empCd")&"' "
+	sDef=sDef&" order by feeDate desc;"
+
+	Set fRs = dbcon.execute(sDef)
+	If Not(fRs.eof And fRs.bof) Then
+	carMethod=fRs(0)
+	Else
+	carMethod="자차"
+	End If
+	fRs.close
+	Set fRs = Nothing
+End If
+
+If process="" then
+If carMethod="대중교통" then
+	If session("dprLevel")="2" Or  session("dprCd") = "A032" then
+		sDef=""
+		sDef=sDef&" select isnull(sum(convert(int,dist)),0) as dist from absnAndTrdn where cmpCd='"&session("cmpCd")&"' and empCd='"&session("empCd")&"' and wrkToday='"&feeDate&"'"
+
+		Set fRs = dbcon.execute(sDef)
+		If Not(fRs.eof And fRs.bof) Then
+		oilKm=CInt(fRs(0))
+		oilAmt=oilKm*250
+		End If
+		fRs.close
+		Set fRs = Nothing
+	ElseIf session("dprCd") <> "A032" then
+		sDef=""
+		sDef=sDef&" select isnull(sum(convert(int,dist)),0) as dist from absnAndTrdn where cmpCd='"&session("cmpCd")&"' and empCd='"&session("empCd")&"' and wrkToday='"&feeDate&"'"
+
+		Set fRs = dbcon.execute(sDef)
+		If Not(fRs.eof And fRs.bof) Then
+		oilKm=CInt(fRs(0))
+		oilAmt=""
+		End If
+		fRs.close
+		Set fRs = Nothing
+		oilAmt=""
+	End If
+End If
+End if
+'Response.write sDef
+%>
+<!--입력 부분-------------------------------------------------------------------------------------------------------------------->
+          <div class="box-body table-responsive">
+
+							<table class="table table-borderd table-striped">
+								<caption>문의등록</caption>
+								<colgroup>
+									<col style="width:10%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:7%;">
+									<col style="width:*;">
+									
+								</colgroup>
+
+								<thead>
+<%If carMethod="자차" then%>
+								<tr>
+									<td colspan="3">
+										<select name="carMethod" onchange="form.submit();">
+										<option <%If carMethod="자차" then%>selected<%End if%> value="자차">자차</option>
+										<option <%If carMethod="대중교통" then%>selected<%End if%> value="대중교통">대중교통</option>
+										</select>
+									</td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+								</tr>
+<%else%>
+								<tr>
+									<td colspan="3">
+										<select name="carMethod" onchange="form.submit();">
+										<option <%If carMethod="자차" then%>selected<%End if%> value="자차">자차</option>
+										<option <%If carMethod="대중교통" then%>selected<%End if%> value="대중교통">대중교통</option>
+										</select>
+									</td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+								</tr>
+<%End if%>
+								<tr align="center">
+									<th rowspan="2">일자&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<%If carMethod="자차" then%>
+									<th colspan="3">유류대&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<%else%>
+									<th colspan="2">유류대&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<%End if%>
+									<th rowspan="2">통행료&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">시내<br>교통비&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">소모품&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">택배비&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">우편료&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">복리<br>후생비&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">기타&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th rowspan="2">
+									    <button type="button" class="btn btn-success" data-target="#modal-upload"  onClick="goAttach();">파일첨부</button>
+									</td>
+									<th rowspan="2">
+										<button type="button" class="btn btn-primary" onclick="javascript:Row_New();">저장</button>
+									</th>
+								</tr>
+<%If carMethod="자차" then%>
+								<tr align="center">
+									<th>시작KM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>종료KM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>금액&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+								</tr>
+<%else%>
+								<tr align="center">
+									<th>KM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+									<th>금액&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+								</tr>
+<%End if%>
+								</thead>
+								<tbody>
+<%If carMethod="자차" then%>
+								<tr>
+									<td >
+										<input size="8" name="feeDate" id="feeDate" value="<%=feeDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_feeyymm" value="" />
+									</td>
+									<td><input type="text" class="form-control" name="oilkm" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);amtCalcu();' value="<%=oilkm%>"></td>
+									<td><input type="text" class="form-control" name="oilEkm" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);amtCalcu();' value="<%=oilEkm%>"></td>
+									<td><input type="text" class="form-control" id="oilAmt" name="oilAmt" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' readonly value="<%=oilAmt%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt1" name="feeAmt1" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt1%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt2" name="feeAmt2" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt2%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt3" name="feeAmt3" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt3%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt4" name="feeAmt4" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt4%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt5" name="feeAmt5" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt5%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt6" name="feeAmt6" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt6%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt7" name="feeAmt7" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt7%>"></td>
+									<td></td>
+									<td></td>
+								</tr>
+<%else'대중교통%>
+								<tr>
+									<td >
+										<input size="8" name="feeDate" id="feeDate" value="<%=feeDate%>" autocomplete="off">&nbsp;<input type="button" id="btn_feeyymm" value="" />
+									</td>
+									<td><input type="text" class="form-control" name="oilkm" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);amtCalcu1();' value="<%=oilkm%>">
+									<input type="hidden" name="oilEkm" value="0"></td>
+									<td><input type="text" class="form-control" id="oilAmt" name="oilAmt" readonly onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=oilAmt%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt1" name="feeAmt1" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt1%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt2" name="feeAmt2" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt2%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt3" name="feeAmt3" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt3%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt4" name="feeAmt4" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt4%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt5" name="feeAmt5" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt5%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt6" name="feeAmt6" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt6%>"></td>
+									<td><input type="text" class="form-control" id="feeAmt7" name="feeAmt7" onClick='this.setSelectionRange(0, this.value.length)' onkeyup='this.value=numberFormat(this.value);' value="<%=feeAmt7%>"></td>
+									<td></td>
+									<td></td>
+								</tr>
+<%End if%>
+							</tbody>
+							</table>
+						</div><br><br>
+  
+        
+
+<!--입력끝-------------------------------------------------------------------------------------------------------------------->
+<!--리스트 부분-------------------------------------------------------------------------------------------------------------------->
+           
+<%
+
+sDef=""
+sDef=sDef&" select * "
+sDef=sDef&" from tbl_t_fee "
+sDef=sDef&" where cmpCd='"&cmpCd&"' "
+sDef=sDef&" and empCd='"&session("empCd")&"' "
+'sDef=sDef&" and scmpCd='"&scmpCd&"' "
+'sDef=sDef&" and left(feeDate,7)='"&yymm&"'"
+If fDate<>"" And tDate<>"" Then
+	sDef = sDef & " And feeDate between '"&fDate&"' and '"&tDate&"'"
+End if
+Set Rs = dbcon.execute(sDef)
+
+%>
+          <div class="box-body table-responsive">
+							<table class="table table-borderd table-striped">
+								<thead>
+								<tr align="center">
+									<th rowspan="2">일자</th>
+									<th rowspan="2">교통수단</th>
+									<th colspan="3">유류대</th>
+									<th rowspan="2">통행료</th>
+									<th rowspan="2">시내교통비</th>
+									<th rowspan="2">소모품비</th>
+									<th rowspan="2">택배비</th>
+									<th rowspan="2">우편료</th>
+									<th rowspan="2">복리후생비</th>
+									<th rowspan="2">기타</th>
+									<th rowspan="2">첨부파일</th>
+									<th rowspan="2"></th>
+								</tr>
+								<tr align="center">
+									<th>시작KM</th>
+									<th>종료KM</th>
+									<th>금액</th>
+								</tr>
+								</thead>
+								<tbody>
+<%
+vLoop=0
+If Not(Rs.eof And Rs.bof) Then
+Do Until Rs.eof
+%>
+<%If Rs("carMethod")="자차" then%>
+								<tr onclick="selectFee('<%=Rs("feeDate")%>','<%=Rs("oilkm")%>','<%=Rs("oilamt")%>','<%=Rs("feeAmt1")%>','<%=Rs("feeAmt2")%>','<%=Rs("feeAmt3")%>','<%=Rs("feeAmt4")%>','<%=Rs("feeAmt5")%>','<%=Rs("feeAmt6")%>','<%=Rs("feeAmt7")%>','<%=Rs("oilEkm")%>','UPDATE');">
+<%else%>
+								<tr onclick="selectFee1('<%=Rs("feeDate")%>','<%=Rs("oilkm")%>','<%=Rs("oilamt")%>','<%=Rs("feeAmt1")%>','<%=Rs("feeAmt2")%>','<%=Rs("feeAmt3")%>','<%=Rs("feeAmt4")%>','<%=Rs("feeAmt5")%>','<%=Rs("feeAmt6")%>','<%=Rs("feeAmt7")%>','UPDATE');">
+<%End if%>
+									<td><%=Rs("feeDate")%></td>
+									<td><%=Rs("carMethod")%></td>
+									<td><%=convert_formatnumber(Rs("oilkm"))%>km</td>
+									<td><%=convert_formatnumber(Rs("oilEkm"))%>km</td>
+									<td><%=convert_formatnumber(Rs("oilAmt"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt1"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt2"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt3"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt4"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt5"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt6"))%>원</td>
+									<td><%=convert_formatnumber(Rs("feeAmt7"))%>원</td>
+<td>
+<table>
+<tr>
+
+<%
+sDef=""
+sDef=sDef&"select * from tbl_t_fee_file where cmpCd='"&cmpCd&"' and empCd='"&session("empCd")&"' and feeDate='"&Rs("feeDate")&"'"
+'Response.write sDef & "<br>"
+Set oRs = dbcon.execute(sDef)
+filename=""
+Do Until oRs.eof
+filename=oRs("filename")
+
+%>
+<td>
+<%if filename <> "" then%><a href="/down/down_empcd.asp?empcd=<%=session("empcd")%>&file=<%=filename%>"><img src="/upload/<%=session("empCd")%>/<%=filename%>" class="thumbnail" width="30" height="30"></a><%end if%></td>
+<%
+oRs.movenext
+Loop
+oRs.close
+Set oRs = nothing
+%>
+</tr>
+</table>
+									</td>
+									<td><button type="button" class="btn btn-danger" onclick="javascript:Row_Del('<%=Rs("empCd")%>','<%=Rs("feeDate")%>');">삭제</button></td>
+								</tr>
+<%
+Rs.movenext
+Loop
+End If
+Rs.close
+Set Rs = nothing
+%>
+							</tbody>
+							</table>
+
+
+						</div>
+<!--리스트 끝-------------------------------------------------------------------------------------------------------------------->
+				<!--<div class="box-footer">	   
+					<button type="button" class="btn btn-default" data-toggle="modal" data-target="#modal-upload">대량업로드</button>
+					<button type="button" class="btn btn-info pull-right" onclick="addPackage();">신규등록</button>
+				</div>-->
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+
+<div class="modal fade" id="modal-upload" style="margin-top:100px;"  data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-fullsize">
+	<div class="modal-content">
+	  <div class="modal-footer">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">닫기</button>
+	  </div>
+	  <div class="modal-body">
+		  <div class="d-open-reg-excel">
+		  <span id="attachContent"></span>
+		  </div>
+		</div><!--modal body-->
+	  <div class="modal-footer">
+		<button type="button" class="btn btn-default pull-right" data-dismiss="modal">닫기</button>
+		<!--<button type="button" class="btn btn-primary" onClick="Row_upload();">등록하기</button>-->
+	  </div>
+	</div>
+	<!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+</form>
+</div>
+
+
+<script>
+  $(function () {
+    $('#sub08aa10').DataTable({
+        "ajax": "/data/sub08aa10_query.kmf?fctCd=<%=sfctCd%>",
+		  "dom": 'Bfrtip',
+		  "displayLength":8,
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    });
+
+
+  })
+</script>
+<script>
+	 //Date picker
+	  $('#btn_fyymm').bind('click', function () {
+		  $('#fDate').datepicker('show');
+	   });
+	  $('#btn_tyymm').bind('click', function () {
+		  $('#tDate').datepicker('show');
+	   });
+	  $('#btn_feeyymm').bind('click', function () {
+		  $('#feeDate').datepicker('show');
+	   });
+
+
+    $('#fDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true
+
+    });
+	 //Date picker
+    $('#tDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true    
+    });
+
+    $('#feeDate').datepicker({
+			
+		  showOn: "button",
+		  format:"yyyy-mm-dd",
+		  buttonImage: "/images/datepicker.png",
+		  buttonImageOnly: true,
+		  buttonText: "날짜를선택하세요!!",
+		  prevText: '이전 달',
+		  nextText: '다음 달',
+		  monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		  dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		  dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		  showMonthAfterYear: true,
+		  yearSuffix: '년',
+		  changeMonth: true,  
+		  changeYear: true
+
+    });
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_fyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+#btn_tyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+#btn_feeyymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+
+ <script type="text/javascript">
+
+	function goAttach(val){
+
+		//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+//alert(unNumberFormat(form.oilAmt.value));
+
+		if (unNumberFormat($("#oilAmt").val())=="" && unNumberFormat($("#feeAmt1").val())=="" && unNumberFormat($("#feeAmt2").val())=="" && unNumberFormat($("#feeAmt3").val())=="" && unNumberFormat($("#feeAmt4").val())=="" && unNumberFormat($("#feeAmt5").val())=="" && unNumberFormat($("#feeAmt6").val())=="" && unNumberFormat($("#feeAmt7").val())=="")
+		{
+			alert("비용금액이 없습니다.");
+		//$("#modal-upload").modal('hide');
+		return false;
+		} else {
+			$("#modal-upload").modal('show');
+		}
+
+		//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+	   //var param = $("form[name=form]").serialize();
+	   param=jQuery("#form").serialize();
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/data/fee_attach_modal.kmf",
+			data : param,
+            //dataType : "json",오류남
+            //async: false,
+            //cache: false,
+            success : function(data){
+                $("#attachContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+/*	   
+			    $.ajax({
+                type: "POST",
+                url: "layer.html",
+                data: "aaaaa",
+                async: false,
+                cache: false,
+                success: function (data) {
+                    $("#content").html(data)
+				}
+				});
+*/		
+
+	   // $("#content").html("ajax를 통해 얻어온 id에 해당하는 값");
+
+
+
+
+	    //modal을 띄워준다.  
+
+	   // $("#myModal").modal('show');
+
+  
+
+	  
+
+	}
+
+</script>

@@ -1,0 +1,601 @@
+<%
+bsYymm = Request("bsYymm")
+If bsYymm = "" Then
+	bsYymm = Left(Date(),7)
+End If
+fctCd=request("fctCd")
+'Response.write "aa" & fctCd
+'Response.end
+area=request("area")
+manager1=request("manager1")
+salesMan=request("salesMan")
+channel=request("channel")
+scmpNm=request("scmpNm")
+upmu=request("upmu")
+startDay=request("startDay")
+endDay=request("endDay")
+nmKrn=request("nmKrn")	
+%>
+<script language="javascript">
+	function goPage(val) {
+		Nform.action=val;
+		Nform.submit();
+	}
+	function goClear(val) {
+		Nform.fctCd.value="";
+		Nform.area.value="";
+		Nform.manager1.value="";
+		Nform.salesMan.value="";
+		Nform.channel.value="";
+		Nform.scmpNm.value="";
+		Nform.upmu.value="";
+		Nform.startDay.value="";
+		Nform.endDay.value="";
+		Nform.nmKrn.value="";
+		Nform.action=val;
+		Nform.submit();
+	}
+</script>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>근태현황 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">근태</a></li>
+        <li class="active">근태현황</li>
+      </ol>
+    </section>
+
+	<section class="content">
+   <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class="current"><span><a class="tab" href="aaF05.kmf">근태현황1(종합)</a></span></li>
+					<li class=""><span><a class="tab" href="aaF10.kmf">근태현황2(계획및실행)</a></span></li>
+					<li class=""><span><a class="tab" href="aaF20.kmf">주차시간별 근태</a></span></li>
+				</ul>  
+			</div>		
+            <!-- /.box-header -->
+            <div class="box-body table-responsive">
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+			<form name="Nform" action="aaF05.kmf" method="post">
+			<input type="hidden" name="Empdd" value="only"> 
+			<input type="hidden" name="psf" value=""> 
+			<input type="hidden" name="pst" value=""> 
+			<input type="hidden" name="ofcRsp" value=""> 
+						<div class="tb_list">
+						<table>
+							<caption>조회</caption>
+							<colgroup>
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+								<col style="width:7%;">
+								<col style="width:13%;">
+							</colgroup>
+							<tbody>
+								<tr align="center">
+								  <th>고객사명</th>
+								  <td>
+									  <%If fctCd="" then%>
+										<select class="form-control select2" name='fctCd' id="tfctCd" title="고객사">
+
+										</select>      
+									  <%else%>
+										  <select class="form-control select2" name='fctCd' id="tfctCd" title="고객사">
+										  <%
+										  sDef="select * from tbl_m_haac where cmpCd='C107' and  fctCd='"&fctCd&"'"
+										  Set sRs = Dbcon.execute(sDef)
+										  If Not(sRs.eof And sRs.bof) Then
+										  %>
+										  <option value="<%=sRs("fctCd")%>"><%=sRs("fctNm")%></option>
+										  <%
+										  End If
+										sRs.close
+										  Set sRs = nothing		  
+										  %>				
+										  </select>
+									  <%End If%>
+								  </td>
+								  <th>지역</th>
+								  <td>
+									<select name="area" id="area" class="form-control">
+									<option></option>
+									</select>
+								  </td>
+								  <th>불스원서비스<br>담당자</th>
+								  <td><input type="text" name="manager1" id="manager1" class="form-control">
+								  </td>
+								  <th>영업사원</th>
+								  <td><input type="text" name="salesMan" id="salesMan" class="form-control">		
+								</td>
+								<th>채널</th>
+								  <td>
+							  <%If scmpCd="" then%>
+								<select class="form-control select2" name='channel' id="tchannel"  title="매장">
+
+								</select>      
+							  <%else%>
+								  <select class="form-control select2" name='channel' id="tchannel"  title="매장">
+								  <%
+								  sDef="select * from tbl_m_hada where cmpCd='C107' and  lrgCd='channel'"
+								  Set sRs = Dbcon.execute(sDef)
+								  If Not(sRs.eof And sRs.bof) Then
+								  %>
+								  <option value="<%=sRs("smlCd")%>"><%=sRs("smlNm")%></option>
+								  <%
+								  End If
+								  sRs.close
+								  Set sRs = nothing		  
+								  %>				
+								  </select>
+							  <%End If%>								</td>
+								 </tr>
+								<tr align="center">
+								  <th>매장</th>
+								  <td>
+								  <input type="text" name="scmpNm" class="form-control" value="<%=scmpNm%>">
+								</td>
+								<th>업무형태</th>
+								  <td>
+										<select name="upmu" class="form-control">
+										<option value=""></option>
+			<%
+			sDef=""
+			sDef=sDef&" select * from tbl_m_hada where cmpCd='"&cmpCd&"' and lrgCd='upmu' and use_Yn='Y'"
+
+			Set fRs=dbcon.execute(sDef)
+			Do Until fRs.eof
+			%>
+												<option value="<%=fRs("smlCd")%>" <%If upmu=fRs("smlCd") then%>selected<%End if%>><%=fRs("smlNm")%></option>
+			<%
+			fRs.movenext
+			Loop
+			fRs.close
+			Set fRs = nothing
+			%>							</select><%'=sDef%> 
+								</td>
+								  <th>기간</th>
+								  <td colspan="3">
+									<div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="startDay"  id="startDay" value="<%=startDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+									  <div class="col-xs-6">
+									   <div  class="input-group date">
+										<div class="input-group-addon"><i class="fa fa-calendar"></i></div>
+										<input type="text" class="form-control" Name="endDay"  id="endDay" value="<%=endDay%>" data-inputmask="'mask': '9999-99-99'" data-mask>
+									  </div>
+									  </div>
+								   </td>
+								  <th>SP명</th>
+								  <td><input type="text" name="nmKrn" id="nmKrn" class="form-control" value=""><input type="hidden" name="empCd" id="empCd" class="form-control" value="">									
+								</td>
+								</tr>
+							</tbody>
+						</table>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF05.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear('aaF05.kmf');">초기화</a>
+            </div>
+			<div class="left_list mt20 table-responsive" style="width:2200px" >
+
+
+<%
+sDef=""
+sDef=sDef&" SELECT DBO.fnc_GetMonthLastday('"&bsYymm&"') "
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+lastday=Right(Rs(0),2)
+End If
+Rs.close
+Set Rs = Nothing
+%>
+		<table>
+		<colgroup>
+		<col width="1%" />
+		<col width="3%" />
+		<col width="3%" />
+		<col width="3%" />
+		<col width="3%" />
+		<col width="3%" />
+		<col width="*" /><!--매장명-->
+		<col width="3%" />
+		<col width="3%" />
+		<col width="3%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="1.5%" />
+		<col width="2%" />
+<%
+For i=1 To lastday - 1
+%>
+		<col width="1%" />
+<%
+Next
+%>
+		</colgroup>
+        <tr>
+			 <th>no</th>
+			 <th>고객사명</th>
+			 <th>지역</th>
+			 <th>지점</th>
+			 <th>불스원<br>서비스<br>담당자</th>
+			 <th>영업사원</th>
+			 <th>매장명</th>
+			 <th>사번</th>
+			 <th>SP명</th>
+			 <th>업무형태</th>
+			 <th>휴무</th>
+			 <th>교육</th>
+			 <th>연차</th>
+			 <th>경조</th>
+			 <th>특근</th>
+			 <th>추가<br>근무<br>시간</th>
+			 <th>Total<br>Days</th>
+			 <th>기본금</th>
+
+
+<%
+For k=1 To lastday
+%>
+			<th><%=k%></th>
+<%
+Next
+%>
+
+        </tr>
+<%
+sDef=""
+sDef=sDef&" Exec sp_absnAndtrdn_excel_C107 "
+sDef = sDef & "				 '" & cmpCd & "'"
+sDef = sDef & "     		,'" & bsYymm & "'"
+sDef = sDef & "     		,'" & fctCd & "'"
+sDef = sDef & "     		,'" & area & "'"
+sDef = sDef & "     		,'" & manager1 & "'"
+sDef = sDef & "     		,'" & salesMan & "'"
+sDef = sDef & "     		,'" & channel & "'"
+sDef = sDef & "     		,'" & scmpNm & "'"
+sDef = sDef & "     		,'" & upmu & "'"
+sDef = sDef & "     		,'" & startDay & "'"
+sDef = sDef & "     		,'" & endDay & "'"
+sDef = sDef & "     		,'" & nmKrn & "'"
+sDef = sDef & "     		,'" & session("userId") & "'"
+
+'Response.write sDef
+'Response.end
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+vLoop=1
+Do Until Rs.eof
+empCd=Rs("empCd")
+nmKrn=Rs("nmKrn")
+minus1=Rs("minus1")
+minus2=Rs("minus2")
+minus=CLng(minus1)+CLng(minus2)
+fctNm=Rs("fctNm")
+scmpNmNm=Rs("scmpNm")
+manager1=Rs("manager1")
+upmu=Rs("upmu")
+hand_phone=Rs("hand_phone")
+idNmb1=Rs("idNmb1")
+%>
+		<tr>
+           <td><%=vLoop%></td>
+			<td><%=fctNm%></td>
+           <td><%=area%></td>
+			<td><%=jijum%></td>
+			<td><%=manager1%></td>
+			<td><%=salesNm%></td>
+			<td><%=scmpNm%></td>
+			<td><%=empCd%></td>
+			<td><%=nmKrn%></td>
+			<td><%=upmu%></td>
+			<td><%=cnt1%></td>
+			<td><%=cnt2%></td>
+			<td><%=cnt3%></td>
+			<td><%=cnt4%></td>
+			<td><%=cnt5%></td>
+			<td><%=cnt6%></td>
+			<td><%=lastday-minus%></td>
+			<td><%=prvAmt1%></td>
+			<td><%=Rs("a1")%></td>
+			<td><%=Rs("a2")%></td>
+			<td><%=Rs("a3")%></td>
+			<td><%=Rs("a4")%></td>
+			<td><%=Rs("a5")%></td>
+			<td><%=Rs("a6")%></td>
+			<td><%=Rs("a7")%></td>
+			<td><%=Rs("a8")%></td>
+			<td><%=Rs("a9")%></td>
+			<td><%=Rs("a10")%></td>
+			<td><%=Rs("a11")%></td>
+			<td><%=Rs("a12")%></td>
+			<td><%=Rs("a13")%></td>
+			<td><%=Rs("a14")%></td>
+			<td><%=Rs("a15")%></td>
+			<td><%=Rs("a16")%></td>
+			<td><%=Rs("a17")%></td>
+			<td><%=Rs("a18")%></td>
+			<td><%=Rs("a19")%></td>
+			<td><%=Rs("a20")%></td>
+			<td><%=Rs("a21")%></td>
+			<td><%=Rs("a22")%></td>
+			<td><%=Rs("a23")%></td>
+			<td><%=Rs("a24")%></td>
+			<td><%=Rs("a25")%></td>
+			<td><%=Rs("a26")%></td>
+			<td><%=Rs("a27")%></td>
+			<td><%=Rs("a28")%></td>
+<%If lastday > "28" then%>
+			<td><%=Rs("a29")%></td>
+			<td><%=Rs("a30")%></td>
+			<%If lastday="31" then%>
+			<td><%=Rs("a31")%></td>
+			<%End if%>
+<%End if%>
+        </tr>
+
+<%
+vLoop=vLoop+1
+Rs.movenext
+Loop
+%>
+<%else%>
+ 
+<%
+End If
+Rs.close
+Set Rs = nothing
+%>
+			 </table>
+
+<!--			<div class="left_list mt20" style="width:2200px">
+						<table>
+						<thead>
+						  <tr>
+							 <th rowspan="3">no</th>
+							 <th rowspan="3">고객사명</th>
+							 <th rowspan="3">지역</th>
+							 <th rowspan="3">지점</th>
+							 <th rowspan="3">불스원<br>서비스<br>담당자</th>
+							 <th rowspan="3">영업사원</th>
+							 <th rowspan="3">Channel</th>
+							 <th rowspan="3">Store</th>
+							 <th rowspan="3">사번</th>
+							 <th rowspan="3">SP명</th>
+							 <th rowspan="3">업무형태</th>
+							 <th rowspan="3">휴무</th>
+							 <th rowspan="3">교육</th>
+							 <th rowspan="3">연차</th>
+							 <th rowspan="3">경조</th>
+							 <th rowspan="3">특근</th>
+							 <th rowspan="3">추가<br>근무<br>시간</th>
+							 <th rowspan="3">Total<br>Days</th>
+							 <th rowspan="3">기본금</th>
+							 <th colspan="31">5월</th>
+						  </tr>
+						  <tr>
+					      <th>1</th>
+							<th>2</th>
+							<th>3</th>
+							<th>4</th>
+							<th>5</th>
+							<th>6</th>
+							<th>7</th>
+							<th>8</th>
+							<th>9</th>
+							<th>10</th>
+							<th>11</th>
+							<th>12</th>
+							<th>13</th>
+							<th>14</th>
+							<th>15</th>
+							<th>16</th>
+							<th>17</th>
+							<th>18</th>
+							<th>19</th>
+							<th>20</th>
+							<th>21</th>
+							<th>22</th>
+							<th>23</th>
+							<th>24</th>
+							<th>25</th>
+							<th>26</th>
+							<th>27</th>
+							<th>28</th>
+							<th>29</th>
+							<th>30</th>
+							<th>31</th>	
+						  </tr>
+						  <tr>
+							 <th>Sun</th>
+							 <th>Mon</th>
+							 <th>Tue</th>
+							 <th>Wed</th>
+							 <th>Thu</th>
+							 <th>Fri</th>
+							 <th>Sat</th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+							 <th></th>
+						  </tr>
+						</thead>
+						<tbody>
+					<% For i=1 to 7 step +1 %>
+						  <tr>
+							 <td><%=i%></td>
+							 <td>불스원</td>
+							 <td>충호남</td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <td></td>
+							 <% For j=1 to 6 step +1 %>
+							 <td id="<%=j%>">1</td>
+							 <td>1</td>
+							 <td>3</td>
+							 <td>0</td>
+							 <td>0</td>
+							 <% Next %>
+							 <td>0</td>
+							 </tr>
+						<% Next %>						  
+						</tbody>
+						</table>-->
+				</div>
+				</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	</div><!--<div class="row">-->
+	</section>
+</div>
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#bsYymm').monthpicker(options);
+
+	$('#btn_bsYymm').bind('click', function () {
+		$('#bsYymm').monthpicker('show');
+	});
+
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_bsYymm {
+	background: url('/images/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+
+<script>
+	$("#tfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "고객사 선택!",
+
+		allowClear: true
+
+
+	});
+</script>
+<script>
+	$("#tchannel").select2({
+		
+			ajax: {
+			  url: '/data/select2_channel.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "채널 선택!",
+
+		allowClear: true
+
+
+	});
+</script>

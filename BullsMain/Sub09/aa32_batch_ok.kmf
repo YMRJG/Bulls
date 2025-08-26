@@ -1,0 +1,214 @@
+<!-----==========================================================================================================================>
+<!--#include virtual="/uniqueInc/dbcon.asp"-->
+<!--#include virtual="/include/clsCheckWord.inc"-->
+<!--include virtual="/include/lgCommon.html"-->
+
+<%
+contractidx=request("idx")
+'fctCd=request("fctCd")
+'contractNo=request("contractNo")
+'contractNum=request("contractNum")
+psf=request("psf")
+pst=request("pst")
+ofcRsp=request("ofcRsp")
+cmpCd=session("cmpCd")
+'Response.write idx & "<br>"
+'Response.write fctCd & "<br>"
+'Response.write contractNo & "<br>"
+'Response.write contractNum & "<br>"
+'Response.write psf & "<br>"
+'Response.write pst & "<br>"
+'Response.write ofcRsp & "<br>"
+
+sDef=""
+sDef=sDef&" select * from tbl_d_contract where idx='"&contractidx&"'"
+
+Set dRs = dbcon.execute(sDef)
+
+If Not(dRs.eof And dRs.bof) Then
+	fctCd=dRs("fctCd")
+	contractNo=dRs("contractNo")
+	contractNum=dRs("contractNum")
+End If
+dRs.close
+Set dRs=Nothing
+
+sDef=""
+sDef=sDef&" select a.*,b.empCd from tbl_d_detail a "
+sDef=sDef&" inner join tbl_t_limit b on a.cmpCd=b.cmpCd and a.fctCd=b.fctCd and a.psf=b.psf and a.pst=b.pst and a.ofcRsp=b.ofcRsp "
+sDef=sDef&" where a.cmpCd='"&cmpCd&"' and isnull(a.Ref_Key3,'') <> ''"
+sDef=sDef&" and a.fctCd='"&fctCd&"' "
+sDef=sDef&" and a.contractNum='"&contractNum&"' "
+sDef=sDef&" and a.contractNo='"&contractNo&"'  "
+'sDef=sDef&" and a.psf='"&psf&"'  "
+'sDef=sDef&" and a.pst='"&pst&"' "
+'sDef=sDef&" and a.ofcRsp='"&ofcRsp&"'"
+'Response.write sDef
+'Response.end
+Set dRs = dbcon.execute(sDef)
+
+If Not(dRs.eof And dRs.bof) Then
+vLoop=0
+Do Until dRs.eof
+
+	empCd=dRs("empCd")
+	ref_key3=dRs("ref_key3")
+	amt=dRs("amt")
+
+	If vLoop=0 Then'처음한번은 무조건 삭제
+		sDef=""
+		sDef=sDef&" delete from tbl_t_cbbb where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and bsYr='2021'"
+		dbcon.execute(sDef)
+	End If
+	
+	sDef=""
+	sDef=sDef&" select * from tbl_t_cbbb where cmpCd='"&cmpCd&"' and empCd='"&empCd&"' and bsYr='2021' order by bsYr desc"
+
+	Set ddRs = Server.CreateObject("ADODB.Recordset")
+	ddRs.Open sDef, Dbcon, 1, 3
+
+	If Not(ddRs.eof And ddRs.bof) Then
+		Select Case ref_key3
+		Case 1
+			ddRs("prvAmt1")=amt
+		Case 2
+			ddRs("prvAmt2")=amt
+		Case 3
+			ddRs("prvAmt3")=amt
+		Case 4
+			ddRs("prvAmt4")=amt
+		Case 5
+			ddRs("prvAmt5")=amt
+		Case 6
+			ddRs("prvAmt6")=amt
+		Case 7
+			ddRs("prvAmt7")=amt
+		Case 8
+			ddRs("prvAmt8")=amt
+		Case 9
+			ddRs("prvAmt9")=amt
+		Case 10
+			ddRs("prvAmt10")=amt
+		Case 11
+			ddRs("prvAmt11")=amt
+		Case 12
+			ddRs("prvAmt12")=amt
+		Case 13
+			ddRs("prvAmt13")=amt
+		Case 14
+			ddRs("prvAmt14")=amt
+		Case 15
+			ddRs("prvAmt15")=amt
+		Case 16
+			ddRs("prvAmt16")=amt
+		Case 17
+			ddRs("prvAmt17")=amt
+		Case 18
+			ddRs("prvAmt18")=amt
+		Case 19
+			ddRs("prvAmt19")=amt
+		Case 20
+			ddRs("prvAmt20")=amt
+		Case 21
+			ddRs("prvAmt21")=amt
+		Case 22
+			ddRs("prvAmt22")=amt
+		Case 23
+			ddRs("prvAmt23")=amt
+		Case 24
+			ddRs("prvAmt24")=amt
+		Case 25
+			ddRs("prvAmt25")=amt
+		Case 26
+			ddRs("prvAmt26")=amt
+		Case 27
+			ddRs("prvAmt27")=amt
+		Case 28
+			ddRs("prvAmt28")=amt
+		Case 29
+			ddRs("prvAmt29")=amt
+		Case 30
+			ddRs("prvAmt30")=amt
+		End select
+		ddRs.update
+	Else
+		ddRs.AddNew'처음 1번은 신규입력
+		ddRs("cmpCd")=cmpCd
+		ddRs("empCd")=empCd
+		ddRs("bsYr")="2021"
+		Select Case ref_key3
+		Case 1
+			ddRs("prvAmt1")=amt
+		Case 2
+			ddRs("prvAmt2")=amt
+		Case 3
+			ddRs("prvAmt3")=amt
+		Case 4
+			ddRs("prvAmt4")=amt
+		Case 5
+			ddRs("prvAmt5")=amt
+		Case 6
+			ddRs("prvAmt6")=amt
+		Case 7
+			ddRs("prvAmt7")=amt
+		Case 8
+			ddRs("prvAmt8")=amt
+		Case 9
+			ddRs("prvAmt9")=amt
+		Case 10
+			ddRs("prvAmt10")=amt
+		Case 11
+			ddRs("prvAmt11")=amt
+		Case 12
+			ddRs("prvAmt12")=amt
+		Case 13
+			ddRs("prvAmt13")=amt
+		Case 14
+			ddRs("prvAmt14")=amt
+		Case 15
+			ddRs("prvAmt15")=amt
+		Case 16
+			ddRs("prvAmt16")=amt
+		Case 17
+			ddRs("prvAmt17")=amt
+		Case 18
+			ddRs("prvAmt18")=amt
+		Case 19
+			ddRs("prvAmt19")=amt
+		Case 20
+			ddRs("prvAmt20")=amt
+		Case 21
+			ddRs("prvAmt21")=amt
+		Case 22
+			ddRs("prvAmt22")=amt
+		Case 23
+			ddRs("prvAmt23")=amt
+		Case 24
+			ddRs("prvAmt24")=amt
+		Case 25
+			ddRs("prvAmt25")=amt
+		Case 26
+			ddRs("prvAmt26")=amt
+		Case 27
+			ddRs("prvAmt27")=amt
+		Case 28
+			ddRs("prvAmt28")=amt
+		Case 29
+			ddRs("prvAmt29")=amt
+		Case 30
+			ddRs("prvAmt30")=amt
+		End select
+	ddRs.update
+	End If
+	ddRs.close
+
+dRs.movenext
+vLoop=vLoop+1
+Loop
+End If
+dRs.close
+Set dRs=Nothing
+
+
+%>
+<!--==========================================================================================================================-->

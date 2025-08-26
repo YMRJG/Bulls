@@ -1,0 +1,303 @@
+          <div id="contract_basic" class="box">
+
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+								<div class="tb_list">
+									<table>
+									<caption>인사정보</caption>
+									<colgroup>
+										<col style="width:20%;">
+										<col style="width:30%;">
+										<col style="width:20%;">
+										<col style="width:30%;">
+									</colgroup>
+									<tbody>							 
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약명</th>
+											<td>
+												<input type="text" class="form-control" name="contractNm" value="<%=contractNm%>" placeholder="예) 공동주택 위,수탁관리 계약"> 
+											</td>			
+											<th>발주처</th>
+											<td>
+												<input type="text" class="form-control" name="contractOrder" value="<%=contractOrder%>">
+											</td> 
+										</tr>   
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	Where lrgCd = 'contract_Gubun' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="contractKind" class="form-control"  onchange="cGubun_OnClick(this.value);">
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If contractKind = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>사업장형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'supervisior_type' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "contractDiv" class="form-control" onchange="stype_OnClick(this.value);">
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  contractDiv = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>
+												</select>             
+											</td> 
+										</tr>     
+										<tr>	 
+											<th><i class="fa fa-check" style="color:red;"></i>계약구분</th>
+											<td>									
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	Where lrgCd = 'contract_Div' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="contractGubun" class="form-control" onchange="cDiv_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If contractGubun = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+											<th><i class="fa fa-check" style="color:red;"></i>계약금액</th>
+											<td>
+												<input type="text" class="form-control" name="contractMoney" value="<%=contractMoney%>"  placeholder="원(단위:원/월 vat별도)"> 
+											</td>		
+												</select>      
+											</td>
+										</tr>  
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>계약시작일</th>
+											<td>
+												  <div class="form-group">
+													 <div class="input-group date">
+														<div class="input-group-addon">
+														  <i class="fa fa-calendar"></i>
+														</div>
+														<input type="text" class="form-control" name="contractFrom" id="contractFrom" maxlength="10" value="<%=contractFrom%>">
+													 </div>
+													 <!-- /.input group -->
+												  </div>
+											</td>			
+											<th><i class="fa fa-check" style="color:red;"></i>계약종료일</th>
+											<td>
+												  <div class="form-group">
+													 <div class="input-group date">
+														<div class="input-group-addon">
+														  <i class="fa fa-calendar"></i>
+														</div>
+														<input type="text" class="form-control" name="contractTo" id="contractTo" maxlength="10" value="<%=contractTo%>">
+													 </div>
+													 <!-- /.input group -->
+												  </div>
+											</td>			
+										</tr>   
+										<tr>
+											<th><i class="fa fa-check" style="color:red;"></i>당사지분</th>
+											<td>
+												<input type="text" class="form-control" name="stake" value="<%=stake%>" placeholder=" %">
+											</td>			
+											<th><i class="fa fa-check" style="color:red;"></i>계약년수</th>
+											<td>
+												<input type="text" class="form-control" name="contractYear" value="<%=contractYear%>" maxlength="2"  placeholder=" 년"> 
+											</td>			
+										</tr>   
+										<tr>						
+											<th><i class="fa fa-check" style="color:red;"></i>연차 / 기준일수 </th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'vacation' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "vacation" onchange="vacation_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  vacation = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select> / <input type="text" class="input_s_80" name="base_day" value="<%=base_day%>">
+											</td>
+											<th><i class="fa fa-check" style="color:red;"></i>퇴직금 / 기준금액</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'retirement_grants' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name="retirement_grants" onchange="rgrants_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If retirement_grants = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select> / <input type="text" class="input_s_80" name="retire_base_money" value="<%=retire_base_money%>">
+											</td>
+										</tr>
+										<!--여기서 부터는 사업장에서 등록 내용을 불러옴-->
+										<tr>
+											<th>단지명</th>
+											<td colspan = "3">
+												<input type="text" class="form-control" name="danjiNm" readonly value="<%=danjiNm%>">
+											</td> 
+										</tr>   
+										<tr>						
+											<th>지회</th>
+											<td>
+												<input type="text" class="form-control" name="houseZone" readonly value="<%=houseZone%>">
+											</td>		
+											<th>세대수</th>
+											<td>
+												<input type="text" class="form-control" name="houseHold" readonly value="<%=houseHold%>" placeholder=" 세대">
+											</td>		
+										</tr>
+										<tr>						
+											<th>개동</th>
+											<td>
+												<input type="text" class="form-control" name="houseBlock" readonly value="<%=houseBlock%>">
+											</td>		
+											<th>관리면적</th>
+											<td>
+												<input type="text" class="form-control" name="houseArea" readonly value="<%=houseArea%>" placeholder=" ㎡">
+											</td>		
+										</tr>
+										<tr>
+											<th>관리형태</th>
+											<td>
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd, smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'supervisior_type' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "supervisior_type" class="form-control" onchange="sutype_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  supervisior_type = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>             
+											</td> 
+											<th>관리소장</th>
+											<td>
+												<input type="text" class="form-control" name="supervisior" value="<%=supervisior%>">
+											</td>	
+										</tr>   
+										<tr>
+											<th rowspan = "2">특약사항</th>
+											<td colspan = "3">
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'special_div1' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "special_div1" onchange="sdiv1_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  special_div1 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>&nbsp;<input type="text" class="input_s_80" name="special_div_content1" value="<%=special_div_content1%>">
+											</td> 
+										</tr>   
+										<tr> 
+											<td colspan = "3">
+			<% 
+												sDef = " Select "
+												sDef = sDef & "	 smlCd,smlNm "
+												sDef = sDef & " From tbl_m_hada "
+												sDef = sDef & "	 Where lrgCd = 'special_div1' "
+												sDef = sDef & " and cmpCd = '" & cmpCd & "' "
+
+												Set Rs1 = Dbcon.Execute (sDef)
+			%>
+												<select name = "special_div2" onchange="sdiv2_OnClick(this.value);"> 
+													<option value=""></option>
+			<% 	
+													While Not Rs1.EOF 
+			%>
+														<option value="<%=Trim(Rs1("smlCd"))%>" <% If  special_div2 = Trim(Rs1("smlCd")) Then Response.Write "Selected" End If %>><%=Trim(Rs1("smlNm"))%></option>
+			<% 										Rs1.MoveNext 
+													wEnd 
+													Set Rs1 = Nothing	
+			%>	
+												</select>&nbsp;<input type="text" class="input_s_80" name="special_div_content2" value="<%=special_div_content1%>">
+											</td> 								
+										</tr> 
+									</tbody>
+									</table>
+								</div>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+				<div class="box-footer">	   
+					<button type="button" class="btn btn-default pull-left"onclick="javascript:goList('aa82.kmf');">목록</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<!--<button type="button" class="btn btn-info pull-right"onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+					<button type="button" class="btn btn-success pull-right" onclick="javascript:Row_Save('2');">임시저장</button>&nbsp;&nbsp;&nbsp;&nbsp;-->
+					<button type="button" class="btn btn-info pull-right" onclick="javascript:Row_Save('1');">저장</button>&nbsp;&nbsp;&nbsp;&nbsp;
+				</div>
+			</div><!--<div class="box">-->

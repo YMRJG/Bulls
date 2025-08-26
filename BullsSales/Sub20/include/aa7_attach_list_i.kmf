@@ -1,0 +1,735 @@
+<%
+allfct=request("allfct")
+bubCd=request("bubCd")
+fctCd=request("fctCd")
+sfctCd=request("sfctCd")
+If sfctCd="" Then
+sfctCd=session("fctCd")
+Else
+session("fctCd")=sfctCd
+End If
+
+
+Work_State_Type = MyIf(MyRequest(Request("Work_State_Type"),"x"),"","All",MyRequest(Request("Work_State_Type"),"x"))
+Work_State = MyRequest(Request("Work_State"),"x")
+If Work_State="" Then
+Work_State="A001"
+End if
+Work_State_S = MyRequest(Request("Work_State_S"),"x")
+If Work_State_S="" Then
+Work_State_S="A001"
+End if
+
+Search_Dept = MyRequest(Request("Search_Dept"),"x")
+
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+empCd=request("empCd")
+schYM=request("schYM")
+nmKrn=request("nmKrn")
+schidNmb=request("schidNmb")
+schTel=request("schTel")
+signYN=request("signYN")
+writeYN=request("writeYN")
+dprCd_S=request("dprCd_S")
+docno=request("docno")
+%>
+<script>
+function goPage(val){
+	//sform.yymm.value=val2;
+	//sform.fctCd.value=val1;
+	form.action=val;
+	form.submit();
+}
+
+function goClear(val){
+	form.sfctCd.value="";
+	form.nmKrn.value="";
+	form.schYM.value="";
+	//form.action=val;
+	form.submit();
+}
+function Name_Search() {
+	if(event.keyCode == 13) {
+		search();
+	}
+	return;
+}
+
+// 이전 페이지
+function Prev_page1(page){
+	if (page < 1) {
+		form.page.value = 1;
+	} else {
+		form.page.value = page;
+	}
+	form.submit();
+}
+
+// 다음 페이지
+function Next_page1(page) {
+	if (parseInt(page) > parseInt(form.Totalpage.value)){
+		form.page.value = form.Totalpage.value;
+	} else {
+		form.page.value = page;
+	}
+	form.submit();
+}
+
+// 선택 페이지
+function Go_page1(page){
+	//form.where.value = 'page';
+	form.page.value = page;
+	form.submit();
+}
+
+function newContract(empCd,docno) {
+	frm=document.form
+		frm.empCd.value=empCd;
+		frm.no.value=docno;
+		frm.action="aa70.kmf";
+		frm.submit();
+		return;
+}
+//function SetChecked()
+//{
+//	frm=document.form ;
+//    len = frm.elements.length;
+//    var i=0;
+//    for( i=0 ; i<len ; i++) {
+//		if (frm.elements[i].name=='chk') {
+//			if (frm.elements[i].checked==true)
+//			{
+//				frm.elements[i].checked=false;
+//			} else {
+//				frm.elements[i].checked=true;
+//			}
+  //      }
+//	}document.form.elements
+//}
+function search() {
+	frm=document.form
+		frm.submit();
+		return;
+}
+
+function ExcelDown() {
+//alert("준비중입니다.");
+//return;
+	var frm = document.form;
+	 if (confirm("서명된 계약서 다운로드 하시겠습니까?")){
+		frm.action="aa7_excelDown.kmf";
+		frm.submit();
+	}
+}
+function personalMailSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value=en;
+	 if (confirm("작성된 계약서 안내메일을 보내시겠습니까?")){
+		frm.action="aa7_sendMail.kmf";
+		frm.submit();
+	}
+}
+function personalSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value=en;
+	 if (confirm("작성된 계약서 안내문자를 보내시겠습니까?")){
+		frm.action="aa7_sendSms.kmf";
+		frm.submit();
+	}
+}
+function allMailSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 안내메일을 전체로 보내시겠습니까?")){
+		frm.action="aa7_sendMail.kmf";
+		frm.submit();
+	}
+}
+function allKakao(en) {
+alert("데모버젼은 선택카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 알림톡을 보내시겠습니까?")){
+		frm.action="aa7_sendKakao.kmf";
+		frm.submit();
+	}
+}
+function allSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+	frm.empCd.value="";
+	frm.all.value="all";
+	 if (confirm("작성된 계약서 안내문자를 전체로 보내시겠습니까?")){
+		frm.action="aa7_sendSms.kmf";
+		frm.submit();
+	}
+}
+function partMailSend(en) {
+//alert("데모버젼은 카톡발송만 가능 합니다.");
+//return;
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 안내메일을 보내시겠습니까?")){
+		frm.action="aa7_sendMail.kmf";
+		frm.submit();
+	}
+
+}
+function partSmsSend(en) {
+alert("데모버젼은 카톡발송만 가능 합니다.");
+return;
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+	
+	
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 안내문자를 보내시겠습니까?")){
+		frm.action="aa7_sendSms.kmf";
+		frm.submit();
+	}
+}
+function partKakao(en) {
+	var frm = document.form;
+    len = frm.elements.length;
+    var i=0;
+    var aa;
+    for( i=0 ; i<len ; i++) {
+		if (frm.elements[i].name=='chk') {
+			if (frm.elements[i].checked == true) {
+				aa = true;
+			  }
+          }
+	}
+	if (aa !== true){
+	alert("적어도 한분 이상은 체크 해야 됩니다.");
+	return false;
+	}
+	
+	
+	frm.empCd.value="";
+	frm.all.value="";
+	 if (confirm("선택한 분에게 작성된 계약서 알림톡을 보내시겠습니까?")){
+		frm.action="aa7_sendKakao.kmf";
+		frm.submit();
+	}
+}
+
+function setPhoneNumber(val){
+    var numList = val.split("\-");
+    document.smsForm.sphone1.value=numList[0];
+    document.smsForm.sphone2.value=numList[1];
+    document.smsForm.sphone3.value=numList[2];
+}
+function Row_New() {
+	if(confirm("신규 입력하시겠습니까?")) {
+		//sform.dprCd.value = "";
+		form.action = "aaF7_attach_write.kmf";
+		form.submit();
+	}
+	return;
+}
+function Row_Del() {
+	if(confirm("정말 삭제 하시겠습니까?")) {
+		//sform.dprCd.value = "";
+		form.action = "aa7_attach_delete.kmf";
+		form.submit();
+	}
+	return;
+}
+function allchk() {
+	//alert($('input:checkbox[id="allChk"]').is(":checked"));
+	if ($('input:checkbox[id="allChk"]').is(":checked"))
+	{
+			$('input:checkbox[name="chk"]').each(function() {
+				  this.checked = true; //checked 처리
+			 });
+	} else {
+			$('input:checkbox[name="chk"]').each(function() {
+				  this.checked = false; //checked 처리
+			 });
+	}
+}
+</script>
+        <script type="text/javascript">
+            $(document).ready(function() {
+                  
+                var xOffset = 150;
+                var yOffset = 30;
+ 
+                $(document).on("mouseover",".thumbnail",function(e){ //마우스 오버시
+                     
+                    $("body").append("<p id='preview'><img src='"+ $(this).attr("src") +"' width='300px' /></p>"); //보여줄 이미지를 선언                       
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px")
+                        .fadeIn("fast"); //미리보기 화면 설정 셋팅
+                });
+                 
+                $(document).on("mousemove",".thumbnail",function(e){ //마우스 이동시
+                    $("#preview")
+                        .css("top",(e.pageY - xOffset) + "px")
+                        .css("left",(e.pageX + yOffset) + "px");
+                });
+                 
+                $(document).on("mouseout",".thumbnail",function(){ //마우스 아웃시
+                    $("#preview").remove();
+                });
+                  
+            });
+        </script>
+             
+        <style>
+            /* 미리보기 스타일 셋팅 */
+            #preview{
+                z-index: 9999;
+                position:absolute;
+                border:0px solid #ccc;
+                background:#333;
+                padding:1px;
+                display:none;
+                color:#fff;
+            }
+        </style>
+<div class="content-wrapper11">
+	<section class="content-header">
+      <h1>첨부파일관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">첨부파일관리</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body">
+              <div class="table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				
+				<form name="form" action="aaF7_attach_list.kmf" method="post">
+				<input type="hidden" name="blank" value="N">
+				<input type="hidden" name="all" value="">
+				<input type="hidden" name="empCd" value="<%=empCd%>">
+				<input type="hidden" name="no" value="">
+				<input type="hidden" name="returnurl" value="aaF7_attach_list.kmf">
+				<input type="hidden" name="action" value="go">
+				<input type="hidden" name="rphone" value="010-2104-2663">
+				<input type="hidden" name="rdate" value="">
+				<input type="hidden" name="rtime" value="">
+				<input type="hidden" name="destination" value="" size=80>
+				<input type="hidden" name="testflag" maxlength="1" value="N">
+				<input type="hidden" name="nointeractive" maxlength="1">
+				<input type="hidden" name="repeatFlag" value="">
+				<input type="hidden" name="repeatNum" value="">
+				<input type="hidden" name="repeatTime" value="">
+				<input type="hidden" name="smsType" value="S">
+				<input type="hidden" name="page" value="">
+
+					<div class="right_content"> 
+
+
+						<div class="tb_list">
+						<table>
+							<caption>문의등록</caption>
+							<colgroup>
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:10%;">
+								<col style="width:20%;">
+								<col style="width:10%;">
+								
+							</colgroup>
+							<tbody>
+
+							<tr align="center">
+							  <th>계약년월</th>
+							  <td><input type="text" id="schYM" name="schYM" style="width:60px;height:20px;" value="<%=schYM%>" onChange="javascript:Name_Search()"> <input type="button" id="btn_schYM" value="" /></td>
+							  <th>성 명</th>
+							  <td><input type="text" class="form-control" name="nmKrn" style="width:120px;height:20px;" value="<%=nmKrn%>" onkeypress="javascript:Name_Search()"></td>
+							  <th>부서명</th>
+							  <td>	
+									<select class="form-control select2" name="sdprCd" onchange="goPage('aaF7_attach_list.kmf');">
+
+								<%
+									sDef="select * from tbl_m_haad where cmpCd='"&cmpCd&"' and dprCd='"&session("dprCd")&"' "
+									Set Rs = Dbcon.execute(sDef)
+									If Not(Rs.eof And Rs.bof) Then
+									Do Until Rs.eof
+								%>
+										<option value="<%=Rs("dprCd")%>"<%If sdprCd= Rs("dprCd") then%>selected<%End if%>><%=Rs("dprNm")%></option>
+								<%
+									Rs.movenext
+									Loop
+									End If
+									Rs.close
+									Set Rs = nothing
+								%>		  
+									</select>
+								</td>
+							</tr>
+							</tbody>
+						</table>
+						</div>
+					</div>
+			</div>
+			</div>
+            <div class="box-footer clearfix">
+              <a href="javascript:void(0)" class="btn btn-info btn-flat pull-right" onclick="goPage('aaF7_attach_list.kmf');">조회</a>
+              <a href="javascript:void(0)" class="btn btn-default btn-flat pull-left" onclick="goClear();">초기화</a>
+            </div>
+
+				<!--search box -->
+				<div class="right_content"> 
+				<%
+								sDef="select * from tbl_t_doc where cmpCd='" &cmpCd& "' and useYN='Y'"
+								Set Rs = Dbcon.Execute (sDef)
+
+				%>
+
+				<!--tab menu end-->
+				<div class="right_side">
+
+
+
+				<!--search box -->
+
+
+				<div class="list_header mt20">
+					<span class="s1"><i class="icon-yelp text_blue f15"></i></span>
+					<!--<span class="s2 text_bold text_blue f15" style="margin-top:5px">계약대상자(메일과 문자발송 테스트는 인사기초에서 메일주소와 핸드폰번호를 변경한후 테스트 바랍니다)</span>  --> 
+					<span class="s2 text_bold text_red f15" style="margin-top:5px">파일명을 클릭하시면 다운로드가 됩니다.</span>   
+					<span><ul class="btn_area">
+					<%If Display_Yn="Y" then%>
+					<div class="box-footer" align="right">	   
+						<button type="button" class="btn btn-info" onclick="javascript:Row_New();">신규</button>&nbsp;&nbsp;&nbsp;&nbsp;
+						<button type="button" class="btn btn-danger" onclick="javascript:Row_Del();">삭제</button>
+					</div>
+					<%End if%>
+				</ul> </span>
+				</div>
+
+				<% 
+				empCd=request("empCd")
+						
+						'/*********************** 메인 쿼리 시작*********************/
+						sDef = ""
+						sDef = sDef & " Select distinct"
+						sDef = sDef & " 		a.idx,A.empCd,A.filename,A.regId as regId,A.regDate as regDate,b.nmKrn as nmKrn,c.fctNm,d.dprNm "
+						sDef = sDef & " From "
+						sDef = sDef & " 		tbl_t_contract_file A "
+						sDef = sDef & " inner join tbl_t_baab B on A.cmpCd=B.cmpCd and A.empCd=B.empCd "
+						sDef = sDef & " inner join tbl_t_contract BB on A.cmpCd=BB.cmpCd and A.empCd=BB.empCd "
+						sDef = sDef & " left outer join tbl_m_haac C on A.cmpCd=C.cmpCd and B.fctCd=C.fctCd "
+						sDef = sDef & " left outer join tbl_m_haad D on A.cmpCd=D.cmpCd and B.dprCd=D.dprCd "
+						sDef = sDef & " Where "
+						sDef = sDef & " 		A.cmpCd = '"& cmpCd &"'"
+						sDef = sDef & " 	and	B.fctCd like '%"& saupjang &"%'"
+						'sDef = sDef & " and		A.empCd = '"& empCd &"'"
+						If buse <> "" Then
+							sDef = sDef & "	and	B.dprCd = '"& buse &"'"
+						End If
+					
+						'sDef = sDef & " where 1=1 "
+						If schYM <> "" Then
+							sDef = sDef & "	and	isnull(BB.swYY,'') = '"& Left(schYM,4) &"' and isnull(BB.swMM,'') = '"& right(schYM,2) &"'"
+						End If
+						If schidNmb <> "" Then
+							sDef = sDef & "	and B.idNmb like '%"& Replace(schidNmb,"-","") &"%'"
+						End If
+						'sDef = sDef & " group by c.fctNm,d.dprNm,A.empCd,A.filename "
+						sDef = sDef & " order by c.fctNm,d.dprNm,A.empCd desc,A.filename "
+						sDef = ""
+						sDef = sDef & " Select A.empCd,max(b.nmKrn) as nmKrn,max(d.bubNm) as bubNm,max(c.fctNm) as fctNm "
+						sDef = sDef & " ,max(case when realName='본인사진' then A.filename else '' end) as '본인사진' "
+						sDef = sDef & " ,max(case when realName='통장사본' then A.filename else '' end) as '통장사본' "
+						sDef = sDef & " ,max(case when realName='신분증사본' then A.filename else '' end) as '신분증사본' "
+
+
+						sDef = sDef & " ,max(A.regId) as regId,max(A.regDate) as regDate"
+						sDef = sDef & " From tbl_t_contract_file A  "
+						sDef = sDef & " inner join tbl_t_baab B on A.cmpCd=B.cmpCd and A.empCd=B.empCd  "
+						sDef = sDef & " inner join tbl_t_contract BB on A.cmpCd=BB.cmpCd and A.empCd=BB.empCd  "
+						sDef = sDef & " left outer join tbl_d_haac C on A.cmpCd=C.cmpCd and B.fctCd=C.fctCd  "
+						sDef = sDef & " left outer join tbl_d_haad D on A.cmpCd=D.cmpCd and B.dprCd=D.bubCd  "
+						sDef = sDef & " Where A.cmpCd = '"& cmpCd &"'  "
+						If nmKrn <> "" Then
+							sDef = sDef & "	and	B.nmKrn like '%"& nmKrn &"%'"
+						End If
+						If allfct<>"Y" then
+							If sfctCd <> "" Then
+								sDef = sDef & "	and	B.fctCd = '"& sfctCd &"'"
+							End If
+						End If
+						sDef = sDef & " group by a.cmpCd,a.empCd  "
+						sDef = sDef & " order by a.cmpCd,a.empCd desc "
+						'/***********************// 메인 쿼리 끝*********************/
+				If Request.ServerVariables("REMOTE_ADDR") = session("ip") Then
+				'Response.write sDef
+				End if
+				'Response.end
+						Rs.pageSize = 10
+						
+						Set Rs = Dbcon.Execute (sDef)
+
+						%>	    
+				<div class="left_list mt20">
+					<table>
+						<colgroup>
+							<col style="width:5%">
+							<col style="width:20%">
+							<col style="width:10%">
+							<col style="width:15%">
+							<col style="width:15%">
+							<col style="width:15%">
+							<col style="width:*">
+						</colgroup>
+						<thead>
+							<tr>
+								<th><input type="checkbox" name="allChk" id="allChk" onClick="allchk();"></th>
+								<th>법인<br>사업장</th>
+								<th>성명</th>
+								<th>본인사진</th>
+								<th>통장사본</th>
+								<th>신분증사본</th>
+								<th>등록일</th>
+							</tr>
+						</thead>
+					<tbody>
+						<%
+						If Rs.EOF and Rs.BOF Then
+						%>
+						<tr>
+							<td class="text-center" colspan="21">자료가 없습니다.</td>
+						</tr>
+						<% 
+						Else
+						'Rs.Open sDef,Dbcon,1
+						Totalpage = Rs.pageCount
+						Rs.absolutepage = page
+
+						i = 1
+
+
+							While Not Rs.EOF and i <= Rs.pageSize
+
+
+
+						%>
+						<tr>
+							<td class="text-center"><input type="checkbox" name="chk" id="chk" value="<%=Rs("empCd")%>"></td>
+							<td class="text-center"><%=Rs("bubNm")%><br><%=Rs("fctNm")%></td>
+							<td class="text-center"><%=Rs("nmKrn")%><br><%=Rs("empCd")%></td>
+							<td class="text-center"><a href="http://dw.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=Rs("본인사진")%>" target="_blank"><%=Rs("본인사진")%>
+							<%If UCase(Right(Trim(Rs("본인사진")),3))="GIF" Or UCase(Right(Trim(Rs("본인사진")),4))="JPEG" Or UCase(Right(Trim(Rs("본인사진")),3))="JPG" Or UCase(Right(Trim(Rs("본인사진")),3))="PNG" then%>
+							<img src="http://dw.paybell.kr/upload/<%=cmpCd%>/<%=Rs("본인사진")%>"  class="thumbnail" height='50px'>
+							<%End if%>
+							</a></td>			
+							<td class="text-center"><a href="http://dw.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=Rs("통장사본")%>" target="_blank"><%=Rs("통장사본")%>
+							<%If UCase(Right(Trim(Rs("통장사본")),3))="GIF" Or UCase(Right(Trim(Rs("통장사본")),4))="JPEG" Or UCase(Right(Trim(Rs("통장사본")),3))="JPG" Or UCase(Right(Trim(Rs("통장사본")),3))="PNG" then%>
+							<img src="http://dw.paybell.kr/upload/<%=cmpCd%>/<%=Rs("통장사본")%>"  class="thumbnail" height='50px'>
+							<%End if%>
+							</a></td>			
+							<td class="text-center"><a href="http://dw.paybell.kr/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=Rs("신분증사본")%>" target="_blank"><%=Rs("신분증사본")%>
+							<%If UCase(Right(Trim(Rs("신분증사본")),3))="GIF" Or UCase(Right(Trim(Rs("신분증사본")),4))="JPEG" Or UCase(Right(Trim(Rs("신분증사본")),3))="JPG" Or UCase(Right(Trim(Rs("신분증사본")),3))="PNG" then%>
+							<img src="http://dw.paybell.kr/upload/<%=cmpCd%>/<%=Rs("신분증사본")%>"  class="thumbnail" height='50px'>
+							<%End if%>
+							</a></td>			
+							<td class="text-center"><%=Rs("regDate")%></td>			
+						</tr>
+						<%
+								Rs.MoveNext
+								i=i+1
+							Wend
+						End If
+							
+						Rs.Close
+						Set Rs = Nothing
+
+						%>
+					</tbody>
+					</table>
+				</div>
+				<!--paging begin --> 
+				<div class="pagination mt20" title="페이지 수 매기기">
+					<span class="control">
+						<!--<span class="m first" title="맨앞 페이지"><a href="#"><i class="ic">≪</i></a></span>-->
+						<span class="m prev" title="이전 페이지">
+							<% If CInt(page) > 1 Then %>
+								<a href="javascript:Prev_page1('<%=page-1%>');"><i class="ic">‹</i></a>
+							<% Else %>
+								<a href="#"><i class="ic">‹</i></a>
+							<% End If %>
+						</span>
+					</span>
+
+					<span class="pages">
+						<%
+						If CInt(page) / 10 < 1 Then
+							i = 1
+							page_Limit = 10
+						Else
+							i = (CInt(page) \ 10) * 10
+			page_Limit = ((CInt(page) \ 10) + 1) * 10
+		End If	
+
+		While i <= Totalpage and i <= page_Limit
+			If i = CInt(page) Then
+		%>
+			<span class="m on"><a href="#"><%Response.write i %></a></span>
+		<%
+			Else
+		%>
+			<span class="m"><%Response.write "<a href=javascript:Go_page1('" & i & "');>"&i&"</a>"%></span>
+		<%
+			End If
+
+			i = i + 1
+		Wend
+		%>
+		
+		<!--<span class="m on"><a title="현재 1 페이지">1</a></span>
+		<span class="m"><a href="#" title="2 페이지">2</a></span>-->
+		
+	</span>
+
+	<span class="control">
+		<span class="m next" title="다음 페이지">
+			<%If CInt(page) < CInt(Totalpage) Then %>
+				<a href="javascript:Next_page1('<%=page+1%>');"><i class="ic">›</i></a>
+			<% Else %>
+				<a href="#"><i class="ic">›</i></a>
+			<% End if%>
+		</span>
+		<!--<span class="m last" title="맨끝 페이지"><a href="#"><i class="ic">≫</i></a></span>-->
+	</span>
+</div>
+<!--paging end --> 
+</div>
+
+</form>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+</div>
+
+
+<script src="/js/jquery.mtz.monthpicker.js"></script>
+<script>
+   var currentYear = (new Date()).getFullYear();
+    var startYear = currentYear-10;
+    var options = {
+            startYear: startYear,
+            finalYear: currentYear+10,
+            pattern: 'yyyy-mm',
+            monthNames: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    };
+    $('#schYM').monthpicker(options);
+
+	$('#btn_schYM').bind('click', function () {
+		$('#schYM').monthpicker('show');
+	});
+</script>
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_schYM {
+	background: url('/image/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+<!--#include virtual="/include/select2Js.kmf"-->
+
+
+<script>
+ 
+	$("#sfctCd").select2({
+		
+			ajax: {
+			  url: '/data/select2_fctCd.kmf',
+			  dataType: 'json',
+			  delay: 250,
+			  cache: true,
+			  // 검색 쿼리를 만든다.
+			  data: function (params) {
+				return {
+				q: params.term
+				};
+			  },
+			  // 결과를 표현한다.
+			  processResults: function (data) {
+				return {
+				  results: data.results
+				};
+			  }
+			},
+
+		placeholder: "사업장을 선택하세요",
+
+		allowClear: true
+	});
+
+</script>

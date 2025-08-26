@@ -1,0 +1,426 @@
+<%
+	page = Request("page")
+	wrkState_S = Request("wrkState_S")
+	nmKrn_S = Request("nmKrn_S")
+	dprCd_S = Request("dprCd_S")
+
+	bsYr  = Request("bsYr")
+
+	sDef = ""
+	sDef = sDef & " Select "
+	sDef = sDef & "			empCd,nmKrn "
+	sDef = sDef & " From "
+	sDef = sDef & "			tbl_t_baab "
+	sDef = sDef & "	Where "
+	sDef = sDef & "		 	cmpCd = '" & cmpCd & "'"
+	sDef = sDef & " 	and empCd = '" & empCd &"'"	
+
+	Set Rs1 = Dbcon.Execute (sDef)
+
+	If Rs1.EOF or Rs1.BOF Then
+		empCd = ""
+		nmKrn = ""	
+	Else
+		empCd = Rs1("empCd")
+		nmKrn = Rs1("nmKrn")
+	End If
+
+	Rs1.Close
+	Set Rs1 = Nothing
+
+	If bsYr = "" Then
+		bsYr = Mid(Now(),1,4)
+	End If
+%>
+<script language="JavaScript">
+
+function Check_bsYr(el) {
+	if(event.keyCode == 13) {
+		if(el.value.length == 4) {
+			form.submit();
+		}
+	}
+	if (document.body==null) return true;
+   	if (document.body.createTextRange==null) return true;
+
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if ((key >= "0") && (key <= "9")) {
+		return;
+	} else {
+		return false;
+	}
+}
+
+function SendIt(Jiguk,Seq,SeqName) {
+
+	var Str=document.form.empCd.value
+
+	document.location="aa83.kmf?prvYymm="+Jiguk+"&sqnNmb="+Seq+"&empCd="+Str
+}
+
+function SendIt2(bsYr,sqnNmb) {
+	
+		var Str=document.form.empCd.value
+	
+		document.location="aa83_etc.kmf?bsYr="+bsYr+"&sqnNmb="+sqnNmb+"&empCd="+Str
+	}
+
+</script>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전월이전급여명세 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">급여</a></li>
+        <li class="active">전월이전급여명세</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+            <div class="box-head table-responsive" style="margin:0 10px;">
+				<ul class="tab">
+					<li class=""><span><a class="tab" href="aa60.kmf">급여예외처리</a></span></li>
+					<li class=""><span><a class="tab" href="aa70.kmf">급여계산</a></span></li>
+					<li class=""><span><a class="tab" href="aa81.kmf">급여명세서</a></span></li>
+					<li class="current"><span><a class="tab" href="aa82.kmf">전월이전급여명세</a></span></li>
+					<li class=""><span><a class="tab" href="aa91.kmf">급여마감</a></span></li>
+					<li class=""><span><a class="tab" href="aa84.kmf">급여명세서메일발송</a></span></li>
+				</ul>  
+				</div>
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+
+					<form name="form" action="aa82.kmf" method="post">
+					<input type='hidden' name='page' value='<%=page%>'/>
+					<input type='hidden' name='wrkState_S' value='<%=wrkState_S%>'/>
+					<input type='hidden' name= 'nmKrn_S' value='<%=nmKrn_S%>'/>
+					<input type='hidden' name= 'dprCd_S' value='<%=dprCd_S%>'/>
+					<input type="hidden" name="blank" value="N">
+					<div class="searchbox">
+						<ul>	
+							<li><span>■ 기준년도</span><input size="8"  class=input_s_30 name="bsYr" maxlength="4" value="<%=bsYr%>"></li> 
+							<li><span>■ 사원번호</span><input size="30" class=input_s_30 name="empCd" id="empCd" maxlength="10" value="<%=empCd%>" ReadOnly></li> 
+							<li><span>■ 성 명</span><input class=input_s_30 name="nmKrn" size="30" maxlength="5" value="<%=nmKrn%>" ReadOnly>&nbsp;</li> 
+							<li><button type="submit" class="btn btn-default" onclick="javascript:form.submit();">조회</button></li> 	
+						</ul>
+					</div>
+					<br>
+					<h2 class="page-header">*전월이전급여명세</h2>
+					<div class="tb_list mt20">
+					<table>
+						<caption>사업장</caption>
+						<colgroup>
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+							<col style="width:10%;">
+						</colgroup>
+						<tbody>
+						  <tr align="center"> 
+							 <th>　</td>
+							 <th>지급년월</td>
+							 <th>지급구분</td>
+							 <th>지급액</td>
+							 <th>비과세</td>
+							 <th>소득세</td>
+							 <th>지방소득세</td>
+							 <th>국민연금</td>
+							 <th>건강보험</td>
+							 <th>고용보험</td>
+						  </tr>
+						  <%
+
+						  sDef = ""
+						  sDef = sDef & "Select"
+						  sDef = sDef & "			A.prvYymm	as prvYymm,"
+						  sDef = sDef & "			A.sqnNmb		as sqnNmb,"
+						  sDef = sDef & "			Case When C.prvNm is Null Then B.smlNm Else C.prvNm End as prvNm,"
+						  sDef = sDef & "			A.prvTotal,"
+						  sDef = sDef & "			IsNull(A.Etc_TF_Amt,0) + IsNull(A.Ngt_Wrk_TF_Amt,0) + IsNull(A.Frgn_TF_Amt,0)+IsNull(A.Frgn_Wrk_TF_Amt,0) + IsNull(A.NO_RETURN_TF_Amt,0) + IsNull(A.Upbring_TF_Amt,0) + IsNull(A.RD_TF_Amt,0) as All_TF_Amt,"
+						  sDef = sDef & "			A.deduAmt1,"			'소득세
+						  sDef = sDef & "			A.deduAmt2,"			'지방소득세
+						  sDef = sDef & "			A.deduAmt3 + IsNull(A.Nprtr,0)  as deduAmt3,"			'국민연금
+						  sDef = sDef & "			A.deduAmt4 + IsNull(A.Nhirtr,0) + IsNull(D.Nhi_Account_Amt,0) + ISNULL(dbo.fncGetDedu(A.cmpCd,A.empCd,A.prvYymm,A.sqnNmb,'A024'),0)  as deduAmt4,"
+						  sDef = sDef & "			A.deduAmt5 + IsNull(A.empinsrtr,0)  as deduAmt5 "			'고용보험
+						  sDef = sDef & " From"
+						  sDef = sDef & " 		tbl_t_cbac A"
+						  sDef = sDef & " 		Left Outer Join tbl_m_hada B"
+						  sDef = sDef & " 	On 	B.cmpCd = '"&cmpCd&"'"
+						  sDef = sDef & " 	and B.lrgCd = 'sqnNmb'"
+						  sDef = sDef & " 	and A.sqnNmb = B.smlCd"
+						  sDef = sDef & " 		Left Outer Join tbl_m_hade C"
+						  sDef = sDef & " 	On 	A.cmpCd = C.cmpCd"
+						  sDef = sDef & " 	and A.prvYymm = C.prvYymm"
+						  sDef = sDef & " 	and A.sqnNmb = C.sqnNmb"
+						  sDef = sDef & " 		Left Outer Join"
+						  sDef = sDef & " 		("
+						  sDef = sDef & " 		Select"
+						  sDef = sDef & " 				A.cmpCd,"
+						  sDef = sDef & " 				A.prvYymm,"
+						  sDef = sDef & " 				A.sqnNmb,"
+						  sDef = sDef & " 				IsNull(Sum("
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '06' Then B.deduAmt6 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '07' Then B.deduAmt7 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '08' Then B.deduAmt8 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '09' Then B.deduAmt9 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '10' Then B.deduAmt10 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '11' Then B.deduAmt11 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '12' Then B.deduAmt12 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '13' Then B.deduAmt13 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '14' Then B.deduAmt14 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '15' Then B.deduAmt15 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '16' Then B.deduAmt16 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '17' Then B.deduAmt17 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '18' Then B.deduAmt18 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '19' Then B.deduAmt19 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '20' Then B.deduAmt20 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '21' Then B.deduAmt21 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '22' Then B.deduAmt22 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '23' Then B.deduAmt23 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '24' Then B.deduAmt24 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '25' Then B.deduAmt25 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '26' Then B.deduAmt26 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '27' Then B.deduAmt27 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '28' Then B.deduAmt28 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '29' Then B.deduAmt29 Else 0 End +"
+						  sDef = sDef & " 				Case When A.Item_sqnNmb = '30' Then B.deduAmt30 Else 0 End"
+						  sDef = sDef & " 				),0)			as Nhi_Account_Amt"
+						  sDef = sDef & " 		From"
+						  sDef = sDef & " 				tbl_m_hacc A"
+						  sDef = sDef & " 					Left Outer Join"
+						  sDef = sDef & " 				tbl_t_cbac B"
+						  sDef = sDef & " 						On A.cmpCd = B.cmpCd"
+						  sDef = sDef & " 						and A.prvYymm = B.prvYymm"
+						  sDef = sDef & " 						and A.sqnNmb = B.sqnNmb"
+						  sDef = sDef & " 		Where"
+						  sDef = sDef & " 				A.cmpCd = '"& cmpCd &"'"
+						  sDef = sDef & " 			and A.prvYymm Like '"& bsYr &"%'"
+						  sDef = sDef & " 			and A.Dedu_Type = 'A005'"
+						  sDef = sDef & " 			and B.empCd = '"& empCd &"'"
+						  sDef = sDef & " 		Group By"
+						  sDef = sDef & " 				A.cmpCd,"
+						  sDef = sDef & " 				A.prvYymm,"
+						  sDef = sDef & " 				A.sqnNmb"
+						  sDef = sDef & " 		) D"
+						  sDef = sDef & "  	On 	A.cmpCd = D.cmpCd"
+						  sDef = sDef & "  	and A.prvYymm = D.prvYymm"
+						  sDef = sDef & "  	and A.sqnNmb = D.sqnNmb"
+						  sDef = sDef & " Where"
+						  sDef = sDef & "			A.cmpCd = '" & cmpCd & "'"
+						  sDef = sDef & "		and A.prvYymm Like '" & bsYr & "%'"
+						  sDef = sDef & "   	and A.empCd = '" & empCd & "'"
+						  
+
+						  sDef = sDef & " UNION "
+
+						  sDef = sDef & " Select"
+						  sDef = sDef & "			A.prvYymm,"
+						  sDef = sDef & "			A.sqnNmb,"
+						  sDef = sDef & "			A.prvNm,"
+						  sDef = sDef & "			A.prvTotal		as prvTotal,"
+						  sDef = sDef & "			A.All_TF_Amt,"
+						  sDef = sDef & "			A.deduAmt1,"
+						  sDef = sDef & "			A.deduAmt2,"
+						  sDef = sDef & "			A.deduAmt3,"
+						  sDef = sDef & "			A.deduAmt4,"
+						  sDef = sDef & "			A.deduAmt5 "
+						  sDef = sDef & " From"
+						  sDef = sDef & "		("
+						  sDef = sDef & "		Select"
+						  sDef = sDef & "				'zzzzzzz'					as prvYymm,"
+						  sDef = sDef & "				'zzzzzzz'					as sqnNmb,  "
+						  sDef = sDef & "				'zzzzzzz'					as prvNm,"
+						  sDef = sDef & "				Sum(A.prvTotal)			as prvTotal,"
+						  sDef = sDef & "				Sum(A.All_TF_Amt)			as All_TF_Amt,"
+						  sDef = sDef & "				Sum(A.deduAmt1)			as deduAmt1,"
+						  sDef = sDef & "				Sum(A.deduAmt2)			as deduAmt2,"
+						  sDef = sDef & "				Sum(A.deduAmt3)			as deduAmt3,"
+						  sDef = sDef & "				Sum(A.deduAmt4)			as deduAmt4,"
+						  sDef = sDef & "				Sum(A.deduAmt5)			as deduAmt5"
+						  sDef = sDef & "		From"
+						  sDef = sDef & "				("
+						  sDef = sDef & "				Select"
+						  sDef = sDef & "						IsNull(Sum(A.prvTotal),0)																as prvTotal,"
+						  sDef = sDef & "						IsNull(Sum(IsNull(A.Etc_TF_Amt,0)+IsNull(A.Ngt_Wrk_TF_Amt,0)+IsNull(A.Frgn_TF_Amt,0)+IsNull(A.Frgn_Wrk_TF_Amt,0)+ IsNull(A.NO_RETURN_TF_Amt,0)+ IsNull(A.Upbring_TF_Amt,0) + IsNull(A.RD_TF_Amt,0)),0) 	as All_TF_Amt,"
+						  sDef = sDef & "						IsNull(Sum(A.deduAmt1),0)																	as deduAmt1,"
+						  sDef = sDef & "						IsNull(Sum(A.deduAmt2),0)																	as deduAmt2,"
+						  sDef = sDef & "						IsNull(Sum(A.deduAmt3 + IsNull(A.NPrtr,0)),0)											as deduAmt3,"
+						  sDef = sDef & "						IsNull(Sum(A.deduAmt4 + IsNull(A.Nhirtr,0) + ISNULL(dbo.fncGetDedu(A.cmpCd,A.empCd,A.prvYymm,A.sqnNmb,'A024'),0)),0)											as deduAmt4,"
+						  sDef = sDef & "						IsNull(Sum(A.deduAmt5 + IsNull(A.empinsrtr,0)),0)											as deduAmt5 "
+						  sDef = sDef & "				From"
+						  sDef = sDef & "				 		tbl_t_cbac A"
+						  sDef = sDef & "				Where"
+						  sDef = sDef & "						A.cmpCd = '"& cmpCd &"'"
+						  sDef = sDef & "					and A.prvYymm Like '"& bsYr &"%'"
+						  sDef = sDef & "					and A.empCd = '"& empCd &"'"
+						  
+						  sDef = sDef & " UNION "
+
+							sDef = sDef & "	Select "
+							sDef = sDef & "			IsNull(Sum(Tax_Amt),0)														as prvTotal, "
+							sDef = sDef & "			IsNull(Sum(Tax_TF_Amt),0) + IsNull(Sum(No_Return_Tf_Amt),0)														as All_TF_Amt, "
+							sDef = sDef & "			0																				as deduAmt1, "
+							sDef = sDef & "			0																				as deduAmt2, "
+							sDef = sDef & "			0																				as deduAmt3, "
+							sDef = sDef & "			0																				as deduAmt4, "
+							sDef = sDef & "			0																				as deduAmt5 "
+							sDef = sDef & "	From "
+							sDef = sDef & "			tbl_t_cadb "
+							sDef = sDef & "	Where "
+							sDef = sDef & "			cmpCd = '" & cmpCd & "'"
+							sDef = sDef & "		and	empCd = '" & empCd & "'"
+							sDef = sDef & "		and Tax_Yymm Like '" & bsYr & "%'"
+									
+							sDef = sDef & "				UNION"
+
+						  sDef = sDef & "				Select"
+						  sDef = sDef & "						0					as prvTotal,"
+						  sDef = sDef & "						0					as All_TF_Amt,"
+						  sDef = sDef & "						0					as deduAmt1,"
+						  sDef = sDef & "						0					as deduAmt2,"
+						  sDef = sDef & "						0					as deduAmt3,"
+						  sDef = sDef & "						IsNull(Sum("
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '06' Then B.deduAmt6 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '07' Then B.deduAmt7 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '08' Then B.deduAmt8 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '09' Then B.deduAmt9 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '10' Then B.deduAmt10 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '11' Then B.deduAmt11 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '12' Then B.deduAmt12 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '13' Then B.deduAmt13 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '14' Then B.deduAmt14 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '15' Then B.deduAmt15 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '16' Then B.deduAmt16 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '17' Then B.deduAmt17 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '18' Then B.deduAmt18 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '19' Then B.deduAmt19 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '20' Then B.deduAmt20 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '21' Then B.deduAmt21 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '22' Then B.deduAmt22 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '23' Then B.deduAmt23 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '24' Then B.deduAmt24 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '25' Then B.deduAmt25 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '26' Then B.deduAmt26 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '27' Then B.deduAmt27 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '28' Then B.deduAmt28 Else 0 End +"
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '29' Then B.deduAmt29 Else 0 End +"		
+						  sDef = sDef & "						Case When A.Item_sqnNmb = '30' Then B.deduAmt30 Else 0 End"
+						  sDef = sDef & "						),0)					as deduAmt4,"
+						  sDef = sDef & "						0					as deduAmt5"
+						  sDef = sDef & "				From"
+						  sDef = sDef & "						tbl_m_hacc A"
+						  sDef = sDef & "							Left Outer Join"
+						  sDef = sDef & "						tbl_t_cbac B"
+						  sDef = sDef & "								On A.cmpCd = B.cmpCd"
+						  sDef = sDef & "								and A.prvYymm = B.prvYymm"
+						  sDef = sDef & "								and A.sqnNmb = B.sqnNmb"
+						  sDef = sDef & "				Where"
+						  sDef = sDef & "						A.cmpCd = '"& cmpCd &"'"
+						  sDef = sDef & "					and A.prvYymm Like '"& bsYr &"%'"
+						  sDef = sDef & "					and A.Dedu_Type = 'A005'"
+						  sDef = sDef & "					and B.empCd = '"& empCd &"'"
+						  sDef = sDef & "				) A"
+						  sDef = sDef & "		) A"
+
+						  Set Rs = Dbcon.Execute(sDef)
+								  
+						  If Not (Rs.EOF or Rs.BOF) Then
+
+							i = 1
+							While Not Rs.EOF
+
+							  If Rs("prvYymm") <> "zzzzzzz" Then
+								If Rs("sqnNmb") <> "zzzzzzz" Then
+						%>
+						  <tr align="center" style="cursor:hand;" onMouseOver="javascript:this.style.backgroundColor='#F0F0F0'" onMouseOut="javascript:this.style.backgroundColor=''" onClick="javascript:SendIt('<%=Rs("prvYymm")%>','<%=Rs("sqnNmb")%>');"> 
+							 <th><%=i%></td>
+							 <td><%=Rs("prvYymm")%></td>
+							 <td><%=Rs("prvNm")%></td>
+							 <td><%=Convert_FormatNumber(Rs("prvTotal"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("All_TF_Amt"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt1"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt2"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt3"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt4"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt5"))%></td>
+						  </tr>
+						  <%
+							Else
+						  %>
+							<tr align="center" style="cursor:hand;" onMouseOver="javascript:this.style.backgroundColor='#F0F0F0'" onMouseOut="javascript:this.style.backgroundColor=''" onClick="javascript:SendIt2('<%=bsYr%>','<%=Rs("sqnNmb")%>');"> 
+							 <td bgcolor=e4e4e4 width="30" class=bold><%=i%></td>
+							 <td><%=Rs("prvYymm")%></td>
+							 <td><%=Rs("prvNm")%></td>
+							 <td><%=Convert_FormatNumber(Rs("prvTotal"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("All_TF_Amt"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt1"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt2"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt3"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt4"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt5"))%></td>
+						  </tr>
+						<% End If
+							Else
+						%>
+						  <tr align="center"> 
+							 <th><%=i%></td>
+							 <th colspan="2">합계</td>
+							 <td><%=Convert_FormatNumber(Rs("prvTotal"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("All_TF_Amt"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt1"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt2"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt3"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt4"))%></td>
+							 <td><%=Convert_FormatNumber(Rs("deduAmt5"))%></td>
+						  </tr>
+						  <%
+							  End If
+
+							  Rs.MoveNext
+							  i = i + 1
+							Wend
+						
+						  Else
+						%>
+						<tr>  
+						  <td align="center" style="" colspan="10" height="25"><b>개인급여History를 찾을 수 없습니다.</b></td>
+						</tr>
+						<%
+						  End If
+
+						  Set Rs = Nothing
+						%>
+						</table>
+					</div>
+				</form>
+
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+<script type="text/javascript">
+	$('.date-own').datepicker({
+		minViewMode: 2,
+		format: 'yyyy'
+	 });
+</script>

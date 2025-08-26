@@ -1,0 +1,314 @@
+ <% 
+
+   Dim article
+   If Request.Form("article") <> "" then
+       article = cint(Request.Form("article"))
+   else
+       If Request.QueryString("article") <> "" then
+           article = cint(Request.QueryString("article"))
+       else
+           article = 1
+       end if    
+   end if
+   intForumID = request("ForumID")
+	BoardCd = request("BoardCd")
+
+	vSql = "select * from tbl_t_board where idx = " & cint(request("idx")) & ";"
+
+   Set oRs = Dbcon.execute(vSql)
+'Response.write "aa" & vSql
+If Not(oRs.eof And oRs.eof) then
+   nmKrn = Trim(oRs("nmKrn"))
+   email = Trim(oRs("email"))
+   regDate = oRs("Submit_Date")
+   Subject = GetCheckWord(oRs("Subject"))
+
+   jasa = GetCheckWord(trim(oRs("jasa")))
+   tasa = GetCheckWord(trim(oRs("tasa")))
+   sobija = GetCheckWord(trim(oRs("sobija")))
+   jean = GetCheckWord(trim(oRs("jean")))
+
+	jFileName = oRs("jFileName")
+	jFileName1 = oRs("jFileName1")
+	jFileName2 = oRs("jFileName2")
+	jFileName3 = oRs("jFileName3")
+	jFileName4 = oRs("jFileName4")
+	jFileName5 = oRs("jFileName5")
+	jFileName6 = oRs("jFileName6")
+	jFileName7 = oRs("jFileName7")
+	jFileName8 = oRs("jFileName8")
+	jFileName9 = oRs("jFileName9")
+	tFileName = oRs("tFileName")
+	tFileName1 = oRs("tFileName1")
+	tFileName2 = oRs("tFileName2")
+	tFileName3 = oRs("tFileName3")
+	tFileName4 = oRs("tFileName4")
+	tFileName5 = oRs("tFileName5")
+	tFileName6 = oRs("tFileName6")
+	tFileName7 = oRs("tFileName7")
+	tFileName8 = oRs("tFileName8")
+	tFileName9 = oRs("tFileName9")
+	sFileName = oRs("sFileName")
+	sFileName1 = oRs("sFileName1")
+	sFileName2 = oRs("sFileName2")
+	sFileName3 = oRs("sFileName3")
+	sFileName4 = oRs("sFileName4")
+	sFileName5 = oRs("sFileName5")
+	sFileName6 = oRs("sFileName6")
+	sFileName7 = oRs("sFileName7")
+	sFileName8 = oRs("sFileName8")
+	sFileName9 = oRs("sFileName9")
+	pFileName = oRs("pFileName")
+	pFileName1 = oRs("pFileName1")
+	pFileName2 = oRs("pFileName2")
+	pFileName3 = oRs("pFileName3")
+	pFileName4 = oRs("pFileName4")
+	pFileName5 = oRs("pFileName5")
+	pFileName6 = oRs("pFileName6")
+	pFileName7 = oRs("pFileName7")
+	pFileName8 = oRs("pFileName8")
+	pFileName9 = oRs("pFileName9")
+End if
+%>
+
+<script type="text/javascript" src="/editor/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+
+
+			<form action="aa10.exp" method="post" name="writeinform"  accept-charset="utf-8">
+			<input type="hidden" name="mode" value="0">
+			<input type="hidden" name="article" value="<%=article%>">
+			<input type="hidden" name="ForumID" value="0">
+			<input type="hidden" name="BoardCd" value="<%=BoardCd%>">
+			<% if Mode = "1" then '답변하기 %>
+			<input type="hidden" name="no" value="<%=request("no")%>">
+			<input type="hidden" name="ref" value="<%=request("ref")%>">
+			<input type="hidden" name="docnum"  value="<%=request("id")%>">
+			<input type="hidden" name="step" value="<%=request("step")%>">
+			<input type="hidden" name="level" value="<%=request("level")%>">
+			<% end if %>
+
+				<p class="notice"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 필수 입력사항</p>
+					<table  class="table table-bordered">
+						<tr>
+							<th><label for="nmKrn"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 작성자</label></th>
+							<td class="text-left">
+								
+									<input type="text" id="nmKrn" name="nmKrn" class="form-control" readonly value="<%=nmKrn%>">
+									<input type="hidden" id="empCd" name="empCd" class="form-control" readonly value="<%=session("empCd")%>">
+											
+								
+							</td>
+						</tr>
+						<tr>
+							<th><label for="Subject"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 제목</label></th>
+							<td class="text-left">
+										
+									<input type="text" id="Subject" name="Subject" maxlength="100"  class="form-control" readonly value="<%=Subject%>">
+								
+							</td>
+						</tr>
+
+
+						<tr height=22>
+	
+							<th><label for="content1"><i class="icon-play2 font15" style="vertical-align: -2px;"></i> 내용</label></th>
+	
+							<td style="width:80%;height:200px;text-align:left;">
+							
+	<%=content%>
+							</td>
+						</tr>
+		<%If cmpcd = "C107" then%>
+						<tr>
+							<th>파일첨부</td>
+							<td>
+			<%
+									If Filename <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename%></a>
+										<!--<img src="main.uniquepay.co.kr/upload/C107/<%=Left(Replace(regDate,"-",""),6)%>/<%=Filename%>">-->
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부1</td>
+							<td>
+			<%
+									If Filename1 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename1%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename1%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부2</td>
+							<td>
+			<%
+									If Filename2 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename2%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename2%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부3</td>
+							<td>
+			<%
+									If Filename3 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename3%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename3%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부4</td>
+							<td>
+			<%
+									If Filename4 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename4%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename4%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부5</td>
+							<td>
+			<%
+									If Filename5 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename5%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename5%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부6</td>
+							<td>
+			<%
+									If Filename6 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename6%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename6%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부7</td>
+							<td>
+			<%
+									If Filename7 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename7%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename7%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부8</td>
+							<td>
+			<%
+									If Filename8 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename8%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename8%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+						  <th>파일첨부9</td>
+							<td>
+			<%
+									If Filename9 <> "" Then
+			%>
+										<a href="../../down/down.asp?cmpcd=<%=cmpcd%>&file=<%=Filename9%>&vDate=<%=Left(Replace(regDate,"-",""),6)%>"><i class="icon-file-download"></i> <%=Filename9%></a>
+			<%
+									End if
+
+			%> 
+							</td> 	            			
+						  </tr>
+				<%End if%>
+					</table>
+
+				<p align="center">
+					<button type="button" class="btn bg-navy margin" style="width:120px" OnClick="check_val();">목록</button>
+				</p>
+<!--// Footer Area -->
+
+</form>
+
+<script type="text/javascript">
+var oEditors = [];
+
+// 추가 글꼴 목록
+//var aAdditionalFontSet = [["MS UI Gothic", "MS UI Gothic"], ["Comic Sans MS", "Comic Sans MS"],["TEST","TEST"]];
+
+nhn.husky.EZCreator.createInIFrame({
+	oAppRef: oEditors,
+	elPlaceHolder: "content1",
+	sSkinURI: "/editor/SmartEditor2Skin.html",	
+	htParams : {
+		bUseToolbar : true,				// 툴바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseVerticalResizer : true,		// 입력창 크기 조절바 사용 여부 (true:사용/ false:사용하지 않음)
+		bUseModeChanger : true,			// 모드 탭(Editor | HTML | TEXT) 사용 여부 (true:사용/ false:사용하지 않음)
+		//aAdditionalFontList : aAdditionalFontSet,		// 추가 글꼴 목록
+		fOnBeforeUnload : function(){
+			//alert("완료!");
+		}
+	}, //boolean
+	fOnAppLoad : function(){
+		//예제 코드
+		//oEditors.getById["content1"].exec("PASTE_HTML", ["로딩이 완료된 후에 본문에 삽입되는 text입니다."]);
+	},
+	fCreator: "createSEditor2"
+});
+
+function pasteHTML() {
+	var sHTML = "<span style='color:#FF0000;'>이미지도 같은 방식으로 삽입합니다.<\/span>";
+	oEditors.getById["content1"].exec("PASTE_HTML", [sHTML]);
+}
+
+function showHTML() {
+	var sHTML = oEditors.getById["content1"].getIR();
+	alert(sHTML);
+}
+	
+function submitContents(elClickedObj) {
+	oEditors.getById["content1"].exec("UPDATE_CONTENTS_FIELD", []);	// 에디터의 내용이 textarea에 적용됩니다.
+	
+	// 에디터의 내용에 대한 값 검증은 이곳에서 document.getElementById("content1").value를 이용해서 처리하면 됩니다.
+	
+	try {
+		elClickedObj.form.submit();
+	} catch(e) {}
+}
+
+function setDefaultFont() {
+	var sDefaultFont = '궁서';
+	var nFontSize = 24;
+	oEditors.getById["content1"].setDefaultFont(sDefaultFont, nFontSize);
+}
+</script>
+<script language="javascript">
+<!--
+function check_val() {
+	var form = document.writeinform;
+	form.submit();
+}	
+//-->
+</script>

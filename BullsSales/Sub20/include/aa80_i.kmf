@@ -1,0 +1,204 @@
+<%
+	'###########################################################################
+	'// 전자계약 > 계약만료예정리스트
+	'// 2020-09-15 이활성
+	'// aa80_i.exp
+	'// 전자계약 만료예정리스트
+	'###########################################################################
+	If  Left(session("userid"),1)="A" Then
+		
+			saupjang=session("userid")
+	Else 
+		saupjang=""
+	End If
+
+	Work_State_Type = MyIf(chkRequest(Request("Work_State_Type"),"x"),"","All",chkRequest(Request("Work_State_Type"),"x"))
+	Work_State = chkRequest(Request("Work_State"),"x")
+	Search_Dept = chkRequest(Request("Search_Dept"),"x")
+	fctCd = chkRequest(Request("fctCd"),"x")
+
+	If Request("Page") = "" Then
+		Page = "1"
+	Else
+		Page = Request("Page")
+	End If
+
+	schName=request("schName")
+	schYM=request("schYM")
+
+
+%>
+<script language="javascript">
+function Name_Search1() {
+
+	if(event.keyCode == 13) {
+		search1();
+	}
+	return;
+}
+
+
+// 이전 페이지
+function Prev_page1(page){
+	if (page < 1) {
+		form.page.value = 1;
+	} else {
+		form.page.value = page;
+	}
+	form.submit();
+}
+
+// 다음 페이지
+function Next_page1(page) {
+	if (parseInt(page) > parseInt(form.Totalpage.value)){
+		form.page.value = form.Totalpage.value;
+	} else {
+		form.page.value = page;
+	}
+	form.submit();
+}
+
+// 선택 페이지
+function Go_page1(page){
+	//form.where.value = 'page';
+	form.page.value = page;
+	form.submit();
+}
+
+function search1() {
+
+	if(form.schYM.value == "")   {
+		alert("계약만기월 입력해주세요.");
+		form.schYM.focus();
+		return;
+	}
+
+	frm=document.form;
+	frm.page.value=1;
+	frm.submit();
+	return;
+}
+
+function fnchange() {
+		form.action = "aa80.exp";
+		form.submit();
+		return;
+  }
+
+function check_Convert_Yymm(frm) {
+    var key = String.fromCharCode(event.keyCode), dotRelationship, allowDigit;
+	if (escape(key) != "%08") {
+		if (frm.Keyword_Date1.value.length == 7) {
+			frm.Keyword_Date2.focus();
+			frm.Keyword_Date2.select();
+		}
+		if (frm.Keyword_Date1.value.length == 4) {
+			frm.Keyword_Date1.value = frm.Keyword_Date1.value + "-";
+		} 
+	}
+
+	return;
+}
+
+$.datepicker.setDefaults({
+		dateFormat: 'yy-mm-dd',
+		prevText: '이전 달',
+		nextText: '다음 달',
+		monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+		dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+		dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+		showMonthAfterYear: true,
+		yearSuffix: '년'
+	});
+
+
+  $(function() {
+		$( "#Education_FromDate" ).datepicker({
+		monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+		dayNamesMin:["일","월","화","수","목","금","토"],
+		changeMonth: true,    
+		changeYear: true,   
+		showOn: "button",
+		buttonImage: "/images/datepicker.png",
+		buttonImageOnly: true,
+		buttonText: "Select date",
+		});
+  });
+
+   $(function() {
+		$( "#Education_ToDate" ).datepicker({
+		monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+		dayNamesMin:["일","월","화","수","목","금","토"],
+		changeMonth: true,    
+		changeYear: true,   
+		showOn: "button",
+		buttonImage: "/images/datepicker.png",
+		buttonImageOnly: true,
+		buttonText: "Select date",
+		});
+  });
+
+</script>
+<%
+fctCd=session("fctCd")
+		
+%>
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>전자계약 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">계약만료예정</li>
+      </ol>
+   </section>
+
+   <section class="content">
+      <div class="row">
+        <div class="col-xs-12">
+          <!-- nav-tabs-custom -->
+		    <!-- Main content -->
+          <div class="box">
+		      <!-- /.box-header -->
+            <div class="box-body table-responsive">
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+					<table id="sub10aa80" class="table table-striped">
+					<thead>
+						<tr>
+							<th>문서종류/문서번호</th>
+							<th>계약년월</th>
+							<th>계약만료년월</th>
+							<th>성명/사번</th>
+							<th>생년월일</th>
+							<th>입사일자</th>
+							<th>전화번호</th>
+							<th>문서명</th>				
+						</tr>
+					</thead>
+					</table>
+<!--내용 부분-------------------------------------------------------------------------------------------------------------------->
+				</div><!--<div class="box-body">-->	
+			</div><!--<div class="box">-->
+		</div><!--<div class="col-xs-12">-->
+	  </div><!--<div class="row">-->
+	</section>
+<!--#########################################################################################################-->
+<!--#include virtual="/include/modals.kmf"-->	
+<!--#########################################################################################################-->
+
+</div>
+
+<script>
+  $(function () {
+    $('#sub10aa80').DataTable({
+        "ajax": "/data/sub10aa80_query.kmf?fctCd=<%=fctCd%>",
+		  "dom": 'Bfrtip',
+        "buttons": [
+            //'copy', 'csv', 'excel', 'pdf', 'print'
+            'excel','pdf', 'print'
+        ]
+    })
+  })
+</script>

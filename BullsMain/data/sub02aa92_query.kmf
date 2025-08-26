@@ -1,0 +1,120 @@
+<!--#include virtual="/Uniqueinc/dbcon.asp"-->
+<!--#include virtual="/include/fctCommon.html"-->
+{
+  "data": [
+<%
+
+dprCd=request("dprCd")
+prvYymm=request("prvYymm")
+
+
+				  sDef = ""'급여대상
+				  sDef = sDef & " select A.dprCd,max(c.dprNm) as dprNm,count(a.empCd) as acnt ,count(*) over() as cnt "
+				  sDef = sDef & " from tbl_t_baab a "
+				  sDef = sDef & " inner join tbl_m_haad c on a.cmpCd=c.cmpCd and a.dprCd=c.dprCd"
+				  sDef = sDef & " where A.cmpCd='"&session("cmpCd")&"' "
+				  If prvYymm<>"" then
+				  sDef=sDef&" and (A.work_state='A001' "
+				  sDef=sDef&" or (A.work_state='A005' and left(isnull(A.retire_date,''),7) >='"&prvYymm&"'))"
+				  Else
+				  sDef = sDef & "		and 1=2"
+				  End if				  
+				  If dprCd<>"" then
+				  sDef = sDef & "		and A.dprCd = '"& dprCd &"'"
+				  End If
+				  sDef = sDef & " 	and	left(A.enter_date,7) <= '" & prvYymm & "'"
+				  
+				  sDef = sDef & " group by A.dprCd "
+				  sDef = sDef & " order by A.dprCd "
+
+				  'Response.write sDef
+
+				  Set Rs = Dbcon.Execute(sDef)
+
+				  vLoop=1
+				  if Not Rs.BOF and Not Rs.EOF then
+				
+				  tcnt = Rs("cnt")
+		   
+				  Do until (Rs.EOF)
+						sDef=""'급여처리
+						sDef=sDef&" select count(*) as cnt "
+						sDef=sDef&" from tbl_t_cbab "
+						sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+						sDef=sDef&" and dprCd='"&Rs("dprCd")&"' "
+						sDef=sDef&" and prvYymm='"&prvYymm&"' and sqnNmb='A001'"
+
+						Set  oRs = Dbcon.Execute(sDef)
+
+						bcnt=oRs(0)
+
+						oRs.close
+						Set oRs = nothing
+						sDef=""'급여마감
+						sDef=sDef&" select count(*) as cnt "
+						sDef=sDef&" from tbl_t_cbac "
+						sDef=sDef&" where cmpCd='"&session("cmpCd")&"' "
+						sDef=sDef&" and dprCd='"&Rs("dprCd")&"' "
+						sDef=sDef&" and prvYymm='"&prvYymm&"'  and sqnNmb='A001'"
+
+						Set  oRs = Dbcon.Execute(sDef)
+
+						ccnt=oRs(0)
+
+						oRs.close
+						Set oRs = nothing
+
+
+						dprNm=Rs("dprNm")
+						dprCd=Rs("dprCd")
+						acnt=Rs("acnt")'대상
+						'bcnt는 처리
+						'ccnt는 마감
+						dcnt=CInt(bcnt)-CInt(ccnt)'미마감
+						'empCd=Rs("empCd")
+If CInt(acnt)-CInt(bcnt) > 0 Then
+'abtn="<a class='btn-modal' data-toggle='modal'  href='#modal-emp' style='cursor:hand;' onclick=goPayemp('"&dprCd&"');>급여처리</a>"
+					abtn="<button type='button' class='btn btn-success' data-toggle='modal' data-target='#modal-emp' onclick=goPayemp('"&dprCd&"');>급여처리</button> ("&CInt(acnt)-CInt(bcnt)&")"
+Else
+						abtn="<button type='button' class='btn btn-default' onclick='msg(1);'>급여처리</button> ("&CInt(acnt)-CInt(bcnt)&")"
+End If
+If CInt(bcnt)-CInt(ccnt) > 0 then
+					bbtn="<button type='button' class='btn btn-info' data-toggle='modal' data-target='#modal-emp' onclick=goPayemp('"&dprCd&"');>급여마감</button> ("&CInt(bcnt)-CInt(ccnt)&")"
+else
+						bbtn="<button type='button' class='btn btn-default' onclick='msg(2);'>급여마감</button> ("&CInt(bcnt)-CInt(ccnt)&")"
+End if
+If CInt(ccnt) > 0 then
+						cbtn="<button type='button' class='btn btn-warning' data-toggle='modal' data-target='#modal-emp' onclick=goPayemp('"&dprCd&"');>마감취소</button> ("&ccnt&")"
+else
+						cbtn="<button type='button' class='btn btn-warning'  onclick='msg(3);'>마감취소</button> ("&ccnt&")"
+End if
+
+						If cmpCd1="" Then
+						btn="마감전"
+						Else
+						btn="마감완료"
+						End if
+
+					%>
+    [
+      "<%=dprCd%>",
+      "<%=dprNm%>",
+      "<%=acnt%>",
+      "<%=bcnt%>",
+      "<%=ccnt%>",
+	  "<%=abtn%>",
+	  "<%=bbtn%>",
+	  "<%=cbtn%>"
+    ]<%If tcnt<>vLoop then%>,<%End if%>
+<%
+
+					  Rs.MoveNext 
+					  vLoop = vLoop + 1  
+				   loop
+				   Rs.Close
+				   Set Rs = Nothing
+				 End If
+%>
+  ]
+
+}

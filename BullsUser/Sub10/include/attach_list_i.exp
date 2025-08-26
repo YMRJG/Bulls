@@ -1,0 +1,158 @@
+<% 
+Session.CodePage = 65001
+Response.Charset = "utf-8"
+Response.Expires = -1
+Response.Buffer = true 
+
+If Len(session("userid"))= "7" then
+saupjang="A" & Right(session("userid"),3)
+Else 
+saupjang=""
+End if
+'Response.write "aa" & userid
+
+
+Work_State_Type = MyIf(MyRequest(Request("Work_State_Type"),"x"),"","All",MyRequest(Request("Work_State_Type"),"x"))
+Work_State = MyRequest(Request("Work_State"),"x")
+If Work_State="" Then
+Work_State="A001"
+End if
+Work_State_S = MyRequest(Request("Work_State_S"),"x")
+If Work_State_S="" Then
+Work_State_S="A001"
+End if
+
+Search_Dept = MyRequest(Request("Search_Dept"),"x")
+
+If Request("Page") = "" Then
+	Page = "1"
+Else
+	Page = Request("Page")
+End If
+empCd=session("empCd")
+%>
+<script type="text/javascript" src="/js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="/js/jquery.selectbox.js"></script>
+<script type="text/javascript" src="/js/common.js"></script>
+<script language="javascript" src="/js/jquery-1.11.3.min_xxx.js" ></script>
+<script language="javascript" src="/js/pbkdf2.js" ></script>
+
+
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+	<section class="content-header">
+      <h1>첨부파일관리 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">전자계약</a></li>
+        <li class="active">첨부파일</li>
+      </ol>
+    </section>
+    <section class="content">
+<form name="form" action="aa7_attach_list.exp" method="post">
+<input type="hidden" name="blank" value="N">
+<input type="hidden" name="all" value="">
+<input type="hidden" name="empCd" value="<%=empCd%>">
+
+
+<div class="row">
+        <div class="col-xs-12">
+
+
+<% 
+		
+		'/*********************** 메인 쿼리 시작*********************/
+		'노벨코리아, 동우씨엠, 그린피플, 반가워요
+		If cmpCd ="C132" Or cmpCd ="C200" Or cmpCd ="C143" Or cmpCd ="C131" Then
+			rDef = ""
+			rDef = rDef & " Select "
+			rDef = rDef & " 		A.empCd,A.filename,Max(A.regId) as regId,Max(A.regDate) as regDate,max(b.nmKrn) as nmKrn, c.fctNm as fctNm "
+			rDef = rDef & " From "
+			rDef = rDef & " 		Payroll.dbo.tbl_t_contract_file A "
+			rDef = rDef & " inner join Payroll.dbo.tbl_t_baab B on a.cmpCd=b.cmpCd and A.empCd=B.empCd "
+			rDef = rDef & " inner join Payroll.dbo.tbl_d_haac c on b.cmpCd=c.cmpCd and b.fctCd=c.fctCd "
+			rDef = rDef & " Where "
+			rDef = rDef & " 		A.cmpCd = '"& cmpCd &"'"
+			rDef = rDef & " 	and	A.empCd = '"& empCd &"'"
+			rDef = rDef & " 	and	B.fctCd like '%"& saupjang &"%'"
+			rDef = rDef & " group by A.empCd,A.filename,c.fctnm "
+			rDef = rDef & " order by A.empCd,A.filename "
+			'rDef = rDef & " and		A.empCd = '"& empCd &"'"
+		
+			rDef = rDef & ""
+		Else
+
+			rDef = ""
+			rDef = rDef & " Select "
+			rDef = rDef & " 		A.empCd,A.filename,Max(A.regId) as regId,Max(A.regDate) as regDate,max(b.nmKrn) as nmKrn "
+			rDef = rDef & " From "
+			rDef = rDef & " 		tbl_t_contract_file A "
+			rDef = rDef & " inner join tbl_t_baab B on A.empCd=B.empCd "
+			rDef = rDef & " Where "
+			rDef = rDef & " 		A.cmpCd = '"& cmpCd &"'"
+			rDef = rDef & " 	and	A.empCd = '"& empCd &"'"
+			rDef = rDef & " 	and	B.fctCd like '%"& saupjang &"%'"
+			rDef = rDef & " group by A.empCd,A.filename "
+			rDef = rDef & " order by A.empCd,A.filename "
+			'rDef = rDef & " and		A.empCd = '"& empCd &"'"
+		
+			rDef = rDef & ""
+		End if
+
+		'/***********************// 메인 쿼리 끝*********************/
+'Response.write rDef
+'Response.end
+		
+		Set Rs = Dbcon.Execute (rDef)
+
+		%>	 
+        <div class="box">
+            <div class="box-body table-responsive no-padding">
+  
+	<table id="example1" class="table table-hover">
+
+			<tr>
+				<th>사업장</th>
+				<th>성명</th>
+				<th>파일명</th>
+				<th>등록일</th>
+			</tr>
+		<%
+		If Rs.EOF and Rs.BOF Then
+		%>
+		<tr>
+			<td colspan="21">자료가 없습니다.</td>
+		</tr>
+		<% 
+		Else
+			While Not Rs.EOF
+
+
+		%>
+		<tr>
+			<td><%=Rs("fctNm")%></td>
+			<td><%=Rs("nmKrn")%></td>
+			<td><a href="/down/down_NTS.asp?cmpCd=<%=cmpCd%>&file=<%=Rs("filename")%>" target="_blank"><%=Rs("filename")%></a></td>			
+			<td><%=Rs("regDate")%></td>			
+		</tr>
+		<%
+				Rs.MoveNext
+			Wend
+		End If
+			
+		Rs.Close
+		Set Rs = Nothing
+
+		%>
+	</table>
+</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+
+</div>
+</form>
+</section>

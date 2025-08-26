@@ -1,0 +1,519 @@
+<%
+Response.CharSet="utf-8"
+Session.CodePage="65001"
+Response.codepage="65001"
+Response.ContentType="text/html;charset=utf-8"
+%>
+<!--#include virtual="/include/clsCheckWord.inc"-->
+
+<%
+
+sDef=""
+sDef=sDef& " select a.*,b.fctNm as fctNm "
+sDef=sDef& " from tbl_t_baab a "
+sDef=sDef& " inner Join tbl_m_haac b On a.cmpCd=b.cmpCd And a.fctCd=b.fctCd"
+sDef=sDef& " where a.cmpCd='"&cmpCd&"' and empCd='"&session("empCd")&"'"
+
+Set Rs = dbcon.execute(sDef)
+
+If Not(Rs.eof And Rs.bof) Then
+
+spboss=Rs("manager1")
+fctCd=Rs("fctCd")
+fctNm=Rs("fctNm")
+Else
+spboss=""
+fctCd=""
+fctNm=""
+End If
+Rs.close
+Set Rs = nothing
+%>
+<script language="javascript">
+function Row_New() {
+
+form.submit();
+}
+</script>
+
+
+<!--contents begin : 서브페이지 영역-->
+<div class="content-wrapper">
+	<section class="content-header">
+      <h1>Call 계획 신규등록 </h1>
+      <ol class="breadcrumb">
+        <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
+        <li><a href="#">보고서</a></li>
+        <li class="active">Call 계획 신규등록</li>
+      </ol>
+    </section>
+    <section class="content">
+	
+<%'===================================================================================================================%>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div class="box">
+            <div class="box-body">
+<!--탭-->
+				  <!--<div class="nav-tabs-custom">
+					<ul class="nav nav-tabs">
+					  <li class="active"><a href="aa20.exp">사원명부</a></li>
+					  <li><a href="aa21.exp">인원현황</a></li>
+					  <li><a href="aa22.exp">월별현황</a></li>
+					</ul>
+				  </div>-->
+<!--탭-->
+<!--검색-->
+				<div class="well">
+				<form class="form-inline" name="form"  id="form" action="aa11_write.exp" method="post">
+					<div class="form-group">
+					  <label for="fctNm">고객사명 : </label>
+						<div class="input-group date">
+						  <input type="hidden" name="fctCd" class="form-control pull-right" id="fctCd" readonly value="<%=fctCd%>">
+						  <input type="text" name="fctNm" class="form-control pull-right" id="fctNm" readonly value="<%=fctNm%>">
+						</div>
+					</div>
+
+					<div class="form-group">
+					  <label for="spboss">매니저명 : </label>
+						<div class="input-group date">
+						  <input type="text" name="spboss" class="form-control pull-right" id="spboss" readonly value="<%=spboss%>">
+						</div>
+					</div>
+					<div class="form-group">
+					  <label for="nmKrn">근무자명 : </label>
+						<div class="input-group date">
+						  <input type="text" name="nmKrn" class="form-control pull-right" id="nmKrn" readonly value="<%=session("nmKrn")%>">
+						</div>
+					</div>
+					<div class="form-group">
+					  <label for="scharDate">방문일자 : </label>
+						<div class="input-group date">
+						  <div class="input-group-addon">
+							<i class="fa fa-calendar"></i>
+						  </div>
+						  <input type="text" name="scharDate" class="form-control pull-right" id="scharDate" autocomplete="off">
+						</div>
+					</div>
+					<button type="submit" class="btn btn-info">조회</button>
+				</div>
+<!--검색-->
+
+		
+  
+<div class="left">
+	 <button type="button" onclick="addLine();" class="btn btn-info" id="plus_btn">행추가</i></button>
+	 <button type="button" onclick="removeLine();" class="btn btn-danger" id="minus_btn">행삭제</i></button>
+</div>
+
+
+			<input  type="hidden" name="Process" value="Save">
+			<input  type="hidden" name="cmpCd" value="<%=cmpCd%>">
+			<input  type="hidden" name="empCd" value="<%=empCd%>">
+		
+<%
+sDef = ""
+sDef = sDef & " Select"
+sDef = sDef & "			a.*,b.nmKrn as nmKrn,c.scmpNm as scmpNm,count(*) over() as cnt "
+sDef = sDef & "	from tbl_t_planbulls a "
+sDef = sDef & "	inner join tbl_t_baab b on a.cmpCd=b.cmpCd and a.empCd=b.empCd"
+sDef = sDef & "	inner join tbl_m_haah c on a.cmpCd=c.cmpCd and a.scmpCd=c.scmpCd"
+sDef = sDef & " Where  A.cmpCd = '" & session("cmpCd") & "' "
+sDef = sDef & " and  A.empCd  = '" & session("empCd") & "' "
+sDef = sDef & " and  A.arDate = '" & Date() & "' "
+'sDef = sDef & " and  A.fctCd = '" & fctCd & "' "
+'If schscmpNm<>"" Then
+'	sDef = sDef & " and  (A.scmpCd like '%" & scmpCd & "%' or A.scmpNm like '%" & scmpCd & "%')"
+'End if
+sDef = sDef & " Order by A.seq asc "
+'Response.write sDef
+Set Rs = Dbcon.Execute (sDef)
+vLoop=1
+Do Until Rs.eof
+Select Case vLoop
+Case 1
+seq1=Rs("seq")
+scmpCd1=Rs("scmpCd")
+scmpNm1=Rs("scmpNm")
+memo1=Rs("memo")
+Case 2
+seq2=Rs("seq")
+scmpCd2=Rs("scmpCd")
+scmpNm2=Rs("scmpNm")
+memo2=Rs("memo")
+Case 3
+seq3=Rs("seq")
+scmpCd3=Rs("scmpCd")
+scmpNm3=Rs("scmpNm")
+memo3=Rs("memo")
+Case 4
+seq4=Rs("seq")
+scmpCd4=Rs("scmpCd")
+scmpNm4=Rs("scmpNm")
+memo4=Rs("memo")
+Case 5
+seq5=Rs("seq")
+scmpCd5=Rs("scmpCd")
+scmpNm5=Rs("scmpNm")
+memo5=Rs("memo")
+Case 6
+seq6=Rs("seq")
+scmpCd6=Rs("scmpCd")
+scmpNm6=Rs("scmpNm")
+memo6=Rs("memo")
+Case 7
+seq7=Rs("seq")
+scmpCd7=Rs("scmpCd")
+scmpNm7=Rs("scmpNm")
+memo7=Rs("memo")
+End select
+vLoop=vLoop+1
+Rs.movenext
+Loop
+Rs.close
+Set Rs = nothing
+%>
+
+	<table class="table table-bordered" id="mytable">
+		<colgroup>
+			<col style="width:12%;">
+			<col style="width:12%;">
+			<col style="width:20%;">
+			<col style="width:*;">
+		</colgroup>
+		<thead>
+		    <tr> 
+		        <th colspan="14">Call 계획(입력란)</th> 			
+		    </tr> 
+
+		    <tr>
+			<th>순번</th>
+			<th>매장코드</th>
+			<th>매장명</th>
+			<th>방문목적</th>
+		    </tr>
+		</thead>
+
+	       <tbody>
+
+	       <tr class="tr_<%=Num+1%>" style="width:100%;">
+				<td><input type="text" class="form-control" name="Num1" readonly value="<%=Num+1%>"></td>
+				<td><input type="text" class="form-control" name="scmpCd1" id="scmpCd1" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('1');" autocomplete="off" value="<%=scmpCd1%>"></td>
+				<td>
+					<input type="text" class="form-control" name="scmpNm1" id="scmpNm1" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('1');" autocomplete="off" value="<%=scmpNm1%>">
+				</td>
+				<td><input type="text" class="form-control" name="memo1" value="<%=memo1%>"></td>
+		    </tr>
+	       <tr class="tr_<%=Num+2%>" style="width:100%;">
+				<td><input type="text" class="form-control" name="Num2" readonly value="<%=Num+2%>"></td>
+				<td><input type="text" class="form-control" name="scmpCd2" id="scmpCd2" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('2');" autocomplete="off" value="<%=scmpCd2%>"></td>
+				<td>
+					<input type="text" class="form-control" name="scmpNm2" id="scmpNm2" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('2');"  autocomplete="off" value="<%=scmpNm2%>">
+				</td>
+				<td><input type="text" class="form-control" name="memo2" value="<%=memo2%>"></td>
+		    </tr>
+	       <tr class="tr_<%=Num+3%>" style="width:100%;">
+				<td><input type="text" class="form-control" name="Num3" readonly value="<%=Num+3%>"></td>
+				<td><input type="text" class="form-control" name="scmpCd3" id="scmpCd3" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('3');" autocomplete="off" value="<%=scmpCd3%>"></td>
+				<td>
+					<input type="text" class="form-control" name="scmpNm3" id="scmpNm3" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('3');"  autocomplete="off" value="<%=scmpNm3%>">
+				</td>
+				<td><input type="text" class="form-control" name="memo3" value="<%=memo3%>"></td>
+		    </tr>
+	       <tr class="tr_<%=Num+4%>" style="width:100%;">
+				<td><input type="text" class="form-control" name="Num4" readonly value="<%=Num+4%>"></td>
+				<td><input type="text" class="form-control" name="scmpCd4" id="scmpCd4" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('4');" autocomplete="off" value="<%=scmpCd4%>"></td>
+				<td>
+					<input type="text" class="form-control" name="scmpNm4" id="scmpNm4" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('4');"  autocomplete="off" value="<%=scmpNm4%>">
+				</td>
+				<td><input type="text" class="form-control" name="memo4" value="<%=memo4%>"></td>
+		    </tr>
+	       <tr class="tr_<%=Num+5%>" style="width:100%;">
+				<td><input type="text" class="form-control" name="Num5" readonly value="<%=Num+5%>"></td>
+				<td><input type="text" class="form-control" name="scmpCd5" id="scmpCd5" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('5');" autocomplete="off" value="<%=scmpCd5%>"></td>
+				<td>
+					<input type="text" class="form-control" name="scmpNm5" id="scmpNm5" data-toggle="modal" data-target="#modal-upload"   onclick="goScmp('5');"  autocomplete="off" value="<%=scmpNm5%>">
+				</td>
+				<td><input type="text" class="form-control" name="memo5" value="<%=memo5%>"></td>
+		    </tr>
+
+<!-- 
+	입력라인 자동생성 : 차시는 maxidx 입력순서는 newidx
+-->
+<input type = "hidden" name="maxidx" id="maxidx" value="<%=Num+6%>">
+<input type = "hidden" name="newidx" id="newidx" value="6">
+<!-- 입력라인 자동생성 -->
+
+		</table>
+</form>
+
+			<div>
+				<button type="button" onclick="addLine();" class="btn btn-info" id="plus_btn"> <i class="icon-plus" style="vertical-align:-2px; color:#fff"> 행추가</i></button>
+				<button type="button" onclick="removeLine();" class="btn btn-danger" id="minus_btn"> <i class="icon-minus" style="vertical-align:-2px; color:#fff"> 행삭제</i></button>
+				<button type="button" class="btn btn-success pull-right" id="listBtn"> <i class="icon-download" style="vertical-align:-2px; color:#fff"> 목록가기</i></button>
+				<button type="button" class="btn btn-primary pull-right" id="selectBtn"> <i class="icon-disk" style="vertical-align:-2px; color:#fff"> 저장</i></button>
+	<!--<button type="button" class="btn_orange ml5" id="deleteBtn"> <i class="icon-remove4" style="vertical-align:-2px; color:#fff"> 삭제</i></button>-->
+			</div>
+
+<!--내용-->
+		</div> <!-- /.box-body -->
+	</div> <!-- /.box -->
+</div> <!-- /.col-xs-12 -->
+</div> <!-- /.row -->
+
+<input  type="hidden" name="cnt" value="<%=cnt%>">
+	
+          <!-- Horizontal Form -->
+</div><!-- class="content-wrapper"-->
+</form>
+<!--#########################################################################################################-->
+<!--#include file="modals.html"-->	
+<!--#########################################################################################################-->
+
+<script>
+/*--------행 추가 삭제 제이쿼리 시작--------*/
+
+function addLine() {
+
+	var maxidxj = $('#maxidx').val();
+	var newidxj = $('#newidx').val();
+//alert(maxidxj);
+//alert(newidxj);
+    var tbl = $('#mytable tbody');
+
+	var tbladd = "<tr class='tr_"+newidxj+"' class='tr_"+newidxj+"' style='width:100%;'><td><input type='text' class='form-control' name='Num"+newidxj+"' readonly value='"+maxidxj+"'></td><td><input type='hidden' class='form-control' name='scmpCd"+newidxj+"' id='scmpCd"+newidxj+"'><input type='text' class='form-control' name='scmpNm"+newidxj+"' id='scmpNm"+newidxj+"' data-toggle='modal' data-target='#modal-upload'   onclick='goScmp('"+newidxj+"','"&session("empCd")&"');' ></td><td><input type='text' class='form-control' name='memo"+newidxj+"' value=''></td></tr>"
+
+	$('#mytable').append(tbladd);
+	$('#maxidx').val(parseInt(maxidxj)+1);
+
+
+	$('#newidx').val(parseInt(newidxj)+1);	
+
+}
+
+function removeLine(){
+	var maxidxi = parseInt($('#maxidx').val());
+	var newidxi = parseInt($('#newidx').val());
+
+	if(newidxi < 7){
+		alert("마지막 5행은 삭제할 수 없습니다.");
+		return;
+	}
+	$('#maxidx').val(maxidxi-1);
+	$('#newidx').val(newidxi-1);	
+
+	$('#mytable > tbody:last > tr:last').remove();
+
+}
+/*--------행 추가 삭제 제이쿼리 끝--------*/
+
+
+
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#listBtn").click(function(){ 
+	$("#form").attr("action","aa11.exp");
+					form.submit();
+});
+$("#listBtn1").click(function(){ 
+	$("#listBtn").click();
+});
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn").click(function(){ 
+	$("#form").attr("action","aa11_write_ok.exp");
+	var i=0;
+	var newidxii = $('#newidx').val();
+	//alert(newidxii);
+		if($("#scharDate").val()=="")
+		{
+			// alert("학습지원매장을 입력해 주세요.");
+			alert("방문일자를 입력해 주세요.");
+			$("#scharDate").focus();
+			return;
+		}
+
+		if ($("input[name='scmpCd1']").eq(i).val()=="")
+		{
+			alert("매장을 입력해 주세요.");
+			$("input[name='scmpCd1']").eq(i).focus();
+			return;
+		}
+/*
+		for (var ii=2; ii < parseInt(newidxii); ii++)
+		{
+			if ($("input[name='scmpCd"+ii+"']").eq(i).val()=="")
+			{
+				alert("매장을 입력해 주세요.");
+				$("input[name='seq"+ii+"']").eq(i).focus();
+				return;
+			}
+		}
+*/
+	//$("#form").attr("action","aa11_write_ok.kmf");
+	//form.submit();
+		$.ajaxSettings.traditional = true;
+		$.ajax({
+			type:"POST",
+			url: "aa11_write_ok.exp",
+			data: encodeURI(),
+			success:function() {
+				form.submit();
+				//alert("저장을 완료했습니다");
+				
+				},
+				 error:function(request,status,error){
+				alert("error:"+error);
+			   }
+		});	
+});
+
+/*------저장 삭제버튼제이쿼리 시작------*/
+$("#selectBtn1").click(function(){ 
+
+	$("#selectBtn").click();
+});
+
+/*------저장 삭제버튼제이쿼리 끝------*/
+</script>
+
+<style> 
+.ui-datepicker{ font-size: 12px; width: 210px; }
+.ui-datepicker select.ui-datepicker-month{ width:40%; font-size: 11px; }
+.ui-datepicker select.ui-datepicker-year{ width:50%; font-size: 11px; }
+img.ui-datepicker-trigger{width:24px; margin-left:2px; vertical-align:middle; cursor: Pointer; }
+
+#btn_schYM {
+	background: url('/image/datepicker.png');
+	border: 0;
+	height: 24px;
+	overflow: hidden;
+	text-indent: 999;
+	width: 24px;
+}
+</style>
+<!--하단 푸터 인클루드 -->
+<!-- jQuery 3 -->
+<!-- Bootstrap 3.3.7 -->
+<script src="/AL/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- InputMask -->
+<script src="/AL/plugins/input-mask/jquery.inputmask.js"></script>
+<script src="/AL/plugins/input-mask/jquery.inputmask.date.extensions.js"></script>
+<script src="/AL/plugins/input-mask/jquery.inputmask.extensions.js"></script>
+
+<!-- Bootstrap WYSIHTML5 -->
+<script src="/AL/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
+
+<script>
+  $(function () {
+    $('[data-mask]').inputmask();
+  });
+
+</script>
+<script language="javascript">
+
+function jusoCallBack(roadFullAddr, zipNo, zip_name, address_name){ 
+		
+document.getElementById(address_name).value = roadFullAddr; 		
+document.getElementById(zip_name).value = zipNo; 
+} 
+ 
+function goPopup(zip_name, address_name){ 
+	var pop = window.open("../include/zipcode.html?zip_name="+zip_name+"&address_name="+address_name,"pop","width=570,height=500, scrollbars=yes, resizable=yes");  
+}
+
+
+
+function setDatepickerToday(datepicker) {
+    var d = new Date();
+    datepicker.datepicker("scharDate", new Date(d.getFullYear(), d.getMonth(), d.getDate()) );
+}
+
+
+$( function() {
+
+    $( "#arDate" ).datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	  changeMonth: true,  
+	  changeYear: true    
+    });
+
+});
+
+$( function() {
+
+    $("#scharDate").datepicker({
+	  showOn: "button",
+      buttonImage: "/images/datepicker.png",
+      buttonImageOnly: true,
+      buttonText: "날짜를선택하세요!!",
+	monthNamesShort: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+	dayNamesMin:["일","월","화","수","목","금","토"],
+	format: "yyyy-mm-dd",
+	  changeMonth: true,  
+	  changeYear: true ,
+	  autoclose: true
+    });
+//setDatepickerToday($('#scharDate').datepicker);
+	 $('#scharDate').datepicker('setDate', 'today');
+
+});
+
+</script>
+<SCRIPT language=Javascript>
+ <!--
+
+	$(document).ready(function() { 
+		//소수점포함 
+		$('.num_only3').css('imeMode','disabled').keypress(function(event) { 
+			if(event.which && ( event.which < 45 || event.which > 57) ) { 
+				event.preventDefault(); 
+			} 
+		}).keyup(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^\.0-9]/g, '') ); 
+			} 
+		}).mouseleave(function(){ 
+			if( $(this).val() != null && $(this).val() != '' ) { 
+				$(this).val( $(this).val().replace(/[^\.0-9]/g, '') ); 
+			} 
+		}); 
+	});
+
+ //-->
+</SCRIPT>
+
+<script src="/AL/bower_components/select2/dist/js/select2.full.min.js"></script>
+
+
+  <script type="text/javascript">
+
+	function goScmp(val){
+
+		//show 호출시 넘겨준 값을 이용하여 ajax 등을 통해 modal 을 띄울때 동적으로 바뀌어야 하는 값을 얻어온다.  
+
+		//alert(val);
+
+		//얻어온 값을 이용하여, modal 에서 동적으로 바뀌어야 하는 값을 바꾸어 준다..  
+	   //var param = $("form[name=form]").serialize();
+	   param="idx="+val;
+	  //alert(param);
+        $.ajax({
+            type : "POST",
+            url : "/data/scmpCd_modal.exp",
+			data : param,
+            //dataType : "json",오류남
+            async: false,
+            cache: false,
+            success : function(data){
+                $("#scmpContent").html(data) ;
+            },
+            error : function(){
+                alert('통신실패!!');
+            }
+        });
+	}
+
+</script>

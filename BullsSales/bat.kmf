@@ -1,0 +1,40 @@
+<!--#include virtual="/include/head_datatable.kmf"-->
+<%
+'response.write "aa" & DateDiff("d", wrkToday, wrkToday1)
+'Response.end
+	sDef = ""
+	sDef = sDef & " select * from absnAndTrdn_20230921 where cmpCd='C107' and wrkToday >= '2023-09-21' and workPatten='근무' and gomethod like 'AUTO_ST%' and crtMng='YY' and gngHour='1' "
+	'Response.write sDef
+	'Response.end
+	Set Rs = Dbcon.Execute(sDef)
+vLoop=0
+While Not Rs.EOF'###############################################################################
+
+
+'가장최근것 직무형태를 가져옴=================================================
+
+						sDef=""
+						sDef=sDef&" update a set workPatten='휴무' "
+						sDef=sDef&" from absnAndTrdn a"
+						sDef=sDef&" where cmpCd = 'C107' And empCd = '" & Rs("empCd") & "' and wrkToday='"&Rs("wrkToday")&"'"
+
+						dbcon.execute(sDef)
+
+						'Set oRs = Server.CreateObject("ADODB.Recordset")
+						'oRs.Open sDef, Dbcon, 1, 3
+						'if not(oRs.eof and oRs.bof) Then
+						'Do un
+						'oRs("workPatten") = "휴무"
+						'oRs.Update
+						'End if
+						'oRs.Close
+						'set oRs=nothing
+vLoop=vLoop+1
+				Rs.MoveNext
+			Wend
+Rs.close
+'Response.end	
+		Set Rs = Nothing
+Response.write vLoop & "건 완료"
+Response.end
+%>
